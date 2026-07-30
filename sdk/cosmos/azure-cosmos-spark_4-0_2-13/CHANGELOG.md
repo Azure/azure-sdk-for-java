@@ -13,6 +13,7 @@
 #### Other Changes
 
 * Upgraded Micrometer from `1.15.1` to `1.15.12`.
+* Excluded `commons-lang:commons-lang` from the transitive dependencies of `spark-sql_2.13`.
 
 ### 4.50.0 (2026-09-22)
 
