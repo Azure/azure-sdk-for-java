@@ -2,6 +2,9 @@
 
 ## 2.13.1 (2026-12-02)
 
+- Fixed encoded sends reaching a terminal sender so they fail promptly as transient errors and queued cancellation
+  removes pending work.
+
 ### Other Changes
 
 #### Dependency Updates
