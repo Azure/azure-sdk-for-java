@@ -1,9 +1,20 @@
 # Release History
 
-## 2.13.1 (2026-12-02)
+## 2.14.0-beta.1 (Unreleased)
 
-- Fixed encoded sends reaching a terminal sender so they fail promptly as transient errors and queued cancellation
-  removes pending work.
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Fixed sends hanging when their link closes during message encoding. ([#51120](https://github.com/Azure/azure-sdk-for-java/issues/51120))
+- Fixed cancelled sends that were still queued being transmitted later.
+- Fixed invalid duration metrics for sends rejected before transmission starts.
+
+### Other Changes
+
+## 2.13.1 (2026-12-02)
 
 ### Other Changes
 
