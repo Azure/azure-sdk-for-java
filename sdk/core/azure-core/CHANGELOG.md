@@ -4,6 +4,9 @@
 
 ### Features Added
 
+- Added `ClientCertificateBinding` and `AccessToken.getClientCertificateBinding()` for access tokens bound to a TLS
+  client certificate, used for mutual TLS (mTLS) proof-of-possession.
+
 ### Breaking Changes
 
 ### Bugs Fixed
