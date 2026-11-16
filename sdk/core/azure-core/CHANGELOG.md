@@ -15,6 +15,8 @@
   - `192.168.` no longer matches `192.1689.0.1`.
   - `.example.com` matches `example.com` and its subdomains, but not `badexample.com`.
   - Bracketed IPv6 addresses such as `[::1]` are matched literally instead of as a regex character class.
+- Added `ClientCertificateBinding` and `AccessToken.getClientCertificateBinding()` for access tokens bound to a TLS
+  client certificate, used for mutual TLS (mTLS) proof-of-possession.
 
 ### Breaking Changes
 
