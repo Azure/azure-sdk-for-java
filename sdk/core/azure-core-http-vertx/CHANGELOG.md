@@ -12,6 +12,9 @@
   them. Version `1`, the default, still converts them to Vert.x's non-proxy host list, which can bypass the proxy for
   the wrong hosts. For example, `10.*` bypasses the proxy for `100.64.0.1`, and entries without a wildcard are compared
   case-sensitively.
+- Added support for requests whose access token is bound to a TLS client certificate, for mutual TLS (mTLS)
+  proof-of-possession. Each certificate gets its own Vert.x HTTP client, using the JDK's SSL engine and TLS 1.2 with the
+  client's trust settings, and a bound request is only sent over a connection that presented its certificate.
 
 ### Breaking Changes
 
