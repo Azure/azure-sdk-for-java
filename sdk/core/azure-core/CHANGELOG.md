@@ -23,6 +23,9 @@
 
 ### Bugs Fixed
 
+- Fixed `AccessTokenCache` returning its cached token for a token request context it had just failed to acquire a
+  token for, such as a new tenant, claims from a challenge or a proof-of-possession request. It now tries to acquire a
+  token for that context again.
 - Fixed Digest authentication pipelining throwing `NullPointerException` after receiving an empty challenge list or
   only unsupported challenges. ([#51516](https://github.com/Azure/azure-sdk-for-java/issues/51516))
 
