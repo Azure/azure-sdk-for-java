@@ -3,12 +3,15 @@
 
 package com.azure.core.http.vertx;
 
+import com.azure.core.credential.ClientCertificateBinding;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.HttpHeader;
 import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.http.vertx.implementation.BufferedVertxHttpResponse;
+import com.azure.core.http.vertx.implementation.ClientCertificateBinder;
+import com.azure.core.http.vertx.implementation.ClientCertificateBoundClients;
 import com.azure.core.http.vertx.implementation.VertxHttpResponse;
 import com.azure.core.http.vertx.implementation.VertxRequestWriteSubscriber;
 import com.azure.core.http.vertx.implementation.VertxUtils;
@@ -91,6 +94,7 @@ class VertxHttpClient implements HttpClient {
 
     final io.vertx.core.http.HttpClient client;
     final HttpClientOptions buildOptions;
+    final ClientCertificateBoundClients boundClients;
     private final io.vertx.core.net.ProxyOptions proxyOptions;
     private final Pattern nonProxyHosts;
     private final Duration responseTimeout;
@@ -104,18 +108,19 @@ class VertxHttpClient implements HttpClient {
      * @param client The Vert.x {@link io.vertx.core.http.HttpClient}
      */
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout) {
-        this(client, buildOptions, null, null, responseTimeout, Duration.ZERO);
+        this(client, buildOptions, null, null, responseTimeout, Duration.ZERO, null);
     }
 
     /*
      * proxyOptions is set on each request whose host doesn't match nonProxyHosts. When it's null, requests use the
-     * proxy configured in buildOptions, if any.
+     * proxy configured in buildOptions, if any. boundClients are the clients for requests bound to a TLS client
+     * certificate, or null if the client can't bind requests to a certificate.
      */
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions,
         io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
-        Duration writeTimeout) {
+        Duration writeTimeout, ClientCertificateBoundClients boundClients) {
         this(client, buildOptions, proxyOptions, nonProxyHosts, responseTimeout, writeTimeout,
-            SharedExecutorService.getInstance(), EXPECT_CONTINUE_TIMEOUT);
+            SharedExecutorService.getInstance(), EXPECT_CONTINUE_TIMEOUT, boundClients);
     }
 
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
@@ -127,12 +132,13 @@ class VertxHttpClient implements HttpClient {
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
         Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
         this(client, buildOptions, null, null, responseTimeout, writeTimeout, writeTimeoutExecutor,
-            expectContinueTimeout);
+            expectContinueTimeout, null);
     }
 
     private VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions,
         io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
-        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
+        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout,
+        ClientCertificateBoundClients boundClients) {
         this.client = Objects.requireNonNull(client, "client cannot be null");
         this.buildOptions = buildOptions;
         this.proxyOptions = proxyOptions;
@@ -142,11 +148,17 @@ class VertxHttpClient implements HttpClient {
         this.writeTimeoutExecutor = Objects.requireNonNull(writeTimeoutExecutor, "writeTimeoutExecutor cannot be null");
         this.expectContinueTimeout
             = Objects.requireNonNull(expectContinueTimeout, "expectContinueTimeout cannot be null");
+        this.boundClients = boundClients;
     }
 
     @Override
     public Mono<HttpResponse> send(HttpRequest request) {
         return send(request, Context.NONE);
+    }
+
+    @Override
+    public boolean supportsClientCertificateBinding() {
+        return boundClients != null;
     }
 
     @Override
@@ -186,7 +198,9 @@ class VertxHttpClient implements HttpClient {
             .filter(timeoutDuration -> timeoutDuration instanceof Duration)
             .orElse(responseTimeout);
 
-        ProgressReporter progressReporter = Contexts.with(context).getHttpRequestProgressReporter();
+        Contexts contexts = Contexts.with(context);
+        ProgressReporter progressReporter = contexts.getHttpRequestProgressReporter();
+        ClientCertificateBinding binding = contexts.getClientCertificateBinding();
 
         RequestOptions options = new RequestOptions().setMethod(HttpMethod.valueOf(request.getHttpMethod().name()))
             .setAbsoluteURI(request.getUrl())
@@ -216,7 +230,16 @@ class VertxHttpClient implements HttpClient {
             }
         });
 
-        client.request(options).andThen(requestResult -> {
+        // A request whose access token is bound to a TLS client certificate goes through the client for that
+        // certificate, which it leases until the exchange is over, and doesn't follow redirects.
+        ClientCertificateBoundClients.Lease lease = binding == null ? null : boundClients.lease(binding);
+        io.vertx.core.http.HttpClient requestClient = lease == null ? client : lease.getHttpClient();
+        if (lease != null) {
+            options.setFollowRedirects(false);
+            promise.future().onFailure(ignored -> lease.release());
+        }
+
+        requestClient.request(options).andThen(requestResult -> {
             if (requestResult.failed()) {
                 promise.tryFail(requestResult.cause());
                 return;
@@ -228,6 +251,18 @@ class VertxHttpClient implements HttpClient {
             if (promise.future().failed()) {
                 return;
             }
+
+            if (lease != null) {
+                // The connection's TLS handshake is complete and nothing has been written, so the request can be
+                // failed without sending it.
+                IllegalStateException clientCertificateError
+                    = ClientCertificateBinder.checkClientCertificate(vertxRequest, binding, request.getUrl().getHost());
+                if (clientCertificateError != null) {
+                    promise.tryFail(LOGGER.logExceptionAsError(clientCertificateError));
+                    return;
+                }
+            }
+
             WriteTimeout writeWatcher = new WriteTimeout(writeTimeout, promise, writeTimeoutExecutor);
             promise.future().onComplete(ignored -> writeWatcher.close());
 
@@ -254,6 +289,12 @@ class VertxHttpClient implements HttpClient {
             }
 
             responseFuture = responseFuture.onFailure(promise::tryFail);
+
+            if (lease != null) {
+                // Releases the lease once the response ends or fails, which may be after the response is returned.
+                responseFuture
+                    .onSuccess(vertxHttpResponse -> vertxHttpResponse.end().onComplete(ignored -> lease.release()));
+            }
 
             if (eagerlyReadResponse || ignoreResponseBody) {
                 responseFuture.andThen(responseResult -> {
