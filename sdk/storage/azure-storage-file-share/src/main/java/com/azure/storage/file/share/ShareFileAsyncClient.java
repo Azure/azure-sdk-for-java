@@ -208,9 +208,9 @@ public class ShareFileAsyncClient {
     }
 
     ShareFileAsyncClient(ShareFileAsyncClient fileAsyncClient) {
-        this(fileAsyncClient.azureFileStorageClient, fileAsyncClient.shareName,
-            Utility.urlEncode(fileAsyncClient.filePath), fileAsyncClient.fileId, fileAsyncClient.snapshot,
-            fileAsyncClient.accountName, fileAsyncClient.serviceVersion, fileAsyncClient.sasToken);
+        this(fileAsyncClient.azureFileStorageClient, fileAsyncClient.shareName, fileAsyncClient.filePath,
+            fileAsyncClient.fileId, fileAsyncClient.snapshot, fileAsyncClient.accountName,
+            fileAsyncClient.serviceVersion, fileAsyncClient.sasToken);
     }
 
     /**
@@ -3342,7 +3342,7 @@ public class ShareFileAsyncClient {
 
         ShareFileAsyncClient destinationFileClient = getFileAsyncClient(options.getDestinationPath());
 
-        String renameSource = Utility.encodeUrlPath(this.getFileUrl());
+        String renameSource = ModelHelper.encodeRenameSourceUrl(this.getFileUrl());
 
         renameSource = this.sasToken != null ? renameSource + "?" + this.sasToken.getSignature() : renameSource;
 

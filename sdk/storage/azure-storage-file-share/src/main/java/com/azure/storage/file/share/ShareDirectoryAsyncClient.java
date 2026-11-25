@@ -38,6 +38,7 @@ import com.azure.storage.file.share.models.HandleItem;
 import com.azure.storage.file.share.models.ShareDirectoryInfo;
 import com.azure.storage.file.share.models.ShareDirectoryProperties;
 import com.azure.storage.file.share.models.ShareDirectorySetMetadataInfo;
+import com.azure.storage.file.share.models.ShareErrorCode;
 import com.azure.storage.file.share.models.ShareFileHttpHeaders;
 import com.azure.storage.file.share.models.ShareFileItem;
 import com.azure.storage.file.share.models.ShareFilePermission;
@@ -146,9 +147,8 @@ public class ShareDirectoryAsyncClient {
 
     ShareDirectoryAsyncClient(ShareDirectoryAsyncClient directoryAsyncClient) {
         this(directoryAsyncClient.azureFileStorageClient, directoryAsyncClient.shareName,
-            Utility.urlEncode(directoryAsyncClient.directoryPath), directoryAsyncClient.fileId,
-            directoryAsyncClient.snapshot, directoryAsyncClient.accountName, directoryAsyncClient.serviceVersion,
-            directoryAsyncClient.sasToken);
+            directoryAsyncClient.directoryPath, directoryAsyncClient.fileId, directoryAsyncClient.snapshot,
+            directoryAsyncClient.accountName, directoryAsyncClient.serviceVersion, directoryAsyncClient.sasToken);
     }
 
     /**
@@ -434,7 +434,9 @@ public class ShareDirectoryAsyncClient {
      * <a href="https://docs.microsoft.com/rest/api/storageservices/create-directory">Azure Docs</a>.</p>
      *
      * @return A reactive response signaling completion. {@link ShareDirectoryInfo} contains information about the
-     * created directory.
+     * created directory. Errors with a {@link ShareStorageException} if the directory could not be created for any
+     * other reason than that it already exists, for example when a file with the same name already exists at this
+     * location (status code 409, error code ResourceTypeMismatch).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ShareDirectoryInfo> createIfNotExists() {
@@ -477,7 +479,9 @@ public class ShareDirectoryAsyncClient {
      * @return A {@link Mono} containing {@link Response} signaling completion, whose {@link Response#getValue() value}
      * contains a {@link ShareDirectoryInfo} containing information about the directory. If {@link Response}'s status
      * code is 201, a new directory was successfully created. If status code is 409, a directory already existed at this
-     * location.
+     * location. Errors with a {@link ShareStorageException} if the directory could not be created for any other reason
+     * than that it already exists, for example when a file with the same name already exists at this location (status
+     * code 409, error code ResourceTypeMismatch).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ShareDirectoryInfo>> createIfNotExistsWithResponse(ShareDirectoryCreateOptions options) {
@@ -495,8 +499,7 @@ public class ShareDirectoryAsyncClient {
             return createWithResponse(options.getSmbProperties(), options.getFilePermission(),
                 options.getFilePermissionFormat(), options.getPosixProperties(), options.getMetadata(),
                 options.getFilePropertySemantics(), context).onErrorResume(
-                    t -> t instanceof ShareStorageException && ((ShareStorageException) t).getStatusCode() == 409,
-                    t -> {
+                    t -> ModelHelper.isConflictWithErrorCode(t, ShareErrorCode.RESOURCE_ALREADY_EXISTS), t -> {
                         HttpResponse response = ((ShareStorageException) t).getResponse();
                         return Mono.just(new SimpleResponse<>(response.getRequest(), response.getStatusCode(),
                             response.getHeaders(), null));
@@ -1305,9 +1308,14 @@ public class ShareDirectoryAsyncClient {
 
         ShareDirectoryAsyncClient destinationDirectoryClient = getDirectoryAsyncClient(options.getDestinationPath());
 
-        String renameSource = this.getDirectoryUrl();
-
-        renameSource = this.sasToken != null ? renameSource + "?" + this.sasToken.getSignature() : renameSource;
+        // getDirectoryUrl() is a raw concatenation and the service percent-decodes x-ms-file-rename-source,
+        // so encode the stored raw share name and directory path exactly once here.
+        String renameSource = azureFileStorageClient.getUrl() + "/" + Utility.urlEncode(shareName) + "/"
+            + Utility.urlEncode(directoryPath);
+        if (snapshot != null) {
+            renameSource = Utility.appendQueryParameter(renameSource, "sharesnapshot", snapshot);
+        }
+        renameSource = sasToken != null ? renameSource + "?" + sasToken.getSignature() : renameSource;
 
         return destinationDirectoryClient.directoryClientInternal
             .renameWithResponse(renameSource, null /* timeout */, options.getReplaceIfExists(),
@@ -1434,7 +1442,10 @@ public class ShareDirectoryAsyncClient {
      * <a href="https://docs.microsoft.com/rest/api/storageservices/create-directory">Azure Docs</a>.</p>
      *
      * @param subdirectoryName Name of the subdirectory
-     * @return A {@link Mono} containing a {@link ShareDirectoryAsyncClient} used to interact with the subdirectory created.
+     * @return A {@link Mono} containing a {@link ShareDirectoryAsyncClient} used to interact with the subdirectory
+     * created. Errors with a {@link ShareStorageException} if the directory could not be created for any other reason
+     * than that it already exists, for example when a file with the same name already exists at this location (status
+     * code 409, error code ResourceTypeMismatch).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ShareDirectoryAsyncClient> createSubdirectoryIfNotExists(String subdirectoryName) {
@@ -1476,7 +1487,9 @@ public class ShareDirectoryAsyncClient {
      * @return A reactive response signaling completion. The presence of a {@link Response} item indicates a new
      * subdirectory was created, and {@link Response#getValue() value} contains a {@link ShareDirectoryAsyncClient}
      * which can be used to interact with the newly created directory. An empty {@code Mono} indicates the specified
-     * subdirectory already existed at this location.
+     * subdirectory already existed at this location. Errors with a {@link ShareStorageException} if the directory could
+     * not be created for any other reason than that it already exists, for example when a file with the same name
+     * already exists at this location (status code 409, error code ResourceTypeMismatch).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ShareDirectoryAsyncClient>> createSubdirectoryIfNotExistsWithResponse(String subdirectoryName,
