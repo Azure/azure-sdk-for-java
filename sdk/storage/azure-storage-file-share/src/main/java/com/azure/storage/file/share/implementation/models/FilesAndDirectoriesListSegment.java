@@ -227,11 +227,11 @@ public final class FilesAndDirectoriesListSegment implements XmlSerializable<Fil
         return xmlReader.readObject(finalRootElementName, reader -> {
             List<DirectoryItem> directoryItems = null;
             List<FileItem> fileItems = null;
-            List<SymLinkItem> symLinkItems = null;
-            List<BlockDeviceItem> blockDeviceItems = null;
-            List<CharDeviceItem> charDeviceItems = null;
-            List<FifoItem> fifoItems = null;
-            List<SocketItem> socketItems = null;
+            List<SymLinkItem> symLinkItems = new ArrayList<>();
+            List<BlockDeviceItem> blockDeviceItems = new ArrayList<>();
+            List<CharDeviceItem> charDeviceItems = new ArrayList<>();
+            List<FifoItem> fifoItems = new ArrayList<>();
+            List<SocketItem> socketItems = new ArrayList<>();
             while (reader.nextElement() != XmlToken.END_ELEMENT) {
                 QName elementName = reader.getElementName();
 
