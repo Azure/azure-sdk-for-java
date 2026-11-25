@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class ListBlobsByHierarchyPageShapeTests {
     private static final String ENDPOINT = "https://account.blob.core.windows.net";
-    private static final String PREFIXES_ONLY = "<Blobs><BlobPrefix><Name>dir1/</Name></BlobPrefix>"
-        + "<BlobPrefix><Name>dir2/</Name></BlobPrefix></Blobs>";
+    private static final String PREFIXES_ONLY
+        = "<Blobs><BlobPrefix><Name>dir1/</Name></BlobPrefix>" + "<BlobPrefix><Name>dir2/</Name></BlobPrefix></Blobs>";
     private static final String EMPTY = "<Blobs />";
 
     @ParameterizedTest
@@ -56,10 +56,8 @@ public class ListBlobsByHierarchyPageShapeTests {
         StorageResponseSerializationFormat format) {
         ListBlobsOptions options = new ListBlobsOptions().setStorageResponseSerializationFormat(format);
 
-        List<BlobItem> items = builder(blobsElement).buildAsyncClient()
-            .listBlobsByHierarchy("/", options)
-            .collectList()
-            .block();
+        List<BlobItem> items
+            = builder(blobsElement).buildAsyncClient().listBlobsByHierarchy("/", options).collectList().block();
 
         assertPrefixes(items, expectedPrefixes);
     }
