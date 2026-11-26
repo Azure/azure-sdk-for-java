@@ -97,6 +97,7 @@ import com.azure.resourcemanager.security.fluent.StandardsClient;
 import com.azure.resourcemanager.security.fluent.SubAssessmentsClient;
 import com.azure.resourcemanager.security.fluent.TasksClient;
 import com.azure.resourcemanager.security.fluent.TopologiesClient;
+import com.azure.resourcemanager.security.fluent.TopologyResourcesClient;
 import com.azure.resourcemanager.security.fluent.WorkspaceSettingsClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -687,6 +688,20 @@ public final class SecurityCenterImpl implements SecurityCenter {
     }
 
     /**
+     * The TopologyResourcesClient object to access its operations.
+     */
+    private final TopologyResourcesClient topologyResources;
+
+    /**
+     * Gets the TopologyResourcesClient object to access its operations.
+     * 
+     * @return the TopologyResourcesClient object.
+     */
+    public TopologyResourcesClient getTopologyResources() {
+        return this.topologyResources;
+    }
+
+    /**
      * The SecurityStandardsClient object to access its operations.
      */
     private final SecurityStandardsClient securityStandards;
@@ -1135,20 +1150,6 @@ public final class SecurityCenterImpl implements SecurityCenter {
     }
 
     /**
-     * The TopologiesClient object to access its operations.
-     */
-    private final TopologiesClient topologies;
-
-    /**
-     * Gets the TopologiesClient object to access its operations.
-     * 
-     * @return the TopologiesClient object.
-     */
-    public TopologiesClient getTopologies() {
-        return this.topologies;
-    }
-
-    /**
      * The SecuritySolutionsReferenceDatasClient object to access its operations.
      */
     private final SecuritySolutionsReferenceDatasClient securitySolutionsReferenceDatas;
@@ -1160,6 +1161,20 @@ public final class SecurityCenterImpl implements SecurityCenter {
      */
     public SecuritySolutionsReferenceDatasClient getSecuritySolutionsReferenceDatas() {
         return this.securitySolutionsReferenceDatas;
+    }
+
+    /**
+     * The TopologiesClient object to access its operations.
+     */
+    private final TopologiesClient topologies;
+
+    /**
+     * Gets the TopologiesClient object to access its operations.
+     * 
+     * @return the TopologiesClient object.
+     */
+    public TopologiesClient getTopologies() {
+        return this.topologies;
     }
 
     /**
@@ -1271,6 +1286,7 @@ public final class SecurityCenterImpl implements SecurityCenter {
         this.externalSecuritySolutions = new ExternalSecuritySolutionsClientImpl(this);
         this.jitNetworkAccessPolicies = new JitNetworkAccessPoliciesClientImpl(this);
         this.securitySolutions = new SecuritySolutionsClientImpl(this);
+        this.topologyResources = new TopologyResourcesClientImpl(this);
         this.securityStandards = new SecurityStandardsClientImpl(this);
         this.standardAssignments = new StandardAssignmentsClientImpl(this);
         this.customRecommendations = new CustomRecommendationsClientImpl(this);
@@ -1305,8 +1321,8 @@ public final class SecurityCenterImpl implements SecurityCenter {
         this.gitHubIssues = new GitHubIssuesClientImpl(this);
         this.allowedConnections = new AllowedConnectionsClientImpl(this);
         this.serverVulnerabilityAssessments = new ServerVulnerabilityAssessmentsClientImpl(this);
-        this.topologies = new TopologiesClientImpl(this);
         this.securitySolutionsReferenceDatas = new SecuritySolutionsReferenceDatasClientImpl(this);
+        this.topologies = new TopologiesClientImpl(this);
         this.sensitivitySettings = new SensitivitySettingsClientImpl(this);
         this.sqlVulnerabilityAssessmentSettingsOperations
             = new SqlVulnerabilityAssessmentSettingsOperationsClientImpl(this);
@@ -1360,17 +1376,25 @@ public final class SecurityCenterImpl implements SecurityCenter {
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -1389,12 +1413,11 @@ public final class SecurityCenterImpl implements SecurityCenter {
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {

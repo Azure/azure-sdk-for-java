@@ -22,6 +22,7 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.AsyncPollResponse;
 import com.azure.core.util.polling.LongRunningOperationStatus;
+import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
@@ -43,6 +44,7 @@ import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupUsageSummar
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupWorkloadItemsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BmsPrepareDataMoveOperationResultsClient;
+import com.azure.resourcemanager.recoveryservicesbackup.fluent.ConfigureSourceScansClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.DeletedProtectionContainersClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ExportJobsOperationResultsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.FeatureSupportsClient;
@@ -63,6 +65,7 @@ import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectedItemOper
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectedItemsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainerOperationResultsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainerRefreshOperationResultsClient;
+import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainerRefreshOperationStatusesClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionContainersClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionIntentsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionPoliciesClient;
@@ -287,6 +290,20 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
      */
     public BackupsClient getBackups() {
         return this.backups;
+    }
+
+    /**
+     * The ConfigureSourceScansClient object to access its operations.
+     */
+    private final ConfigureSourceScansClient configureSourceScans;
+
+    /**
+     * Gets the ConfigureSourceScansClient object to access its operations.
+     * 
+     * @return the ConfigureSourceScansClient object.
+     */
+    public ConfigureSourceScansClient getConfigureSourceScans() {
+        return this.configureSourceScans;
     }
 
     /**
@@ -836,6 +853,20 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
     }
 
     /**
+     * The ProtectionContainerRefreshOperationStatusesClient object to access its operations.
+     */
+    private final ProtectionContainerRefreshOperationStatusesClient protectionContainerRefreshOperationStatuses;
+
+    /**
+     * Gets the ProtectionContainerRefreshOperationStatusesClient object to access its operations.
+     * 
+     * @return the ProtectionContainerRefreshOperationStatusesClient object.
+     */
+    public ProtectionContainerRefreshOperationStatusesClient getProtectionContainerRefreshOperationStatuses() {
+        return this.protectionContainerRefreshOperationStatuses;
+    }
+
+    /**
      * The ProtectionIntentsClient object to access its operations.
      */
     private final ProtectionIntentsClient protectionIntents;
@@ -922,7 +953,7 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-01-31-preview";
+        this.apiVersion = "2026-10-01";
         this.resourceProviders = new ResourceProvidersClientImpl(this);
         this.operations = new OperationsClientImpl(this);
         this.backupResourceStorageConfigsNonCrrs = new BackupResourceStorageConfigsNonCrrsClientImpl(this);
@@ -931,6 +962,7 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
         this.backupResourceEncryptionConfigs = new BackupResourceEncryptionConfigsClientImpl(this);
         this.protectedItems = new ProtectedItemsClientImpl(this);
         this.backups = new BackupsClientImpl(this);
+        this.configureSourceScans = new ConfigureSourceScansClientImpl(this);
         this.recoveryPointsRecommendedForMoves = new RecoveryPointsRecommendedForMovesClientImpl(this);
         this.protectedItemOperationStatuses = new ProtectedItemOperationStatusesClientImpl(this);
         this.protectedItemOperationResults = new ProtectedItemOperationResultsClientImpl(this);
@@ -971,6 +1003,8 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
         this.fetchTieringCosts = new FetchTieringCostsClientImpl(this);
         this.getTieringCostOperationResults = new GetTieringCostOperationResultsClientImpl(this);
         this.tieringCostOperationStatus = new TieringCostOperationStatusClientImpl(this);
+        this.protectionContainerRefreshOperationStatuses
+            = new ProtectionContainerRefreshOperationStatusesClientImpl(this);
         this.protectionIntents = new ProtectionIntentsClientImpl(this);
         this.privateEndpointConnections = new PrivateEndpointConnectionsClientImpl(this);
         this.privateEndpoints = new PrivateEndpointsClientImpl(this);
@@ -1033,6 +1067,24 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
     }
 
     /**
+     * Waits for completion and gets the final result, or throws an error.
+     * 
+     * @param poller the synchronous poller.
+     * @param <T> type of poll result.
+     * @param <U> type of final result.
+     * @return the final result.
+     * @throws ManagementException if the long running operation fails.
+     */
+    public <T, U> U getLroFinalResultOrError(SyncPoller<PollResult<T>, U> poller) {
+        PollResponse<PollResult<T>> response = poller.waitForCompletion();
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            throw exception;
+        }
+        return poller.getFinalResult();
+    }
+
+    /**
      * Gets the final result, or an error, based on last async poll response.
      * 
      * @param response the last async poll response.
@@ -1041,17 +1093,25 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -1070,12 +1130,11 @@ public final class RecoveryServicesBackupManagementClientImpl implements Recover
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {
