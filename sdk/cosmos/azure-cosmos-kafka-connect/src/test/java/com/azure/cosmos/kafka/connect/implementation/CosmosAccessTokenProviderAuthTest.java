@@ -25,6 +25,7 @@ import reactor.core.scheduler.Schedulers;
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 import java.io.ByteArrayOutputStream;
+import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +44,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.jar.JarFile;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -493,6 +496,22 @@ public class CosmosAccessTokenProviderAuthTest {
      * removes the classes that represent dependencies missing from the plugin path.
      */
     private static URLClassLoader compileExternalProviders() throws Exception {
+        Path classesDir = compileExternalProviders(
+            Paths.get(CosmosAccessTokenProvider.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+
+        Files.delete(classesDir.resolve("external").resolve("MissingBase.class"));
+        Files.delete(classesDir.resolve("external").resolve("MissingDependency.class"));
+
+        return new URLClassLoader(
+            new URL[] { classesDir.toUri().toURL() },
+            CosmosAccessTokenProvider.class.getClassLoader());
+    }
+
+    /**
+     * Compiles the external provider classes against the given connector classes or jar and returns the output
+     * directory, which plays the role of a provider jar on the Kafka Connect plugin path.
+     */
+    private static Path compileExternalProviders(Path connectorClasspath) throws Exception {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) {
             throw new SkipException("A JDK is required to compile the external provider classes");
@@ -529,20 +548,132 @@ public class CosmosAccessTokenProviderAuthTest {
             sourceFiles.add(file.toString());
         }
 
-        String connectorClasses = Paths.get(CosmosAccessTokenProvider.class.getProtectionDomain().getCodeSource().getLocation().toURI())
-            .toString();
-        List<String> arguments = new ArrayList<>(Arrays.asList("-classpath", connectorClasses, "-d", classesDir.toString()));
+        List<String> arguments = new ArrayList<>(
+            Arrays.asList("-classpath", connectorClasspath.toString(), "-d", classesDir.toString()));
         arguments.addAll(sourceFiles);
         ByteArrayOutputStream compilerOutput = new ByteArrayOutputStream();
         int result = compiler.run(null, compilerOutput, compilerOutput, arguments.toArray(new String[0]));
         assertThat(result).as(compilerOutput.toString(StandardCharsets.UTF_8.name())).isZero();
+        return classesDir;
+    }
 
-        Files.delete(classesDir.resolve("external").resolve("MissingBase.class"));
-        Files.delete(classesDir.resolve("external").resolve("MissingDependency.class"));
+    // ---------- Shaded connector artifact ----------
 
-        return new URLClassLoader(
-            new URL[] { classesDir.toUri().toURL() },
-            CosmosAccessTokenProvider.class.getClassLoader());
+    @Test(groups = "unit")
+    public void externalProviderWorksWithShadedConnectorArtifact() throws Exception {
+        Path shadedJar = findShadedConnectorJar();
+        Path providerClasses = compileExternalProviders(shadedJar);
+
+        // Kafka Connect loads a plugin directory (connector jar plus provider jar) in one isolated, child-first class
+        // loader and makes it the thread context class loader while the connector runs.
+        try (URLClassLoader pluginLoader = new PluginClassLoader(
+            new URL[] { shadedJar.toUri().toURL(), providerClasses.toUri().toURL() },
+            CosmosAccessTokenProviderAuthTest.class.getClassLoader())) {
+
+            withContextClassLoader(pluginLoader, () -> {
+                try {
+                    Class<?> authConfigClass =
+                        pluginLoader.loadClass(CosmosAccessTokenProviderAuthConfig.class.getName());
+                    Class<?> credentialClass =
+                        pluginLoader.loadClass(CosmosAccessTokenProviderCredential.class.getName());
+                    Class<?> providerInterface = pluginLoader.loadClass(CosmosAccessTokenProvider.class.getName());
+                    assertThat(authConfigClass.getClassLoader()).isSameAs(pluginLoader);
+                    assertThat(providerInterface.getClassLoader()).isSameAs(pluginLoader);
+
+                    // The connector's azure-core is relocated, which is why the provider API uses only JDK types.
+                    Class<?> tokenRequestContextClass =
+                        pluginLoader.loadClass(SHADING_PREFIX + "." + TokenRequestContext.class.getName());
+                    Method getTokenSync = credentialClass.getMethod("getTokenSync", tokenRequestContextClass);
+
+                    Method validate = authConfigClass.getMethod("validateProviderClass", String.class);
+                    assertThat(validate.invoke(null, "external.ExternalProvider")).isNull();
+                    assertThat((String) validate.invoke(null, "external.NotAProvider")).contains("must implement");
+                    assertThat((String) validate.invoke(null, "external.DoesNotExist")).contains("can not be found");
+
+                    Object authConfig = authConfigClass
+                        .getConstructor(String.class, Map.class)
+                        .newInstance("external.ExternalProvider", Collections.singletonMap("token", "shaded-token"));
+                    Object provider = authConfigClass.getMethod("createProvider").invoke(authConfig);
+                    assertThat(provider.getClass().getName()).isEqualTo("external.ExternalProvider");
+                    assertThat(provider.getClass().getClassLoader()).isSameAs(pluginLoader);
+
+                    Object credential = credentialClass.getConstructor(providerInterface).newInstance(provider);
+                    Object requestContext = tokenRequestContextClass.getConstructor().newInstance();
+                    tokenRequestContextClass
+                        .getMethod("addScopes", String[].class)
+                        .invoke(requestContext, (Object) new String[] { "https://cosmos.azure.com/.default" });
+                    Object accessToken = getTokenSync.invoke(credential, requestContext);
+                    assertThat(accessToken.getClass().getName())
+                        .isEqualTo(SHADING_PREFIX + "." + AccessToken.class.getName());
+                    assertThat(accessToken.getClass().getMethod("getToken").invoke(accessToken)).isEqualTo("shaded-token");
+
+                    credentialClass.getMethod("close").invoke(credential);
+                } catch (ReflectiveOperationException e) {
+                    throw new AssertionError(e);
+                }
+            });
+        }
+    }
+
+    private static final String SHADING_PREFIX = "azure_cosmos_kafka_connect";
+
+    /**
+     * Finds the shaded connector jar that {@code mvn package} builds (the unit tests run in the verify phase, after it).
+     */
+    private static Path findShadedConnectorJar() throws Exception {
+        Path target = Paths.get(CosmosAccessTokenProvider.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+            .getParent();
+        try (Stream<Path> files = Files.list(target)) {
+            List<Path> jars = files
+                .filter(path -> {
+                    String name = path.getFileName().toString();
+                    return name.startsWith("azure-cosmos-kafka-connect-") && name.endsWith(".jar")
+                        && !name.endsWith("-sources.jar") && !name.endsWith("-javadoc.jar");
+                })
+                .collect(Collectors.toList());
+            for (Path jar : jars) {
+                try (JarFile jarFile = new JarFile(jar.toFile())) {
+                    if (jarFile.getEntry(SHADING_PREFIX + "/com/azure/core/credential/AccessToken.class") != null) {
+                        return jar;
+                    }
+                }
+            }
+        }
+
+        throw new SkipException("The shaded connector jar was not found in " + target + "; run 'mvn package' first");
+    }
+
+    /**
+     * Child-first class loader that, like Kafka Connect's PluginClassLoader, takes only JDK, Kafka and SLF4J classes
+     * from the worker class path and everything else from the plugin directory.
+     */
+    private static final class PluginClassLoader extends URLClassLoader {
+        PluginClassLoader(URL[] urls, ClassLoader parent) {
+            super(urls, parent);
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            synchronized (getClassLoadingLock(name)) {
+                if (name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("org.apache.kafka.")
+                    || name.startsWith("org.slf4j.")) {
+                    return super.loadClass(name, resolve);
+                }
+
+                Class<?> loaded = findLoadedClass(name);
+                if (loaded == null) {
+                    try {
+                        loaded = findClass(name);
+                    } catch (ClassNotFoundException e) {
+                        loaded = super.loadClass(name, false);
+                    }
+                }
+                if (resolve) {
+                    resolveClass(loaded);
+                }
+                return loaded;
+            }
+        }
     }
 
     private static CosmosAsyncClient mockClient() {
