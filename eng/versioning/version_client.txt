@@ -205,8 +205,8 @@ com.microsoft.azure:azure-eventhubs;3.3.0;3.4.0-beta.1
 com.microsoft.azure:azure-servicebus;3.6.7;3.7.0-beta.1
 com.azure.spring:azure-monitor-spring-native-test;1.0.0-beta.1;1.0.0-beta.1
 com.azure.spring:spring-cloud-azure-appconfiguration-config-web;7.5.0;7.5.1
-com.azure.spring:spring-cloud-azure-appconfiguration-config;7.5.0;7.6.0-beta.1
-com.azure.spring:spring-cloud-azure-feature-management-web;7.5.0;7.6.0-beta.1
+com.azure.spring:spring-cloud-azure-appconfiguration-config;7.5.0;7.5.0
+com.azure.spring:spring-cloud-azure-feature-management-web;7.5.0;7.5.0
 com.azure.spring:spring-cloud-azure-feature-management;7.5.0;7.6.0-beta.1
 com.azure.spring:spring-cloud-azure-starter-appconfiguration-config;7.5.0;7.5.1
 com.azure.spring:spring-cloud-azure-dependencies;7.5.0;7.6.0-beta.1
