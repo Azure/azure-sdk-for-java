@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class SkusListByOfferSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListSkusByOffer.json
+     * x-ms-original-file: 2027-01-01/ListSkusByOffer.json
      */
     /**
      * Sample code: List SKU resources by offer for the HCI Cluster.

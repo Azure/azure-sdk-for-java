@@ -11,7 +11,7 @@ public final class EdgeMachineNicDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineNicDetail model = BinaryData.fromString(
-            "{\"adapterName\":\"gouarhwvixqq\",\"interfaceDescription\":\"ljky\",\"componentId\":\"jrclrvtzq\",\"driverVersion\":\"bctbhp\",\"ip4Address\":\"xpc\",\"subnetMask\":\"dnyeita\",\"defaultGateway\":\"qady\",\"dnsServers\":[\"ahwriuomzczfk\",\"ceevsa\",\"xwspcaxikhfjq\",\"bglcxkxgzzromvy\"],\"defaultIsolationId\":\"sem\",\"macAddress\":\"esrfsvpinkzpatq\",\"slot\":\"iswxspv\",\"switchName\":\"ojazbbgspfte\",\"nicType\":\"b\",\"vlanId\":\"vpvdylytcovqse\",\"nicStatus\":\"rf\",\"rdmaCapability\":\"Enabled\"}")
+            "{\"adapterName\":\"rcdrnxsluvlzlad\",\"interfaceDescription\":\"x\",\"componentId\":\"bqhvfdqqjwkr\",\"driverVersion\":\"zdanojis\",\"ip4Address\":\"lmvokat\",\"subnetMask\":\"tjctibpvbkaeh\",\"defaultGateway\":\"mzy\",\"dnsServers\":[\"wakwseivmakxhys\",\"wljuxlkbectvt\"],\"defaultIsolationId\":\"mskdch\",\"macAddress\":\"iubavlzwpvgm\",\"slot\":\"lkzazmgok\",\"switchName\":\"gjqafkmkrokzr\",\"nicType\":\"qetwpqrtvaozn\",\"vlanId\":\"ixiezeag\",\"nicStatus\":\"eituugedhfpjs\",\"rdmaCapability\":\"Disabled\"}")
             .toObject(EdgeMachineNicDetail.class);
     }
 }

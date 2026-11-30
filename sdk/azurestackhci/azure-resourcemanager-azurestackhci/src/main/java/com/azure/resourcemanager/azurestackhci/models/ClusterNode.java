@@ -93,6 +93,13 @@ public final class ClusterNode implements JsonSerializable<ClusterNode> {
      */
     private OemActivation oemActivation;
 
+    /*
+     * Failover cluster membership state of the node, as most recently reported by the cluster agent. This reflects the
+     * last reported state and is not a live health probe. The value is `Unknown` when the cluster agent does not report
+     * a state or reports an unrecognized state.
+     */
+    private ClusterNodeState nodeState;
+
     /**
      * Creates an instance of ClusterNode class.
      */
@@ -235,6 +242,17 @@ public final class ClusterNode implements JsonSerializable<ClusterNode> {
     }
 
     /**
+     * Get the nodeState property: Failover cluster membership state of the node, as most recently reported by the
+     * cluster agent. This reflects the last reported state and is not a live health probe. The value is `Unknown` when
+     * the cluster agent does not report a state or reports an unrecognized state.
+     * 
+     * @return the nodeState value.
+     */
+    public ClusterNodeState nodeState() {
+        return this.nodeState;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -290,6 +308,8 @@ public final class ClusterNode implements JsonSerializable<ClusterNode> {
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("oemActivation".equals(fieldName)) {
                     deserializedClusterNode.oemActivation = OemActivation.fromString(reader.getString());
+                } else if ("nodeState".equals(fieldName)) {
+                    deserializedClusterNode.nodeState = ClusterNodeState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

@@ -11,6 +11,6 @@ public final class EdgeMachineValidateResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineValidateResponseInner model
-            = BinaryData.fromString("{\"status\":\"ymhcctopuo\"}").toObject(EdgeMachineValidateResponseInner.class);
+            = BinaryData.fromString("{\"status\":\"cqjkedwqu\"}").toObject(EdgeMachineValidateResponseInner.class);
     }
 }

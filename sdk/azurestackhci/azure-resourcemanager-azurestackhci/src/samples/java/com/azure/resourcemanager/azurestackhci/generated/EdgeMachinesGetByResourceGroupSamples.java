@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachinesGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_Get.json
      */
     /**
      * Sample code: EdgeMachines_Get_MaximumSet.

@@ -15,7 +15,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineDisksCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDisks_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDisks_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachineDisks_CreateOrUpdate.

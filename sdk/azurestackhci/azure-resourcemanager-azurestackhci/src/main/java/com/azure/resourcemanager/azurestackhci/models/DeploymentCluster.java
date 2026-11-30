@@ -54,6 +54,19 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
      */
     private ClusterPattern clusterPattern;
 
+    /*
+     * Witness volume LUN ID (e.g. PURE1234567890ABCDEF). Required when witnessType is ClusterWitnessDisk. Minimum LUN
+     * size is 1 GB.
+     */
+    private String witnessLunId;
+
+    /*
+     * Indicates the cluster's cloud witness authenticates using each node's managed identity (MSI) instead of a storage
+     * account access key. Set by the resource provider from the Validated Solution Recipe; read by the device to
+     * configure the witness in identity (passwordless) mode.
+     */
+    private Boolean useManagedIdentityForWitness;
+
     /**
      * Creates an instance of DeploymentCluster class.
      */
@@ -198,6 +211,52 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
     }
 
     /**
+     * Get the witnessLunId property: Witness volume LUN ID (e.g. PURE1234567890ABCDEF). Required when witnessType is
+     * ClusterWitnessDisk. Minimum LUN size is 1 GB.
+     * 
+     * @return the witnessLunId value.
+     */
+    public String witnessLunId() {
+        return this.witnessLunId;
+    }
+
+    /**
+     * Set the witnessLunId property: Witness volume LUN ID (e.g. PURE1234567890ABCDEF). Required when witnessType is
+     * ClusterWitnessDisk. Minimum LUN size is 1 GB.
+     * 
+     * @param witnessLunId the witnessLunId value to set.
+     * @return the DeploymentCluster object itself.
+     */
+    public DeploymentCluster withWitnessLunId(String witnessLunId) {
+        this.witnessLunId = witnessLunId;
+        return this;
+    }
+
+    /**
+     * Get the useManagedIdentityForWitness property: Indicates the cluster's cloud witness authenticates using each
+     * node's managed identity (MSI) instead of a storage account access key. Set by the resource provider from the
+     * Validated Solution Recipe; read by the device to configure the witness in identity (passwordless) mode.
+     * 
+     * @return the useManagedIdentityForWitness value.
+     */
+    public Boolean useManagedIdentityForWitness() {
+        return this.useManagedIdentityForWitness;
+    }
+
+    /**
+     * Set the useManagedIdentityForWitness property: Indicates the cluster's cloud witness authenticates using each
+     * node's managed identity (MSI) instead of a storage account access key. Set by the resource provider from the
+     * Validated Solution Recipe; read by the device to configure the witness in identity (passwordless) mode.
+     * 
+     * @param useManagedIdentityForWitness the useManagedIdentityForWitness value to set.
+     * @return the DeploymentCluster object itself.
+     */
+    public DeploymentCluster withUseManagedIdentityForWitness(Boolean useManagedIdentityForWitness) {
+        this.useManagedIdentityForWitness = useManagedIdentityForWitness;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -210,6 +269,8 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
         jsonWriter.writeStringField("azureServiceEndpoint", this.azureServiceEndpoint);
         jsonWriter.writeStringField("clusterPattern",
             this.clusterPattern == null ? null : this.clusterPattern.toString());
+        jsonWriter.writeStringField("witnessLunId", this.witnessLunId);
+        jsonWriter.writeBooleanField("useManagedIdentityForWitness", this.useManagedIdentityForWitness);
         return jsonWriter.writeEndObject();
     }
 
@@ -242,6 +303,11 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
                     deserializedDeploymentCluster.hardwareClass = HardwareClass.fromString(reader.getString());
                 } else if ("clusterPattern".equals(fieldName)) {
                     deserializedDeploymentCluster.clusterPattern = ClusterPattern.fromString(reader.getString());
+                } else if ("witnessLunId".equals(fieldName)) {
+                    deserializedDeploymentCluster.witnessLunId = reader.getString();
+                } else if ("useManagedIdentityForWitness".equals(fieldName)) {
+                    deserializedDeploymentCluster.useManagedIdentityForWitness
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }

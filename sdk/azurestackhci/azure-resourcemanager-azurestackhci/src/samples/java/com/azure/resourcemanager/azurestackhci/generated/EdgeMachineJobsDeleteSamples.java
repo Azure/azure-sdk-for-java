@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: EdgeMachineJobs_Delete_MaximumSet.

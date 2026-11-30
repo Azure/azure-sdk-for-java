@@ -15,6 +15,7 @@ import com.azure.resourcemanager.azurestackhci.models.ClusterDesiredProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterPattern;
 import com.azure.resourcemanager.azurestackhci.models.ClusterReportedProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterSdnProperties;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmProperties;
 import com.azure.resourcemanager.azurestackhci.models.ConnectivityStatus;
 import com.azure.resourcemanager.azurestackhci.models.IdentityProvider;
 import com.azure.resourcemanager.azurestackhci.models.IsolatedVmAttestationConfiguration;
@@ -169,6 +170,11 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     private ClusterPattern clusterPattern;
 
     /*
+     * Represents the Confidential Virtual Machine (CVM) support intent and current status for the cluster resource.
+     */
+    private ConfidentialVmProperties confidentialVmProperties;
+
+    /*
      * Software Defined Networking Properties of the cluster
      */
     private ClusterSdnProperties sdnProperties;
@@ -187,6 +193,12 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      * Storage type of the cluster. Indicates whether the cluster uses S2D, SAN, or a combination.
      */
     private StorageType storageType;
+
+    /*
+     * Indicates this cluster uses a managed identity (MSI / passwordless) cloud witness rather than a storage account
+     * access key.
+     */
+    private Boolean useManagedIdentityForWitness;
 
     /**
      * Creates an instance of ClusterProperties class.
@@ -544,6 +556,16 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
     }
 
     /**
+     * Get the confidentialVmProperties property: Represents the Confidential Virtual Machine (CVM) support intent and
+     * current status for the cluster resource.
+     * 
+     * @return the confidentialVmProperties value.
+     */
+    public ConfidentialVmProperties confidentialVmProperties() {
+        return this.confidentialVmProperties;
+    }
+
+    /**
      * Get the sdnProperties property: Software Defined Networking Properties of the cluster.
      * 
      * @return the sdnProperties value.
@@ -589,6 +611,16 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
      */
     public StorageType storageType() {
         return this.storageType;
+    }
+
+    /**
+     * Get the useManagedIdentityForWitness property: Indicates this cluster uses a managed identity (MSI /
+     * passwordless) cloud witness rather than a storage account access key.
+     * 
+     * @return the useManagedIdentityForWitness value.
+     */
+    public Boolean useManagedIdentityForWitness() {
+        return this.useManagedIdentityForWitness;
     }
 
     /**
@@ -688,6 +720,8 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.secretsLocations = secretsLocations;
                 } else if ("clusterPattern".equals(fieldName)) {
                     deserializedClusterProperties.clusterPattern = ClusterPattern.fromString(reader.getString());
+                } else if ("confidentialVmProperties".equals(fieldName)) {
+                    deserializedClusterProperties.confidentialVmProperties = ConfidentialVmProperties.fromJson(reader);
                 } else if ("sdnProperties".equals(fieldName)) {
                     deserializedClusterProperties.sdnProperties = ClusterSdnProperties.fromJson(reader);
                 } else if ("localAvailabilityZones".equals(fieldName)) {
@@ -698,6 +732,9 @@ public final class ClusterProperties implements JsonSerializable<ClusterProperti
                     deserializedClusterProperties.identityProvider = IdentityProvider.fromString(reader.getString());
                 } else if ("storageType".equals(fieldName)) {
                     deserializedClusterProperties.storageType = StorageType.fromString(reader.getString());
+                } else if ("useManagedIdentityForWitness".equals(fieldName)) {
+                    deserializedClusterProperties.useManagedIdentityForWitness
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }

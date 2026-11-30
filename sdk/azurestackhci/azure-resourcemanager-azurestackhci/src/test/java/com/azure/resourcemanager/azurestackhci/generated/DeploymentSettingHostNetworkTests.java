@@ -23,177 +23,171 @@ public final class DeploymentSettingHostNetworkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingHostNetwork model = BinaryData.fromString(
-            "{\"intents\":[{\"name\":\"kzivgvvcnayrh\",\"trafficType\":[\"xxmueedn\",\"rdvstkwqqtch\",\"alm\",\"mtdaa\"],\"adapter\":[\"v\",\"vgpiohgwxrt\"],\"overrideVirtualSwitchConfiguration\":false,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"pxgy\",\"loadBalancingAlgorithm\":\"gvr\"},\"overrideQosPolicy\":true,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"ukghimdblxgw\",\"priorityValue8021Action_SMB\":\"fnjhfjxwmszkkfo\",\"bandwidthPercentage_SMB\":\"eyfkzikfja\"},\"overrideAdapterProperty\":true,\"adapterPropertyOverrides\":{\"jumboPacket\":\"vxwc\",\"networkDirect\":\"lpcirelsf\",\"networkDirectTechnology\":\"enwabfatk\"}},{\"name\":\"dxbjhwuaanozj\",\"trafficType\":[\"hyoulpjr\"],\"adapter\":[\"glrvimjwosytxi\"],\"overrideVirtualSwitchConfiguration\":false,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"cktqumiekkezzi\",\"loadBalancingAlgorithm\":\"ly\"},\"overrideQosPolicy\":false,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"qgge\",\"priorityValue8021Action_SMB\":\"unygaeqid\",\"bandwidthPercentage_SMB\":\"fatpxllrxcyjmoa\"},\"overrideAdapterProperty\":true,\"adapterPropertyOverrides\":{\"jumboPacket\":\"r\",\"networkDirect\":\"wdmjsjqbjhhyx\",\"networkDirectTechnology\":\"wlycoduhpkxkg\"}}],\"storageNetworks\":[{\"name\":\"eqnajxqugjhkycu\",\"networkAdapterName\":\"ddg\",\"vlanId\":\"ofwq\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"lkrm\",\"ipv4Address\":\"i\",\"subnetMask\":\"xacqqudfnbyx\"}]},{\"name\":\"aabjyvayffimrz\",\"networkAdapterName\":\"uzqogsexnevf\",\"vlanId\":\"wnwmewzs\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"uzsoi\",\"ipv4Address\":\"ud\",\"subnetMask\":\"rx\"},{\"physicalNode\":\"thzvaytdwkqbrqu\",\"ipv4Address\":\"axhexiilivp\",\"subnetMask\":\"iirqtd\"},{\"physicalNode\":\"axoruzfgsquy\",\"ipv4Address\":\"rxxle\",\"subnetMask\":\"ramxjezwlwnw\"},{\"physicalNode\":\"qlcvydy\",\"ipv4Address\":\"tdooaoj\",\"subnetMask\":\"iodkooebwnujhem\"}]}],\"sanNetworks\":{\"clusterNetworkConfig\":{\"adapterProperties\":{\"priorityValue8021ActionCluster\":640428654,\"priorityValue8021ActionSmb\":1312724328,\"bandwidthPercentageSmb\":1751076005,\"jumboPacket\":1291411043},\"adapterIPConfig\":[{\"name\":\"wj\",\"networkAdapterName\":\"lt\",\"vlanId\":510695304,\"addressPrefix\":\"vefkdlfoakggk\"},{\"name\":\"agaowpulpqblylsy\",\"networkAdapterName\":\"qjnsjervtia\",\"vlanId\":1353667842,\"addressPrefix\":\"sz\"},{\"name\":\"mpsbzkfzbeyv\",\"networkAdapterName\":\"qi\",\"vlanId\":1110186498,\"addressPrefix\":\"v\"},{\"name\":\"jxdxrbuukz\",\"networkAdapterName\":\"ewyhml\",\"vlanId\":963182303,\"addressPrefix\":\"tzpofncckwyfzq\"}]}},\"storageConnectivitySwitchless\":false,\"enableStorageAutoIp\":false}")
+            "{\"intents\":[{\"name\":\"akcp\",\"trafficType\":[\"zvqtmnubexkp\",\"ksmond\"],\"adapter\":[\"uxvypomgkopkwh\",\"jvp\",\"jqg\"],\"overrideVirtualSwitchConfiguration\":false,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"cmbqfqvmk\",\"loadBalancingAlgorithm\":\"oz\"},\"overrideQosPolicy\":true,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"lxprglyatddckcbc\",\"priorityValue8021Action_SMB\":\"jrjxgciqibrhosx\",\"bandwidthPercentage_SMB\":\"qrhzoymibmrqyib\"},\"overrideAdapterProperty\":false,\"adapterPropertyOverrides\":{\"jumboPacket\":\"uszdtmhrkwof\",\"networkDirect\":\"voqacpiexpbt\",\"networkDirectTechnology\":\"wbwo\"}},{\"name\":\"washr\",\"trafficType\":[\"kcnqxwbpo\",\"ulpiuj\"],\"adapter\":[\"sipqii\",\"byuqerpqlp\"],\"overrideVirtualSwitchConfiguration\":true,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"uqgbdbutauvfbt\",\"loadBalancingAlgorithm\":\"whhmhykojo\"},\"overrideQosPolicy\":false,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"dlpichkoymkcdyhb\",\"priorityValue8021Action_SMB\":\"kpw\",\"bandwidthPercentage_SMB\":\"eqnovvqfovl\"},\"overrideAdapterProperty\":false,\"adapterPropertyOverrides\":{\"jumboPacket\":\"uwsyrsndsytgadg\",\"networkDirect\":\"aeaeneqnzarrw\",\"networkDirectTechnology\":\"uu\"}}],\"storageNetworks\":[{\"name\":\"kacewiipfp\",\"networkAdapterName\":\"ji\",\"vlanId\":\"wifto\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"puvks\",\"ipv4Address\":\"lsa\",\"subnetMask\":\"ynfs\"},{\"physicalNode\":\"ljphuopxodl\",\"ipv4Address\":\"ynt\",\"subnetMask\":\"zihleosjswsr\"},{\"physicalNode\":\"lyzrpzbchckqqzqi\",\"ipv4Address\":\"iysui\",\"subnetMask\":\"ynkedyatrwyhqmib\"},{\"physicalNode\":\"hwit\",\"ipv4Address\":\"ypyynpcdpumnzg\",\"subnetMask\":\"z\"}]}],\"sanNetworks\":{\"clusterNetworkConfig\":{\"adapterProperties\":{\"priorityValue8021ActionCluster\":859745448,\"priorityValue8021ActionSmb\":1095888431,\"bandwidthPercentageSmb\":1347586165,\"jumboPacket\":1498450316},\"adapterIPConfig\":[{\"name\":\"ldtlwwr\",\"networkAdapterName\":\"dmtnc\",\"vlanId\":874517776,\"addressPrefix\":\"tllxdyhgsyocogj\"},{\"name\":\"dtbnnha\",\"networkAdapterName\":\"ocrkvcikh\",\"vlanId\":44638091,\"addressPrefix\":\"mqg\"},{\"name\":\"queziky\",\"networkAdapterName\":\"gxk\",\"vlanId\":395512854,\"addressPrefix\":\"tmelw\"},{\"name\":\"piccjzkzivgv\",\"networkAdapterName\":\"nayrhyrnxxmueedn\",\"vlanId\":1429248323,\"addressPrefix\":\"stkwqqtch\"}]}},\"storageConnectivitySwitchless\":true,\"enableStorageAutoIp\":true}")
             .toObject(DeploymentSettingHostNetwork.class);
-        Assertions.assertEquals("kzivgvvcnayrh", model.intents().get(0).name());
-        Assertions.assertEquals("xxmueedn", model.intents().get(0).trafficType().get(0));
-        Assertions.assertEquals("v", model.intents().get(0).adapter().get(0));
+        Assertions.assertEquals("akcp", model.intents().get(0).name());
+        Assertions.assertEquals("zvqtmnubexkp", model.intents().get(0).trafficType().get(0));
+        Assertions.assertEquals("uxvypomgkopkwh", model.intents().get(0).adapter().get(0));
         Assertions.assertFalse(model.intents().get(0).overrideVirtualSwitchConfiguration());
-        Assertions.assertEquals("pxgy", model.intents().get(0).virtualSwitchConfigurationOverrides().enableIov());
-        Assertions.assertEquals("gvr",
+        Assertions.assertEquals("cmbqfqvmk", model.intents().get(0).virtualSwitchConfigurationOverrides().enableIov());
+        Assertions.assertEquals("oz",
             model.intents().get(0).virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
         Assertions.assertTrue(model.intents().get(0).overrideQosPolicy());
-        Assertions.assertEquals("ukghimdblxgw",
+        Assertions.assertEquals("lxprglyatddckcbc",
             model.intents().get(0).qosPolicyOverrides().priorityValue8021ActionCluster());
-        Assertions.assertEquals("fnjhfjxwmszkkfo",
+        Assertions.assertEquals("jrjxgciqibrhosx",
             model.intents().get(0).qosPolicyOverrides().priorityValue8021ActionSmb());
-        Assertions.assertEquals("eyfkzikfja", model.intents().get(0).qosPolicyOverrides().bandwidthPercentageSmb());
-        Assertions.assertTrue(model.intents().get(0).overrideAdapterProperty());
-        Assertions.assertEquals("vxwc", model.intents().get(0).adapterPropertyOverrides().jumboPacket());
-        Assertions.assertEquals("lpcirelsf", model.intents().get(0).adapterPropertyOverrides().networkDirect());
-        Assertions.assertEquals("enwabfatk",
-            model.intents().get(0).adapterPropertyOverrides().networkDirectTechnology());
-        Assertions.assertEquals("eqnajxqugjhkycu", model.storageNetworks().get(0).name());
-        Assertions.assertEquals("ddg", model.storageNetworks().get(0).networkAdapterName());
-        Assertions.assertEquals("ofwq", model.storageNetworks().get(0).vlanId());
-        Assertions.assertEquals("lkrm", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("i", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("xacqqudfnbyx",
-            model.storageNetworks().get(0).storageAdapterIpInfo().get(0).subnetMask());
-        Assertions.assertEquals(640428654,
+        Assertions.assertEquals("qrhzoymibmrqyib",
+            model.intents().get(0).qosPolicyOverrides().bandwidthPercentageSmb());
+        Assertions.assertFalse(model.intents().get(0).overrideAdapterProperty());
+        Assertions.assertEquals("uszdtmhrkwof", model.intents().get(0).adapterPropertyOverrides().jumboPacket());
+        Assertions.assertEquals("voqacpiexpbt", model.intents().get(0).adapterPropertyOverrides().networkDirect());
+        Assertions.assertEquals("wbwo", model.intents().get(0).adapterPropertyOverrides().networkDirectTechnology());
+        Assertions.assertEquals("kacewiipfp", model.storageNetworks().get(0).name());
+        Assertions.assertEquals("ji", model.storageNetworks().get(0).networkAdapterName());
+        Assertions.assertEquals("wifto", model.storageNetworks().get(0).vlanId());
+        Assertions.assertEquals("puvks", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("lsa", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ynfs", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals(859745448,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().priorityValue8021ActionCluster());
-        Assertions.assertEquals(1312724328,
+        Assertions.assertEquals(1095888431,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().priorityValue8021ActionSmb());
-        Assertions.assertEquals(1751076005,
+        Assertions.assertEquals(1347586165,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().bandwidthPercentageSmb());
-        Assertions.assertEquals(1291411043,
+        Assertions.assertEquals(1498450316,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().jumboPacket());
-        Assertions.assertEquals("wj", model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).name());
-        Assertions.assertEquals("lt",
+        Assertions.assertEquals("ldtlwwr", model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).name());
+        Assertions.assertEquals("dmtnc",
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(510695304,
+        Assertions.assertEquals(874517776,
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("vefkdlfoakggk",
+        Assertions.assertEquals("tllxdyhgsyocogj",
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).addressPrefix());
-        Assertions.assertFalse(model.storageConnectivitySwitchless());
-        Assertions.assertFalse(model.enableStorageAutoIp());
+        Assertions.assertTrue(model.storageConnectivitySwitchless());
+        Assertions.assertTrue(model.enableStorageAutoIp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingHostNetwork model = new DeploymentSettingHostNetwork()
-            .withIntents(Arrays.asList(
-                new DeploymentSettingIntents().withName("kzivgvvcnayrh")
-                    .withTrafficType(Arrays.asList("xxmueedn", "rdvstkwqqtch", "alm", "mtdaa"))
-                    .withAdapter(Arrays.asList("v", "vgpiohgwxrt"))
-                    .withOverrideVirtualSwitchConfiguration(false)
-                    .withVirtualSwitchConfigurationOverrides(
-                        new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("pxgy")
-                            .withLoadBalancingAlgorithm("gvr"))
-                    .withOverrideQosPolicy(true)
-                    .withQosPolicyOverrides(new QosPolicyOverrides().withPriorityValue8021ActionCluster("ukghimdblxgw")
-                        .withPriorityValue8021ActionSmb("fnjhfjxwmszkkfo")
-                        .withBandwidthPercentageSmb("eyfkzikfja"))
-                    .withOverrideAdapterProperty(true)
-                    .withAdapterPropertyOverrides(
-                        new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("vxwc")
-                            .withNetworkDirect("lpcirelsf")
-                            .withNetworkDirectTechnology("enwabfatk")),
-                new DeploymentSettingIntents().withName("dxbjhwuaanozj")
-                    .withTrafficType(Arrays.asList("hyoulpjr"))
-                    .withAdapter(Arrays.asList("glrvimjwosytxi"))
-                    .withOverrideVirtualSwitchConfiguration(false)
-                    .withVirtualSwitchConfigurationOverrides(
-                        new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("cktqumiekkezzi")
-                            .withLoadBalancingAlgorithm("ly"))
-                    .withOverrideQosPolicy(false)
-                    .withQosPolicyOverrides(new QosPolicyOverrides().withPriorityValue8021ActionCluster("qgge")
-                        .withPriorityValue8021ActionSmb("unygaeqid")
-                        .withBandwidthPercentageSmb("fatpxllrxcyjmoa"))
-                    .withOverrideAdapterProperty(true)
-                    .withAdapterPropertyOverrides(new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("r")
-                        .withNetworkDirect("wdmjsjqbjhhyx")
-                        .withNetworkDirectTechnology("wlycoduhpkxkg"))))
-            .withStorageNetworks(Arrays.asList(
-                new DeploymentSettingStorageNetworks().withName("eqnajxqugjhkycu")
-                    .withNetworkAdapterName("ddg")
-                    .withVlanId("ofwq")
-                    .withStorageAdapterIpInfo(
-                        Arrays.asList(new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("lkrm")
-                            .withIpv4Address("i")
-                            .withSubnetMask("xacqqudfnbyx"))),
-                new DeploymentSettingStorageNetworks().withName("aabjyvayffimrz")
-                    .withNetworkAdapterName("uzqogsexnevf")
-                    .withVlanId("wnwmewzs")
+        DeploymentSettingHostNetwork model
+            = new DeploymentSettingHostNetwork()
+                .withIntents(Arrays.asList(
+                    new DeploymentSettingIntents().withName("akcp")
+                        .withTrafficType(Arrays.asList("zvqtmnubexkp", "ksmond"))
+                        .withAdapter(Arrays.asList("uxvypomgkopkwh", "jvp", "jqg"))
+                        .withOverrideVirtualSwitchConfiguration(false)
+                        .withVirtualSwitchConfigurationOverrides(
+                            new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("cmbqfqvmk")
+                                .withLoadBalancingAlgorithm("oz"))
+                        .withOverrideQosPolicy(true)
+                        .withQosPolicyOverrides(new QosPolicyOverrides()
+                            .withPriorityValue8021ActionCluster("lxprglyatddckcbc")
+                            .withPriorityValue8021ActionSmb("jrjxgciqibrhosx")
+                            .withBandwidthPercentageSmb("qrhzoymibmrqyib"))
+                        .withOverrideAdapterProperty(false)
+                        .withAdapterPropertyOverrides(new DeploymentSettingAdapterPropertyOverrides()
+                            .withJumboPacket("uszdtmhrkwof")
+                            .withNetworkDirect("voqacpiexpbt")
+                            .withNetworkDirectTechnology("wbwo")),
+                    new DeploymentSettingIntents().withName("washr")
+                        .withTrafficType(Arrays.asList("kcnqxwbpo", "ulpiuj"))
+                        .withAdapter(Arrays.asList("sipqii", "byuqerpqlp"))
+                        .withOverrideVirtualSwitchConfiguration(true)
+                        .withVirtualSwitchConfigurationOverrides(
+                            new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("uqgbdbutauvfbt")
+                                .withLoadBalancingAlgorithm("whhmhykojo"))
+                        .withOverrideQosPolicy(false)
+                        .withQosPolicyOverrides(
+                            new QosPolicyOverrides().withPriorityValue8021ActionCluster("dlpichkoymkcdyhb")
+                                .withPriorityValue8021ActionSmb("kpw")
+                                .withBandwidthPercentageSmb("eqnovvqfovl"))
+                        .withOverrideAdapterProperty(false)
+                        .withAdapterPropertyOverrides(
+                            new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("uwsyrsndsytgadg")
+                                .withNetworkDirect("aeaeneqnzarrw")
+                                .withNetworkDirectTechnology("uu"))))
+                .withStorageNetworks(Arrays.asList(new DeploymentSettingStorageNetworks().withName("kacewiipfp")
+                    .withNetworkAdapterName("ji")
+                    .withVlanId("wifto")
                     .withStorageAdapterIpInfo(Arrays.asList(
-                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("uzsoi")
-                            .withIpv4Address("ud")
-                            .withSubnetMask("rx"),
-                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("thzvaytdwkqbrqu")
-                            .withIpv4Address("axhexiilivp")
-                            .withSubnetMask("iirqtd"),
-                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("axoruzfgsquy")
-                            .withIpv4Address("rxxle")
-                            .withSubnetMask("ramxjezwlwnw"),
-                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("qlcvydy")
-                            .withIpv4Address("tdooaoj")
-                            .withSubnetMask("iodkooebwnujhem")))))
-            .withSanNetworks(new SanNetworks().withClusterNetworkConfig(new SanClusterNetworkConfig()
-                .withAdapterProperties(new SanAdapterProperties().withPriorityValue8021ActionCluster(640428654)
-                    .withPriorityValue8021ActionSmb(1312724328)
-                    .withBandwidthPercentageSmb(1751076005)
-                    .withJumboPacket(1291411043))
-                .withAdapterIPConfig(Arrays.asList(
-                    new SanAdapterIPConfig().withName("wj")
-                        .withNetworkAdapterName("lt")
-                        .withVlanId(510695304)
-                        .withAddressPrefix("vefkdlfoakggk"),
-                    new SanAdapterIPConfig().withName("agaowpulpqblylsy")
-                        .withNetworkAdapterName("qjnsjervtia")
-                        .withVlanId(1353667842)
-                        .withAddressPrefix("sz"),
-                    new SanAdapterIPConfig().withName("mpsbzkfzbeyv")
-                        .withNetworkAdapterName("qi")
-                        .withVlanId(1110186498)
-                        .withAddressPrefix("v"),
-                    new SanAdapterIPConfig().withName("jxdxrbuukz")
-                        .withNetworkAdapterName("ewyhml")
-                        .withVlanId(963182303)
-                        .withAddressPrefix("tzpofncckwyfzq")))))
-            .withStorageConnectivitySwitchless(false)
-            .withEnableStorageAutoIp(false);
+                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("puvks")
+                            .withIpv4Address("lsa")
+                            .withSubnetMask("ynfs"),
+                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("ljphuopxodl")
+                            .withIpv4Address("ynt")
+                            .withSubnetMask("zihleosjswsr"),
+                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("lyzrpzbchckqqzqi")
+                            .withIpv4Address("iysui")
+                            .withSubnetMask("ynkedyatrwyhqmib"),
+                        new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("hwit")
+                            .withIpv4Address("ypyynpcdpumnzg")
+                            .withSubnetMask("z")))))
+                .withSanNetworks(new SanNetworks().withClusterNetworkConfig(new SanClusterNetworkConfig()
+                    .withAdapterProperties(new SanAdapterProperties().withPriorityValue8021ActionCluster(859745448)
+                        .withPriorityValue8021ActionSmb(1095888431)
+                        .withBandwidthPercentageSmb(1347586165)
+                        .withJumboPacket(1498450316))
+                    .withAdapterIPConfig(Arrays.asList(
+                        new SanAdapterIPConfig().withName("ldtlwwr")
+                            .withNetworkAdapterName("dmtnc")
+                            .withVlanId(874517776)
+                            .withAddressPrefix("tllxdyhgsyocogj"),
+                        new SanAdapterIPConfig().withName("dtbnnha")
+                            .withNetworkAdapterName("ocrkvcikh")
+                            .withVlanId(44638091)
+                            .withAddressPrefix("mqg"),
+                        new SanAdapterIPConfig().withName("queziky")
+                            .withNetworkAdapterName("gxk")
+                            .withVlanId(395512854)
+                            .withAddressPrefix("tmelw"),
+                        new SanAdapterIPConfig().withName("piccjzkzivgv")
+                            .withNetworkAdapterName("nayrhyrnxxmueedn")
+                            .withVlanId(1429248323)
+                            .withAddressPrefix("stkwqqtch")))))
+                .withStorageConnectivitySwitchless(true)
+                .withEnableStorageAutoIp(true);
         model = BinaryData.fromObject(model).toObject(DeploymentSettingHostNetwork.class);
-        Assertions.assertEquals("kzivgvvcnayrh", model.intents().get(0).name());
-        Assertions.assertEquals("xxmueedn", model.intents().get(0).trafficType().get(0));
-        Assertions.assertEquals("v", model.intents().get(0).adapter().get(0));
+        Assertions.assertEquals("akcp", model.intents().get(0).name());
+        Assertions.assertEquals("zvqtmnubexkp", model.intents().get(0).trafficType().get(0));
+        Assertions.assertEquals("uxvypomgkopkwh", model.intents().get(0).adapter().get(0));
         Assertions.assertFalse(model.intents().get(0).overrideVirtualSwitchConfiguration());
-        Assertions.assertEquals("pxgy", model.intents().get(0).virtualSwitchConfigurationOverrides().enableIov());
-        Assertions.assertEquals("gvr",
+        Assertions.assertEquals("cmbqfqvmk", model.intents().get(0).virtualSwitchConfigurationOverrides().enableIov());
+        Assertions.assertEquals("oz",
             model.intents().get(0).virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
         Assertions.assertTrue(model.intents().get(0).overrideQosPolicy());
-        Assertions.assertEquals("ukghimdblxgw",
+        Assertions.assertEquals("lxprglyatddckcbc",
             model.intents().get(0).qosPolicyOverrides().priorityValue8021ActionCluster());
-        Assertions.assertEquals("fnjhfjxwmszkkfo",
+        Assertions.assertEquals("jrjxgciqibrhosx",
             model.intents().get(0).qosPolicyOverrides().priorityValue8021ActionSmb());
-        Assertions.assertEquals("eyfkzikfja", model.intents().get(0).qosPolicyOverrides().bandwidthPercentageSmb());
-        Assertions.assertTrue(model.intents().get(0).overrideAdapterProperty());
-        Assertions.assertEquals("vxwc", model.intents().get(0).adapterPropertyOverrides().jumboPacket());
-        Assertions.assertEquals("lpcirelsf", model.intents().get(0).adapterPropertyOverrides().networkDirect());
-        Assertions.assertEquals("enwabfatk",
-            model.intents().get(0).adapterPropertyOverrides().networkDirectTechnology());
-        Assertions.assertEquals("eqnajxqugjhkycu", model.storageNetworks().get(0).name());
-        Assertions.assertEquals("ddg", model.storageNetworks().get(0).networkAdapterName());
-        Assertions.assertEquals("ofwq", model.storageNetworks().get(0).vlanId());
-        Assertions.assertEquals("lkrm", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("i", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("xacqqudfnbyx",
-            model.storageNetworks().get(0).storageAdapterIpInfo().get(0).subnetMask());
-        Assertions.assertEquals(640428654,
+        Assertions.assertEquals("qrhzoymibmrqyib",
+            model.intents().get(0).qosPolicyOverrides().bandwidthPercentageSmb());
+        Assertions.assertFalse(model.intents().get(0).overrideAdapterProperty());
+        Assertions.assertEquals("uszdtmhrkwof", model.intents().get(0).adapterPropertyOverrides().jumboPacket());
+        Assertions.assertEquals("voqacpiexpbt", model.intents().get(0).adapterPropertyOverrides().networkDirect());
+        Assertions.assertEquals("wbwo", model.intents().get(0).adapterPropertyOverrides().networkDirectTechnology());
+        Assertions.assertEquals("kacewiipfp", model.storageNetworks().get(0).name());
+        Assertions.assertEquals("ji", model.storageNetworks().get(0).networkAdapterName());
+        Assertions.assertEquals("wifto", model.storageNetworks().get(0).vlanId());
+        Assertions.assertEquals("puvks", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("lsa", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ynfs", model.storageNetworks().get(0).storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals(859745448,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().priorityValue8021ActionCluster());
-        Assertions.assertEquals(1312724328,
+        Assertions.assertEquals(1095888431,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().priorityValue8021ActionSmb());
-        Assertions.assertEquals(1751076005,
+        Assertions.assertEquals(1347586165,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().bandwidthPercentageSmb());
-        Assertions.assertEquals(1291411043,
+        Assertions.assertEquals(1498450316,
             model.sanNetworks().clusterNetworkConfig().adapterProperties().jumboPacket());
-        Assertions.assertEquals("wj", model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).name());
-        Assertions.assertEquals("lt",
+        Assertions.assertEquals("ldtlwwr", model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).name());
+        Assertions.assertEquals("dmtnc",
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).networkAdapterName());
-        Assertions.assertEquals(510695304,
+        Assertions.assertEquals(874517776,
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).vlanId());
-        Assertions.assertEquals("vefkdlfoakggk",
+        Assertions.assertEquals("tllxdyhgsyocogj",
             model.sanNetworks().clusterNetworkConfig().adapterIPConfig().get(0).addressPrefix());
-        Assertions.assertFalse(model.storageConnectivitySwitchless());
-        Assertions.assertFalse(model.enableStorageAutoIp());
+        Assertions.assertTrue(model.storageConnectivitySwitchless());
+        Assertions.assertTrue(model.enableStorageAutoIp());
     }
 }

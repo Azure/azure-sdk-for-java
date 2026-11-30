@@ -16,40 +16,42 @@ public final class ArcSettingPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcSettingProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Succeeded\",\"arcInstanceResourceGroup\":\"gphuticndvka\",\"arcApplicationClientId\":\"wyiftyhxhur\",\"arcApplicationTenantId\":\"ftyxolniw\",\"arcServicePrincipalObjectId\":\"cukjf\",\"arcApplicationObjectId\":\"iawxklry\",\"aggregateState\":\"Updating\",\"perNodeDetails\":[{\"name\":\"asy\",\"arcInstance\":\"nddhsgcbacph\",\"arcNodeServicePrincipalObjectId\":\"koty\",\"state\":\"Deleting\"},{\"name\":\"ulzndlikwyqk\",\"arcInstance\":\"gibma\",\"arcNodeServicePrincipalObjectId\":\"akeqs\",\"state\":\"Moving\"}],\"connectivityProperties\":{\"enabled\":true,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":7609707190512592781}]},\"defaultExtensions\":[{\"category\":\"iqfouflmmnkz\",\"consentTime\":\"2021-10-01T10:06:40Z\"},{\"category\":\"mglougpbkw\",\"consentTime\":\"2021-06-18T17:23:58Z\"},{\"category\":\"duqkt\",\"consentTime\":\"2021-12-06T22:46:59Z\"}]}")
+            "{\"provisioningState\":\"Disconnected\",\"arcInstanceResourceGroup\":\"dvhpfxxypininm\",\"arcApplicationClientId\":\"huyb\",\"arcApplicationTenantId\":\"podepoo\",\"arcServicePrincipalObjectId\":\"nuvamiheogna\",\"arcApplicationObjectId\":\"zxtheotusivyevcc\",\"aggregateState\":\"NotSpecified\",\"perNodeDetails\":[{\"name\":\"un\",\"arcInstance\":\"wjzrnfygxgisp\",\"arcNodeServicePrincipalObjectId\":\"vtz\",\"state\":\"PartiallySucceeded\"},{\"name\":\"ubljofxqe\",\"arcInstance\":\"jaeq\",\"arcNodeServicePrincipalObjectId\":\"qjbasvms\",\"state\":\"Accepted\"}],\"connectivityProperties\":{\"enabled\":true,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":2442491631833127874},{\"serviceName\":\"WAC\",\"port\":8800893153408244349},{\"serviceName\":\"WAC\",\"port\":6690384275234564598}]},\"defaultExtensions\":[{\"category\":\"wclxxwrl\",\"consentTime\":\"2021-04-08T16:53:01Z\"},{\"category\":\"skcqvkocrcjd\",\"consentTime\":\"2021-10-12T07:17:40Z\"},{\"category\":\"hxbnjbiksqrg\",\"consentTime\":\"2021-07-20T07:16:34Z\"}]}")
             .toObject(ArcSettingProperties.class);
-        Assertions.assertEquals("gphuticndvka", model.arcInstanceResourceGroup());
-        Assertions.assertEquals("wyiftyhxhur", model.arcApplicationClientId());
-        Assertions.assertEquals("ftyxolniw", model.arcApplicationTenantId());
-        Assertions.assertEquals("cukjf", model.arcServicePrincipalObjectId());
-        Assertions.assertEquals("iawxklry", model.arcApplicationObjectId());
+        Assertions.assertEquals("dvhpfxxypininm", model.arcInstanceResourceGroup());
+        Assertions.assertEquals("huyb", model.arcApplicationClientId());
+        Assertions.assertEquals("podepoo", model.arcApplicationTenantId());
+        Assertions.assertEquals("nuvamiheogna", model.arcServicePrincipalObjectId());
+        Assertions.assertEquals("zxtheotusivyevcc", model.arcApplicationObjectId());
         Assertions.assertTrue(model.connectivityProperties().enabled());
         Assertions.assertEquals(ServiceName.WAC,
             model.connectivityProperties().serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(7609707190512592781L,
+        Assertions.assertEquals(2442491631833127874L,
             model.connectivityProperties().serviceConfigurations().get(0).port());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArcSettingProperties model = new ArcSettingProperties().withArcInstanceResourceGroup("gphuticndvka")
-            .withArcApplicationClientId("wyiftyhxhur")
-            .withArcApplicationTenantId("ftyxolniw")
-            .withArcServicePrincipalObjectId("cukjf")
-            .withArcApplicationObjectId("iawxklry")
+        ArcSettingProperties model = new ArcSettingProperties().withArcInstanceResourceGroup("dvhpfxxypininm")
+            .withArcApplicationClientId("huyb")
+            .withArcApplicationTenantId("podepoo")
+            .withArcServicePrincipalObjectId("nuvamiheogna")
+            .withArcApplicationObjectId("zxtheotusivyevcc")
             .withConnectivityProperties(new ArcConnectivityProperties().withEnabled(true)
                 .withServiceConfigurations(Arrays.asList(
-                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(7609707190512592781L))));
+                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(2442491631833127874L),
+                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(8800893153408244349L),
+                    new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(6690384275234564598L))));
         model = BinaryData.fromObject(model).toObject(ArcSettingProperties.class);
-        Assertions.assertEquals("gphuticndvka", model.arcInstanceResourceGroup());
-        Assertions.assertEquals("wyiftyhxhur", model.arcApplicationClientId());
-        Assertions.assertEquals("ftyxolniw", model.arcApplicationTenantId());
-        Assertions.assertEquals("cukjf", model.arcServicePrincipalObjectId());
-        Assertions.assertEquals("iawxklry", model.arcApplicationObjectId());
+        Assertions.assertEquals("dvhpfxxypininm", model.arcInstanceResourceGroup());
+        Assertions.assertEquals("huyb", model.arcApplicationClientId());
+        Assertions.assertEquals("podepoo", model.arcApplicationTenantId());
+        Assertions.assertEquals("nuvamiheogna", model.arcServicePrincipalObjectId());
+        Assertions.assertEquals("zxtheotusivyevcc", model.arcApplicationObjectId());
         Assertions.assertTrue(model.connectivityProperties().enabled());
         Assertions.assertEquals(ServiceName.WAC,
             model.connectivityProperties().serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(7609707190512592781L,
+        Assertions.assertEquals(2442491631833127874L,
             model.connectivityProperties().serviceConfigurations().get(0).port());
     }
 }

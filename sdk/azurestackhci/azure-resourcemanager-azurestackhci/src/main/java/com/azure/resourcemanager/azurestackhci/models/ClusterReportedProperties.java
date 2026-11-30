@@ -86,6 +86,11 @@ public final class ClusterReportedProperties implements JsonSerializable<Cluster
      */
     private HardwareClass hardwareClass;
 
+    /*
+     * Number of local availability zones configured in the cluster.
+     */
+    private Integer localAvailabilityZoneCount;
+
     /**
      * Creates an instance of ClusterReportedProperties class.
      */
@@ -212,6 +217,15 @@ public final class ClusterReportedProperties implements JsonSerializable<Cluster
     }
 
     /**
+     * Get the localAvailabilityZoneCount property: Number of local availability zones configured in the cluster.
+     * 
+     * @return the localAvailabilityZoneCount value.
+     */
+    public Integer localAvailabilityZoneCount() {
+        return this.localAvailabilityZoneCount;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -269,6 +283,9 @@ public final class ClusterReportedProperties implements JsonSerializable<Cluster
                     deserializedClusterReportedProperties.oemActivation = OemActivation.fromString(reader.getString());
                 } else if ("hardwareClass".equals(fieldName)) {
                     deserializedClusterReportedProperties.hardwareClass = HardwareClass.fromString(reader.getString());
+                } else if ("localAvailabilityZoneCount".equals(fieldName)) {
+                    deserializedClusterReportedProperties.localAvailabilityZoneCount
+                        = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }

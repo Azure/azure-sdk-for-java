@@ -13,18 +13,18 @@ public final class ValidateRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidateRequest model
-            = BinaryData.fromString("{\"edgeDeviceIds\":[\"ejwabmdujtmvco\"],\"additionalInfo\":\"xcmjurbu\"}")
+            = BinaryData.fromString("{\"edgeDeviceIds\":[\"w\"],\"additionalInfo\":\"uunfprnjletlxsm\"}")
                 .toObject(ValidateRequest.class);
-        Assertions.assertEquals("ejwabmdujtmvco", model.edgeDeviceIds().get(0));
-        Assertions.assertEquals("xcmjurbu", model.additionalInfo());
+        Assertions.assertEquals("w", model.edgeDeviceIds().get(0));
+        Assertions.assertEquals("uunfprnjletlxsm", model.additionalInfo());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ValidateRequest model
-            = new ValidateRequest().withEdgeDeviceIds(Arrays.asList("ejwabmdujtmvco")).withAdditionalInfo("xcmjurbu");
+            = new ValidateRequest().withEdgeDeviceIds(Arrays.asList("w")).withAdditionalInfo("uunfprnjletlxsm");
         model = BinaryData.fromObject(model).toObject(ValidateRequest.class);
-        Assertions.assertEquals("ejwabmdujtmvco", model.edgeDeviceIds().get(0));
-        Assertions.assertEquals("xcmjurbu", model.additionalInfo());
+        Assertions.assertEquals("w", model.edgeDeviceIds().get(0));
+        Assertions.assertEquals("uunfprnjletlxsm", model.additionalInfo());
     }
 }

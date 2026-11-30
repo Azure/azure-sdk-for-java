@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ClusterJobsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_AddServerJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_AddServerJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_AddServerJob.
@@ -22,7 +22,22 @@ public final class ClusterJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_ConfigureSdnIntegrationJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_ConfigureLocalAvailabilityZoneJob.json
+     */
+    /**
+     * Sample code: ClusterJobs_Get_ConfigureLocalAvailabilityZone.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void clusterJobsGetConfigureLocalAvailabilityZone(
+        com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .getWithResponse("test-rg", "myCluster", "ConfigureLocalAvailabilityZone",
+                com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_ConfigureSdnIntegrationJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_ConfigureSdnIntegrationJob.
@@ -36,7 +51,21 @@ public final class ClusterJobsGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/ClusterJobs_Get_RepairServerJob.json
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_GpuCreatePartitionJob.json
+     */
+    /**
+     * Sample code: ClusterJobs_Get_GpuCreatePartitionJob.
+     * 
+     * @param manager Entry point to AzureStackHciManager.
+     */
+    public static void
+        clusterJobsGetGpuCreatePartitionJob(com.azure.resourcemanager.azurestackhci.AzureStackHciManager manager) {
+        manager.clusterJobs()
+            .getWithResponse("test-rg", "myCluster", "gpuCreatePartition", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2027-01-01/ClusterJobs_Get_RepairServerJob.json
      */
     /**
      * Sample code: ClusterJobs_Get_RepairServerJob.

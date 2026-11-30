@@ -16,76 +16,42 @@ public final class NetworkConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkConfiguration model = BinaryData.fromString(
-            "{\"networkAdapters\":[{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"dsjtdlpbni\",\"adapterName\":\"gazlsvbz\",\"macAddress\":\"puoee\",\"ipAddressRange\":{\"startIp\":\"jcciklhsyek\",\"endIp\":\"drenxol\"},\"gateway\":\"yehqbeivdlhydwb\",\"subnetMask\":\"fgrlpun\",\"dnsAddressArray\":[\"lkesmm\",\"athu\",\"ta\"],\"vlanId\":\"e\"},{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"iwllbvgwzsffted\",\"adapterName\":\"snkt\",\"macAddress\":\"gravaqogfkbebauz\",\"ipAddressRange\":{\"startIp\":\"btxxwpfhnjzud\",\"endIp\":\"tpzkgmeboywhcz\"},\"gateway\":\"rhmngqbedy\",\"subnetMask\":\"s\",\"dnsAddressArray\":[\"nykdi\",\"jch\",\"rmpwctofld\",\"eacdhztx\"],\"vlanId\":\"rfgdrwj\"},{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"whfjsrwqrxe\",\"adapterName\":\"gcwvrrmdqntycna\",\"macAddress\":\"hvmaxgnuyeamcmhu\",\"ipAddressRange\":{\"startIp\":\"jecehokwc\",\"endIp\":\"qtwloes\"},\"gateway\":\"ggvrbnyrukoilaci\",\"subnetMask\":\"wjleip\",\"dnsAddressArray\":[\"wyxpzruzyth\"],\"vlanId\":\"kwhbgxve\"},{\"ipAssignmentType\":\"Manual\",\"ipAddress\":\"ulnxdmnit\",\"adapterName\":\"jdtvmclyymffhmj\",\"macAddress\":\"dnyxfzuvrz\",\"ipAddressRange\":{\"startIp\":\"qmzjqrbrpvnmdy\",\"endIp\":\"oebojtjppg\"},\"gateway\":\"ohoqkpjtnqjilayw\",\"subnetMask\":\"cwm\",\"dnsAddressArray\":[\"ri\",\"mhxdqaolfy\",\"nkkbjpjvlywltmfw\",\"bbjwhlw\"],\"vlanId\":\"fnqzocr\"}]}")
+            "{\"networkAdapters\":[{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"wbabgfbktyjmf\",\"adapterName\":\"l\",\"macAddress\":\"yq\",\"ipAddressRange\":{\"startIp\":\"rbzg\",\"endIp\":\"woxqm\"},\"gateway\":\"ajcxnyqgxhl\",\"subnetMask\":\"rvxisimjceagbj\",\"dnsAddressArray\":[\"sumywzashxgonoyj\",\"qipubyz\",\"clkfkee\"],\"vlanId\":\"vop\"}]}")
             .toObject(NetworkConfiguration.class);
         Assertions.assertEquals(IpAssignmentType.AUTOMATIC, model.networkAdapters().get(0).ipAssignmentType());
-        Assertions.assertEquals("dsjtdlpbni", model.networkAdapters().get(0).ipAddress());
-        Assertions.assertEquals("gazlsvbz", model.networkAdapters().get(0).adapterName());
-        Assertions.assertEquals("puoee", model.networkAdapters().get(0).macAddress());
-        Assertions.assertEquals("jcciklhsyek", model.networkAdapters().get(0).ipAddressRange().startIp());
-        Assertions.assertEquals("drenxol", model.networkAdapters().get(0).ipAddressRange().endIp());
-        Assertions.assertEquals("yehqbeivdlhydwb", model.networkAdapters().get(0).gateway());
-        Assertions.assertEquals("fgrlpun", model.networkAdapters().get(0).subnetMask());
-        Assertions.assertEquals("lkesmm", model.networkAdapters().get(0).dnsAddressArray().get(0));
-        Assertions.assertEquals("e", model.networkAdapters().get(0).vlanId());
+        Assertions.assertEquals("wbabgfbktyjmf", model.networkAdapters().get(0).ipAddress());
+        Assertions.assertEquals("l", model.networkAdapters().get(0).adapterName());
+        Assertions.assertEquals("yq", model.networkAdapters().get(0).macAddress());
+        Assertions.assertEquals("rbzg", model.networkAdapters().get(0).ipAddressRange().startIp());
+        Assertions.assertEquals("woxqm", model.networkAdapters().get(0).ipAddressRange().endIp());
+        Assertions.assertEquals("ajcxnyqgxhl", model.networkAdapters().get(0).gateway());
+        Assertions.assertEquals("rvxisimjceagbj", model.networkAdapters().get(0).subnetMask());
+        Assertions.assertEquals("sumywzashxgonoyj", model.networkAdapters().get(0).dnsAddressArray().get(0));
+        Assertions.assertEquals("vop", model.networkAdapters().get(0).vlanId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkConfiguration model
-            = new NetworkConfiguration()
-                .withNetworkAdapters(
-                    Arrays
-                        .asList(
-                            new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
-                                .withIpAddress("dsjtdlpbni")
-                                .withAdapterName("gazlsvbz")
-                                .withMacAddress("puoee")
-                                .withIpAddressRange(
-                                    new IpAddressRange().withStartIp("jcciklhsyek").withEndIp("drenxol"))
-                                .withGateway("yehqbeivdlhydwb")
-                                .withSubnetMask("fgrlpun")
-                                .withDnsAddressArray(Arrays.asList("lkesmm", "athu", "ta"))
-                                .withVlanId("e"),
-                            new NetworkAdapter().withIpAssignmentType(IpAssignmentType.MANUAL)
-                                .withIpAddress("iwllbvgwzsffted")
-                                .withAdapterName("snkt")
-                                .withMacAddress("gravaqogfkbebauz")
-                                .withIpAddressRange(
-                                    new IpAddressRange().withStartIp("btxxwpfhnjzud").withEndIp("tpzkgmeboywhcz"))
-                                .withGateway("rhmngqbedy")
-                                .withSubnetMask("s")
-                                .withDnsAddressArray(Arrays.asList("nykdi", "jch", "rmpwctofld", "eacdhztx"))
-                                .withVlanId("rfgdrwj"),
-                            new NetworkAdapter().withIpAssignmentType(IpAssignmentType.MANUAL)
-                                .withIpAddress("whfjsrwqrxe")
-                                .withAdapterName("gcwvrrmdqntycna")
-                                .withMacAddress("hvmaxgnuyeamcmhu")
-                                .withIpAddressRange(new IpAddressRange().withStartIp("jecehokwc").withEndIp("qtwloes"))
-                                .withGateway("ggvrbnyrukoilaci")
-                                .withSubnetMask("wjleip")
-                                .withDnsAddressArray(Arrays.asList("wyxpzruzyth"))
-                                .withVlanId("kwhbgxve"),
-                            new NetworkAdapter().withIpAssignmentType(IpAssignmentType.MANUAL)
-                                .withIpAddress("ulnxdmnit")
-                                .withAdapterName("jdtvmclyymffhmj")
-                                .withMacAddress("dnyxfzuvrz")
-                                .withIpAddressRange(
-                                    new IpAddressRange().withStartIp("qmzjqrbrpvnmdy").withEndIp("oebojtjppg"))
-                                .withGateway("ohoqkpjtnqjilayw")
-                                .withSubnetMask("cwm")
-                                .withDnsAddressArray(Arrays.asList("ri", "mhxdqaolfy", "nkkbjpjvlywltmfw", "bbjwhlw"))
-                                .withVlanId("fnqzocr")));
+        NetworkConfiguration model = new NetworkConfiguration()
+            .withNetworkAdapters(Arrays.asList(new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
+                .withIpAddress("wbabgfbktyjmf")
+                .withAdapterName("l")
+                .withMacAddress("yq")
+                .withIpAddressRange(new IpAddressRange().withStartIp("rbzg").withEndIp("woxqm"))
+                .withGateway("ajcxnyqgxhl")
+                .withSubnetMask("rvxisimjceagbj")
+                .withDnsAddressArray(Arrays.asList("sumywzashxgonoyj", "qipubyz", "clkfkee"))
+                .withVlanId("vop")));
         model = BinaryData.fromObject(model).toObject(NetworkConfiguration.class);
         Assertions.assertEquals(IpAssignmentType.AUTOMATIC, model.networkAdapters().get(0).ipAssignmentType());
-        Assertions.assertEquals("dsjtdlpbni", model.networkAdapters().get(0).ipAddress());
-        Assertions.assertEquals("gazlsvbz", model.networkAdapters().get(0).adapterName());
-        Assertions.assertEquals("puoee", model.networkAdapters().get(0).macAddress());
-        Assertions.assertEquals("jcciklhsyek", model.networkAdapters().get(0).ipAddressRange().startIp());
-        Assertions.assertEquals("drenxol", model.networkAdapters().get(0).ipAddressRange().endIp());
-        Assertions.assertEquals("yehqbeivdlhydwb", model.networkAdapters().get(0).gateway());
-        Assertions.assertEquals("fgrlpun", model.networkAdapters().get(0).subnetMask());
-        Assertions.assertEquals("lkesmm", model.networkAdapters().get(0).dnsAddressArray().get(0));
-        Assertions.assertEquals("e", model.networkAdapters().get(0).vlanId());
+        Assertions.assertEquals("wbabgfbktyjmf", model.networkAdapters().get(0).ipAddress());
+        Assertions.assertEquals("l", model.networkAdapters().get(0).adapterName());
+        Assertions.assertEquals("yq", model.networkAdapters().get(0).macAddress());
+        Assertions.assertEquals("rbzg", model.networkAdapters().get(0).ipAddressRange().startIp());
+        Assertions.assertEquals("woxqm", model.networkAdapters().get(0).ipAddressRange().endIp());
+        Assertions.assertEquals("ajcxnyqgxhl", model.networkAdapters().get(0).gateway());
+        Assertions.assertEquals("rvxisimjceagbj", model.networkAdapters().get(0).subnetMask());
+        Assertions.assertEquals("sumywzashxgonoyj", model.networkAdapters().get(0).dnsAddressArray().get(0));
+        Assertions.assertEquals("vop", model.networkAdapters().get(0).vlanId());
     }
 }

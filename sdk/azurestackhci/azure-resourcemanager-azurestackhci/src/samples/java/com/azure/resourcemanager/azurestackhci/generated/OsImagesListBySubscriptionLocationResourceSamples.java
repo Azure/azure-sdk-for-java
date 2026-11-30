@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class OsImagesListBySubscriptionLocationResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2027-01-01/OsImages_ListBySubscriptionLocationResource_MaximumSet_Gen.json
      */
     /**
      * Sample code: OsImages_ListBySubscriptionLocationResource_MaximumSet.

@@ -55,6 +55,11 @@ public final class EdgeMachineReportedProperties implements JsonSerializable<Edg
     private ExtensionProfile extensionProfile;
 
     /*
+     * CVM (Confidential VM) support details for the edge machine.
+     */
+    private ConfidentialVmProfile confidentialVmProfile;
+
+    /*
      * Read-only Hyper-V VM inventory reported by the device management extension for VMs visible on this node.
      */
     private List<EdgeMachineWorkloadInventoryItem> workloadInventory;
@@ -139,6 +144,15 @@ public final class EdgeMachineReportedProperties implements JsonSerializable<Edg
     }
 
     /**
+     * Get the confidentialVmProfile property: CVM (Confidential VM) support details for the edge machine.
+     * 
+     * @return the confidentialVmProfile value.
+     */
+    public ConfidentialVmProfile confidentialVmProfile() {
+        return this.confidentialVmProfile;
+    }
+
+    /**
      * Get the workloadInventory property: Read-only Hyper-V VM inventory reported by the device management extension
      * for VMs visible on this node.
      * 
@@ -210,6 +224,9 @@ public final class EdgeMachineReportedProperties implements JsonSerializable<Edg
                         = SbeDeploymentPackageInfo.fromJson(reader);
                 } else if ("extensionProfile".equals(fieldName)) {
                     deserializedEdgeMachineReportedProperties.extensionProfile = ExtensionProfile.fromJson(reader);
+                } else if ("confidentialVmProfile".equals(fieldName)) {
+                    deserializedEdgeMachineReportedProperties.confidentialVmProfile
+                        = ConfidentialVmProfile.fromJson(reader);
                 } else if ("workloadInventory".equals(fieldName)) {
                     List<EdgeMachineWorkloadInventoryItem> workloadInventory
                         = reader.readArray(reader1 -> EdgeMachineWorkloadInventoryItem.fromJson(reader1));

@@ -11,7 +11,7 @@ import com.azure.resourcemanager.azurestackhci.models.EdgeMachineProperties;
  */
 public final class EdgeMachinesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_CreateOrUpdate.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_CreateOrUpdate.json
      */
     /**
      * Sample code: EdgeMachines_CreateOrUpdate.

@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineSecuritySettingsOperationsListByEdgeMachineSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_ListByEdgeMachine.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_ListByEdgeMachine.json
      */
     /**
      * Sample code: List edge machine security settings.

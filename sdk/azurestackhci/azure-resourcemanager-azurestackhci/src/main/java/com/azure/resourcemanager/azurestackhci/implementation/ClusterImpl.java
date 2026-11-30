@@ -16,6 +16,7 @@ import com.azure.resourcemanager.azurestackhci.models.ClusterPatch;
 import com.azure.resourcemanager.azurestackhci.models.ClusterPattern;
 import com.azure.resourcemanager.azurestackhci.models.ClusterReportedProperties;
 import com.azure.resourcemanager.azurestackhci.models.ClusterSdnProperties;
+import com.azure.resourcemanager.azurestackhci.models.ConfidentialVmProperties;
 import com.azure.resourcemanager.azurestackhci.models.ConnectivityStatus;
 import com.azure.resourcemanager.azurestackhci.models.IdentityProvider;
 import com.azure.resourcemanager.azurestackhci.models.IsolatedVmAttestationConfiguration;
@@ -186,6 +187,10 @@ public final class ClusterImpl implements Cluster, Cluster.Definition, Cluster.U
         return this.innerModel().clusterPattern();
     }
 
+    public ConfidentialVmProperties confidentialVmProperties() {
+        return this.innerModel().confidentialVmProperties();
+    }
+
     public ClusterSdnProperties sdnProperties() {
         return this.innerModel().sdnProperties();
     }
@@ -205,6 +210,10 @@ public final class ClusterImpl implements Cluster, Cluster.Definition, Cluster.U
 
     public StorageType storageType() {
         return this.innerModel().storageType();
+    }
+
+    public Boolean useManagedIdentityForWitness() {
+        return this.innerModel().useManagedIdentityForWitness();
     }
 
     public String principalId() {

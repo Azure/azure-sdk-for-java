@@ -1,14 +1,195 @@
 # Release History
 
-## 1.3.0-beta.1 (Unreleased)
+## 1.3.0 (2026-11-30)
+
+- Azure Resource Manager Azure Stack Hci client library for Java. This package contains Microsoft Azure SDK for Azure Stack Hci Management SDK. Azure Stack HCI service. Package api-version 2027-01-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+* `models.CapacitySetting$Definition` was added
 
-### Bugs Fixed
+* `models.PartitionDetails` was added
 
-### Other Changes
+* `models.IgvmStatusDetail` was added
+
+* `models.EdgeMachineGpuJob$DefinitionStages` was added
+
+* `models.EdgeMachineGpu$DefinitionStages` was added
+
+* `models.CapacityVolumeSnapshot` was added
+
+* `models.CapacityStorageSnapshot` was added
+
+* `models.EdgeMachineGpus` was added
+
+* `models.CapacitySettingPatch` was added
+
+* `models.AppliedCapacityPolicy` was added
+
+* `models.EdgeMachineGpuJob$Update` was added
+
+* `models.LocalAvailabilityZoneEntry` was added
+
+* `models.EdgeMachineGpuJobs` was added
+
+* `models.HciConfigureLocalAvailabilityZoneJobProperties` was added
+
+* `models.EdgeMachineGpuProperties` was added
+
+* `models.CapacityGpuGroup` was added
+
+* `models.CapacityCpuSnapshot` was added
+
+* `models.CapacitySettingPatchProperties` was added
+
+* `models.EdgeMachineGpuJobType` was added
+
+* `models.ConfidentialVmProfile` was added
+
+* `models.ConfidentialVmIntent` was added
+
+* `models.CapacityMemorySnapshot` was added
+
+* `models.CapacitySettingProperties` was added
+
+* `models.DdaDetails` was added
+
+* `models.CapacityMachineConnectivityStatus` was added
+
+* `models.EdgeMachineGpuJobProperties` was added
+
+* `models.EdgeMachineGpu` was added
+
+* `models.CapacityNetworkingSnapshot` was added
+
+* `models.CapacitySettings` was added
+
+* `models.HciConfigureCvmJobProperties` was added
+
+* `models.MachineCpuCapacity` was added
+
+* `models.EdgeMachineGpu$Update` was added
+
+* `models.GpuCreatePartitionJobProperties` was added
+
+* `models.CapacitySetting$UpdateStages` was added
+
+* `models.CapacityMachineState` was added
+
+* `models.EdgeMachineGpuJob$UpdateStages` was added
+
+* `models.CapacityMachineSnapshot` was added
+
+* `models.LocalAvailabilityZoneConfiguration` was added
+
+* `models.CapacityWorkloadConsumption` was added
+
+* `models.IgvmStatus` was added
+
+* `models.WorkloadDetails` was added
+
+* `models.CapacitySetting$DefinitionStages` was added
+
+* `models.EdgeMachineGpu$Definition` was added
+
+* `models.EdgeMachineGpuJob` was added
+
+* `models.ConfidentialVmProperties` was added
+
+* `models.ReportedCapacitySnapshot` was added
+
+* `models.MachineMemoryCapacity` was added
+
+* `models.GpuMode` was added
+
+* `models.CapacitySetting` was added
+
+* `models.MachineGpuCapacity` was added
+
+* `models.EdgeMachineGpu$UpdateStages` was added
+
+* `models.CreatePartitionGpuJobProperties` was added
+
+* `models.CapacityGpuSnapshot` was added
+
+* `models.CapacitySetting$Update` was added
+
+* `models.GpuPartitionDetails` was added
+
+* `models.ConfidentialVmStatus` was added
+
+* `models.DeploymentCapacityPolicy` was added
+
+* `models.EdgeMachineGpuJob$Definition` was added
+
+* `models.ClusterNodeState` was added
+
+#### `models.LifecycleOperationStatus` was modified
+
+* `SKIPPED` was added
+
+#### `models.HciJobType` was modified
+
+* `GPU_CREATE_PARTITION` was added
+* `CONFIGURE_LOCAL_AVAILABILITY_ZONE` was added
+* `CONFIGURE_CVM` was added
+
+#### `models.ClusterNode` was modified
+
+* `nodeState()` was added
+
+#### `models.RemoteSupportProvisioningState` was modified
+
+* `PARTIALLY_SUCCEEDED` was added
+
+#### `models.HciReportedProperties` was modified
+
+* `confidentialVmProfile()` was added
+
+#### `models.ClusterReportedProperties` was modified
+
+* `localAvailabilityZoneCount()` was added
+
+#### `models.DeploymentCluster` was modified
+
+* `useManagedIdentityForWitness()` was added
+* `withWitnessLunId(java.lang.String)` was added
+* `withUseManagedIdentityForWitness(java.lang.Boolean)` was added
+* `witnessLunId()` was added
+
+#### `models.Cluster` was modified
+
+* `confidentialVmProperties()` was added
+* `useManagedIdentityForWitness()` was added
+
+#### `models.OptionalServices` was modified
+
+* `capacityPolicy()` was added
+* `confidentialVmIntent()` was added
+* `withConfidentialVmIntent(models.ConfidentialVmIntent)` was added
+* `withCapacityPolicy(models.DeploymentCapacityPolicy)` was added
+
+#### `models.ReportedProperties` was modified
+
+* `confidentialVmProfile()` was added
+
+#### `models.EdgeMachineReportedProperties` was modified
+
+* `confidentialVmProfile()` was added
+
+#### `models.StorageProfile` was modified
+
+* `localAvailabilityZoneName()` was added
+
+#### `models.HardwareProfile` was modified
+
+* `logicalCoreCount()` was added
+
+#### `AzureStackHciManager` was modified
+
+* `edgeMachineGpus()` was added
+* `edgeMachineGpuJobs()` was added
+* `capacitySettings()` was added
 
 ## 1.2.0 (2026-10-15)
 
