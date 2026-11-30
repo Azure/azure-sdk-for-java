@@ -885,13 +885,11 @@ public class KafkaCosmosConfig extends AbstractConfig {
                 THROUGHPUT_CONTROL_ACCESS_TOKEN_PROVIDER_CLASS);
         }
 
-        // if throughput control is using aad auth (service principal or access token provider), then only targetThroughput is supported
-        String throughputControlAuthTypeString =
-            StringUtils.isNotEmpty(throughputControlAccountEndpoint)
-                ? configValueMap.get(THROUGHPUT_CONTROL_AUTH_TYPE).value().toString() : configValueMap.get(AUTH_TYPE).value().toString();
-        CosmosAuthType throughputControlAuthType = CosmosAuthType.fromName(throughputControlAuthTypeString);
-        if (throughputControlAuthType == CosmosAuthType.SERVICE_PRINCIPAL
-            || throughputControlAuthType == CosmosAuthType.ACCESS_TOKEN_PROVIDER) {
+        // targetThroughputThreshold is resolved by reading the target container's offer through the main account
+        // client, which needs master key auth. The throughput control account only hosts the global control container.
+        CosmosAuthType accountAuthType = CosmosAuthType.fromName(configValueMap.get(AUTH_TYPE).value().toString());
+        if (accountAuthType == CosmosAuthType.SERVICE_PRINCIPAL
+            || accountAuthType == CosmosAuthType.ACCESS_TOKEN_PROVIDER) {
             if (targetThroughputThreshold > 0) {
                 configValueMap
                     .get(THROUGHPUT_CONTROL_TARGET_THROUGHPUT_THRESHOLD)

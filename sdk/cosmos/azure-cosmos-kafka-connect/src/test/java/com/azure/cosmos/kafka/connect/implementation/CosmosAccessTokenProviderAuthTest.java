@@ -117,6 +117,40 @@ public class CosmosAccessTokenProviderAuthTest {
             .anyMatch(error -> error.contains("not supported"));
     }
 
+    @Test(groups = "unit")
+    public void throughputControlThresholdIsRejectedWhenMainAccountUsesProviderAndControlAccountUsesMasterKey() {
+        Map<String, String> configs = throughputThresholdConfig(sinkConfigWithProvider(TestTokenProvider.class.getName()));
+        configs.put("azure.cosmos.throughputControl.auth.type", CosmosAuthType.MASTER_KEY.getName());
+        configs.put("azure.cosmos.throughputControl.account.key", "key");
+
+        assertThat(errors(configs).get("azure.cosmos.throughputControl.targetThroughputThreshold"))
+            .anyMatch(error -> error.contains("not supported"));
+    }
+
+    @Test(groups = "unit")
+    public void throughputControlThresholdIsAllowedWhenMainAccountUsesMasterKeyAndControlAccountUsesProvider() {
+        Map<String, String> configs = sinkConfigWithProvider(TestTokenProvider.class.getName());
+        configs.put("azure.cosmos.auth.type", CosmosAuthType.MASTER_KEY.getName());
+        configs.put("azure.cosmos.account.key", "key");
+        configs = throughputThresholdConfig(configs);
+        configs.put("azure.cosmos.throughputControl.auth.type", CosmosAuthType.ACCESS_TOKEN_PROVIDER.getName());
+        configs.put("azure.cosmos.throughputControl.auth.accessTokenProvider.class", TestTokenProvider.class.getName());
+
+        Map<String, List<String>> errors = errors(configs);
+        assertThat(errors.get("azure.cosmos.throughputControl.targetThroughputThreshold")).isEmpty();
+        assertThat(errors.get("azure.cosmos.throughputControl.auth.accessTokenProvider.class")).isEmpty();
+    }
+
+    private static Map<String, String> throughputThresholdConfig(Map<String, String> configs) {
+        configs.put("azure.cosmos.throughputControl.enabled", "true");
+        configs.put("azure.cosmos.throughputControl.group.name", "group");
+        configs.put("azure.cosmos.throughputControl.targetThroughputThreshold", "0.5");
+        configs.put("azure.cosmos.throughputControl.globalControl.database.name", "db");
+        configs.put("azure.cosmos.throughputControl.globalControl.container.name", "container");
+        configs.put("azure.cosmos.throughputControl.account.endpoint", "https://control.documents.azure.com:443/");
+        return configs;
+    }
+
     private static List<String> providerClassErrors(String providerClass) {
         return errors(sinkConfigWithProvider(providerClass)).get(PROVIDER_CLASS_CONFIG);
     }
