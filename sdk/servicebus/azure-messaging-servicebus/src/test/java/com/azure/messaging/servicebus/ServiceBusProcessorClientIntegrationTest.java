@@ -4,11 +4,13 @@
 package com.azure.messaging.servicebus;
 
 import com.azure.core.amqp.AmqpRetryOptions;
+import com.azure.core.util.ConfigurationBuilder;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.servicebus.implementation.MessagingEntityType;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
@@ -17,6 +19,7 @@ import java.time.Duration;
 import java.time.OffsetTime;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -25,6 +28,9 @@ import static com.azure.messaging.servicebus.TestUtils.getServiceBusMessage;
 import static com.azure.messaging.servicebus.TestUtils.getSessionSubscriptionBaseName;
 import static com.azure.messaging.servicebus.TestUtils.getSubscriptionBaseName;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -137,6 +143,72 @@ public class ServiceBusProcessorClientIntegrationTest extends IntegrationTestBas
                 new AmqpRetryOptions().setTryTimeout(tryTimeout)).disableAutoComplete();
 
         rollingSessionTest(sender, processorBuilder);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void sessionStateRejectsContextsFromPreviousSessionReceiver(boolean useV2) throws Exception {
+        final int entityIndex = TestUtils.USE_CASE_MULTIPLE_SESSIONS2;
+        final byte[] state = new byte[] { 1, 2, 3 };
+        final byte[] staleState = new byte[] { 9 };
+        final String otherSessionId = UUID.randomUUID().toString();
+        final AtomicReference<ServiceBusReceivedMessageContext> original = new AtomicReference<>();
+        final CompletableFuture<Void> outcome = new CompletableFuture<>();
+        final ServiceBusSenderAsyncClient sender = createSender(MessagingEntityType.QUEUE, entityIndex, true);
+        final ServiceBusClientBuilder builder = getBuilder(false)
+            .configuration(new ConfigurationBuilder()
+                .putProperty("com.azure.messaging.servicebus.session.processor.asyncReceive.v2", Boolean.toString(useV2))
+                .build())
+            .retryOptions(RETRY_OPTIONS);
+        final ServiceBusProcessorClient processor
+            = toClose(builder.sessionProcessor()
+                .queueName(getSessionQueueName(entityIndex))
+                .maxConcurrentSessions(1)
+                .maxConcurrentCalls(1)
+                .sessionIdleTimeout(Duration.ofSeconds(5))
+                .disableAutoComplete()
+                .processMessage(context -> {
+                    try {
+                        final String messageId = context.getMessage().getMessageId();
+                        if ("first".equals(messageId)) {
+                            assertNull(context.getSessionState());
+                            context.setSessionState(state);
+                            assertArrayEquals(state, context.getSessionState());
+                            original.set(context);
+                            context.complete();
+                            sender.sendMessage(getServiceBusMessage("data", "other").setSessionId(otherSessionId))
+                                .block(TIMEOUT);
+                        } else {
+                            assertThrows(IllegalStateException.class, () -> original.get().getSessionState());
+                            assertThrows(IllegalStateException.class, () -> original.get().setSessionState(staleState));
+                            if ("other".equals(messageId)) {
+                                context.complete();
+                                sender.sendMessage(getServiceBusMessage("data", "reacquired").setSessionId(sessionId))
+                                    .block(TIMEOUT);
+                            } else {
+                                assertArrayEquals(state, context.getSessionState());
+                                context.setSessionState(null);
+                                assertNull(context.getSessionState());
+                                context.complete();
+                                outcome.complete(null);
+                            }
+                        }
+                    } catch (RuntimeException | AssertionError error) {
+                        outcome.completeExceptionally(error);
+                    }
+                })
+                .processError(context -> outcome.completeExceptionally(context.getException()))
+                .buildProcessorClient());
+
+        sender.sendMessage(getServiceBusMessage("data", "first").setSessionId(sessionId)).block(TIMEOUT);
+        try {
+            processor.start();
+            outcome.get(TIMEOUT.getSeconds(), TimeUnit.SECONDS);
+        } finally {
+            processor.close();
+        }
+        assertThrows(IllegalStateException.class, () -> original.get().getSessionState());
+        assertThrows(IllegalStateException.class, () -> original.get().setSessionState(staleState));
     }
 
     void rollingSessionTest(ServiceBusSenderAsyncClient sender,

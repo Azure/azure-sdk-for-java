@@ -568,7 +568,7 @@ final class SessionsMessagePump {
 
         private void handleMessage(Message qpidMessage) {
             final ServiceBusReceivedMessage message
-                = serializer.deserialize(qpidMessage, ServiceBusReceivedMessage.class);
+                = ((ServiceBusSessionReactorReceiver.SessionMessage) qpidMessage).deserialize(serializer);
 
             // Fast-path early return: avoid counting skip-path invocations against the drain.
             // Under sustained throughput, the per-session messageFlux is still live while
@@ -876,27 +876,31 @@ final class SessionsMessagePump {
         }
 
         Mono<byte[]> getSessionState(ServiceBusReceivedMessage message) {
-            final String sessionId = message.getSessionId();
-            if (sessionId == null || sessionId.isEmpty()) {
-                return notSessionMessageError("getSessionState");
-            }
-            final ServiceBusSessionReactorReceiver receiver = receivers.get(sessionId.toLowerCase(Locale.ROOT));
-            if (receiver == null) {
-                return sessionNotActiveError(sessionId, "getSessionState");
-            }
-            return receiver.getSessionState();
+            return Mono.defer(() -> {
+                final String sessionId = message.getSessionId();
+                if (sessionId == null || sessionId.isEmpty()) {
+                    return notSessionMessageError("getSessionState");
+                }
+                final ServiceBusSessionReactorReceiver receiver = receivers.get(sessionId.toLowerCase(Locale.ROOT));
+                if (receiver == null || receiver != message.getSessionLink() || receiver.isDisposed()) {
+                    return sessionNotActiveError(sessionId, "getSessionState");
+                }
+                return receiver.getSessionState();
+            });
         }
 
         Mono<Void> setSessionState(ServiceBusReceivedMessage message, byte[] sessionState) {
-            final String sessionId = message.getSessionId();
-            if (sessionId == null || sessionId.isEmpty()) {
-                return notSessionMessageError("setSessionState");
-            }
-            final ServiceBusSessionReactorReceiver receiver = receivers.get(sessionId.toLowerCase(Locale.ROOT));
-            if (receiver == null) {
-                return sessionNotActiveError(sessionId, "setSessionState");
-            }
-            return receiver.setSessionState(sessionState);
+            return Mono.defer(() -> {
+                final String sessionId = message.getSessionId();
+                if (sessionId == null || sessionId.isEmpty()) {
+                    return notSessionMessageError("setSessionState");
+                }
+                final ServiceBusSessionReactorReceiver receiver = receivers.get(sessionId.toLowerCase(Locale.ROOT));
+                if (receiver == null || receiver != message.getSessionLink() || receiver.isDisposed()) {
+                    return sessionNotActiveError(sessionId, "setSessionState");
+                }
+                return receiver.setSessionState(sessionState);
+            });
         }
 
         private <T> Mono<T> notSessionMessageError(String operation) {
