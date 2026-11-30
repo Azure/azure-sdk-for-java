@@ -1,4 +1,4 @@
 directory: specification/postgresql/resource-manager/Microsoft.DBforPostgreSQL/PostgreSql
-commit: a4cb6169f575877aabf70fd232d610d118b938e9
+commit: 8f97d913a85533c619238d7c026423080d8df428
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 
