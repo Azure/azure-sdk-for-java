@@ -749,6 +749,31 @@ public class CosmosSourceConnectorTest extends KafkaCosmosTestSuiteBase {
         assertThat(errorMessages.get("azure.cosmos.throughputControl.account.tenantId").size()).isGreaterThan(0);
     }
 
+    @Test(groups = "unit")
+    public void metadataContainerIsOnlyAutoCreatedForMasterKeyAuth() {
+        Map<String, String> masterKey = this.getValidSourceConfig();
+        masterKey.put("azure.cosmos.source.metadata.storage.type", CosmosMetadataStorageType.COSMOS.getName());
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(masterKey))).isTrue();
+
+        Map<String, String> kafkaStorage = this.getValidSourceConfig();
+        kafkaStorage.put("azure.cosmos.source.metadata.storage.type", CosmosMetadataStorageType.KAFKA.getName());
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(kafkaStorage))).isFalse();
+
+        Map<String, String> servicePrincipal = new HashMap<>(masterKey);
+        servicePrincipal.remove("azure.cosmos.account.key");
+        servicePrincipal.put("azure.cosmos.auth.type", CosmosAuthType.SERVICE_PRINCIPAL.getName());
+        servicePrincipal.put("azure.cosmos.account.tenantId", "tenant");
+        servicePrincipal.put("azure.cosmos.auth.aad.clientId", "clientId");
+        servicePrincipal.put("azure.cosmos.auth.aad.clientSecret", "clientSecret");
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(servicePrincipal))).isFalse();
+
+        Map<String, String> accessTokenProvider = new HashMap<>(masterKey);
+        accessTokenProvider.remove("azure.cosmos.account.key");
+        accessTokenProvider.put("azure.cosmos.auth.type", CosmosAuthType.ACCESS_TOKEN_PROVIDER.getName());
+        accessTokenProvider.put("azure.cosmos.auth.accessTokenProvider.class", "com.example.Provider");
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(accessTokenProvider))).isFalse();
+    }
+
     private Map<String, String> getValidSourceConfig() {
         Map<String, String> sourceConfigMap = new HashMap<>();
         sourceConfigMap.put("azure.cosmos.account.endpoint", KafkaCosmosTestConfigurations.HOST);

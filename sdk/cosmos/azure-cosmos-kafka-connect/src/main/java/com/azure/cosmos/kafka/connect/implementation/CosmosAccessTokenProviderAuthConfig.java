@@ -7,6 +7,7 @@ import com.azure.cosmos.implementation.apachecommons.lang.StringUtils;
 import com.azure.cosmos.kafka.connect.CosmosAccessTokenProvider;
 import org.apache.kafka.common.utils.Utils;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,11 +55,20 @@ public class CosmosAccessTokenProviderAuthConfig implements CosmosAuthConfig {
             Class<? extends CosmosAccessTokenProvider> providerClass =
                 Utils.loadClass(providerClassName, CosmosAccessTokenProvider.class);
             provider = providerClass.getDeclaredConstructor().newInstance();
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof LinkageError) {
+                throw new IllegalArgumentException(missingDependencyMessage(providerClassName, (LinkageError) e.getCause()), e.getCause());
+            }
+            throw new IllegalArgumentException(
+                "Unable to create access token provider '" + providerClassName + "'. Its constructor threw an exception.",
+                e.getCause());
         } catch (ReflectiveOperationException | RuntimeException e) {
             throw new IllegalArgumentException(
                 "Unable to create access token provider '" + providerClassName + "'. The class must be loadable, "
                     + "implement " + CosmosAccessTokenProvider.class.getName() + " and have a public no-argument constructor.",
                 e);
+        } catch (LinkageError e) {
+            throw new IllegalArgumentException(missingDependencyMessage(providerClassName, e), e);
         }
 
         try {
@@ -66,6 +76,9 @@ public class CosmosAccessTokenProviderAuthConfig implements CosmosAuthConfig {
         } catch (RuntimeException e) {
             closeQuietly(provider);
             throw e;
+        } catch (LinkageError e) {
+            closeQuietly(provider);
+            throw new IllegalArgumentException(missingDependencyMessage(providerClassName, e), e);
         }
 
         return provider;
@@ -90,7 +103,15 @@ public class CosmosAccessTokenProviderAuthConfig implements CosmosAuthConfig {
         } catch (ClassCastException e) {
             return "AccessTokenProvider class '" + providerClassName + "' must implement "
                 + CosmosAccessTokenProvider.class.getName();
+        } catch (LinkageError e) {
+            return missingDependencyMessage(providerClassName, e);
         }
+    }
+
+    private static String missingDependencyMessage(String providerClassName, LinkageError error) {
+        // Typically NoClassDefFoundError: the provider is present but a class it depends on is not on the plugin path.
+        return "AccessTokenProvider class '" + providerClassName + "' or one of its dependencies could not be loaded: "
+            + error;
     }
 
     private static void closeQuietly(CosmosAccessTokenProvider provider) {

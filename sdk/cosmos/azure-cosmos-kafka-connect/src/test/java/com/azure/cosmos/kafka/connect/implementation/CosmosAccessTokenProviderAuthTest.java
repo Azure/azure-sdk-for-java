@@ -17,12 +17,23 @@ import org.apache.kafka.common.config.Config;
 import org.apache.kafka.common.config.ConfigValue;
 import org.mockito.MockMakers;
 import org.mockito.Mockito;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
+import java.io.ByteArrayOutputStream;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -401,6 +412,137 @@ public class CosmosAccessTokenProviderAuthTest {
             .isNotEqualTo(Thread.currentThread().getName())
             .isNotEqualTo(subscriberThreads.get(0))
             .startsWith("boundedElastic");
+    }
+
+    // ---------- Kafka Connect plugin class loading ----------
+
+    @Test(groups = "unit")
+    public void providerIsLoadedThroughContextClassLoader() throws Exception {
+        try (URLClassLoader pluginLoader = compileExternalProviders()) {
+            String providerClass = "external.ExternalProvider";
+
+            // Not visible to the connector's own class loader...
+            assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass(providerClass)).contains("can not be found");
+
+            // ...but loadable through the context class loader, as under the Kafka Connect plugin class loader.
+            withContextClassLoader(pluginLoader, () -> {
+                assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass(providerClass)).isNull();
+
+                CosmosAccessTokenProvider provider = new CosmosAccessTokenProviderAuthConfig(
+                    providerClass, Collections.singletonMap("token", "external-token")).createProvider();
+                assertThat(provider.getClass().getClassLoader()).isSameAs(pluginLoader);
+                assertThat(provider.getAccessToken(Collections.singletonList("scope")).getToken()).isEqualTo("external-token");
+            });
+        }
+    }
+
+    @Test(groups = "unit")
+    public void pluginProviderClassErrorsAreClear() throws Exception {
+        try (URLClassLoader pluginLoader = compileExternalProviders()) {
+            withContextClassLoader(pluginLoader, () -> {
+                assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass("external.DoesNotExist"))
+                    .contains("can not be found");
+                assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass("external.NotAProvider"))
+                    .contains("must implement");
+
+                assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass("external.PrivateConstructorProvider"))
+                    .isNull();
+                assertThatThrownBy(() -> createProvider("external.PrivateConstructorProvider"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("public no-argument constructor");
+            });
+        }
+    }
+
+    @Test(groups = "unit")
+    public void pluginProviderWithMissingDependencyFailsWithClearError() throws Exception {
+        try (URLClassLoader pluginLoader = compileExternalProviders()) {
+            withContextClassLoader(pluginLoader, () -> {
+                // The provider's superclass is missing, so the provider itself can not be loaded.
+                assertThat(CosmosAccessTokenProviderAuthConfig.validateProviderClass("external.MissingSuperclassProvider"))
+                    .contains("or one of its dependencies could not be loaded")
+                    .contains("external/MissingBase");
+
+                // The provider loads, but a class it uses at construction time is missing.
+                assertThatThrownBy(() -> createProvider("external.MissingDependencyProvider"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("or one of its dependencies could not be loaded")
+                    .hasMessageContaining("external/MissingDependency")
+                    .hasCauseInstanceOf(NoClassDefFoundError.class);
+            });
+        }
+    }
+
+    private static CosmosAccessTokenProvider createProvider(String providerClass) {
+        return new CosmosAccessTokenProviderAuthConfig(providerClass, Collections.emptyMap()).createProvider();
+    }
+
+    private static void withContextClassLoader(ClassLoader classLoader, Runnable action) {
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        thread.setContextClassLoader(classLoader);
+        try {
+            action.run();
+        } finally {
+            thread.setContextClassLoader(original);
+        }
+    }
+
+    /**
+     * Compiles provider classes into a separate directory, like a provider jar on a Kafka Connect plugin path, and
+     * removes the classes that represent dependencies missing from the plugin path.
+     */
+    private static URLClassLoader compileExternalProviders() throws Exception {
+        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+        if (compiler == null) {
+            throw new SkipException("A JDK is required to compile the external provider classes");
+        }
+
+        String providerInterface = CosmosAccessTokenProvider.class.getName();
+        String accessToken = CosmosAccessToken.class.getName();
+        String tokenMethod = "public " + accessToken + " getAccessToken(java.util.List<String> scopes) {"
+            + " return new " + accessToken + "(\"token\", java.time.OffsetDateTime.now().plusHours(1)); }";
+        String configureMethod = "public void configure(java.util.Map<String, ?> configs) { }";
+
+        Map<String, String> sources = new HashMap<>();
+        sources.put("ExternalProvider", "public class ExternalProvider implements " + providerInterface + " {"
+            + " private String token;"
+            + " public void configure(java.util.Map<String, ?> configs) { token = (String) configs.get(\"token\"); }"
+            + " public " + accessToken + " getAccessToken(java.util.List<String> scopes) {"
+            + " return new " + accessToken + "(token, java.time.OffsetDateTime.now().plusHours(1)); } }");
+        sources.put("NotAProvider", "public class NotAProvider { }");
+        sources.put("PrivateConstructorProvider", "public class PrivateConstructorProvider implements " + providerInterface
+            + " { private PrivateConstructorProvider() { } " + configureMethod + " " + tokenMethod + " }");
+        sources.put("MissingBase", "public abstract class MissingBase implements " + providerInterface + " { }");
+        sources.put("MissingSuperclassProvider", "public class MissingSuperclassProvider extends MissingBase {"
+            + " " + configureMethod + " " + tokenMethod + " }");
+        sources.put("MissingDependency", "public class MissingDependency { }");
+        sources.put("MissingDependencyProvider", "public class MissingDependencyProvider implements " + providerInterface
+            + " { private final Object dependency = new MissingDependency(); " + configureMethod + " " + tokenMethod + " }");
+
+        Path sourceDir = Files.createTempDirectory("cosmos-provider-src");
+        Path classesDir = Files.createTempDirectory("cosmos-provider-plugin");
+        List<String> sourceFiles = new ArrayList<>();
+        for (Map.Entry<String, String> source : sources.entrySet()) {
+            Path file = sourceDir.resolve(source.getKey() + ".java");
+            Files.write(file, ("package external; " + source.getValue()).getBytes(StandardCharsets.UTF_8));
+            sourceFiles.add(file.toString());
+        }
+
+        String connectorClasses = Paths.get(CosmosAccessTokenProvider.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+            .toString();
+        List<String> arguments = new ArrayList<>(Arrays.asList("-classpath", connectorClasses, "-d", classesDir.toString()));
+        arguments.addAll(sourceFiles);
+        ByteArrayOutputStream compilerOutput = new ByteArrayOutputStream();
+        int result = compiler.run(null, compilerOutput, compilerOutput, arguments.toArray(new String[0]));
+        assertThat(result).as(compilerOutput.toString(StandardCharsets.UTF_8.name())).isZero();
+
+        Files.delete(classesDir.resolve("external").resolve("MissingBase.class"));
+        Files.delete(classesDir.resolve("external").resolve("MissingDependency.class"));
+
+        return new URLClassLoader(
+            new URL[] { classesDir.toUri().toURL() },
+            CosmosAccessTokenProvider.class.getClassLoader());
     }
 
     private static CosmosAsyncClient mockClient() {
