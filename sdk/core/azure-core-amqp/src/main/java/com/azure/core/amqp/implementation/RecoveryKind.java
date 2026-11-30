@@ -30,8 +30,8 @@ public enum RecoveryKind {
     NONE,
 
     /**
-     * Close the link (and its session) before retrying. The next retry creates a fresh link
-     * on the same connection.
+     * Close the link before retrying, preserving a healthy shared session. The next retry creates
+     * a fresh link on the same connection.
      * Applies to: link:detach-forced, link:stolen, transient AMQP errors on the link.
      */
     LINK,

@@ -254,7 +254,7 @@ public class ServiceBusReactorAmqpConnection extends ReactorConnection implement
 
     private void removeFailedSession(ServiceBusSession session, Throwable error) {
         final RecoveryKind recoveryKind = RecoveryKind.classify(error);
-        if (recoveryKind != RecoveryKind.LINK && recoveryKind != RecoveryKind.CONNECTION) {
+        if (recoveryKind != RecoveryKind.CONNECTION && (recoveryKind != RecoveryKind.LINK || !session.isDisposed())) {
             return;
         }
         try {

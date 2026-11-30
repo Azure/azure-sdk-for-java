@@ -6,6 +6,7 @@ package com.azure.messaging.servicebus;
 import com.azure.core.amqp.AmqpRetryPolicy;
 import com.azure.core.amqp.AmqpSession;
 import com.azure.core.amqp.AmqpTransaction;
+import com.azure.core.amqp.FixedAmqpRetryPolicy;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.implementation.CreditFlowMode;
 import com.azure.core.amqp.implementation.MessageFlux;
@@ -42,6 +43,8 @@ import reactor.core.Disposables;
 import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.function.Tuple2;
+import reactor.util.function.Tuples;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -1838,17 +1841,20 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
         // The Mono, when subscribed, creates a ServiceBusReceiveLink in the ServiceBusAmqpConnection emitted by the connectionProcessor
         //
         final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
-        final Mono<ServiceBusReceiveLink> receiveLinkMono = Mono.defer(() -> {
+        final AtomicReference<ServiceBusAmqpConnection> activeConnection = new AtomicReference<>();
+        final Mono<Tuple2<ServiceBusReceiveLink, ServiceBusAmqpConnection>> receiveLinkMono = Mono.defer(() -> {
             operationConnection.set(null);
             return connectionProcessor.flatMap(connection -> {
                 operationConnection.set(connection);
-                return connection.createReceiveLink(linkName, entityPath, receiverOptions.getReceiveMode(), null,
-                    entityType, identifier);
+                return connection
+                    .createReceiveLink(linkName, entityPath, receiverOptions.getReceiveMode(), null, entityType,
+                        identifier)
+                    .map(link -> Tuples.of(link, connection));
             });
         }).doOnNext(next -> {
             LOGGER.atVerbose()
                 .addKeyValue(LINK_NAME_KEY, linkName)
-                .addKeyValue(ENTITY_PATH_KEY, next.getEntityPath())
+                .addKeyValue(ENTITY_PATH_KEY, next.getT1().getEntityPath())
                 .addKeyValue("mode", receiverOptions.getReceiveMode())
                 .addKeyValue("isSessionEnabled", false)
                 .addKeyValue(ENTITY_TYPE_KEY, entityType)
@@ -1863,7 +1869,7 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
         // [2]. When we try to create a new session (to host the new link) but on a connection being disposed,
         //      the retry can eventually receive a new connection and then proceed with creating session and link.
         //
-        final Mono<ServiceBusReceiveLink> retryableReceiveLinkMono
+        final Mono<Tuple2<ServiceBusReceiveLink, ServiceBusAmqpConnection>> retryableReceiveLinkMono
             = RetryUtil.withRetry(receiveLinkMono.onErrorMap(RequestResponseChannelClosedException.class, e -> {
                 return new AmqpException(true, e.getMessage(), e, null);
             }).onErrorResume(e -> {
@@ -1874,7 +1880,7 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
                         .addKeyValue("recoveryKind", recoveryKind)
                         .log("Receive link creation failed, performing {} recovery.", recoveryKind, e);
 
-                    // The receive-link factory evicts only the session that hosted the failed link.
+                    // The receive-link factory evicts an already-closed session without closing healthy siblings.
                     // CONNECTION recovery also invalidates the connection used by this attempt.
                     final ServiceBusAmqpConnection failedConnection = operationConnection.getAndSet(null);
                     Mono<Void> recovery = Mono.<Void>fromRunnable(() -> {
@@ -1913,9 +1919,31 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
             // 'MonoFlatmap'. We'll filter out these cached (closed) links to avoid ServiceBusReceiveLinkProcessor from doing
             // unusable work (creating subscriptions and attempting to place the credit) on those links and associated logging.
             // See the PR description (https://github.com/Azure/azure-sdk-for-java/pull/33204) for more details.
-            .filter(link -> !link.isDisposed());
+            .filter(link -> !link.getT1().isDisposed())
+            // Repeat can start another acquisition before the current link fails. Bind endpoint recovery
+            // to the connection whose link is delivered, not that speculative acquisition.
+            .doOnNext(link -> activeConnection.set(link.getT2()))
+            .map(Tuple2::getT1);
 
-        final AmqpRetryPolicy retryPolicy = RetryUtil.getRetryPolicy(connectionCacheWrapper.getRetryOptions());
+        final AmqpRetryPolicy delegate = RetryUtil.getRetryPolicy(connectionCacheWrapper.getRetryOptions());
+        final AmqpRetryPolicy retryPolicy = new FixedAmqpRetryPolicy(connectionCacheWrapper.getRetryOptions()) {
+            @Override
+            public Duration calculateRetryDelay(Throwable error, int attempt) {
+                if (RecoveryKind.classify(error) == RecoveryKind.CONNECTION) {
+                    final ServiceBusAmqpConnection failedConnection = activeConnection.getAndSet(null);
+                    if (failedConnection != null) {
+                        try {
+                            connectionCacheWrapper.invalidateConnection(failedConnection);
+                        } catch (RuntimeException cleanupError) {
+                            LOGGER.atWarning()
+                                .addKeyValue(LINK_NAME_KEY, linkName)
+                                .log("Error invalidating connection after receive endpoint failure.", cleanupError);
+                        }
+                    }
+                }
+                return delegate.calculateRetryDelay(RecoveryUtils.asRetriable(error), attempt);
+            }
+        };
         final ServiceBusAsyncConsumer newConsumer;
         if (isOnV2) {
             final MessageFlux messageFlux = new MessageFlux(receiveLinkFlux, receiverOptions.getPrefetchCount(),
