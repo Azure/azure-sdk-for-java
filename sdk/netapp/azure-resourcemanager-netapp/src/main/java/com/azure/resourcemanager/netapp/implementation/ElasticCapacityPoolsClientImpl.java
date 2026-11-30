@@ -287,18 +287,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetApp Elastic Capacity Pool along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ElasticCapacityPoolInner> getWithResponse(String resourceGroupName, String accountName,
         String poolName, Context context) {
@@ -329,17 +318,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             resourceGroupName, accountName, poolName, accept, context);
     }
 
-    /**
-     * Get the NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetApp Elastic Capacity Pool.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner get(String resourceGroupName, String accountName, String poolName) {
         return getWithResponse(resourceGroupName, accountName, poolName, Context.NONE).getValue();
@@ -408,38 +387,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String poolName, ElasticCapacityPoolInner body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, contentType, accept, body,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
     /**
@@ -514,39 +462,14 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             this.client.getContext());
     }
 
-    /**
-     * Create or update the specified NetApp Elastic Capacity Pool within the resource group and NetApp Elastic Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String poolName, ElasticCapacityPoolInner body) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, accountName, poolName, body);
-        return this.client.<ElasticCapacityPoolInner, ElasticCapacityPoolInner>getLroResult(response,
-            ElasticCapacityPoolInner.class, ElasticCapacityPoolInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Create or update the specified NetApp Elastic Capacity Pool within the resource group and NetApp Elastic Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String poolName, ElasticCapacityPoolInner body, Context context) {
@@ -575,41 +498,19 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the specified NetApp Elastic Capacity Pool within the resource group and NetApp Elastic Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner createOrUpdate(String resourceGroupName, String accountName, String poolName,
         ElasticCapacityPoolInner body) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Create or update the specified NetApp Elastic Capacity Pool within the resource group and NetApp Elastic Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner createOrUpdate(String resourceGroupName, String accountName, String poolName,
         ElasticCapacityPoolInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, accountName, poolName, body, context));
     }
 
     /**
@@ -675,38 +576,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName, String poolName,
         ElasticCapacityPoolUpdate body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
     /**
@@ -780,39 +650,14 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             this.client.getContext());
     }
 
-    /**
-     * Patch the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner>
         beginUpdate(String resourceGroupName, String accountName, String poolName, ElasticCapacityPoolUpdate body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, accountName, poolName, body);
-        return this.client.<ElasticCapacityPoolInner, ElasticCapacityPoolInner>getLroResult(response,
-            ElasticCapacityPoolInner.class, ElasticCapacityPoolInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Patch the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner> beginUpdate(
         String resourceGroupName, String accountName, String poolName, ElasticCapacityPoolUpdate body,
@@ -841,41 +686,19 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner update(String resourceGroupName, String accountName, String poolName,
         ElasticCapacityPoolUpdate body) {
-        return beginUpdate(resourceGroupName, accountName, poolName, body).getFinalResult();
+        return update(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Patch the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner update(String resourceGroupName, String accountName, String poolName,
         ElasticCapacityPoolUpdate body, Context context) {
-        return beginUpdate(resourceGroupName, accountName, poolName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, accountName, poolName, body, context));
     }
 
     /**
@@ -929,30 +752,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String poolName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, poolName, Context.NONE);
     }
 
     /**
@@ -1015,36 +815,14 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             this.client.getContext());
     }
 
-    /**
-     * Delete the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String poolName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accountName, poolName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, poolName, Context.NONE);
     }
 
-    /**
-     * Delete the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName, String poolName,
         Context context) {
@@ -1069,35 +847,16 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String poolName) {
-        beginDelete(resourceGroupName, accountName, poolName).getFinalResult();
+        delete(resourceGroupName, accountName, poolName, Context.NONE);
     }
 
-    /**
-     * Delete the specified NetApp Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String poolName, Context context) {
-        beginDelete(resourceGroupName, accountName, poolName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, accountName, poolName, context));
     }
 
     /**
@@ -1168,30 +927,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticCapacityPoolInner> listByElasticAccountSinglePage(String resourceGroupName,
         String accountName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticCapacityPoolListResult> res
-            = service.listByElasticAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByElasticAccountSinglePage(resourceGroupName, accountName, Context.NONE);
     }
 
     /**
@@ -1234,33 +970,13 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List and describe all NetApp Elastic Capacity Pools in the Elastic NetApp Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticCapacityPool list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticCapacityPoolInner> listByElasticAccount(String resourceGroupName, String accountName) {
-        return new PagedIterable<>(() -> listByElasticAccountSinglePage(resourceGroupName, accountName),
-            nextLink -> listByElasticAccountNextSinglePage(nextLink));
+        return listByElasticAccount(resourceGroupName, accountName, Context.NONE);
     }
 
-    /**
-     * List and describe all NetApp Elastic Capacity Pools in the Elastic NetApp Account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticCapacityPool list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticCapacityPoolInner> listByElasticAccount(String resourceGroupName, String accountName,
         Context context) {
@@ -1331,38 +1047,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> changeZoneWithResponse(String resourceGroupName, String accountName, String poolName,
         ChangeZoneRequest body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.changeZoneSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, contentType, accept, body,
-            Context.NONE);
+        return changeZoneWithResponse(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
     /**
@@ -1437,39 +1122,14 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             this.client.getContext());
     }
 
-    /**
-     * Moves pool to another zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner>
         beginChangeZone(String resourceGroupName, String accountName, String poolName, ChangeZoneRequest body) {
-        Response<BinaryData> response = changeZoneWithResponse(resourceGroupName, accountName, poolName, body);
-        return this.client.<ElasticCapacityPoolInner, ElasticCapacityPoolInner>getLroResult(response,
-            ElasticCapacityPoolInner.class, ElasticCapacityPoolInner.class, Context.NONE);
+        return beginChangeZone(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Moves pool to another zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticCapacityPoolInner>, ElasticCapacityPoolInner> beginChangeZone(
         String resourceGroupName, String accountName, String poolName, ChangeZoneRequest body, Context context) {
@@ -1497,41 +1157,19 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Moves pool to another zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner changeZone(String resourceGroupName, String accountName, String poolName,
         ChangeZoneRequest body) {
-        return beginChangeZone(resourceGroupName, accountName, poolName, body).getFinalResult();
+        return changeZone(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
-    /**
-     * Moves pool to another zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Capacity Pool resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticCapacityPoolInner changeZone(String resourceGroupName, String accountName, String poolName,
         ChangeZoneRequest body, Context context) {
-        return beginChangeZone(resourceGroupName, accountName, poolName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginChangeZone(resourceGroupName, accountName, poolName, body, context));
     }
 
     /**
@@ -1603,19 +1241,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check if an Elastic Volume file path is available within the given Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information regarding availability of a resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckElasticResourceAvailabilityResponseInner> checkVolumeFilePathAvailabilityWithResponse(
         String resourceGroupName, String accountName, String poolName,
@@ -1654,18 +1280,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
             context);
     }
 
-    /**
-     * Check if an Elastic Volume file path is available within the given Elastic Capacity Pool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information regarding availability of a resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckElasticResourceAvailabilityResponseInner checkVolumeFilePathAvailability(String resourceGroupName,
         String accountName, String poolName, CheckElasticVolumeFilePathAvailabilityRequest body) {
@@ -1712,20 +1327,7 @@ public final class ElasticCapacityPoolsClientImpl implements ElasticCapacityPool
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticCapacityPoolInner> listByElasticAccountNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticCapacityPoolListResult> res
-            = service.listByElasticAccountNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByElasticAccountNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

@@ -11,7 +11,7 @@ import com.azure.resourcemanager.netapp.models.ExternalSvmProperties;
  */
 public final class ExternalSvmsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalSvms_CreateOrUpdate.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalSvms_CreateOrUpdate.json
      */
     /**
      * Sample code: ExternalSvms_CreateOrUpdate.

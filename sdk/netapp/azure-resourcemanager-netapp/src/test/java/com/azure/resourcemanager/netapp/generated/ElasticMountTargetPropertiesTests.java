@@ -11,7 +11,7 @@ public final class ElasticMountTargetPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticMountTargetProperties model
-            = BinaryData.fromString("{\"ipAddress\":\"akjsqz\",\"smbServerFqdn\":\"bezkgimsidxasic\"}")
+            = BinaryData.fromString("{\"ipAddress\":\"eafidltugsresm\",\"smbServerFqdn\":\"sjhoiftxfkfwegpr\"}")
                 .toObject(ElasticMountTargetProperties.class);
     }
 }

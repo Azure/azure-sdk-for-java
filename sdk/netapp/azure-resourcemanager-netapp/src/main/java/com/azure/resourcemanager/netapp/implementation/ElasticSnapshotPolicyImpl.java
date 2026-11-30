@@ -93,10 +93,7 @@ public final class ElasticSnapshotPolicyImpl
     }
 
     public ElasticSnapshotPolicy create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .createOrUpdate(resourceGroupName, accountName, snapshotPolicyName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticSnapshotPolicy create(Context context) {
@@ -118,10 +115,7 @@ public final class ElasticSnapshotPolicyImpl
     }
 
     public ElasticSnapshotPolicy apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .update(resourceGroupName, accountName, snapshotPolicyName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticSnapshotPolicy apply(Context context) {
@@ -147,11 +141,7 @@ public final class ElasticSnapshotPolicyImpl
     }
 
     public ElasticSnapshotPolicy refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .getWithResponse(resourceGroupName, accountName, snapshotPolicyName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticSnapshotPolicy refresh(Context context) {

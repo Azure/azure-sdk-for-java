@@ -255,19 +255,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified Elastic Backup under Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Elastic Backup under Elastic Backup Vault along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ElasticBackupInner> getWithResponse(String resourceGroupName, String accountName,
         String backupVaultName, String backupName, Context context) {
@@ -302,18 +290,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             resourceGroupName, accountName, backupVaultName, backupName, accept, context);
     }
 
-    /**
-     * Get the specified Elastic Backup under Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Elastic Backup under Elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticBackupInner get(String resourceGroupName, String accountName, String backupVaultName,
         String backupName) {
@@ -389,42 +366,8 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String backupVaultName, String backupName, ElasticBackupInner body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (backupVaultName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupVaultName is required and cannot be null."));
-        }
-        if (backupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, backupVaultName, backupName, contentType,
-            accept, body, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, backupVaultName, backupName, body,
+            Context.NONE);
     }
 
     /**
@@ -505,42 +448,14 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             ElasticBackupInner.class, ElasticBackupInner.class, this.client.getContext());
     }
 
-    /**
-     * Create an elastic backup under the elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticBackupInner>, ElasticBackupInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String backupVaultName, String backupName, ElasticBackupInner body) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, backupVaultName, backupName, body);
-        return this.client.<ElasticBackupInner, ElasticBackupInner>getLroResult(response, ElasticBackupInner.class,
-            ElasticBackupInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, Context.NONE);
     }
 
-    /**
-     * Create an elastic backup under the elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticBackupInner>, ElasticBackupInner> beginCreateOrUpdate(String resourceGroupName,
         String accountName, String backupVaultName, String backupName, ElasticBackupInner body, Context context) {
@@ -570,44 +485,19 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create an elastic backup under the elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticBackupInner createOrUpdate(String resourceGroupName, String accountName, String backupVaultName,
         String backupName, ElasticBackupInner body) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, Context.NONE);
     }
 
-    /**
-     * Create an elastic backup under the elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticBackupInner createOrUpdate(String resourceGroupName, String accountName, String backupVaultName,
         String backupName, ElasticBackupInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, context));
     }
 
     /**
@@ -679,42 +569,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accountName,
         String backupVaultName, String backupName, ElasticBackupInner body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (backupVaultName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupVaultName is required and cannot be null."));
-        }
-        if (backupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, backupVaultName, backupName, contentType,
-            accept, body, Context.NONE);
+        return updateWithResponse(resourceGroupName, accountName, backupVaultName, backupName, body, Context.NONE);
     }
 
     /**
@@ -794,42 +649,14 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             ElasticBackupInner.class, ElasticBackupInner.class, this.client.getContext());
     }
 
-    /**
-     * Patch an elastic Backup under the Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticBackupInner>, ElasticBackupInner> beginUpdate(String resourceGroupName,
         String accountName, String backupVaultName, String backupName, ElasticBackupInner body) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, accountName, backupVaultName, backupName, body);
-        return this.client.<ElasticBackupInner, ElasticBackupInner>getLroResult(response, ElasticBackupInner.class,
-            ElasticBackupInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, Context.NONE);
     }
 
-    /**
-     * Patch an elastic Backup under the Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticBackupInner>, ElasticBackupInner> beginUpdate(String resourceGroupName,
         String accountName, String backupVaultName, String backupName, ElasticBackupInner body, Context context) {
@@ -859,43 +686,19 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch an elastic Backup under the Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticBackupInner update(String resourceGroupName, String accountName, String backupVaultName,
         String backupName, ElasticBackupInner body) {
-        return beginUpdate(resourceGroupName, accountName, backupVaultName, backupName, body).getFinalResult();
+        return update(resourceGroupName, accountName, backupVaultName, backupName, body, Context.NONE);
     }
 
-    /**
-     * Patch an elastic Backup under the Elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Backup under an elastic Backup Vault.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticBackupInner update(String resourceGroupName, String accountName, String backupVaultName,
         String backupName, ElasticBackupInner body, Context context) {
-        return beginUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, accountName, backupVaultName, backupName, body, context));
     }
 
     /**
@@ -956,34 +759,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName,
         String backupVaultName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (backupVaultName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupVaultName is required and cannot be null."));
-        }
-        if (backupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, backupVaultName, backupName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, backupVaultName, backupName, Context.NONE);
     }
 
     /**
@@ -1053,38 +829,14 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a ElasticBackup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String backupVaultName, String backupName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accountName, backupVaultName, backupName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, backupVaultName, backupName, Context.NONE);
     }
 
-    /**
-     * Delete a ElasticBackup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String backupVaultName, String backupName, Context context) {
@@ -1112,38 +864,18 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ElasticBackup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String backupVaultName, String backupName) {
-        beginDelete(resourceGroupName, accountName, backupVaultName, backupName).getFinalResult();
+        delete(resourceGroupName, accountName, backupVaultName, backupName, Context.NONE);
     }
 
-    /**
-     * Delete a ElasticBackup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param backupName The name of the ElasticBackup.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String backupVaultName, String backupName,
         Context context) {
-        beginDelete(resourceGroupName, accountName, backupVaultName, backupName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, backupVaultName, backupName, context));
     }
 
     /**
@@ -1221,34 +953,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticBackupInner> listByVaultSinglePage(String resourceGroupName, String accountName,
         String backupVaultName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (backupVaultName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter backupVaultName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticBackupListResult> res
-            = service.listByVaultSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, backupVaultName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByVaultSinglePage(resourceGroupName, accountName, backupVaultName, Context.NONE);
     }
 
     /**
@@ -1296,36 +1001,14 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all elastic backups Under an elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticBackup list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticBackupInner> listByVault(String resourceGroupName, String accountName,
         String backupVaultName) {
-        return new PagedIterable<>(() -> listByVaultSinglePage(resourceGroupName, accountName, backupVaultName),
-            nextLink -> listByVaultNextSinglePage(nextLink));
+        return listByVault(resourceGroupName, accountName, backupVaultName, Context.NONE);
     }
 
-    /**
-     * List all elastic backups Under an elastic Backup Vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param backupVaultName The name of the ElasticBackupVault.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticBackup list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticBackupInner> listByVault(String resourceGroupName, String accountName,
         String backupVaultName, Context context) {
@@ -1372,20 +1055,7 @@ public final class ElasticBackupsClientImpl implements ElasticBackupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticBackupInner> listByVaultNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticBackupListResult> res
-            = service.listByVaultNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByVaultNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

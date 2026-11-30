@@ -15,21 +15,21 @@ public final class ElasticBackupVaultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticBackupVaultInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Canceled\"},\"eTag\":\"azuawx\",\"location\":\"x\",\"tags\":{\"s\":\"mwabzxrvxc\",\"gzwywak\":\"sphaivmxyasflvg\",\"ljhlnymzotq\":\"ihknsmjbl\",\"mv\":\"ryuzcbmqqv\"},\"id\":\"fgtayxonsup\",\"name\":\"ujlzqnhcvsqltn\",\"type\":\"oibgsxg\"}")
+            "{\"properties\":{\"provisioningState\":\"Canceled\"},\"eTag\":\"dibmikostbzbkiwb\",\"location\":\"n\",\"tags\":{\"nezzcezelfwyfwlw\":\"hzfylsgcrpfbc\",\"zvaylptrsqqw\":\"jwetnpsihcla\",\"waxfewzjkj\":\"tcmwqkchc\"},\"id\":\"xfdeqvhpsyl\",\"name\":\"ksh\",\"type\":\"bffmbmxz\"}")
             .toObject(ElasticBackupVaultInner.class);
-        Assertions.assertEquals("x", model.location());
-        Assertions.assertEquals("mwabzxrvxc", model.tags().get("s"));
+        Assertions.assertEquals("n", model.location());
+        Assertions.assertEquals("hzfylsgcrpfbc", model.tags().get("nezzcezelfwyfwlw"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticBackupVaultInner model = new ElasticBackupVaultInner().withLocation("x")
+        ElasticBackupVaultInner model = new ElasticBackupVaultInner().withLocation("n")
             .withTags(
-                mapOf("s", "mwabzxrvxc", "gzwywak", "sphaivmxyasflvg", "ljhlnymzotq", "ihknsmjbl", "mv", "ryuzcbmqqv"))
+                mapOf("nezzcezelfwyfwlw", "hzfylsgcrpfbc", "zvaylptrsqqw", "jwetnpsihcla", "waxfewzjkj", "tcmwqkchc"))
             .withProperties(new ElasticBackupVaultProperties());
         model = BinaryData.fromObject(model).toObject(ElasticBackupVaultInner.class);
-        Assertions.assertEquals("x", model.location());
-        Assertions.assertEquals("mwabzxrvxc", model.tags().get("s"));
+        Assertions.assertEquals("n", model.location());
+        Assertions.assertEquals("hzfylsgcrpfbc", model.tags().get("nezzcezelfwyfwlw"));
     }
 
     // Use "Map.of" if available

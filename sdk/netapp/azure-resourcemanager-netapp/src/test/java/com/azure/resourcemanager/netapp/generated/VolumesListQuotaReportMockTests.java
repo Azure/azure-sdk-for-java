@@ -23,7 +23,7 @@ public final class VolumesListQuotaReportMockTests {
     @Test
     public void testListQuotaReport() throws Exception {
         String responseStr
-            = "{\"properties\":{\"quotaReportRecords\":[{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"dphmtybkcgsuth\",\"quotaLimitUsedInKiBs\":2477920211121414375,\"quotaLimitTotalInKiBs\":6838769588307133617,\"percentageUsed\":38.84325,\"isDerivedQuota\":false},{\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"fciatxtjrr\",\"quotaLimitUsedInKiBs\":8335518650939106212,\"quotaLimitTotalInKiBs\":1243318555464904284,\"percentageUsed\":42.417995,\"isDerivedQuota\":false},{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"foxcx\",\"quotaLimitUsedInKiBs\":6867854399558382335,\"quotaLimitTotalInKiBs\":2363438907660178299,\"percentageUsed\":55.35607,\"isDerivedQuota\":true}]}}";
+            = "{\"properties\":{\"quotaReportRecords\":[{\"quotaType\":\"IndividualGroupQuota\",\"quotaTarget\":\"evkaa\",\"quotaLimitUsedInKiBs\":4919704701482686763,\"quotaLimitTotalInKiBs\":5010159306531152149,\"percentageUsed\":9.833252,\"isDerivedQuota\":false}]}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,20 +33,20 @@ public final class VolumesListQuotaReportMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListQuotaReportResult response = manager.volumes()
-            .listQuotaReport("rymdwmf", "hpycvjqdvdwkq", "ldrlefgnaavua", "n",
-                new QuotaReportFilterRequest().withQuotaType(QuotaType.INDIVIDUAL_USER_QUOTA)
-                    .withQuotaTarget("outnpdctuhspfefy")
-                    .withUsageThresholdPercentage(1763830342),
+            .listQuotaReport("ri", "fohyk", "kxbbcbrwjiutgnj", "zbeewoiymrvzbju",
+                new QuotaReportFilterRequest().withQuotaType(QuotaType.DEFAULT_GROUP_QUOTA)
+                    .withQuotaTarget("ziucti")
+                    .withUsageThresholdPercentage(1747735665),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA,
+        Assertions.assertEquals(QuotaType.INDIVIDUAL_GROUP_QUOTA,
             response.properties().quotaReportRecords().get(0).quotaType());
-        Assertions.assertEquals("dphmtybkcgsuth", response.properties().quotaReportRecords().get(0).quotaTarget());
-        Assertions.assertEquals(2477920211121414375L,
+        Assertions.assertEquals("evkaa", response.properties().quotaReportRecords().get(0).quotaTarget());
+        Assertions.assertEquals(4919704701482686763L,
             response.properties().quotaReportRecords().get(0).quotaLimitUsedInKiBs());
-        Assertions.assertEquals(6838769588307133617L,
+        Assertions.assertEquals(5010159306531152149L,
             response.properties().quotaReportRecords().get(0).quotaLimitTotalInKiBs());
-        Assertions.assertEquals(38.84325F, response.properties().quotaReportRecords().get(0).percentageUsed());
+        Assertions.assertEquals(9.833252F, response.properties().quotaReportRecords().get(0).percentageUsed());
         Assertions.assertFalse(response.properties().quotaReportRecords().get(0).isDerivedQuota());
     }
 }

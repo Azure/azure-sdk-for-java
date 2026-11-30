@@ -1313,31 +1313,6 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
     }
 
     /**
-     * Get the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    public EnableSubvolumes enableSubvolumes() {
-        return this.innerProperties() == null ? null : this.innerProperties().enableSubvolumes();
-    }
-
-    /**
-     * Set the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @param enableSubvolumes the enableSubvolumes value to set.
-     * @return the VolumeGroupVolumeProperties object itself.
-     */
-    public VolumeGroupVolumeProperties withEnableSubvolumes(EnableSubvolumes enableSubvolumes) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new VolumeProperties();
-        }
-        this.innerProperties().withEnableSubvolumes(enableSubvolumes);
-        return this;
-    }
-
-    /**
      * Get the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -1485,6 +1460,29 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
             this.innerProperties = new VolumeProperties();
         }
         this.innerProperties().withGeoNamespaceProperties(geoNamespaceProperties);
+        return this;
+    }
+
+    /**
+     * Get the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    public WorkloadApplicationType workloadApplicationType() {
+        return this.innerProperties() == null ? null : this.innerProperties().workloadApplicationType();
+    }
+
+    /**
+     * Set the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @param workloadApplicationType the workloadApplicationType value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withWorkloadApplicationType(workloadApplicationType);
         return this;
     }
 

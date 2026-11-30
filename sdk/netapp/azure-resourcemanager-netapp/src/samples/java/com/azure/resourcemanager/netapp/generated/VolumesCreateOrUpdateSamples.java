@@ -17,7 +17,7 @@ import java.util.Arrays;
  */
 public final class VolumesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/Volumes_CreateOrUpdate.json
+     * x-ms-original-file: 2026-09-15-preview/Volumes_CreateOrUpdate.json
      */
     /**
      * Sample code: Volumes_CreateOrUpdate.
@@ -40,7 +40,7 @@ public final class VolumesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-15-preview/Volumes_CreateOrUpdate_SMB.json
+     * x-ms-original-file: 2026-09-15-preview/Volumes_CreateOrUpdate_SMB.json
      */
     /**
      * Sample code: Volumes_CreateOrUpdate_SMB.

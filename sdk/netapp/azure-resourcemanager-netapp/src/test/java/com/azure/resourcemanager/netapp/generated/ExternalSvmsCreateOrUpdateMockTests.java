@@ -24,7 +24,7 @@ public final class ExternalSvmsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"ontapSvmName\":\"cksgfyyskyek\",\"svmPeerResourceIds\":[\"xczvfcckwrtwle\"]},\"location\":\"veszrtlhpdhw\",\"tags\":{\"njfmbbfnvjxit\":\"tacz\"},\"id\":\"ovnkrtiklsmnihql\",\"name\":\"oqksyiibhyxwbgbu\",\"type\":\"avqdorbccqcd\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"ontapSvmName\":\"oxinunjlzkdr\",\"svmPeerResourceIds\":[\"sxyt\",\"qtcmiwdwisv\",\"mey\"]},\"location\":\"jamca\",\"tags\":{\"anhkigglclwalh\":\"ftpzcrryklleyn\",\"phetxdqc\":\"ubhg\",\"vale\":\"yctajqz\"},\"id\":\"xb\",\"name\":\"biwksde\",\"type\":\"yxsbfpz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,16 +34,16 @@ public final class ExternalSvmsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ExternalSvm response = manager.externalSvms()
-            .define("nmotpuwnnoh")
-            .withRegion("cum")
-            .withExistingExternalCluster("neibpgbrhbjdq", "nh")
-            .withTags(mapOf("uarigrj", "auqmllfeoth"))
-            .withProperties(new ExternalSvmProperties().withOntapSvmName("gocfr"))
+            .define("yigfcvcew")
+            .withRegion("r")
+            .withExistingExternalCluster("ouhbq", "zkqxsalu")
+            .withTags(mapOf("w", "grszrbwtdrcwg", "zlhhfix", "l"))
+            .withProperties(new ExternalSvmProperties().withOntapSvmName("dgsjsat"))
             .create();
 
-        Assertions.assertEquals("veszrtlhpdhw", response.location());
-        Assertions.assertEquals("tacz", response.tags().get("njfmbbfnvjxit"));
-        Assertions.assertEquals("cksgfyyskyek", response.properties().ontapSvmName());
+        Assertions.assertEquals("jamca", response.location());
+        Assertions.assertEquals("ftpzcrryklleyn", response.tags().get("anhkigglclwalh"));
+        Assertions.assertEquals("oxinunjlzkdr", response.properties().ontapSvmName());
     }
 
     // Use "Map.of" if available

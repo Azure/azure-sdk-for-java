@@ -22,7 +22,7 @@ public final class BackupsListByVaultMockTests {
     @Test
     public void testListByVault() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"backupId\":\"jymxcgqt\",\"creationDate\":\"2021-04-13T17:52:46Z\",\"snapshotCreationDate\":\"2021-08-03T01:14:01Z\",\"completionDate\":\"2021-04-25T13:50:35Z\",\"provisioningState\":\"ol\",\"size\":6532924671679787429,\"label\":\"tfy\",\"backupType\":\"Manual\",\"failureReason\":\"vgjcodkkg\",\"volumeResourceId\":\"iiy\",\"useExistingSnapshot\":false,\"snapshotName\":\"k\",\"backupPolicyResourceId\":\"bcufqbvntn\",\"isLargeVolume\":false},\"id\":\"sorhcekx\",\"name\":\"nl\",\"type\":\"km\"}]}";
+            = "{\"value\":[{\"properties\":{\"backupId\":\"saeuzanhsfnhsenw\",\"creationDate\":\"2021-07-07T19:48:07Z\",\"snapshotCreationDate\":\"2021-05-10T19:48:53Z\",\"completionDate\":\"2021-08-08T10:34:07Z\",\"provisioningState\":\"jclid\",\"size\":1042823858711156853,\"label\":\"jj\",\"backupType\":\"Scheduled\",\"failureReason\":\"eqrkuorhtss\",\"volumeResourceId\":\"uqnmdvhazcvj\",\"useExistingSnapshot\":false,\"snapshotName\":\"swbqerzwxi\",\"backupPolicyResourceId\":\"x\",\"isLargeVolume\":true},\"id\":\"kvlbpktgdstyoua\",\"name\":\"bewreswmowegmmut\",\"type\":\"yxey\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class BackupsListByVaultMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Backup> response = manager.backups()
-            .listByVault("kaobrl", "pgsn", "agnchjhgemuowaky", "a", com.azure.core.util.Context.NONE);
+            .listByVault("kmktpvwxqcseh", "hkhufm", "qumq", "jgydzul", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("tfy", response.iterator().next().label());
-        Assertions.assertEquals("iiy", response.iterator().next().volumeResourceId());
+        Assertions.assertEquals("jj", response.iterator().next().label());
+        Assertions.assertEquals("uqnmdvhazcvj", response.iterator().next().volumeResourceId());
         Assertions.assertFalse(response.iterator().next().useExistingSnapshot());
-        Assertions.assertEquals("k", response.iterator().next().snapshotName());
+        Assertions.assertEquals("swbqerzwxi", response.iterator().next().snapshotName());
     }
 }

@@ -11,15 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class ChangeZoneRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ChangeZoneRequest model
-            = BinaryData.fromString("{\"newZone\":\"yivqikfxcvhrfsp\"}").toObject(ChangeZoneRequest.class);
-        Assertions.assertEquals("yivqikfxcvhrfsp", model.newZone());
+        ChangeZoneRequest model = BinaryData.fromString("{\"newZone\":\"jcivmmg\"}").toObject(ChangeZoneRequest.class);
+        Assertions.assertEquals("jcivmmg", model.newZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ChangeZoneRequest model = new ChangeZoneRequest().withNewZone("yivqikfxcvhrfsp");
+        ChangeZoneRequest model = new ChangeZoneRequest().withNewZone("jcivmmg");
         model = BinaryData.fromObject(model).toObject(ChangeZoneRequest.class);
-        Assertions.assertEquals("yivqikfxcvhrfsp", model.newZone());
+        Assertions.assertEquals("jcivmmg", model.newZone());
     }
 }

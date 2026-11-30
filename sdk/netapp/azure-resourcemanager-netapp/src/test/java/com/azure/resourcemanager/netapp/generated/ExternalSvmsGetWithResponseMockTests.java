@@ -21,7 +21,7 @@ public final class ExternalSvmsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Creating\",\"ontapSvmName\":\"bmgjymncjc\",\"svmPeerResourceIds\":[\"irwcqzoofjnqjsv\",\"pfbhtleber\",\"yljeknfqnwjjqx\"]},\"location\":\"kdnjrxgkrhwie\",\"tags\":{\"fwafbjz\":\"pnowawonoehrguql\",\"fazbkoc\":\"pyrgu\"},\"id\":\"ygvthrmxkbcjw\",\"name\":\"dxomrawppk\",\"type\":\"boozflyacagaed\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"ontapSvmName\":\"drpizfulgyctsdb\",\"svmPeerResourceIds\":[\"kujdsooxrqwoe\",\"rbtigap\",\"ya\",\"ikeej\"]},\"location\":\"dfhtwmmkfqbriqul\",\"tags\":{\"kpoyuohue\":\"rjmeqkvyhz\"},\"id\":\"snaajph\",\"name\":\"poejnglpwsa\",\"type\":\"axj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class ExternalSvmsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ExternalSvm response = manager.externalSvms()
-            .getWithResponse("lxvhhyqqegatxgrz", "mg", "nmtsdixc", com.azure.core.util.Context.NONE)
+            .getWithResponse("dxolousdv", "g", "tqm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("kdnjrxgkrhwie", response.location());
-        Assertions.assertEquals("pnowawonoehrguql", response.tags().get("fwafbjz"));
-        Assertions.assertEquals("bmgjymncjc", response.properties().ontapSvmName());
+        Assertions.assertEquals("dfhtwmmkfqbriqul", response.location());
+        Assertions.assertEquals("rjmeqkvyhz", response.tags().get("kpoyuohue"));
+        Assertions.assertEquals("drpizfulgyctsdb", response.properties().ontapSvmName());
     }
 }

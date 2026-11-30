@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalClustersGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalClusters_Get.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalClusters_Get.json
      */
     /**
      * Sample code: ExternalClusters_Get.

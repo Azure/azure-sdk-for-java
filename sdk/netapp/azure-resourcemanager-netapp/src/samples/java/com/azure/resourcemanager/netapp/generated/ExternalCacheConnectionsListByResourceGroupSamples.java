@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalCacheConnectionsListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_ListByResourceGroup.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_ListByResourceGroup.json
      */
     /**
      * Sample code: ExternalCacheConnections_ListByResourceGroup.
