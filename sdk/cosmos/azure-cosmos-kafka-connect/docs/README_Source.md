@@ -8,14 +8,14 @@ The Azure Cosmos DB Source connector provides the capability to read data from t
 
 - [Quickstart](#quickstart)
 - [Source configuration properties](#source-configuration-properties)
-- [Migrating from 2.x](migration-2-to-3.md)
+- Migrating from 2.x (`migration-2-to-3.md`)
 
 ## Quickstart
 
 ### Prerequisites
 
-- Start with the three-service [Confluent Platform 8.2.5 demo](Confluent_Platform_Setup.md), or install a compatible Kafka Connect 4.2.2 worker and configure its Kafka broker access and connector plugins yourself.
-- Cosmos DB instance ([setup guide](CosmosDB_Setup.md)).
+- Start with the three-service Confluent Platform 8.2.5 demo (`Confluent_Platform_Setup.md`), or install a compatible Kafka Connect 4.2.2 worker and configure its Kafka broker access and connector plugins yourself.
+- Cosmos DB instance (setup guide: `CosmosDB_Setup.md`).
 - Bash shell
   - Will not work in Cloud Shell or WSL1
 - Java 17+; Java 21 is recommended ([download](https://learn.microsoft.com/java/azure/jdk/)).
@@ -100,7 +100,7 @@ curl --fail --silent --show-error http://localhost:8083/connectors/cosmosdb-sour
 
 ```
 
-Save the completed JSON body above as `source.json` (protect the account key). Confirm both the connector and its tasks are RUNNING. The `-v2` name is retained for continuity and does not select connector 2.x; for an existing deployment follow the [migration guide](migration-2-to-3.md) rather than creating another connector.
+Save the completed JSON body above as `source.json` (protect the account key). Confirm both the connector and its tasks are RUNNING. The `-v2` name is retained for continuity and does not select connector 2.x; for an existing deployment follow the migration guide (`migration-2-to-3.md`) rather than creating another connector.
 
 ### Insert document in to Cosmos DB
 

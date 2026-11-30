@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Pbuild -->
 
-This guide connects a self-managed Kafka Connect worker to Confluent Cloud. Connector 3.x uses a Java 17+ worker and targets Kafka Connect 4.2.2; Confluent Platform 8.2.5 is the pinned worker distribution. Confluent Cloud manages the brokers independently. For an existing connector, follow the [migration guide](migration-2-to-3.md) without recreating its name or offset state.
+This guide connects a self-managed Kafka Connect worker to Confluent Cloud. Connector 3.x uses a Java 17+ worker and targets Kafka Connect 4.2.2; Confluent Platform 8.2.5 is the pinned worker distribution. Confluent Cloud manages the brokers independently. For an existing connector, follow the migration guide (`migration-2-to-3.md`) without recreating its name or offset state.
 
 ## Prerequisites
 

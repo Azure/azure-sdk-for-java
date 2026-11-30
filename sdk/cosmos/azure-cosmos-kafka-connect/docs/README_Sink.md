@@ -13,14 +13,14 @@ The connector polls data from Kafka to write to container(s) in the database bas
 - [Single Message Transforms (SMTs)](#single-message-transforms)
 - [Troubleshooting common issues](#troubleshooting-common-issues)
 - [Limitations](#limitations)
-- [Migrating from 2.x](migration-2-to-3.md)
+- Migrating from 2.x (`migration-2-to-3.md`)
 
 ## Quickstart
 
 ### Prerequisites
 
-- Start with the three-service [Confluent Platform 8.2.5 demo](Confluent_Platform_Setup.md), or install a compatible Kafka Connect 4.2.2 worker and configure its Kafka broker access and connector plugins yourself.
-- Cosmos DB instance ([setup guide](CosmosDB_Setup.md)).
+- Start with the three-service Confluent Platform 8.2.5 demo (`Confluent_Platform_Setup.md`), or install a compatible Kafka Connect 4.2.2 worker and configure its Kafka broker access and connector plugins yourself.
+- Cosmos DB instance (setup guide: `CosmosDB_Setup.md`).
 - Bash shell
   - Will not work in Cloud Shell or WSL1
 - Java 17+; Java 21 is recommended ([download](https://learn.microsoft.com/java/azure/jdk/)).
@@ -118,7 +118,7 @@ curl --fail --silent --show-error http://localhost:8083/connectors/cosmosdb-sink
 
 ```
 
-Save the completed JSON body above as `sink.json` (protect the account key). Confirm both the connector and its tasks are RUNNING. The `-v2` name is retained for continuity and does not select connector 2.x; for an existing deployment follow the [migration guide](migration-2-to-3.md) rather than creating another connector.
+Save the completed JSON body above as `sink.json` (protect the account key). Confirm both the connector and its tasks are RUNNING. The `-v2` name is retained for continuity and does not select connector 2.x; for an existing deployment follow the migration guide (`migration-2-to-3.md`) rather than creating another connector.
 
 ### Confirm data written to Cosmos DB
 
@@ -189,7 +189,7 @@ Note: Using UUIDs as the message ID can be quick and easy but are [not an ideal 
 
 #### Install the SMT
 
-Before you can use the `InsertUUID` SMT, you will need to install this transform in your Confluent Platform setup. The repo's [startup scripts](Confluent_Platform_Setup.md#startup) build and install a pinned revision against Connect 4.2.2. Task startup and an end-to-end record, not just connector discovery, verify the transform works.
+Before you can use the `InsertUUID` SMT, you will need to install this transform in your Confluent Platform setup. The repo's startup scripts (`Confluent_Platform_Setup.md#startup`) build and install a pinned revision against Connect 4.2.2. Task startup and an end-to-end record, not just connector discovery, verify the transform works.
 
 Alternatively, you can package the [InsertUUID source](https://github.com/confluentinc/kafka-connect-insert-uuid) to create a new JAR file. To install the connector manually using the JAR file, refer to these [instructions](https://docs.confluent.io/current/connect/managing/install.html#install-connector-manually).
 

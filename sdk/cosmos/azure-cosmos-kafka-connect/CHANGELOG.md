@@ -7,7 +7,7 @@
 
 #### Breaking Changes
 
-* Requires Java 17 or newer and Kafka Connect 4.2.2 or newer. Integration tests target Confluent Platform 8.2.5. See the [2.x to 3.x migration guide](docs/migration-2-to-3.md).
+* Requires Java 17 or newer and Kafka Connect 4.2.2 or newer. Integration tests target Confluent Platform 8.2.5. See the 2.x to 3.x migration guide (`docs/migration-2-to-3.md`).
 
 #### Bugs Fixed
 

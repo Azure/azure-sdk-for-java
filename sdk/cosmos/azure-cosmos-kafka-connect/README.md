@@ -29,18 +29,18 @@ For a Kafka Connect deployment, use the worker's logging implementation; do not 
 
 Install the shaded connector JAR in an isolated directory on the worker's `plugin.path`; the Maven dependency alone does not install or upgrade a worker. The Kafka `connect-api` dependency is **provided** by the worker; `connect-runtime` and Log4j dependencies are **test** dependencies, not a bundled worker or broker. Upgrading this artifact does not patch a customer's Kafka services.
 
-For existing deployments, read the [2.x-to-3.x migration guide](docs/migration-2-to-3.md) before changing Java, worker images, or plugins. The Maven coordinates, connector classes, configuration keys, and offset/metadata formats remain unchanged.
+For existing deployments, read the 2.x-to-3.x migration guide (`docs/migration-2-to-3.md`) before changing Java, worker images, or plugins. The Maven coordinates, connector classes, configuration keys, and offset/metadata formats remain unchanged.
 
 The SDK provides Reactor Core-based async APIs. You can read more about Reactor Core and [Flux/Mono types here](https://projectreactor.io/docs/core/release/api/)
 
 ## Key concepts
 
-- [Source connector quickstart](docs/README_Source.md): publish Cosmos DB change feed data to Kafka.
-- [Sink connector quickstart](docs/README_Sink.md): write Kafka records to Cosmos DB.
-- [Connector configuration reference](docs/configuration-reference.md).
+- Source connector quickstart (`docs/README_Source.md`): publish Cosmos DB change feed data to Kafka.
+- Sink connector quickstart (`docs/README_Sink.md`): write Kafka records to Cosmos DB.
+- Connector configuration reference (`docs/configuration-reference.md`).
 
 ## Examples
-Start the three-service [local Confluent Platform demo](docs/Confluent_Platform_Setup.md), then follow the source and sink REST API quickstarts above. The demo is development-only and is not a production broker migration procedure.
+Start the three-service local Confluent Platform demo (`docs/Confluent_Platform_Setup.md`), then follow the source and sink REST API quickstarts above. The demo is development-only and is not a production broker migration procedure.
 
 ## Troubleshooting
 
@@ -59,8 +59,8 @@ However, because Azure Cosmos DB is accessed via network calls there are client-
 
 - Quick start of Cosmos DB core java sdk [quickstart][quickstart] - Building a java app to manage Cosmos DB SQL API data
 - [Read more about Azure Cosmos DB Service][cosmos_docs]
-- [Contributor setup and Testcontainers validation](dev/setup.md)
-- [Migrating connector 2.x to 3.x](docs/migration-2-to-3.md)
+- Contributor setup and Testcontainers validation (`dev/setup.md`)
+- Migrating connector 2.x to 3.x (`docs/migration-2-to-3.md`)
 
 ## Contributing
 

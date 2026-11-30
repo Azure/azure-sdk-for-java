@@ -4,7 +4,7 @@
 
 This local development demo runs exactly three services: a combined KRaft broker/controller, Kafka Connect in distributed mode, and Schema Registry. All use Confluent Platform **8.2.5**, which includes Kafka **4.2.2**. There are no browser UI services; manage connectors with the Connect REST API and topics with the Kafka CLI.
 
-**Do not use this demo to upgrade a production cluster.** Combined broker/controller mode, plaintext networking, single-node replication, and the fixed development cluster ID are for local experimentation only. Existing 2.x deployments must follow the [migration guide](migration-2-to-3.md), including the upstream staged ZooKeeper-to-KRaft procedure when applicable.
+**Do not use this demo to upgrade a production cluster.** Combined broker/controller mode, plaintext networking, single-node replication, and the fixed development cluster ID are for local experimentation only. Existing 2.x deployments must follow the migration guide (`migration-2-to-3.md`), including the upstream staged ZooKeeper-to-KRaft procedure when applicable.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ This local development demo runs exactly three services: a combined KRaft broker
 - An existing Docker Engine/Desktop with the `docker compose` v2 plugin and Linux containers. Docker is needed only on the machine running this demo or Testcontainers tests; no local installation is required for unit tests or documentation changes.
 - Bash (not Cloud Shell or WSL1), or PowerShell 7 ([download](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)).
 - Access to Maven dependencies, Confluent images/Hub, and the [Insert UUID SMT repository](https://github.com/confluentinc/kafka-connect-insert-uuid).
-- A development [Cosmos DB account and containers](CosmosDB_Setup.md) for source/sink flows.
+- A development Cosmos DB account and containers (`CosmosDB_Setup.md`) for source/sink flows.
 
 Allow sufficient Docker memory for all three JVMs (start with at least 4 GB). Ports 9092, 8081, and 8083 must be free. If the Cosmos DB Emulator already occupies host port 8081, change only the Schema Registry host port mapping in Compose; its container address remains `http://schema-registry:8081`.
 
@@ -42,8 +42,8 @@ Broker data, including Connect internal topics and Schema Registry schemas, is s
 | Service | Host address | Container-network address |
 | --- | --- | --- |
 | Kafka | `localhost:9092` | `broker:29092` |
-| Connect REST API | <http://localhost:8083> | `http://connect:8083` |
-| Schema Registry REST API | <http://localhost:8081> | `http://schema-registry:8081` |
+| Connect REST API | `http://localhost:8083` | `http://connect:8083` |
+| Schema Registry REST API | `http://localhost:8081` | `http://schema-registry:8081` |
 
 Published ports bind to host loopback only. Do not expose the unauthenticated demo to a shared network.
 
@@ -71,8 +71,8 @@ docker compose logs connect
 
 1. Verify the resolved Compose configuration contains only `broker`, `connect`, and `schema-registry`. Wait for REST readiness; `up -d` does not imply services are ready.
 2. Record image tags/IDs, actual worker REST version, broker CLI version, and worker JVM. Distribution builds may report a Confluent version/suffix instead of the upstream Kafka version; correlate that runtime information with the [8.2.5 component changelog](https://docs.confluent.io/platform/8.2/release-notes/changelog.html#version-8-2-5) to confirm Kafka 4.2.2, rather than inferring it from Maven resolution. Stock Confluent 8.2 images run Java 21 even when Maven ran on host JDK 17. Verify source and sink plugin discovery reports version `3.0.0-beta.1`; also verify `io.confluent.kafka.connect.datagen.DatagenConnector` is present.
-3. Follow the [source](README_Source.md) and [sink](README_Sink.md) quickstarts. Check `/connectors/<name>/status` for both a RUNNING connector and RUNNING tasks, then confirm a new Cosmos DB document reaches Kafka and a Kafka record reaches Cosmos DB.
-4. To exercise Insert UUID, use a separate sink workload whose input lacks an `id`, configure the [SMT](README_Sink.md#using-the-insertuuid-smt-to-automatically-add-item-ids), and confirm an item with a generated `id` arrives in Cosmos DB. The connector plugin listing alone does not verify an SMT. If using Avro, configure `io.confluent.connect.avro.AvroConverter` with `value.converter.schema.registry.url=http://schema-registry:8081` and verify schema registration and a round trip.
+3. Follow the source (`README_Source.md`) and sink (`README_Sink.md`) quickstarts. Check `/connectors/<name>/status` for both a RUNNING connector and RUNNING tasks, then confirm a new Cosmos DB document reaches Kafka and a Kafka record reaches Cosmos DB.
+4. To exercise Insert UUID, use a separate sink workload whose input lacks an `id`, configure the SMT (`README_Sink.md#using-the-insertuuid-smt-to-automatically-add-item-ids`), and confirm an item with a generated `id` arrives in Cosmos DB. The connector plugin listing alone does not verify an SMT. If using Avro, configure `io.confluent.connect.avro.AvroConverter` with `value.converter.schema.registry.url=http://schema-registry:8081` and verify schema registration and a round trip.
 5. Restart only Connect (`docker compose restart connect`), wait for RUNNING tasks, and verify continued source/sink progress without resetting offsets or deleting metadata. Account for at-least-once replay. Record commands, versions, task states, and observed data flow; do not record account keys or credentials.
 
 Use the [Connect REST reference](https://docs.confluent.io/platform/8.2/connect/references/restapi.html) for configuration, status, pause/resume, and deletion.
@@ -85,4 +85,4 @@ Stop only resources from this demo, from its `src/docker` directory:
 docker compose down --remove-orphans
 ```
 
-This retains the demo volume. Only for an intentionally disposable reset, after backing up any desired data, use `docker compose down --volumes --remove-orphans`; it permanently removes this demo's Kafka records, schemas, configurations, and offsets. Never use a global Docker prune command. Delete only the Cosmos DB resources you created for the quickstarts, following [Cosmos DB cleanup](CosmosDB_Setup.md#cleanup).
+This retains the demo volume. Only for an intentionally disposable reset, after backing up any desired data, use `docker compose down --volumes --remove-orphans`; it permanently removes this demo's Kafka records, schemas, configurations, and offsets. Never use a global Docker prune command. Delete only the Cosmos DB resources you created for the quickstarts, following Cosmos DB cleanup (`CosmosDB_Setup.md#cleanup`).

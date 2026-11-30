@@ -6,10 +6,10 @@
 
 - Git and Maven ([download](https://maven.apache.org/download.cgi)).
 - Java **17 or newer** to build the connector; Java **21** is recommended. The supported test matrix is **17 and 21** only.
-- An existing Docker daemon with Linux containers for Testcontainers integration tests, or Docker with Compose v2 for the optional [local demo](../docs/Confluent_Platform_Setup.md). Docker is not needed for unit tests. Do not install Docker locally just to edit/build the connector; the existing Linux CI agents run container tests.
+- An existing Docker daemon with Linux containers for Testcontainers integration tests, or Docker with Compose v2 for the optional local demo (`../docs/Confluent_Platform_Setup.md`). Docker is not needed for unit tests. Do not install Docker locally just to edit/build the connector; the existing Linux CI agents run container tests.
 - Bash or PowerShell 7. Cloud Shell and WSL1 are not suitable for these local container workflows.
 
-Connector 3.x targets Kafka Connect **4.2.2**. The demo and automated worker containers use **Confluent Platform 8.2.5**; stock worker containers run **Java 21**, independently of the host JDK used to run Maven. See [2.x-to-3.x migration](../docs/migration-2-to-3.md) for compatibility, preserved state, security settings, and vendor lifecycle caveats.
+Connector 3.x targets Kafka Connect **4.2.2**. The demo and automated worker containers use **Confluent Platform 8.2.5**; stock worker containers run **Java 21**, independently of the host JDK used to run Maven. See 2.x-to-3.x migration (`../docs/migration-2-to-3.md`) for compatibility, preserved state, security settings, and vendor lifecycle caveats.
 
 ## Validation
 
@@ -60,7 +60,7 @@ CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR=3
 CONNECT_STATUS_STORAGE_REPLICATION_FACTOR=3
 ```
 
-See [Confluent Cloud setup](../docs/Confluent_Cloud_Setup.md). Configure only a development account with appropriate permissions and retain test resource cleanup. Do not place keys in committed files.
+See Confluent Cloud setup (`../docs/Confluent_Cloud_Setup.md`). Configure only a development account with appropriate permissions and retain test resource cleanup. Do not place keys in committed files.
 
 ```powershell
 mvn -f sdk\cosmos\azure-cosmos-kafka-connect\pom.xml -Pbuild-kafka,kafka-integration clean verify
@@ -72,15 +72,15 @@ Kafka-specific CI handling stays under `sdk/cosmos`: the two Kafka matrices use 
 
 ## Optional local demo (manual only)
 
-Follow [Confluent Platform setup](../docs/Confluent_Platform_Setup.md) to build the shaded 3.x connector and start the three-service KRaft demo. The Bash and PowerShell scripts propagate native-command failures and preserve the demo's named broker volume on restart. Use Connect REST and Kafka CLI, not removed UI services.
+Follow Confluent Platform setup (`../docs/Confluent_Platform_Setup.md`) to build the shaded 3.x connector and start the three-service KRaft demo. The Bash and PowerShell scripts propagate native-command failures and preserve the demo's named broker volume on restart. Use Connect REST and Kafka CLI, not removed UI services.
 
 The guide includes a **manual** version/plugin/source/sink/restart verification procedure for that distinct Dockerfile installation path. No Compose CI job or release gate is added. **The manual demo was not run on the Windows implementation host because Docker is unavailable.** This is not evidence that Testcontainers/image validation passed; record those results separately on an existing Docker-capable environment.
 
 ## Further setup
 
-- [Confluent Platform demo](../docs/Confluent_Platform_Setup.md)
-- [Confluent Cloud](../docs/Confluent_Cloud_Setup.md)
-- [Cosmos DB account](../docs/CosmosDB_Setup.md)
-- [Sink connector quickstart](../docs/README_Sink.md)
-- [Source connector quickstart](../docs/README_Source.md)
-- [2.x-to-3.x migration](../docs/migration-2-to-3.md)
+- Confluent Platform demo (`../docs/Confluent_Platform_Setup.md`)
+- Confluent Cloud (`../docs/Confluent_Cloud_Setup.md`)
+- Cosmos DB account (`../docs/CosmosDB_Setup.md`)
+- Sink connector quickstart (`../docs/README_Sink.md`)
+- Source connector quickstart (`../docs/README_Source.md`)
+- 2.x-to-3.x migration (`../docs/migration-2-to-3.md`)

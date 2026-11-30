@@ -2,7 +2,7 @@
 
 This guide covers the changes needed to move an existing source or sink connector from 2.x to 3.x while preserving its configuration and processing state. Validate the migration in a non-production environment before upgrading a production deployment.
 
-Consult the [prerequisites](../README.md#prerequisites) and [release notes](../CHANGELOG.md) for your chosen 3.x release for its specific runtime requirements and any additional changes.
+Consult the prerequisites (`../README.md#prerequisites`) and release notes (`../CHANGELOG.md`) for your chosen 3.x release for its specific runtime requirements and any additional changes.
 
 ## What you need to change
 
@@ -17,7 +17,7 @@ Replacing the connector JAR does not upgrade the Kafka Connect worker or broker.
 - Maven coordinates: `com.azure.cosmos.kafka:azure-cosmos-kafka-connect`.
 - Source class: `com.azure.cosmos.kafka.connect.CosmosSourceConnector`.
 - Sink class: `com.azure.cosmos.kafka.connect.CosmosSinkConnector`.
-- Existing [configuration keys](configuration-reference.md), converters' configured wire formats, and topic-to-container mappings.
+- Existing configuration keys (`configuration-reference.md`), converters' configured wire formats, and topic-to-container mappings.
 - Source partition identities, change feed continuation state, and existing offset/metadata formats.
 
 No connector class rename or connector-specific state conversion is required for this major-version migration. Retain existing connector names, even if a name includes `v2`: the name identifies the connector and its processing state, not the installed plugin version.
