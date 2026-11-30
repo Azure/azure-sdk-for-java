@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.mockito.Mockito;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -41,7 +42,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ClientConfigDiagnosticsTest {
-    private static final String vmInstanceMachineId = ClientTelemetry.getMachineId(null);
+    private String vmInstanceMachineId;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private static final ImplementationBridgeHelpers.CosmosContainerIdentityHelper.CosmosContainerIdentityAccessor containerIdentityAccessor = ImplementationBridgeHelpers
@@ -50,6 +51,12 @@ public class ClientConfigDiagnosticsTest {
     private static final ImplementationBridgeHelpers.CosmosSessionRetryOptionsHelper.CosmosSessionRetryOptionsAccessor sessionRetryOptionsAccessor = ImplementationBridgeHelpers
         .CosmosSessionRetryOptionsHelper
         .getCosmosSessionRetryOptionsAccessor();
+
+    @BeforeClass(groups = { "unit" })
+    public void awaitImdsLookup() {
+        ClientTelemetry.awaitMetadataInitialization().block(Duration.ofSeconds(6));
+        vmInstanceMachineId = ClientTelemetry.getMachineId(null);
+    }
 
     @DataProvider(name = "clientCfgProvider")
     public Object[][] clientCfgProvider() {
