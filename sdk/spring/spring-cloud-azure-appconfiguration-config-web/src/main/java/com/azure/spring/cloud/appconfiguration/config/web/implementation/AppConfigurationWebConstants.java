@@ -23,9 +23,9 @@ public final class AppConfigurationWebConstants {
     public static final String SYNC_TOKEN = "syncToken";
 
     /**
-     * Prefix of the validation code.
+     * JSON field name for the validation response.
      */
-    public static final String VALIDATION_CODE_FORMAT_START = "{ \"validationResponse\": \"";
+    public static final String VALIDATION_RESPONSE = "validationResponse";
 
     /**
      * Actuator endpoint
