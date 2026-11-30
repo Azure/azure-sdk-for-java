@@ -1,4 +1,5 @@
 #!/usr/bin/env pwsh
+# cspell:ignore Pbuild Dkafkaconnect
 $ErrorActionPreference = 'Stop'
 
 function Invoke-CheckedNative {

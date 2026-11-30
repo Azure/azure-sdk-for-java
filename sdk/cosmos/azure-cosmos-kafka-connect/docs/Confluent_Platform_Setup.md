@@ -1,5 +1,7 @@
 # Confluent Platform Setup
 
+<!-- cspell:ignore Pbuild -->
+
 This local development demo runs exactly three services: a combined KRaft broker/controller, Kafka Connect in distributed mode, and Schema Registry. All use Confluent Platform **8.2.5**, which includes Kafka **4.2.2**. There are no browser UI services; manage connectors with the Connect REST API and topics with the Kafka CLI.
 
 **Do not use this demo to upgrade a production cluster.** Combined broker/controller mode, plaintext networking, single-node replication, and the fixed development cluster ID are for local experimentation only. Existing 2.x deployments must follow the [migration guide](migration-2-to-3.md), including the upstream staged ZooKeeper-to-KRaft procedure when applicable.

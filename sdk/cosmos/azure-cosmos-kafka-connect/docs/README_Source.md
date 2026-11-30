@@ -1,5 +1,7 @@
 # Kafka Connect Cosmos DB Source Connector
 
+<!-- cspell:ignore Pbuild -->
+
 The Azure Cosmos DB Source connector provides the capability to read data from the Cosmos DB Change Feed and publish this data to a Kafka topic.
 
 ## Topics covered

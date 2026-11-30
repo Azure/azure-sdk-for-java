@@ -1,5 +1,7 @@
 # Developing the Azure Cosmos DB Kafka connector
 
+<!-- cspell:ignore Pbuild -->
+
 ## Prerequisites
 
 - Git and Maven ([download](https://maven.apache.org/download.cgi)).

@@ -1,5 +1,7 @@
 # Kafka Connect Cosmos DB Sink Connector
 
+<!-- cspell:ignore Pbuild Dkafkaconnect -->
+
 The Azure Cosmos DB sink connector allows you to export data from Apache Kafka® topics to an Azure Cosmos DB database.
 The connector polls data from Kafka to write to container(s) in the database based on the topics subscription.
 
