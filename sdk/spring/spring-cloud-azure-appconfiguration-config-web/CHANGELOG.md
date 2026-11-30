@@ -1,16 +1,10 @@
 # Release History
 
-## 7.6.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 7.5.1 (2026-11-30)
 
 ### Bugs Fixed
 
 - Fixed push-refresh webhook validation responses to use JSON serialization and an explicit JSON content type.
-
-### Other Changes
 
 ## 7.5.0 (2026-11-24)
 
