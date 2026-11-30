@@ -1,14 +1,10 @@
 # Release History
 
-## 7.6.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 7.5.1 (2026-11-30)
 
 ### Other Changes
+
+- Upgraded `spring-cloud-azure-appconfiguration-config-web` to `7.5.1`.
 
 ## 7.5.0 (2026-11-24)
 
