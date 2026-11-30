@@ -17,7 +17,7 @@ import java.util.Arrays;
  */
 public final class UsersCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_UserCreateOrUpdate.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_UserCreateOrUpdate.json
      */
     /**
      * Sample code: Creates a user on a DocumentDB cluster resource.
