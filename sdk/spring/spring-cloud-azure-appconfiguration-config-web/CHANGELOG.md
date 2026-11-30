@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed push-refresh webhook validation responses to use JSON serialization and an explicit JSON content type.
+
 ### Other Changes
 
 ## 7.5.0 (2026-11-24)
