@@ -13,9 +13,15 @@ import com.nimbusds.jose.util.Base64URL;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
+import org.springframework.boot.restclient.RestClientCustomizer;
+import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.JwtBearerOAuth2AuthorizedClientProvider;
 import org.springframework.security.oauth2.client.endpoint.JwtBearerGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
@@ -23,15 +29,23 @@ import org.springframework.security.oauth2.client.endpoint.RestClientJwtBearerTo
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
 
 import java.util.Arrays;
 import java.util.Set;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertRestTemplateWellConfigured;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertTokenClientRequestFactories;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.authorizationCodeTokenRestClient;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration.FACTORY;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.oauthClientAndResourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerWithOboContextRunner;
@@ -43,6 +57,10 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadOAuth2ClientConfigurationTests {
 
@@ -225,8 +243,56 @@ class AadOAuth2ClientConfigurationTests {
     }
 
     @Test
+    void tokenClientsUseRestClientBuilderAndPreserveOAuth2Responses() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        String tokenUri = "https://example.test/token";
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("grant_type", "authorization_code");
+        server.expect(requestTo(tokenUri)).andExpect(content().formData(form))
+            .andRespond(withSuccess("{\"access_token\":\"test-token\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(tokenUri))
+            .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"error\":\"invalid_grant\"}"));
+
+        webApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
+            .withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory))
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertTokenClientRequestFactories(context, factory);
+                RestClient client = authorizationCodeTokenRestClient(context);
+                OAuth2AccessTokenResponse response = client.post().uri(tokenUri)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
+                    .retrieve().body(OAuth2AccessTokenResponse.class);
+                assertThat(response).isNotNull();
+                assertThat(response.getAccessToken().getTokenValue()).isEqualTo("test-token");
+
+                OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
+                    () -> client.post().uri(tokenUri).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
+                        .retrieve().body(OAuth2AccessTokenResponse.class));
+                assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
+                server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void tokenClientsRetainAnExplicitRestTemplateBuilder() {
+        webApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
+            .withBean(RestTemplateBuilder.class, () -> new RestTemplateBuilder().requestFactory(() -> FACTORY))
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertRestTemplateWellConfigured(context);
+            });
+    }
+
+    @Test
     void restTemplateWellConfiguredWhenNotUsingPrivateKeyJwtMethod() {
         webApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(AadOAuth2ClientConfiguration.class, RestTemplateProxyCustomizerTestConfiguration.class)
             .run(context -> {
                 assertThat(context).doesNotHaveBean(OAuth2ClientAuthenticationJwkResolver.class);

@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration;
 
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cAuthorizationRequestResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cLogoutSuccessHandler;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cOidcLoginConfigurer;
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -55,8 +57,10 @@ public class AadB2cAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     AadB2cOidcLoginConfigurer b2cLoginConfigurer(AadB2cLogoutSuccessHandler handler,
-                                                 AadB2cAuthorizationRequestResolver resolver) {
-        return new AadB2cOidcLoginConfigurer(handler, resolver, null, restTemplateBuilder);
+                                                 AadB2cAuthorizationRequestResolver resolver,
+                                                 ApplicationContext context) {
+        return AadB2cOidcLoginConfigurer.withTokenRestClient(handler, resolver,
+            () -> AadOAuth2TokenRestClientFactory.create(context, restTemplateBuilder));
     }
 
     @Bean

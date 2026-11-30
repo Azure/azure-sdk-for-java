@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestFactory;
 
 @Configuration(proxyBeanMethods = false)
-public class RecordingClientHttpRequestFactoryBuilderConfiguration {
+public class RecordingClientHttpRequestFactoryBuilderTestConfiguration {
 
     @Bean
     public RecordingClientHttpRequestFactoryBuilder recordingClientHttpRequestFactoryBuilder() {

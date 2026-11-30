@@ -1,5 +1,13 @@
 # Release History
 
+## 7.6.0-beta.1 (Unreleased)
+
+### Spring Cloud Azure Autoconfigure
+
+#### Bugs Fixed
+
+- Updated Microsoft Entra ID and Azure AD B2C token requests to use `RestClient` directly while retaining existing `RestTemplate` customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.0.0-2025.0.2. (Note: 2025.0.x (x>2) should be supported, but they aren't tested with this release.)

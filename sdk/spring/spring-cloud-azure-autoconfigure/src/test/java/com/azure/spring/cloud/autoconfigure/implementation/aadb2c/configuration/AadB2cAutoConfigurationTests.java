@@ -19,16 +19,19 @@ import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestClient;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -278,8 +281,22 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
     }
 
     @Test
+    void tokenClientsUseRestClientBuilder() {
+        ClientHttpRequestFactory factory = mock(ClientHttpRequestFactory.class);
+        getDefaultContextRunner()
+            .withBean(RestClient.Builder.class, () -> RestClient.builder().requestFactory(factory))
+            .withUserConfiguration(AadB2cTestWebSecurityConfiguration.class)
+            .withPropertyValues("spring.cloud.azure.active-directory.b2c.enabled=true")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                RestTemplateTestUtil.assertTokenClientRequestFactories(context, factory);
+            });
+    }
+
+    @Test
     void testRestTemplateWellConfigured() {
         getDefaultContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RestTemplateProxyCustomizerTestConfiguration.class, AadB2cTestWebSecurityConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.b2c.enabled=true")
             .run(RestTemplateTestUtil::assertRestTemplateWellConfigured);

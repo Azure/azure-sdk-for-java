@@ -4,6 +4,7 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.security;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
 import jakarta.servlet.Filter;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.restclient.RestTemplateBuilder;
@@ -24,9 +25,6 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequest
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestClient;
-
-import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
 
 /**
  * HTTP security configurer class for Azure Active Directory Web application scenario, used to
@@ -42,6 +40,7 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
     /**
      * restTemplateBuilder bean used to create RestTemplate for Azure AD related http request.
      */
+    @SuppressWarnings("removal")
     protected RestTemplateBuilder restTemplateBuilder;
 
     /**
@@ -64,7 +63,10 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
      */
     private Filter conditionalAccessFilter;
 
+    private ApplicationContext applicationContext;
+
     @Override
+    @SuppressWarnings("removal")
     public void init(HttpSecurity builder) {
         try {
             super.init(builder);
@@ -72,6 +74,7 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
             throw new RuntimeException("Failed to initialize AadWebApplicationHttpSecurityConfigurer", e);
         }
         ApplicationContext context = builder.getSharedObject(ApplicationContext.class);
+        this.applicationContext = context;
 
         this.repo = context.getBean(ClientRegistrationRepository.class);
         this.properties = context.getBean(AadAuthenticationProperties.class);
@@ -140,7 +143,7 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
      */
     protected OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient() {
         RestClientAuthorizationCodeTokenResponseClient result = new RestClientAuthorizationCodeTokenResponseClient();
-        result.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        result.setRestClient(AadOAuth2TokenRestClientFactory.create(applicationContext, restTemplateBuilder));
         if (repo instanceof AadClientRegistrationRepository) {
             result.addHeadersConverter(new AadOAuth2AuthorizationCodeGrantRequestHeadersConverter());
             result.addParametersConverter(new AadOAuth2AuthorizationCodeGrantRequestParametersConverter(

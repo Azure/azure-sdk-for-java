@@ -3,8 +3,8 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.configuration;
 
 import com.azure.identity.extensions.implementation.template.AzureAuthenticationTemplate;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration.RecordingClientHttpRequestFactoryBuilder;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration.RecordingClientHttpRequestFactoryBuilder;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
@@ -84,7 +84,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutDefaultValues() {
         resourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.enabled=true")
             .run(context -> {
                 AadAuthenticationProperties properties = context.getBean(AadAuthenticationProperties.class);
@@ -119,7 +119,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutCustomValues() {
         resourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.enabled=true",
                 "spring.cloud.azure.active-directory.jwt-connect-timeout=2000",

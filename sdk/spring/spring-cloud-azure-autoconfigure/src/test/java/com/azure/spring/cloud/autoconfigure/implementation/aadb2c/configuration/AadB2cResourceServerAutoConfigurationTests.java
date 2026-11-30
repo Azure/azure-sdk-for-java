@@ -2,9 +2,9 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration;
 
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.AadB2cConstants;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration.RecordingClientHttpRequestFactoryBuilder;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration.RecordingClientHttpRequestFactoryBuilder;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadIssuerJwsKeySelector;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.conditions.AadB2cConditions;
@@ -170,7 +170,7 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutDefaultValues() {
         getResourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .run(context -> {
                 AadB2cProperties properties = context.getBean(AadB2cProperties.class);
                 assertThat(properties.getJwtConnectTimeout())
@@ -187,7 +187,7 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutCustomValues() {
         getResourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.b2c.jwt-connect-timeout=2000",
                 "spring.cloud.azure.active-directory.b2c.jwt-read-timeout=3000")
