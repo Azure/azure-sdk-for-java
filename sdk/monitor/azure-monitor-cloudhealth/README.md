@@ -34,11 +34,28 @@ Various documentation is available to help you get started
 
 [Azure Identity][azure_identity] package provides the default implementation for authenticating the client.
 
+To use `DefaultAzureCredential` in the example below, add the `azure-identity` package to your project:
+
+[//]: # ({x-version-update-start;com.azure:azure-identity;dependency})
+```xml
+<dependency>
+    <groupId>com.azure</groupId>
+    <artifactId>azure-identity</artifactId>
+    <version>1.19.0</version>
+</dependency>
+```
+[//]: # ({x-version-update-end})
+
 ## Key concepts
 
 ## Examples
 
 ```java com.azure.monitor.cloudhealth.readme
+ModelClient modelClient = new DataPlaneClientBuilder()
+    .endpoint("https://contoso-1f33ba.eastus.data.cloudhealth.azure.com")
+    .credential(new DefaultAzureCredentialBuilder().build())
+    .buildModelClient();
+QueryEchoResult response = modelClient.status();
 ```
 
 ### Service API versions

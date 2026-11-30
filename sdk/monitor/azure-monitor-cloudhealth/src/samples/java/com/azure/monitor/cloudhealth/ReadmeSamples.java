@@ -4,9 +4,17 @@
 
 package com.azure.monitor.cloudhealth;
 
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.monitor.cloudhealth.models.QueryEchoResult;
+
 public final class ReadmeSamples {
     public void readmeSamples() {
         // BEGIN: com.azure.monitor.cloudhealth.readme
+        ModelClient modelClient = new DataPlaneClientBuilder()
+            .endpoint("https://contoso-1f33ba.eastus.data.cloudhealth.azure.com")
+            .credential(new DefaultAzureCredentialBuilder().build())
+            .buildModelClient();
+        QueryEchoResult response = modelClient.status();
         // END: com.azure.monitor.cloudhealth.readme
     }
 }
