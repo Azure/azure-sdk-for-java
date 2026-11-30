@@ -7,6 +7,7 @@
 #### Bugs Fixed
 
 - Updated Microsoft Entra ID and Azure AD B2C token requests to use `RestClient` directly while retaining existing `RestTemplate` customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Updated the default Microsoft Graph membership client to use `RestClient` without re-encoding pagination links, while retaining explicitly configured legacy clients. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)

@@ -9,6 +9,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.filter.UserPrinci
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.nimbusds.jose.jwk.source.DefaultJWKSetCache;
 import com.nimbusds.jose.jwk.source.JWKSetCache;
 import com.nimbusds.jose.util.ResourceRetriever;
@@ -20,6 +21,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -60,15 +62,14 @@ public class AadAuthenticationFilterAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(AadAuthenticationFilter.class)
     @ConditionalOnExpression("${spring.cloud.azure.active-directory.session-stateless:false} == false")
-    AadAuthenticationFilter aadAuthenticationFilter(ResourceRetriever resourceRetriever, JWKSetCache jwkSetCache) {
+    AadAuthenticationFilter aadAuthenticationFilter(ResourceRetriever resourceRetriever, JWKSetCache jwkSetCache,
+        ApplicationContext context) {
         LOGGER.info("AadAuthenticationFilter Constructor.");
-        return new AadAuthenticationFilter(
-            properties,
-            endpoints,
-            resourceRetriever,
-            jwkSetCache,
-            restTemplateBuilder
-        );
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadAuthenticationFilter.withGraphRestClient(
+                properties, endpoints, resourceRetriever, jwkSetCache, builder.build()))
+            .orElseGet(() -> new AadAuthenticationFilter(
+                properties, endpoints, resourceRetriever, jwkSetCache, restTemplateBuilder));
     }
 
     @Bean
