@@ -16,6 +16,7 @@
 
 #### Other Changes
 * Upgraded Micrometer from `1.15.1` to `1.15.12`.
+* Upgraded Jackson from `2.18.11` to `2.18.12`.
 * Updated Gateway and thin-client request headers to include user-agent feature flags. - See PR [50580](https://github.com/Azure/azure-sdk-for-java/pull/50580).
 
 * Updated Netty to `4.2.19.Final`, Reactor Netty to `1.3.7`, and Reactor Core to `3.8.7`. Migrated direct TCP event loops to the Netty 4.2 I/O handler API while preserving pooled buffers and explicit TLS validation settings.
