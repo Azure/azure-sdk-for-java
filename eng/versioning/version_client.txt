@@ -204,11 +204,11 @@ com.microsoft.azure:azure-batch;11.2.0;11.3.0-beta.1
 com.microsoft.azure:azure-eventhubs;3.3.0;3.4.0-beta.1
 com.microsoft.azure:azure-servicebus;3.6.7;3.7.0-beta.1
 com.azure.spring:azure-monitor-spring-native-test;1.0.0-beta.1;1.0.0-beta.1
-com.azure.spring:spring-cloud-azure-appconfiguration-config-web;7.5.0;7.6.0-beta.1
-com.azure.spring:spring-cloud-azure-appconfiguration-config;7.5.0;7.6.0-beta.1
-com.azure.spring:spring-cloud-azure-feature-management-web;7.5.0;7.6.0-beta.1
+com.azure.spring:spring-cloud-azure-appconfiguration-config-web;7.5.0;7.5.1
+com.azure.spring:spring-cloud-azure-appconfiguration-config;7.5.0;7.5.0
+com.azure.spring:spring-cloud-azure-feature-management-web;7.5.0;7.5.0
 com.azure.spring:spring-cloud-azure-feature-management;7.5.0;7.6.0-beta.1
-com.azure.spring:spring-cloud-azure-starter-appconfiguration-config;7.5.0;7.6.0-beta.1
+com.azure.spring:spring-cloud-azure-starter-appconfiguration-config;7.5.0;7.5.1
 com.azure.spring:spring-cloud-azure-dependencies;7.5.0;7.6.0-beta.1
 com.azure.spring:spring-messaging-azure;7.5.0;7.6.0-beta.1
 com.azure.spring:spring-messaging-azure-eventhubs;7.5.0;7.6.0-beta.1
@@ -328,7 +328,7 @@ com.azure.resourcemanager:azure-resourcemanager-attestation;1.0.0-beta.3;1.0.0-b
 com.azure.resourcemanager:azure-resourcemanager-azurestack;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-azurestackhci;1.2.0;1.3.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-avs;1.5.0;1.6.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-consumption;1.0.0;1.1.0-beta.1
+com.azure.resourcemanager:azure-resourcemanager-consumption;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-commerce;1.0.0-beta.3;1.0.0-beta.4
 com.azure.resourcemanager:azure-resourcemanager-billing;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-signalr;1.0.0;1.1.0-beta.1
@@ -530,6 +530,7 @@ com.azure.resourcemanager:azure-resourcemanager-datatransfer;1.0.0-beta.1;1.0.0-
 com.azure.resourcemanager:azure-resourcemanager-sovereign;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-aiinfraoptimization;1.0.0-beta.2;1.0.0-beta.3
 com.azure.resourcemanager:azure-resourcemanager-networksecurity;1.0.0-beta.2;1.0.0-beta.3
+com.azure.resourcemanager:azure-resourcemanager-digitalassets;1.0.0-beta.1;1.0.0-beta.1
 com.azure.tools:api-review-maven-plugin;1.0.0-beta.1;1.0.0-beta.1
 com.azure.tools:apiview-java-processor;1.34.0;1.34.0
 com.azure.tools:azure-sdk-archetype;1.0.0;1.2.0-beta.1
