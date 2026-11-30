@@ -3,6 +3,7 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cAuthorizationRequestResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cLogoutSuccessHandler;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cOidcLoginConfigurer;
@@ -35,8 +36,10 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadR
 @Import({ AadB2cPropertiesConfiguration.class, AadB2cOAuth2ClientConfiguration.class})
 public class AadB2cAutoConfiguration {
 
+    @SuppressWarnings("removal")
     private final RestTemplateBuilder restTemplateBuilder;
 
+    @SuppressWarnings("removal")
     AadB2cAutoConfiguration(RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
@@ -65,7 +68,10 @@ public class AadB2cAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory(AadB2cProperties properties) {
-        return new AadB2cOidcIdTokenDecoderFactory(createRestTemplate(restTemplateBuilder), properties);
+    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory(AadB2cProperties properties,
+        ApplicationContext context) {
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadB2cOidcIdTokenDecoderFactory.withRestClient(builder.build(), properties))
+            .orElseGet(() -> new AadB2cOidcIdTokenDecoderFactory(createRestTemplate(restTemplateBuilder), properties));
     }
 }

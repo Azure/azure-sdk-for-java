@@ -6,7 +6,7 @@ import com.azure.identity.extensions.implementation.template.AzureAuthentication
 import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration.RecordingClientHttpRequestFactoryBuilder;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadResourceServerHttpSecurityConfigurer;
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
@@ -20,6 +20,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLoggingListener;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -84,6 +85,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutDefaultValues() {
         resourceServerContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.enabled=true")
             .run(context -> {
@@ -92,9 +94,8 @@ class AadResourceServerConfigurationTests {
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT));
                 assertThat(properties.getJwtReadTimeout())
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT));
-                // Verify the default timeouts are applied to the RestTemplate used by the JwtDecoder
                 final JwtDecoder jwtDecoder = context.getBean(JwtDecoder.class);
-                verifyJwtDecoderRestTemplateTimeouts(context, jwtDecoder,
+                verifyJwtDecoderRestClientTimeouts(context, jwtDecoder,
                     JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT,
                     JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT);
             });
@@ -119,6 +120,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutCustomValues() {
         resourceServerContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.enabled=true",
@@ -132,8 +134,7 @@ class AadResourceServerConfigurationTests {
                 final JwtDecoder jwtDecoder = context.getBean(JwtDecoder.class);
                 assertThat(jwtDecoder).isNotNull();
                 assertThat(jwtDecoder).isExactlyInstanceOf(NimbusJwtDecoder.class);
-                // Verify the configured timeouts are applied to the RestTemplate used by the JwtDecoder
-                verifyJwtDecoderRestTemplateTimeouts(context, jwtDecoder, 2000, 3000);
+                verifyJwtDecoderRestClientTimeouts(context, jwtDecoder, 2000, 3000);
             });
     }
 
@@ -477,7 +478,7 @@ class AadResourceServerConfigurationTests {
      * the recorded HTTP client settings contain the expected connect and read timeouts.
      */
     @SuppressWarnings("deprecation")
-    private static void verifyJwtDecoderRestTemplateTimeouts(ApplicationContext context,
+    private static void verifyJwtDecoderRestClientTimeouts(ApplicationContext context,
                                                              JwtDecoder jwtDecoder,
                                                              int expectedConnectTimeoutMs,
                                                              int expectedReadTimeoutMs) {
@@ -486,10 +487,7 @@ class AadResourceServerConfigurationTests {
         if (resourceRetriever == null) {
             resourceRetriever = getFieldIfExists(remoteJwkSet, "jwkSetRetriever");
         }
-        assertThat(resourceRetriever).isInstanceOf(RestOperationsResourceRetriever.class);
-
-        Object restOperations = ReflectionTestUtils.getField(resourceRetriever, "restOperations");
-        assertThat(restOperations).isInstanceOf(org.springframework.web.client.RestTemplate.class);
+        assertThat(resourceRetriever).isInstanceOf(RestClientResourceRetriever.class);
 
         HttpClientSettings clientSettings = context.getBean(RecordingClientHttpRequestFactoryBuilder.class)
                                                   .getClientSettings();

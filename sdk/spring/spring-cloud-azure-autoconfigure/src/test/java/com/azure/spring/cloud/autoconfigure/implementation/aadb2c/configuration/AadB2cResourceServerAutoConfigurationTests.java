@@ -5,6 +5,8 @@ package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration
 import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.AadB2cConstants;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration.RecordingClientHttpRequestFactoryBuilder;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.jwk.TestJwks;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadIssuerJwsKeySelector;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.conditions.AadB2cConditions;
@@ -13,9 +15,12 @@ import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.A
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.Base64URL;
+import com.nimbusds.jose.util.Resource;
+import com.nimbusds.jose.util.ResourceRetriever;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
@@ -31,18 +36,26 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidationException;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
@@ -53,6 +66,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doReturn;
@@ -61,6 +75,8 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigurations {
 
@@ -170,6 +186,7 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutDefaultValues() {
         getResourceServerContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .run(context -> {
                 AadB2cProperties properties = context.getBean(AadB2cProperties.class);
@@ -177,8 +194,7 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT));
                 assertThat(properties.getJwtReadTimeout())
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT));
-                // Verify the default timeouts are applied to the RestTemplate used by the ResourceRetriever
-                verifyResourceRetrieverRestTemplateTimeouts(context,
+                verifyResourceRetrieverRestClientTimeouts(context,
                     JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT,
                     JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT);
             });
@@ -187,6 +203,7 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutCustomValues() {
         getResourceServerContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.b2c.jwt-connect-timeout=2000",
@@ -195,8 +212,42 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
                 AadB2cProperties properties = context.getBean(AadB2cProperties.class);
                 assertThat(properties.getJwtConnectTimeout()).isEqualTo(Duration.ofMillis(2000));
                 assertThat(properties.getJwtReadTimeout()).isEqualTo(Duration.ofMillis(3000));
-                // Verify the custom timeouts are applied to the RestTemplate used by the ResourceRetriever
-                verifyResourceRetrieverRestTemplateTimeouts(context, 2000, 3000);
+                verifyResourceRetrieverRestClientTimeouts(context, 2000, 3000);
+            });
+    }
+
+    @Test
+    void discoveryChecksIssuerBeforeHttpAndKeepsTheCustomResourceRetriever() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory requestFactory =
+            (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> requestFactory;
+        URI jwksUri = URI.create("https://example.test/keys");
+        ResourceRetriever retriever = mock(ResourceRetriever.class);
+        var publicJwk = TestJwks.DEFAULT_RSA_JWK.toPublicJWK();
+        doReturn(new Resource(new JWKSet(publicJwk).toString(), "UTF-8"))
+            .when(retriever).retrieveResource(jwksUri.toURL());
+
+        getResourceServerContextRunner()
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
+            .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(ResourceRetriever.class, () -> retriever)
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                AadIssuerJwsKeySelector selector = context.getBean(AadIssuerJwsKeySelector.class);
+                AadTrustedIssuerRepository repository = context.getBean(AadTrustedIssuerRepository.class);
+                String issuer = repository.getTrustedIssuers().stream().filter(repository::hasSpecialOidcIssuerLocation)
+                    .findFirst().orElseThrow();
+                JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(publicJwk.getKeyID()).build();
+                assertThrows(IllegalArgumentException.class, () -> selector.selectKeys(header,
+                    new JWTClaimsSet.Builder().issuer("https://unknown.example.test/issuer").build(), null));
+                server.expect(requestTo(repository.getSpecialOidcIssuerLocation(issuer) + ".well-known/openid-configuration"))
+                    .andRespond(withSuccess("{\"jwks_uri\":\"" + jwksUri + "\"}", MediaType.APPLICATION_JSON));
+                assertThat(selector.selectKeys(header, new JWTClaimsSet.Builder().issuer(issuer).build(), null))
+                    .singleElement().isEqualTo(publicJwk.toRSAPublicKey());
+                verify(retriever).retrieveResource(jwksUri.toURL());
+                server.verify();
             });
     }
 
@@ -528,25 +579,15 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     }
 
     /**
-     * Verifies that the RestTemplate used by the ResourceRetriever for JWK retrieval
+     * Verifies that the RestClient used by the ResourceRetriever for JWK retrieval
      * has the expected connect and read timeouts applied to its ClientHttpRequestFactory.
      */
-    private static void verifyResourceRetrieverRestTemplateTimeouts(ApplicationContext context,
+    private static void verifyResourceRetrieverRestClientTimeouts(ApplicationContext context,
                                                                      int expectedConnectTimeoutMs,
                                                                      int expectedReadTimeoutMs) {
         com.nimbusds.jose.util.ResourceRetriever resourceRetriever =
             context.getBean(com.nimbusds.jose.util.ResourceRetriever.class);
-        assertThat(resourceRetriever).isNotNull();
-
-        // RestOperationsResourceRetriever -> restOperations (RestTemplate)
-        Object restOperations = org.springframework.test.util.ReflectionTestUtils
-            .getField(resourceRetriever, "restOperations");
-        assertThat(restOperations).isInstanceOf(org.springframework.web.client.RestTemplate.class);
-
-        // RestTemplate -> ClientHttpRequestFactory
-        org.springframework.http.client.ClientHttpRequestFactory requestFactory =
-            ((org.springframework.web.client.RestTemplate) restOperations).getRequestFactory();
-        assertThat(requestFactory).isNotNull();
+        assertThat(resourceRetriever).isInstanceOf(RestClientResourceRetriever.class);
 
         assertRecordedHttpClientSettings(context, expectedConnectTimeoutMs, expectedReadTimeoutMs);
     }

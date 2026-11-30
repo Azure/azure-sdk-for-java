@@ -5,8 +5,10 @@ package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadIssuerJwsKeySelector;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.AadB2cJwtUserFlowValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.AadB2cTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
@@ -21,6 +23,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -33,10 +36,12 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Configure necessary beans for Azure AD B2C resource server beans, and import {@link AadB2cOAuth2ClientConfiguration} class for Azure AD
@@ -50,11 +55,16 @@ import java.util.Locale;
 public class AadB2cResourceServerAutoConfiguration {
 
     private final AadB2cProperties properties;
+    @SuppressWarnings("removal")
     private final RestTemplateBuilder restTemplateBuilder;
+    @SuppressWarnings("removal")
+    private final RestTemplateBuilder jwtRestTemplateBuilder;
 
+    @SuppressWarnings("removal")
     AadB2cResourceServerAutoConfiguration(AadB2cProperties properties, RestTemplateBuilder restTemplateBuilder) {
         this.properties = properties;
-        this.restTemplateBuilder = restTemplateBuilder
+        this.restTemplateBuilder = restTemplateBuilder;
+        this.jwtRestTemplateBuilder = restTemplateBuilder
             .connectTimeout(properties.getJwtConnectTimeout())
             .readTimeout(properties.getJwtReadTimeout());
     }
@@ -68,19 +78,27 @@ public class AadB2cResourceServerAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ResourceRetriever.class)
-    ResourceRetriever jwtResourceRetriever() {
-        return new RestOperationsResourceRetriever(restTemplateBuilder);
+    ResourceRetriever jwtResourceRetriever(ApplicationContext context) {
+        return resolveJwtRestClient(context).<ResourceRetriever>map(RestClientResourceRetriever::new)
+            .orElseGet(() -> new RestOperationsResourceRetriever(jwtRestTemplateBuilder));
     }
 
     @Bean
     @ConditionalOnMissingBean
     JWTClaimsSetAwareJWSKeySelector<SecurityContext> aadIssuerJwsKeySelector(
         AadTrustedIssuerRepository aadTrustedIssuerRepository,
-        ResourceRetriever resourceRetriever) {
-        return new AadIssuerJwsKeySelector(
-            restTemplateBuilder,
-            aadTrustedIssuerRepository,
-            resourceRetriever);
+        ResourceRetriever resourceRetriever,
+        ApplicationContext context) {
+        return resolveJwtRestClient(context)
+            .map(client -> AadIssuerJwsKeySelector.withRestClient(client, aadTrustedIssuerRepository, resourceRetriever))
+            .orElseGet(() -> new AadIssuerJwsKeySelector(
+                jwtRestTemplateBuilder, aadTrustedIssuerRepository, resourceRetriever));
+    }
+
+    private Optional<RestClient> resolveJwtRestClient(ApplicationContext context) {
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadRestClientBuilderResolver.buildWithTimeouts(context, builder,
+                properties.getJwtConnectTimeout(), properties.getJwtReadTimeout()));
     }
 
     @Bean

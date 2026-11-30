@@ -6,6 +6,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.configuration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.filter.AadAppRoleStatelessAuthenticationFilter;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.filter.AadAuthenticationFilter;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.filter.UserPrincipalManager;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
@@ -47,8 +48,10 @@ public class AadAuthenticationFilterAutoConfiguration {
 
     private final AadAuthenticationProperties properties;
     private final AadAuthorizationServerEndpoints endpoints;
+    @SuppressWarnings("removal")
     private final RestTemplateBuilder restTemplateBuilder;
 
+    @SuppressWarnings("removal")
     AadAuthenticationFilterAutoConfiguration(AadAuthenticationProperties properties,
                                              RestTemplateBuilder restTemplateBuilder) {
         this.properties = properties;
@@ -89,8 +92,10 @@ public class AadAuthenticationFilterAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ResourceRetriever.class)
-    ResourceRetriever jwtResourceRetriever() {
-        return new RestOperationsResourceRetriever(restTemplateBuilder);
+    ResourceRetriever jwtResourceRetriever(ApplicationContext context) {
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .<ResourceRetriever>map(builder -> new RestClientResourceRetriever(builder.build()))
+            .orElseGet(() -> new RestOperationsResourceRetriever(restTemplateBuilder));
     }
 
     @SuppressWarnings("deprecation")

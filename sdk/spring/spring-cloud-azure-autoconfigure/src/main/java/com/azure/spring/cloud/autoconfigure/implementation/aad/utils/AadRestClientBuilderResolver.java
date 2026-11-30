@@ -3,8 +3,11 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.aad.utils;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.boot.restclient.RestTemplateRequestCustomizer;
@@ -12,9 +15,11 @@ import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfigu
 import org.springframework.boot.restclient.autoconfigure.RestTemplateBuilderConfigurer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.ResolvableType;
 import org.springframework.core.type.MethodMetadata;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.util.Optional;
 
 /**
@@ -46,6 +51,27 @@ public final class AadRestClientBuilderResolver {
             return Optional.ofNullable(context.getBeanProvider(RestClient.Builder.class).getIfUnique());
         }
         return Optional.empty();
+    }
+
+    /**
+     * Builds a client with JWT-specific timeout overrides and the configured Boot HTTP settings.
+     *
+     * @param context the application context
+     * @param builder the resolved HTTP builder
+     * @param connectTimeout the JWT connection timeout
+     * @param readTimeout the JWT read timeout
+     * @return the configured HTTP client
+     */
+    public static RestClient buildWithTimeouts(ApplicationContext context, RestClient.Builder builder,
+        Duration connectTimeout, Duration readTimeout) {
+        ObjectProvider<ClientHttpRequestFactoryBuilder<?>> factoryBuilders = context.getBeanProvider(
+            ResolvableType.forClass(ClientHttpRequestFactoryBuilder.class));
+        ClientHttpRequestFactoryBuilder<?> factoryBuilder
+            = factoryBuilders.getIfAvailable(() -> ClientHttpRequestFactoryBuilder.detect(context.getClassLoader()));
+        HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
+            .getIfAvailable(HttpClientSettings::defaults)
+            .withTimeouts(connectTimeout, readTimeout);
+        return builder.clone().requestFactory(factoryBuilder.build(clientSettings)).build();
     }
 
     @SuppressWarnings("removal")

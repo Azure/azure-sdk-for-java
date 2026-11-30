@@ -16,6 +16,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.security.JacksonH
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.OAuth2ClientAuthenticationJwkResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadProfileProperties;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -44,9 +45,11 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadR
 @Conditional(ClientRegistrationCondition.class)
 class AadOAuth2ClientConfiguration {
 
+    @SuppressWarnings("removal")
     private final RestTemplateBuilder restTemplateBuilder;
     private final ApplicationContext context;
 
+    @SuppressWarnings("removal")
     AadOAuth2ClientConfiguration(RestTemplateBuilder restTemplateBuilder, ApplicationContext context) {
         this.restTemplateBuilder = restTemplateBuilder;
         this.context = context;
@@ -138,8 +141,11 @@ class AadOAuth2ClientConfiguration {
         AadProfileProperties profile = properties.getProfile();
         AadAuthorizationServerEndpoints endpoints = new AadAuthorizationServerEndpoints(
                 profile.getEnvironment().getActiveDirectoryEndpoint(), profile.getTenantId());
-        return new AadOidcIdTokenDecoderFactory(endpoints.getJwkSetEndpoint(),
-                createRestTemplate(restTemplateBuilder), properties);
+        String jwkSetUri = endpoints.getJwkSetEndpoint();
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadOidcIdTokenDecoderFactory.withRestClient(jwkSetUri, builder.build(), properties))
+            .orElseGet(() -> new AadOidcIdTokenDecoderFactory(
+                jwkSetUri, createRestTemplate(restTemplateBuilder), properties));
     }
 
     private void clientCredentialsGrantBuilderAccessTokenResponseClientCustomizer(

@@ -4,23 +4,42 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.security;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.jwk.TestJwks;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 
 import static com.azure.spring.cloud.core.implementation.util.ReflectionUtils.getField;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadOidcIdTokenDecoderFactoryTests {
 
@@ -77,6 +96,52 @@ class AadOidcIdTokenDecoderFactoryTests {
                 .expiresAt(Instant.now().plusSeconds(600))
                 .build();
         assertThat(validator.validate(jwt).getErrors()).isNotEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @SuppressWarnings("removal")
+    void cachesTheJwkSetAndRefreshesWhenTheSigningKeyRotates(boolean useRestClient) throws JOSEException {
+        AadAuthenticationProperties properties = new AadAuthenticationProperties();
+        properties.getProfile().setTenantId(TENANT_ID);
+        AadOidcIdTokenDecoderFactory factory;
+        MockRestServiceServer server;
+        if (useRestClient) {
+            RestClient.Builder builder = RestClient.builder();
+            server = MockRestServiceServer.bindTo(builder).build();
+            factory = AadOidcIdTokenDecoderFactory.withRestClient(JWK_SET_URI, builder.build(), properties);
+        } else {
+            RestTemplate template = new RestTemplate();
+            server = MockRestServiceServer.bindTo(template).build();
+            factory = new AadOidcIdTokenDecoderFactory(JWK_SET_URI, template, properties);
+        }
+
+        RSAKey original = TestJwks.DEFAULT_RSA_JWK;
+        RSAKey rotated = new RSAKeyGenerator(2048).keyID("rotated-key").generate();
+        server.expect(requestTo(JWK_SET_URI))
+            .andRespond(withSuccess(new JWKSet(original.toPublicJWK()).toString(), MediaType.APPLICATION_JSON));
+        server.expect(requestTo(JWK_SET_URI))
+            .andRespond(withSuccess(new JWKSet(rotated.toPublicJWK()).toString(), MediaType.APPLICATION_JSON));
+
+        String issuer = "https://login.microsoftonline.com/" + TENANT_ID + "/v2.0";
+        JwtDecoder decoder = factory.createDecoder(clientRegistration());
+        String originalToken = signIdToken(original, issuer);
+        assertThat(decoder.decode(originalToken).getSubject()).isEqualTo("subject");
+        assertThat(decoder.decode(originalToken).getSubject()).isEqualTo("subject");
+        assertThat(factory.createDecoder(clientRegistration())).isSameAs(decoder);
+        assertThat(decoder.decode(signIdToken(rotated, issuer)).getSubject()).isEqualTo("subject");
+        String wrongIssuerToken = signIdToken(rotated, "https://wrong.example.test/issuer");
+        assertThrows(JwtValidationException.class, () -> decoder.decode(wrongIssuerToken));
+        server.verify();
+    }
+
+    private static String signIdToken(RSAKey key, String issuer) throws JOSEException {
+        Instant now = Instant.now();
+        SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),
+            new JWTClaimsSet.Builder().issuer(issuer).subject("subject").audience(CLIENT_ID)
+                .issueTime(Date.from(now.minusSeconds(60))).expirationTime(Date.from(now.plusSeconds(600))).build());
+        jwt.sign(new RSASSASigner(key));
+        return jwt.serialize();
     }
 
     private static Jwt idToken(String issuer, String tenantId) {
