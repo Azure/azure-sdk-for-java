@@ -3,6 +3,7 @@
 
 package com.azure.cosmos.kafka.connect.implementation;
 
+import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosClientBuilder;
 import com.azure.cosmos.GatewayConnectionConfig;
 import com.azure.cosmos.ThrottlingRetryOptions;
@@ -22,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.azure.cosmos.implementation.guava25.base.Preconditions.checkNotNull;
@@ -38,8 +40,15 @@ public class CosmosClientCache implements AutoCloseable {
     private final Map<CosmosClientCacheConfig, CosmosClientCacheMetadata> clientCache;
     private final Map<CosmosClientCacheConfig, CosmosClientCacheMetadata> toBeCleanedMap;
     private final ScheduledExecutorService cleanupExecutor;
+    private final Function<CosmosClientBuilder, CosmosAsyncClient> clientFactory;
 
     public CosmosClientCache() {
+        this(CosmosClientBuilder::buildAsyncClient);
+    }
+
+    // Visible for testing: lets unit tests supply clients without a Cosmos account.
+    CosmosClientCache(Function<CosmosClientBuilder, CosmosAsyncClient> clientFactory) {
+        this.clientFactory = checkNotNull(clientFactory, "Argument 'clientFactory' must not be null");
         this.clientCache = new ConcurrentHashMap<>();
         this.toBeCleanedMap = new ConcurrentHashMap<>();
         this.cleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -166,7 +175,7 @@ public class CosmosClientCache implements AutoCloseable {
         }
 
         try {
-            return new CosmosClientCacheMetadata(cosmosClientBuilder.buildAsyncClient(), Instant.now(), credentialResource);
+            return new CosmosClientCacheMetadata(clientFactory.apply(cosmosClientBuilder), Instant.now(), credentialResource);
         } catch (RuntimeException e) {
             CosmosClientCacheMetadata.closeQuietly(credentialResource);
             throw e;
@@ -213,7 +222,7 @@ public class CosmosClientCache implements AutoCloseable {
         getInstance().releaseClient(cacheConfig);
     }
 
-    private void cleanup() {
+    void cleanup() {
         try {
             LOGGER.debug("Starting cleanup of unused clients");
 
