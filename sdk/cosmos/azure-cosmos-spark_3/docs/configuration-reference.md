@@ -172,4 +172,5 @@ The primary account endpoint is also omitted from newly created view definitions
 
 Creation and reload of newly persisted views use the same filtered view options combined with external configuration. Missing required authentication settings fail view creation before metadata is written. A view configured for `ServicePrincipal` authentication still requires a matching externally supplied client secret or certificate; a catalog account key does not replace service-principal credentials.
 
-The same external credential requirements apply when an older view definition is rewritten by another view's creation or deletion. After upgrading, delete and recreate affected views with the required credentials configured externally.
+The same external credential requirements apply when an older view definition is rewritten by another view's creation or deletion. After upgrading, delete and recreate affected views with the required credentials configured externally and
+consider rotating the secrets.
