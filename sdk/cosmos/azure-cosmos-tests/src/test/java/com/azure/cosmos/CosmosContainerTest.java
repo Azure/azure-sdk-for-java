@@ -42,13 +42,12 @@ import org.testng.annotations.Factory;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
+import static com.azure.cosmos.FeedRangeAssertions.assertFeedRange;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -545,7 +544,8 @@ public class CosmosContainerTest extends TestSuiteBase {
             .isNotNull()
             .hasSize(1);
 
-        assertFeedRange(feedRanges.get(0), "{\"Range\":{\"min\":\"\",\"max\":\"FF\"}}");
+        assertFeedRange(feedRanges.get(0), "{\"Range\":{\"min\":\"\",\"max\":\"FF\"}}",
+            containerProperties.getPartitionKeyDefinition());
     }
 
     @Test(groups = { "emulator" }, timeOut = TIMEOUT)
@@ -566,18 +566,6 @@ public class CosmosContainerTest extends TestSuiteBase {
 
         assertThat(cosmosException).isNotNull();
         assertThat(cosmosException.getStatusCode()).isEqualTo(404);
-    }
-
-    private void assertFeedRange(FeedRange feedRange, String expectedJson)
-    {
-        assertThat(((FeedRangeInternal)feedRange).toJson())
-            .isNotNull()
-            .isEqualTo(expectedJson);
-
-        assertThat(feedRange.toString())
-            .isNotNull()
-            .isEqualTo(Base64.getUrlEncoder().encodeToString(expectedJson.getBytes(StandardCharsets.UTF_8)
-            ));
     }
 
     @Test(groups = { "emulator" }, timeOut = TIMEOUT)
@@ -680,9 +668,12 @@ public class CosmosContainerTest extends TestSuiteBase {
             .isNotNull()
             .hasSize(3);
 
-        assertFeedRange(feedRanges.get(0), "{\"Range\":{\"min\":\"\",\"max\":\"05C1D5AB55AB54\"}}");
-        assertFeedRange(feedRanges.get(1), "{\"Range\":{\"min\":\"05C1D5AB55AB54\",\"max\":\"05C1E5AB55AB54\"}}");
-        assertFeedRange(feedRanges.get(2), "{\"Range\":{\"min\":\"05C1E5AB55AB54\",\"max\":\"FF\"}}");
+        assertFeedRange(feedRanges.get(0), "{\"Range\":{\"min\":\"\",\"max\":\"05C1D5AB55AB54\"}}",
+            containerProperties.getPartitionKeyDefinition());
+        assertFeedRange(feedRanges.get(1), "{\"Range\":{\"min\":\"05C1D5AB55AB54\",\"max\":\"05C1E5AB55AB54\"}}",
+            containerProperties.getPartitionKeyDefinition());
+        assertFeedRange(feedRanges.get(2), "{\"Range\":{\"min\":\"05C1E5AB55AB54\",\"max\":\"FF\"}}",
+            containerProperties.getPartitionKeyDefinition());
 
         Range<String> firstEpkRange = getEffectiveRange(syncContainer, feedRanges.get(0));
         Range<String> secondEpkRange = getEffectiveRange(syncContainer, feedRanges.get(1));
@@ -724,14 +715,17 @@ public class CosmosContainerTest extends TestSuiteBase {
 
         assertFeedRange(
             feedRanges.get(0),
-            "{\"Range\":{\"min\":\"\",\"max\":\"15555555555555555555555555555555\"}}");
+            "{\"Range\":{\"min\":\"\",\"max\":\"15555555555555555555555555555555\"}}",
+            containerProperties.getPartitionKeyDefinition());
         assertFeedRange(
             feedRanges.get(1),
             "{\"Range\":{\"min\":\"15555555555555555555555555555555\"," +
-                "\"max\":\"2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}}");
+                "\"max\":\"2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}}",
+            containerProperties.getPartitionKeyDefinition());
         assertFeedRange(
             feedRanges.get(2),
-            "{\"Range\":{\"min\":\"2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"max\":\"FF\"}}");
+            "{\"Range\":{\"min\":\"2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"max\":\"FF\"}}",
+            containerProperties.getPartitionKeyDefinition());
 
         Range<String> firstEpkRange = getEffectiveRange(syncContainer, feedRanges.get(0));
         Range<String> secondEpkRange = getEffectiveRange(syncContainer, feedRanges.get(1));
@@ -773,11 +767,13 @@ public class CosmosContainerTest extends TestSuiteBase {
 
         assertFeedRange(
                 feedRanges.get(0),
-                "{\"Range\":{\"min\":\"\",\"max\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"}}");
+                "{\"Range\":{\"min\":\"\",\"max\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"}}",
+                containerProperties.getPartitionKeyDefinition());
         assertFeedRange(
                 feedRanges.get(1),
                 "{\"Range\":{\"min\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"," +
-                        "\"max\":\"FF\"}}");
+                        "\"max\":\"FF\"}}",
+                containerProperties.getPartitionKeyDefinition());
 
         Range<String> firstEpkRange = getEffectiveRange(syncContainer, feedRanges.get(0));
         Range<String> secondEpkRange = getEffectiveRange(syncContainer, feedRanges.get(1));
@@ -816,11 +812,13 @@ public class CosmosContainerTest extends TestSuiteBase {
 
         assertFeedRange(
                 feedRanges.get(0),
-                "{\"Range\":{\"min\":\"\",\"max\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"}}");
+                "{\"Range\":{\"min\":\"\",\"max\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"}}",
+                containerProperties.getPartitionKeyDefinition());
         assertFeedRange(
                 feedRanges.get(1),
                 "{\"Range\":{\"min\":\"1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\"," +
-                        "\"max\":\"FF\"}}");
+                        "\"max\":\"FF\"}}",
+                containerProperties.getPartitionKeyDefinition());
 
         Range<String> firstEpkRange = getEffectiveRange(syncContainer, feedRanges.get(0));
         Range<String> secondEpkRange = getEffectiveRange(syncContainer, feedRanges.get(1));
