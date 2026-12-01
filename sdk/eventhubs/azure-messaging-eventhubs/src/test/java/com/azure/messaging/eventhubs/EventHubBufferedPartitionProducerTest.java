@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Semaphore;
@@ -303,6 +304,78 @@ public class EventHubBufferedPartitionProducerTest {
             assertEquals(3, failures.get());
         } finally {
             release.countDown();
+        }
+    }
+
+    @Test
+    public void flushWaitsForQueuedEventsWhileCallbackBlocked() throws Exception {
+        final Sinks.Empty<Void> send = Sinks.empty();
+        final CountDownLatch sendStarted = new CountDownLatch(1);
+        final CountDownLatch failureStarted = new CountDownLatch(1);
+        final CountDownLatch releaseFailure = new CountDownLatch(1);
+        final AtomicInteger published = new AtomicInteger();
+        final BufferedProducerClientOptions options = new BufferedProducerClientOptions();
+        options.setMaxWaitTime(Duration.ofMillis(20));
+        options.setSendSucceededContext(context -> published.incrementAndGet());
+        options.setSendFailedContext(context -> {
+            failureStarted.countDown();
+            try {
+                assertTrue(releaseFailure.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
+        });
+        setupBatchMock(batch, new ArrayList<>(), event1);
+        setupBatchMock(batch2, new ArrayList<>(), event3);
+        when(batch2.tryAdd(event2)).thenThrow(new AmqpException(false, "Event is too large.", null));
+        when(client.send(batch)).thenAnswer(invocation -> {
+            sendStarted.countDown();
+            return send.asMono();
+        });
+        when(client.send(batch2)).thenReturn(Mono.empty());
+        final AmqpRetryOptions retryOptions = new AmqpRetryOptions().setTryTimeout(Duration.ofSeconds(3));
+        try (EventHubBufferedPartitionProducer producer
+            = new EventHubBufferedPartitionProducer(client, PARTITION_ID, options, retryOptions, eventSink, null)) {
+            producer.enqueueEvent(event1).block(Duration.ofSeconds(5));
+            assertTrue(sendStarted.await(5, TimeUnit.SECONDS));
+
+            producer.enqueueEvent(event2).block(Duration.ofSeconds(5));
+            assertTrue(failureStarted.await(5, TimeUnit.SECONDS));
+
+            // A valid event queued behind the rejected event.
+            producer.enqueueEvent(event3).block(Duration.ofSeconds(5));
+
+            final CountDownLatch flushCompleted = new CountDownLatch(1);
+            CompletableFuture.supplyAsync(() -> {
+                try {
+                    producer.flush().block(Duration.ofSeconds(5));
+                } catch (Throwable ignored) {
+                    // not the focus of this test
+                }
+                flushCompleted.countDown();
+                return null;
+            });
+
+            // Let the earlier batch finish while the failure callback is blocked.
+            send.tryEmitEmpty();
+
+            // The flush must not complete while the callback is blocked and events remain queued.
+            final boolean flushed = flushCompleted.await(400, TimeUnit.MILLISECONDS);
+            assertFalse(flushed, "flush completed while the failure callback was blocked");
+
+            releaseFailure.countDown();
+            final boolean flushedAfter = flushCompleted.await(5, TimeUnit.SECONDS);
+            assertTrue(flushedAfter, "flush did not complete after the callback returned");
+            // Wait until the queued valid event is published too.
+            final long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(5);
+            while (published.get() < 2 && System.currentTimeMillis() < deadline) {
+                Thread.sleep(10);
+            }
+            assertEquals(2, published.get(), "both the earlier batch and the queued event should be published");
+        } finally {
+            releaseFailure.countDown();
+            send.tryEmitEmpty();
         }
     }
 
