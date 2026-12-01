@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.avs.implementation;
 
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.avs.fluent.HcxEnterpriseSitesClient;
 import com.azure.resourcemanager.avs.fluent.models.HcxEnterpriseSiteInner;
@@ -165,6 +167,20 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * List HcxEnterpriseSite resources by PrivateCloud.
      * 
@@ -179,29 +195,22 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcxEnterpriseSiteInner>> listSinglePageAsync(String resourceGroupName,
         String privateCloudName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, accept, context))
-            .<PagedResponse<HcxEnterpriseSiteInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, privateCloudName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -225,21 +234,6 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param privateCloudName Name of the private cloud.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HcxEnterpriseSite list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HcxEnterpriseSiteInner> listSinglePage(String resourceGroupName, String privateCloudName) {
-        return listSinglePage(resourceGroupName, privateCloudName, Context.NONE);
-    }
-
-    /**
-     * List HcxEnterpriseSite resources by PrivateCloud.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateCloudName Name of the private cloud.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -249,29 +243,19 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcxEnterpriseSiteInner> listSinglePage(String resourceGroupName, String privateCloudName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<HcxEnterpriseSiteList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -302,32 +286,22 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HcxEnterpriseSiteInner>> getWithResponseAsync(String resourceGroupName,
         String privateCloudName, String hcxEnterpriseSiteName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hcxEnterpriseSiteName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -352,31 +326,21 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HcxEnterpriseSiteInner> getWithResponse(String resourceGroupName, String privateCloudName,
         String hcxEnterpriseSiteName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (hcxEnterpriseSiteName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, privateCloudName, hcxEnterpriseSiteName, accept, context);
+            resourceGroupName, privateCloudName, hcxEnterpriseSiteName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -400,39 +364,27 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HcxEnterpriseSiteInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String privateCloudName, String hcxEnterpriseSiteName, HcxEnterpriseSiteInner hcxEnterpriseSite) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hcxEnterpriseSiteName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
-        }
-        if (hcxEnterpriseSite == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter hcxEnterpriseSite is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSite, "hcxEnterpriseSite")) != null) {
+            return Mono.error(validationError);
         } else {
             hcxEnterpriseSite.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName,
-                contentType, accept, hcxEnterpriseSite, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName,
+            APPLICATION_JSON, APPLICATION_JSON, hcxEnterpriseSite, context), () -> this.client.getContext());
     }
 
     /**
@@ -459,39 +411,27 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     public Response<HcxEnterpriseSiteInner> createOrUpdateWithResponse(String resourceGroupName,
         String privateCloudName, String hcxEnterpriseSiteName, HcxEnterpriseSiteInner hcxEnterpriseSite,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (hcxEnterpriseSiteName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
-        }
-        if (hcxEnterpriseSite == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter hcxEnterpriseSite is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSite, "hcxEnterpriseSite")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             hcxEnterpriseSite.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName, contentType,
-            accept, hcxEnterpriseSite, context);
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName,
+            APPLICATION_JSON, APPLICATION_JSON, hcxEnterpriseSite, context);
     }
 
     @Override
@@ -516,30 +456,23 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String privateCloudName,
         String hcxEnterpriseSiteName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            return Mono.error(validationError);
         }
-        if (hcxEnterpriseSiteName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -563,27 +496,18 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String privateCloudName,
         String hcxEnterpriseSiteName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
-        }
-        if (hcxEnterpriseSiteName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter hcxEnterpriseSiteName is required and cannot be null."));
+        if ((validationError = validateNotNull(hcxEnterpriseSiteName, "hcxEnterpriseSiteName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, privateCloudName, hcxEnterpriseSiteName, context);
@@ -607,18 +531,17 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HcxEnterpriseSiteInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HcxEnterpriseSiteInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -647,20 +570,16 @@ public final class HcxEnterpriseSitesClientImpl implements HcxEnterpriseSitesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HcxEnterpriseSiteInner> listNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<HcxEnterpriseSiteList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(HcxEnterpriseSitesClientImpl.class);

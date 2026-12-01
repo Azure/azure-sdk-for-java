@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.SentinelOnboardingStatesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.SentinelOnboardingStateInner;
 import com.azure.resourcemanager.securityinsights.fluent.models.SentinelOnboardingStatesListInner;
@@ -142,6 +143,8 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Sentinel onboarding state.
      * 
@@ -156,12 +159,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SentinelOnboardingStateInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String sentinelOnboardingStateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -186,9 +186,8 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SentinelOnboardingStateInner> getWithResponse(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, sentinelOnboardingStateName, accept, context);
+            resourceGroupName, workspaceName, sentinelOnboardingStateName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -214,12 +213,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     private Mono<Response<SentinelOnboardingStateInner>> createWithResponseAsync(String resourceGroupName,
         String workspaceName, String sentinelOnboardingStateName,
         SentinelOnboardingStateInner sentinelOnboardingStateParameter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-                sentinelOnboardingStateParameter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, sentinelOnboardingStateParameter, context), () -> this.client.getContext());
     }
 
     /**
@@ -246,10 +242,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     public Response<SentinelOnboardingStateInner> createWithResponse(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName, SentinelOnboardingStateInner sentinelOnboardingStateParameter,
         Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, accept,
-            sentinelOnboardingStateParameter, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName,
+            APPLICATION_JSON, sentinelOnboardingStateParameter, context);
     }
 
     @Override
@@ -275,9 +270,9 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String sentinelOnboardingStateName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, sentinelOnboardingStateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -324,11 +319,10 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SentinelOnboardingStatesListInner>> listWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -350,9 +344,8 @@ public final class SentinelOnboardingStatesClientImpl implements SentinelOnboard
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SentinelOnboardingStatesListInner> listWithResponse(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, accept, context);
+            resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Instant;
@@ -577,11 +576,8 @@ public final class VoiceLiveSessionResponse implements JsonSerializable<VoiceLiv
      */
     @Generated
     public static VoiceLiveSessionResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VoiceLiveSessionResponse deserializedVoiceLiveSessionResponse = new VoiceLiveSessionResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.voicelive.implementation.ClientUtils.readObject(jsonReader, VoiceLiveSessionResponse::new,
+            (deserializedVoiceLiveSessionResponse, fieldName, reader) -> {
                 if ("model".equals(fieldName)) {
                     deserializedVoiceLiveSessionResponse.model = reader.getString();
                 } else if ("modalities".equals(fieldName)) {
@@ -657,9 +653,7 @@ public final class VoiceLiveSessionResponse implements JsonSerializable<VoiceLiv
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedVoiceLiveSessionResponse;
-        });
+            });
     }
 
     /**

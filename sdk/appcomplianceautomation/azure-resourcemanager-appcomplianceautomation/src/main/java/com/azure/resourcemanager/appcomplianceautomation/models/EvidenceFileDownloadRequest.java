@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcomplianceautomation.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,9 @@ public final class EvidenceFileDownloadRequest implements JsonSerializable<Evide
      * @throws IOException If an error occurs while reading the EvidenceFileDownloadRequest.
      */
     public static EvidenceFileDownloadRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EvidenceFileDownloadRequest deserializedEvidenceFileDownloadRequest = new EvidenceFileDownloadRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.readObject(
+            jsonReader, EvidenceFileDownloadRequest::new,
+            (deserializedEvidenceFileDownloadRequest, fieldName, reader) -> {
                 if ("reportCreatorTenantId".equals(fieldName)) {
                     deserializedEvidenceFileDownloadRequest.reportCreatorTenantId = reader.getString();
                 } else if ("offerGuid".equals(fieldName)) {
@@ -105,9 +101,6 @@ public final class EvidenceFileDownloadRequest implements JsonSerializable<Evide
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEvidenceFileDownloadRequest;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -109,12 +108,8 @@ public final class SearchOptionsFields implements JsonSerializable<SearchOptions
      */
     @Generated
     public static SearchOptionsFields fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchOptionsFields deserializedSearchOptionsFields = new SearchOptionsFields();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            SearchOptionsFields::new, (deserializedSearchOptionsFields, fieldName, reader) -> {
                 if ("include".equals(fieldName)) {
                     List<String> include = reader.readArray(reader1 -> reader1.getString());
                     deserializedSearchOptionsFields.include = include;
@@ -124,9 +119,6 @@ public final class SearchOptionsFields implements JsonSerializable<SearchOptions
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSearchOptionsFields;
-        });
+            });
     }
 }

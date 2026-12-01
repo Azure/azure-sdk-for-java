@@ -7,7 +7,6 @@ package com.azure.resourcemanager.mongocluster.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -551,12 +550,8 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
      * @throws IOException If an error occurs while reading the MongoClusterProperties.
      */
     public static MongoClusterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoClusterProperties deserializedMongoClusterProperties = new MongoClusterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongocluster.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoClusterProperties::new, (deserializedMongoClusterProperties, fieldName, reader) -> {
                 if ("createMode".equals(fieldName)) {
                     deserializedMongoClusterProperties.createMode = CreateMode.fromString(reader.getString());
                 } else if ("restoreParameters".equals(fieldName)) {
@@ -614,9 +609,6 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoClusterProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deployments.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.deployments.models.DeploymentOperationProperties;
 import java.io.IOException;
@@ -84,12 +83,8 @@ public final class DeploymentOperationInner implements JsonSerializable<Deployme
      * @throws IOException If an error occurs while reading the DeploymentOperationInner.
      */
     public static DeploymentOperationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentOperationInner deserializedDeploymentOperationInner = new DeploymentOperationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentOperationInner::new, (deserializedDeploymentOperationInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedDeploymentOperationInner.id = reader.getString();
                 } else if ("operationId".equals(fieldName)) {
@@ -99,9 +94,6 @@ public final class DeploymentOperationInner implements JsonSerializable<Deployme
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentOperationInner;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.security.keyvault.certificates.implementation;
 
+import static com.azure.security.keyvault.certificates.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -812,6 +813,8 @@ public final class CertificateClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List certificates in a specified key vault
      * 
@@ -859,12 +862,11 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificatesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getCertificates(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -968,11 +970,10 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificatesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getCertificatesSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1141,9 +1142,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteCertificateWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1257,9 +1257,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteCertificateWithResponse(String certificateName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1313,10 +1312,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> setCertificateContactsWithResponseAsync(BinaryData contacts,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.setCertificateContacts(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, contacts, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.setCertificateContacts(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, contacts, requestOptions, context));
     }
 
     /**
@@ -1368,10 +1366,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> setCertificateContactsWithResponse(BinaryData contacts, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setCertificateContactsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, contacts, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, contacts, requestOptions, Context.NONE);
     }
 
     /**
@@ -1406,9 +1402,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCertificateContactsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCertificateContacts(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1442,9 +1437,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCertificateContactsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getCertificateContactsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), accept,
-            requestOptions, Context.NONE);
+        return service.getCertificateContactsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1479,9 +1473,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteCertificateContactsWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCertificateContacts(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1515,9 +1508,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteCertificateContactsWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCertificateContactsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1554,12 +1546,11 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificateIssuersSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getCertificateIssuers(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1635,11 +1626,10 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificateIssuersSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getCertificateIssuersSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1762,11 +1752,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> setCertificateIssuerWithResponseAsync(String issuerName, BinaryData parameter,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.setCertificateIssuer(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                issuerName, contentType, accept, parameter, requestOptions, context));
+                issuerName, APPLICATION_JSON, APPLICATION_JSON, parameter, requestOptions, context));
     }
 
     /**
@@ -1848,10 +1836,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> setCertificateIssuerWithResponse(String issuerName, BinaryData parameter,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setCertificateIssuerSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            issuerName, contentType, accept, parameter, requestOptions, Context.NONE);
+            issuerName, APPLICATION_JSON, APPLICATION_JSON, parameter, requestOptions, Context.NONE);
     }
 
     /**
@@ -1933,11 +1919,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateCertificateIssuerWithResponseAsync(String issuerName, BinaryData parameter,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.updateCertificateIssuer(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                issuerName, contentType, accept, parameter, requestOptions, context));
+                issuerName, APPLICATION_JSON, APPLICATION_JSON, parameter, requestOptions, context));
     }
 
     /**
@@ -2018,10 +2002,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateCertificateIssuerWithResponse(String issuerName, BinaryData parameter,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateCertificateIssuerSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            issuerName, contentType, accept, parameter, requestOptions, Context.NONE);
+            issuerName, APPLICATION_JSON, APPLICATION_JSON, parameter, requestOptions, Context.NONE);
     }
 
     /**
@@ -2072,9 +2054,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCertificateIssuerWithResponseAsync(String issuerName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCertificateIssuer(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), issuerName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), issuerName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2123,9 +2104,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCertificateIssuerWithResponse(String issuerName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCertificateIssuerSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            issuerName, accept, requestOptions, Context.NONE);
+            issuerName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2176,9 +2156,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteCertificateIssuerWithResponseAsync(String issuerName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCertificateIssuer(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), issuerName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), issuerName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2227,9 +2206,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteCertificateIssuerWithResponse(String issuerName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCertificateIssuerSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            issuerName, accept, requestOptions, Context.NONE);
+            issuerName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2363,11 +2341,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createCertificateWithResponseAsync(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, contentType, accept, parameters, requestOptions, context));
+                certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -2500,10 +2476,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createCertificateWithResponse(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, contentType, accept, parameters, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2705,11 +2679,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> importCertificateWithResponseAsync(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.importCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, contentType, accept, parameters, requestOptions, context));
+                certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -2910,10 +2882,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> importCertificateWithResponse(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.importCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, contentType, accept, parameters, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2963,12 +2933,11 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificateVersionsSinglePageAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getCertificateVersions(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -3071,11 +3040,10 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificateVersionsSinglePage(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getCertificateVersionsSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -3225,9 +3193,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCertificatePolicyWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCertificatePolicy(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -3324,9 +3291,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCertificatePolicyWithResponse(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCertificatePolicySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3502,11 +3468,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateCertificatePolicyWithResponseAsync(String certificateName,
         BinaryData certificatePolicy, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.updateCertificatePolicy(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, contentType, accept, certificatePolicy, requestOptions, context));
+                certificateName, APPLICATION_JSON, APPLICATION_JSON, certificatePolicy, requestOptions, context));
     }
 
     /**
@@ -3682,10 +3646,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateCertificatePolicyWithResponse(String certificateName,
         BinaryData certificatePolicy, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateCertificatePolicySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, contentType, accept, certificatePolicy, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, APPLICATION_JSON, certificatePolicy, requestOptions, Context.NONE);
     }
 
     /**
@@ -3882,11 +3844,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateCertificateWithResponseAsync(String certificateName,
         String certificateVersion, BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.updateCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, certificateVersion, contentType, accept, parameters, requestOptions, context));
+        return FluxUtil.withContext(context -> service.updateCertificate(this.getVaultBaseUrl(),
+            this.getServiceVersion().getVersion(), certificateName, certificateVersion, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -4082,10 +4042,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateCertificateWithResponse(String certificateName, String certificateVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, certificateVersion, contentType, accept, parameters, requestOptions, Context.NONE);
+            certificateName, certificateVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4199,10 +4158,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCertificateWithResponseAsync(String certificateName, String certificateVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, certificateVersion, accept, requestOptions, context));
+                certificateName, certificateVersion, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4315,9 +4273,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCertificateWithResponse(String certificateName, String certificateVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, certificateVersion, accept, requestOptions, Context.NONE);
+            certificateName, certificateVersion, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4375,11 +4332,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateCertificateOperationWithResponseAsync(String certificateName,
         BinaryData certificateOperation, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.updateCertificateOperation(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, contentType, accept, certificateOperation, requestOptions, context));
+                certificateName, APPLICATION_JSON, APPLICATION_JSON, certificateOperation, requestOptions, context));
     }
 
     /**
@@ -4436,10 +4391,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateCertificateOperationWithResponse(String certificateName,
         BinaryData certificateOperation, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateCertificateOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, contentType, accept, certificateOperation, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, APPLICATION_JSON, certificateOperation, requestOptions, Context.NONE);
     }
 
     /**
@@ -4488,9 +4441,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCertificateOperationWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCertificateOperation(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4538,9 +4490,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCertificateOperationWithResponse(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCertificateOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4587,9 +4538,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteCertificateOperationWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteCertificateOperation(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4635,9 +4585,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteCertificateOperationWithResponse(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteCertificateOperationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4773,11 +4722,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> mergeCertificateWithResponseAsync(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.mergeCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                certificateName, contentType, accept, parameters, requestOptions, context));
+                certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -4912,10 +4859,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> mergeCertificateWithResponse(String certificateName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.mergeCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, contentType, accept, parameters, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -4945,9 +4890,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> backupCertificateWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.backupCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4975,9 +4919,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> backupCertificateWithResponse(String certificateName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.backupCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5098,10 +5041,9 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> restoreCertificateWithResponseAsync(BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.restoreCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, parameters, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.restoreCertificate(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -5220,10 +5162,8 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> restoreCertificateWithResponse(BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.restoreCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -5278,12 +5218,11 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedCertificatesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeletedCertificates(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5395,11 +5334,10 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedCertificatesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getDeletedCertificatesSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5573,9 +5511,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeletedCertificateWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeletedCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5690,9 +5627,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeletedCertificateWithResponse(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDeletedCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5847,9 +5783,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> recoverDeletedCertificateWithResponseAsync(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.recoverDeletedCertificate(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), certificateName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), certificateName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -5960,9 +5895,8 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> recoverDeletedCertificateWithResponse(String certificateName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.recoverDeletedCertificateSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            certificateName, accept, requestOptions, Context.NONE);
+            certificateName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6003,11 +5937,11 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificatesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getCertificatesNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.getCertificatesNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6047,11 +5981,10 @@ public final class CertificateClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificatesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getCertificatesNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getCertificatesNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -6081,12 +6014,11 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificateIssuersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.getCertificateIssuersNext(nextLink, this.getVaultBaseUrl(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.getCertificateIssuersNext(nextLink, this.getVaultBaseUrl(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6115,11 +6047,10 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificateIssuersNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.getCertificateIssuersNextSync(nextLink, this.getVaultBaseUrl(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getCertificateIssuersNextSync(nextLink, this.getVaultBaseUrl(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -6160,12 +6091,11 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getCertificateVersionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.getCertificateVersionsNext(nextLink, this.getVaultBaseUrl(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.getCertificateVersionsNext(nextLink, this.getVaultBaseUrl(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6206,11 +6136,10 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getCertificateVersionsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.getCertificateVersionsNextSync(nextLink, this.getVaultBaseUrl(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getCertificateVersionsNextSync(nextLink, this.getVaultBaseUrl(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -6255,12 +6184,11 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedCertificatesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.getDeletedCertificatesNext(nextLink, this.getVaultBaseUrl(), accept,
-                requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.getDeletedCertificatesNext(nextLink, this.getVaultBaseUrl(),
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -6304,11 +6232,10 @@ public final class CertificateClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedCertificatesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.getDeletedCertificatesNextSync(nextLink, this.getVaultBaseUrl(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getDeletedCertificatesNextSync(nextLink, this.getVaultBaseUrl(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

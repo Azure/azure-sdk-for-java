@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -142,12 +141,8 @@ public final class InMageDiskDetails implements JsonSerializable<InMageDiskDetai
      * @throws IOException If an error occurs while reading the InMageDiskDetails.
      */
     public static InMageDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageDiskDetails deserializedInMageDiskDetails = new InMageDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, InMageDiskDetails::new, (deserializedInMageDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedInMageDiskDetails.diskId = reader.getString();
                 } else if ("diskName".equals(fieldName)) {
@@ -165,9 +160,6 @@ public final class InMageDiskDetails implements JsonSerializable<InMageDiskDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageDiskDetails;
-        });
+            });
     }
 }

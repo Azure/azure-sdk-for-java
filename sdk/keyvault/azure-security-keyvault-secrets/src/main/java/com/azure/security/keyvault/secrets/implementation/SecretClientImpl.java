@@ -4,6 +4,8 @@
 
 package com.azure.security.keyvault.secrets.implementation;
 
+import static com.azure.security.keyvault.secrets.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -466,6 +467,8 @@ public final class SecretClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Sets a secret in a specified key vault.
      * 
@@ -535,11 +538,9 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> setSecretWithResponseAsync(String secretName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.setSecret(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                secretName, contentType, accept, parameters, requestOptions, context));
+                secretName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -610,10 +611,8 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> setSecretWithResponse(String secretName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -662,9 +661,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteSecretWithResponseAsync(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -713,9 +711,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteSecretWithResponse(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.deleteSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -787,11 +784,9 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateSecretWithResponseAsync(String secretName, String secretVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.updateSecret(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                secretName, secretVersion, contentType, accept, parameters, requestOptions, context));
+                secretName, secretVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -862,10 +857,8 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateSecretWithResponse(String secretName, String secretVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            secretVersion, contentType, accept, parameters, requestOptions, Context.NONE);
+            secretVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -927,9 +920,9 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSecretWithResponseAsync(String secretName, String secretVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, secretVersion, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getSecret(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                secretName, secretVersion, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -990,9 +983,8 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSecretWithResponse(String secretName, String secretVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            secretVersion, accept, requestOptions, Context.NONE);
+            secretVersion, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1042,12 +1034,11 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getSecretsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getSecrets(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1151,11 +1142,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getSecretsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getSecretsSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1260,12 +1250,11 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getSecretVersionsSinglePageAsync(String secretName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getSecretVersions(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), secretName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1369,11 +1358,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getSecretVersionsSinglePage(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getSecretVersionsSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1479,12 +1467,11 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedSecretsSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeletedSecrets(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1592,11 +1579,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedSecretsSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getDeletedSecretsSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1704,9 +1690,8 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeletedSecretWithResponseAsync(String secretName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeletedSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1757,9 +1742,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeletedSecretWithResponse(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDeletedSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1848,9 +1832,8 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> recoverDeletedSecretWithResponseAsync(String secretName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.recoverDeletedSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1895,9 +1878,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> recoverDeletedSecretWithResponse(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.recoverDeletedSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            secretName, accept, requestOptions, Context.NONE);
+            secretName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1926,9 +1908,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> backupSecretWithResponseAsync(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.backupSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), secretName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), secretName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1956,9 +1937,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> backupSecretWithResponse(String secretName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.backupSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), secretName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2015,10 +1995,9 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> restoreSecretWithResponseAsync(BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.restoreSecret(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.restoreSecret(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -2073,10 +2052,8 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> restoreSecretWithResponse(BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.restoreSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), contentType,
-            accept, parameters, requestOptions, Context.NONE);
+        return service.restoreSecretSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2118,12 +2095,11 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getSecretsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.getSecretsNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.getSecretsNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2164,11 +2140,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getSecretsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getSecretsNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getSecretsNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2210,11 +2185,11 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getSecretVersionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getSecretVersionsNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.getSecretVersionsNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2255,11 +2230,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getSecretVersionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getSecretVersionsNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getSecretVersionsNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2304,11 +2278,11 @@ public final class SecretClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedSecretsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getDeletedSecretsNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.getDeletedSecretsNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2352,11 +2326,10 @@ public final class SecretClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedSecretsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getDeletedSecretsNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getDeletedSecretsNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

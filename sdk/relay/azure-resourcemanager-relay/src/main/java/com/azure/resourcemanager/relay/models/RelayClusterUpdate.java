@@ -7,7 +7,6 @@ package com.azure.resourcemanager.relay.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class RelayClusterUpdate implements JsonSerializable<RelayClusterUp
      * @throws IOException If an error occurs while reading the RelayClusterUpdate.
      */
     public static RelayClusterUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RelayClusterUpdate deserializedRelayClusterUpdate = new RelayClusterUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RelayClusterUpdate::new, (deserializedRelayClusterUpdate, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedRelayClusterUpdate.sku = RelayClusterSkuUpdate.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class RelayClusterUpdate implements JsonSerializable<RelayClusterUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRelayClusterUpdate;
-        });
+            });
     }
 }

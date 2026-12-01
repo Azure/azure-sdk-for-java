@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,12 +100,8 @@ public final class NodeTypeFaultSimulation implements JsonSerializable<NodeTypeF
      * @throws IOException If an error occurs while reading the NodeTypeFaultSimulation.
      */
     public static NodeTypeFaultSimulation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodeTypeFaultSimulation deserializedNodeTypeFaultSimulation = new NodeTypeFaultSimulation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.readObject(
+            jsonReader, NodeTypeFaultSimulation::new, (deserializedNodeTypeFaultSimulation, fieldName, reader) -> {
                 if ("nodeTypeName".equals(fieldName)) {
                     deserializedNodeTypeFaultSimulation.nodeTypeName = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class NodeTypeFaultSimulation implements JsonSerializable<NodeTypeF
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodeTypeFaultSimulation;
-        });
+            });
     }
 }

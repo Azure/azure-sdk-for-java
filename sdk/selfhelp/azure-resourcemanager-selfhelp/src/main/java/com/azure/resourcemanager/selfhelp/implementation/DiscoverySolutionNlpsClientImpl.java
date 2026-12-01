@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNlpsClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.DiscoveryNlpResponseInner;
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpRequest;
@@ -94,6 +95,8 @@ public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionN
             @BodyParam("application/json") DiscoveryNlpRequest discoverSolutionRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Search for relevant Azure Diagnostics, Solutions and Troubleshooters using a natural language issue summary.
      * 
@@ -107,11 +110,8 @@ public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiscoveryNlpResponseInner>>
         discoverSolutionsWithResponseAsync(DiscoveryNlpRequest discoverSolutionRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.discoverSolutions(this.client.getEndpoint(), this.client.getApiVersion(),
-                accept, discoverSolutionRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.discoverSolutions(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, discoverSolutionRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -132,8 +132,7 @@ public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionN
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiscoveryNlpResponseInner>
         discoverSolutionsWithResponse(DiscoveryNlpRequest discoverSolutionRequest, Context context) {
-        final String accept = "application/json";
-        return service.discoverSolutionsSync(this.client.getEndpoint(), this.client.getApiVersion(), accept,
+        return service.discoverSolutionsSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
             discoverSolutionRequest, context);
     }
 
@@ -159,11 +158,9 @@ public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionN
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiscoveryNlpResponseInner>> discoverSolutionsBySubscriptionWithResponseAsync(
         String subscriptionId, DiscoveryNlpRequest discoverSolutionRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.discoverSolutionsBySubscription(this.client.getEndpoint(),
-                this.client.getApiVersion(), subscriptionId, accept, discoverSolutionRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.discoverSolutionsBySubscription(this.client.getEndpoint(),
+            this.client.getApiVersion(), subscriptionId, APPLICATION_JSON, discoverSolutionRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -187,9 +184,8 @@ public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionN
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiscoveryNlpResponseInner> discoverSolutionsBySubscriptionWithResponse(String subscriptionId,
         DiscoveryNlpRequest discoverSolutionRequest, Context context) {
-        final String accept = "application/json";
         return service.discoverSolutionsBySubscriptionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            subscriptionId, accept, discoverSolutionRequest, context);
+            subscriptionId, APPLICATION_JSON, discoverSolutionRequest, context);
     }
 
     @Override

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class MaxSizeCapability implements JsonSerializable<MaxSizeCapabili
      * @throws IOException If an error occurs while reading the MaxSizeCapability.
      */
     public static MaxSizeCapability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaxSizeCapability deserializedMaxSizeCapability = new MaxSizeCapability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaxSizeCapability::new, (deserializedMaxSizeCapability, fieldName, reader) -> {
                 if ("limit".equals(fieldName)) {
                     deserializedMaxSizeCapability.limit = reader.getNullable(JsonReader::getInt);
                 } else if ("unit".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class MaxSizeCapability implements JsonSerializable<MaxSizeCapabili
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaxSizeCapability;
-        });
+            });
     }
 }

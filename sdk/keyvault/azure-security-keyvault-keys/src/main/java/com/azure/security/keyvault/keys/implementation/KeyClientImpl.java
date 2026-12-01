@@ -4,6 +4,8 @@
 
 package com.azure.security.keyvault.keys.implementation;
 
+import static com.azure.security.keyvault.keys.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -812,6 +813,8 @@ public final class KeyClientImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Creates a new key, stores it, then returns key parameters and attributes to the client.
      * 
@@ -936,10 +939,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createKeyWithResponseAsync(String keyName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, contentType, accept, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.createKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                keyName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -1065,10 +1067,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createKeyWithResponse(String keyName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -1145,9 +1145,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> rotateKeyWithResponseAsync(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.rotateKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1223,9 +1222,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> rotateKeyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.rotateKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, accept,
-            requestOptions, Context.NONE);
+        return service.rotateKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1365,10 +1363,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> importKeyWithResponseAsync(String keyName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.importKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, contentType, accept, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.importKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                keyName, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -1507,10 +1504,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> importKeyWithResponse(String keyName, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.importKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -1592,9 +1587,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> deleteKeyWithResponseAsync(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.deleteKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1676,9 +1670,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> deleteKeyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.deleteKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, accept,
-            requestOptions, Context.NONE);
+        return service.deleteKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1801,11 +1794,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateKeyWithResponseAsync(String keyName, String keyVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.updateKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -1927,10 +1918,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateKeyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2013,9 +2002,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getKeyWithResponseAsync(String keyName, String keyVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, keyVersion, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, keyVersion, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2096,9 +2084,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getKeyWithResponse(String keyName, String keyVersion, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2160,12 +2147,11 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getKeyVersionsSinglePageAsync(String keyName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getKeyVersions(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2291,11 +2277,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getKeyVersionsSinglePage(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getKeyVersionsSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2422,12 +2407,11 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getKeysSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getKeys(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2555,11 +2539,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getKeysSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getKeysSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2661,9 +2644,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> backupKeyWithResponseAsync(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.backupKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2698,9 +2680,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> backupKeyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.backupKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, accept,
-            requestOptions, Context.NONE);
+        return service.backupKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2796,10 +2777,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> restoreKeyWithResponseAsync(BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.restoreKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, parameters, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.restoreKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -2893,10 +2873,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> restoreKeyWithResponse(BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.restoreKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), contentType,
-            accept, parameters, requestOptions, Context.NONE);
+        return service.restoreKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -2950,11 +2928,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> encryptWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.encrypt(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3008,10 +2984,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> encryptWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.encryptSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3065,11 +3039,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> decryptWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.decrypt(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3123,10 +3095,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> decryptWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.decryptSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3172,11 +3142,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> signWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.sign(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-                keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3222,10 +3190,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> signWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.signSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3270,11 +3236,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> verifyWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.verify(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3319,10 +3283,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> verifyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.verifySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3374,11 +3336,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> wrapKeyWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.wrapKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3430,10 +3390,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> wrapKeyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.wrapKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3481,11 +3439,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> secureWrapKeyWithResponseAsync(String keyName, String keyVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.secureWrapKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3532,10 +3488,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> secureWrapKeyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.secureWrapKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            keyVersion, contentType, accept, parameters, requestOptions, Context.NONE);
+            keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3586,11 +3540,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> secureUnwrapKeyWithResponseAsync(String keyName, String keyVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.secureUnwrapKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-                keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3640,10 +3592,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> secureUnwrapKeyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.secureUnwrapKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            keyVersion, contentType, accept, parameters, requestOptions, Context.NONE);
+            keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3694,11 +3644,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> unwrapKeyWithResponseAsync(String keyName, String keyVersion,
         BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.unwrapKey(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3749,10 +3697,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> unwrapKeyWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.unwrapKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3796,11 +3742,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> releaseWithResponseAsync(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.release(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, keyVersion, contentType, accept, parameters, requestOptions, context));
+                keyName, keyVersion, APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -3843,10 +3787,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> releaseWithResponse(String keyName, String keyVersion, BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.releaseSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, keyVersion,
-            contentType, accept, parameters, requestOptions, Context.NONE);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -3912,12 +3854,11 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedKeysSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.getDeletedKeys(this.getVaultBaseUrl(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -4051,11 +3992,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedKeysSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.getDeletedKeysSync(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -4208,9 +4148,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDeletedKeyWithResponseAsync(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getDeletedKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4293,9 +4232,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDeletedKeyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getDeletedKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName, accept,
-            requestOptions, Context.NONE);
+        return service.getDeletedKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4418,9 +4356,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> recoverDeletedKeyWithResponseAsync(String keyName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.recoverDeletedKey(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4499,9 +4436,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> recoverDeletedKeyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.recoverDeletedKeySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4546,9 +4482,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getKeyRotationPolicyWithResponseAsync(String keyName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getKeyRotationPolicy(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4592,9 +4527,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getKeyRotationPolicyWithResponse(String keyName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getKeyRotationPolicySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4666,11 +4600,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateKeyRotationPolicyWithResponseAsync(String keyName,
         BinaryData keyRotationPolicy, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.updateKeyRotationPolicy(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-                keyName, contentType, accept, keyRotationPolicy, requestOptions, context));
+                keyName, APPLICATION_JSON, APPLICATION_JSON, keyRotationPolicy, requestOptions, context));
     }
 
     /**
@@ -4742,10 +4674,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateKeyRotationPolicyWithResponse(String keyName, BinaryData keyRotationPolicy,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateKeyRotationPolicySync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
-            keyName, contentType, accept, keyRotationPolicy, requestOptions, Context.NONE);
+            keyName, APPLICATION_JSON, APPLICATION_JSON, keyRotationPolicy, requestOptions, Context.NONE);
     }
 
     /**
@@ -4786,10 +4716,9 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRandomBytesWithResponseAsync(BinaryData parameters,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getRandomBytes(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), contentType, accept, parameters, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getRandomBytes(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, context));
     }
 
     /**
@@ -4828,10 +4757,8 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRandomBytesWithResponse(BinaryData parameters, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.getRandomBytesSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), contentType,
-            accept, parameters, requestOptions, Context.NONE);
+        return service.getRandomBytesSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, parameters, requestOptions, Context.NONE);
     }
 
     /**
@@ -4914,9 +4841,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getKeyAttestationWithResponseAsync(String keyName, String keyVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getKeyAttestation(this.getVaultBaseUrl(),
-            this.getServiceVersion().getVersion(), keyName, keyVersion, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), keyName, keyVersion, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4998,9 +4924,8 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getKeyAttestationWithResponse(String keyName, String keyVersion,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getKeyAttestationSync(this.getVaultBaseUrl(), this.getServiceVersion().getVersion(), keyName,
-            keyVersion, accept, requestOptions, Context.NONE);
+            keyVersion, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -5053,11 +4978,11 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getKeyVersionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getKeyVersionsNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.getKeyVersionsNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5109,11 +5034,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getKeyVersionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getKeyVersionsNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getKeyVersionsNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5165,12 +5089,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getKeysNextSinglePageAsync(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getKeysNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.getKeysNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5222,11 +5144,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getKeysNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.getKeysNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.getKeysNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -5283,11 +5204,11 @@ public final class KeyClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> getDeletedKeysNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.getDeletedKeysNext(nextLink, this.getVaultBaseUrl(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.getDeletedKeysNext(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -5342,11 +5263,10 @@ public final class KeyClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> getDeletedKeysNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.getDeletedKeysNextSync(nextLink, this.getVaultBaseUrl(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.getDeletedKeysNextSync(nextLink, this.getVaultBaseUrl(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

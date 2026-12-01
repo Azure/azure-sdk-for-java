@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class ModelSkuCapacityProperties implements JsonSerializable<ModelS
      * @throws IOException If an error occurs while reading the ModelSkuCapacityProperties.
      */
     public static ModelSkuCapacityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModelSkuCapacityProperties deserializedModelSkuCapacityProperties = new ModelSkuCapacityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModelSkuCapacityProperties::new, (deserializedModelSkuCapacityProperties, fieldName, reader) -> {
                 if ("model".equals(fieldName)) {
                     deserializedModelSkuCapacityProperties.model = DeploymentModel.fromJson(reader);
                 } else if ("skuName".equals(fieldName)) {
@@ -153,9 +148,6 @@ public final class ModelSkuCapacityProperties implements JsonSerializable<ModelS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModelSkuCapacityProperties;
-        });
+            });
     }
 }
