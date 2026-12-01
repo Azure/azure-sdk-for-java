@@ -63,7 +63,7 @@ QueryEchoResult response = modelClient.status();
 Health analysis lookback windows must start within the last 30 days. Omit the optional `endAt` and `timestamp`
 parameters to use the current time and the latest entity version rather than fixed historical timestamps.
 
-See the [health analysis sample](src/samples/java/com/azure/monitor/cloudhealth/generated/GetEntityHealthAnalysis.java)
+See the [health analysis sample](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-cloudhealth/src/samples/java/com/azure/monitor/cloudhealth/generated/GetEntityHealthAnalysis.java)
 for an example using 24-hour and 7-day lookback windows.
 
 ### Service API versions
