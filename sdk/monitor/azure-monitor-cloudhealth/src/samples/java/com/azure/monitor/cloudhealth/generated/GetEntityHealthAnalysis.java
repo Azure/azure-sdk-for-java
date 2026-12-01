@@ -8,7 +8,6 @@ import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.monitor.cloudhealth.DataPlaneClientBuilder;
 import com.azure.monitor.cloudhealth.EntityHealthAnalysisClient;
 import com.azure.monitor.cloudhealth.models.EntityHealthAnalysisQueryResult;
-import java.time.OffsetDateTime;
 import java.util.Arrays;
 
 public class GetEntityHealthAnalysis {
@@ -19,8 +18,7 @@ public class GetEntityHealthAnalysis {
                 .buildEntityHealthAnalysisClient();
         // BEGIN:com.azure.monitor.cloudhealth.generated.entity-health-analysis-get-health-analysis.get-entity-health-analysis
         EntityHealthAnalysisQueryResult response
-            = entityHealthAnalysisClient.getHealthAnalysis("frontend-web-app", Arrays.asList("PT24H", "P7D"),
-                OffsetDateTime.parse("2026-06-07T00:00:00Z"), OffsetDateTime.parse("2026-06-07T00:00:00Z"));
+            = entityHealthAnalysisClient.getHealthAnalysis("frontend-web-app", Arrays.asList("PT24H", "P7D"));
         // END:com.azure.monitor.cloudhealth.generated.entity-health-analysis-get-health-analysis.get-entity-health-analysis
     }
 }
