@@ -1,0 +1,4 @@
+directory: specification/storage/data-plane/BlobStorage
+commit: 48a42a0331e39e115975b47bbeab19b3f32773f0
+repo: Azure/azure-rest-api-specs
+additionalDirectories: []
