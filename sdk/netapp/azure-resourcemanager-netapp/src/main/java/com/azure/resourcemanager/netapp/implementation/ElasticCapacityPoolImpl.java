@@ -107,10 +107,7 @@ public final class ElasticCapacityPoolImpl
     }
 
     public ElasticCapacityPool create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticCapacityPools()
-            .createOrUpdate(resourceGroupName, accountName, poolName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticCapacityPool create(Context context) {
@@ -132,10 +129,7 @@ public final class ElasticCapacityPoolImpl
     }
 
     public ElasticCapacityPool apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticCapacityPools()
-            .update(resourceGroupName, accountName, poolName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticCapacityPool apply(Context context) {
@@ -161,11 +155,7 @@ public final class ElasticCapacityPoolImpl
     }
 
     public ElasticCapacityPool refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticCapacityPools()
-            .getWithResponse(resourceGroupName, accountName, poolName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticCapacityPool refresh(Context context) {

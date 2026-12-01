@@ -22,7 +22,7 @@ public final class ElasticBackupsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"creationDate\":\"2021-10-23T08:44:10Z\",\"snapshotCreationDate\":\"2021-03-27T06:06:44Z\",\"completionDate\":\"2021-12-08T16:23:27Z\",\"provisioningState\":\"Accepted\",\"size\":5125499998460195517,\"label\":\"c\",\"backupType\":\"Manual\",\"failureReason\":\"eiihfymko\",\"elasticVolumeResourceId\":\"ihyeseu\",\"snapshotUsage\":\"CreateNewSnapshot\",\"elasticSnapshotResourceId\":\"gzhogsmgbvmtd\",\"elasticBackupPolicyResourceId\":\"qbe\",\"volumeSize\":\"Large\"},\"id\":\"veglabtvkbiwzn\",\"name\":\"tfgfic\",\"type\":\"dyhi\"}";
+            = "{\"properties\":{\"creationDate\":\"2021-11-06T00:21:18Z\",\"snapshotCreationDate\":\"2021-04-06T10:12:11Z\",\"completionDate\":\"2021-09-23T01:11:49Z\",\"provisioningState\":\"Creating\",\"size\":2866605353999992316,\"label\":\"iixyxvqbanosj\",\"backupType\":\"Manual\",\"failureReason\":\"nbg\",\"elasticVolumeResourceId\":\"gm\",\"snapshotUsage\":\"CreateNewSnapshot\",\"elasticSnapshotResourceId\":\"gm\",\"elasticBackupPolicyResourceId\":\"ltwmpftmf\",\"volumeSize\":\"Large\"},\"id\":\"og\",\"name\":\"yxwe\",\"type\":\"amfdd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,12 +32,12 @@ public final class ElasticBackupsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticBackup response = manager.elasticBackups()
-            .getWithResponse("qdktwtkvihlp", "liwoyngu", "zhwv", "adpcmhjhausy", com.azure.core.util.Context.NONE)
+            .getWithResponse("zqulptkbv", "pxtzhigqqbtimpk", "blornsih", "hudsmusuaa", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("c", response.properties().label());
-        Assertions.assertEquals("ihyeseu", response.properties().elasticVolumeResourceId());
+        Assertions.assertEquals("iixyxvqbanosj", response.properties().label());
+        Assertions.assertEquals("gm", response.properties().elasticVolumeResourceId());
         Assertions.assertEquals(SnapshotUsage.CREATE_NEW_SNAPSHOT, response.properties().snapshotUsage());
-        Assertions.assertEquals("gzhogsmgbvmtd", response.properties().elasticSnapshotResourceId());
+        Assertions.assertEquals("gm", response.properties().elasticSnapshotResourceId());
     }
 }

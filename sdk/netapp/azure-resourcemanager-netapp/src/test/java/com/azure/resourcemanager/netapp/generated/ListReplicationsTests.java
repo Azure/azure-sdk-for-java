@@ -14,12 +14,12 @@ public final class ListReplicationsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListReplications model = BinaryData.fromString(
-            "{\"value\":[{\"replicationId\":\"iwjmygtdssls\",\"endpointType\":\"dst\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"iofz\",\"remoteVolumeRegion\":\"qsemwabne\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-10-30T21:23:13Z\",\"replicationDeletionTime\":\"2021-03-13T20:20:01Z\"},{\"replicationId\":\"d\",\"endpointType\":\"dst\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"ubmwmbesld\",\"remoteVolumeRegion\":\"wwtppj\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-04-04T02:55:07Z\",\"replicationDeletionTime\":\"2021-06-10T22:36:54Z\"},{\"replicationId\":\"konzmnsik\",\"endpointType\":\"src\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"qqkdltfzxmhhvhgu\",\"remoteVolumeRegion\":\"odkwobd\",\"mirrorState\":\"Mirrored\",\"replicationCreationTime\":\"2021-02-18T16:18:57Z\",\"replicationDeletionTime\":\"2021-02-24T08:44:41Z\"}],\"nextLink\":\"xbxwa\"}")
+            "{\"value\":[{\"replicationId\":\"pxodlqiyntorzih\",\"endpointType\":\"src\",\"replicationSchedule\":\"hourly\",\"remoteVolumeResourceId\":\"w\",\"remoteVolumeRegion\":\"mslyzrpzbchckqqz\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-05-24T05:08:39Z\",\"replicationDeletionTime\":\"2021-11-07T11:18:56Z\"},{\"replicationId\":\"iizynkedyatrwyh\",\"endpointType\":\"dst\",\"replicationSchedule\":\"hourly\",\"remoteVolumeResourceId\":\"hwit\",\"remoteVolumeRegion\":\"ypyynpcdpumnzg\",\"mirrorState\":\"Uninitialized\",\"replicationCreationTime\":\"2021-05-04T13:21:35Z\",\"replicationDeletionTime\":\"2021-06-04T15:48:38Z\"},{\"replicationId\":\"knso\",\"endpointType\":\"src\",\"replicationSchedule\":\"daily\",\"remoteVolumeResourceId\":\"ldtlwwr\",\"remoteVolumeRegion\":\"dmtnc\",\"mirrorState\":\"Broken\",\"replicationCreationTime\":\"2021-03-23T08:43:52Z\",\"replicationDeletionTime\":\"2021-01-05T02:30:07Z\"},{\"replicationId\":\"d\",\"endpointType\":\"src\",\"replicationSchedule\":\"_10minutely\",\"remoteVolumeResourceId\":\"cogjltdtbn\",\"remoteVolumeRegion\":\"adoocrkvc\",\"mirrorState\":\"Mirrored\",\"replicationCreationTime\":\"2021-09-16T23:17:11Z\",\"replicationDeletionTime\":\"2021-10-11T09:13:27Z\"}],\"nextLink\":\"qgxqquezikyw\"}")
             .toObject(ListReplications.class);
-        Assertions.assertEquals(EndpointType.DST, model.value().get(0).endpointType());
-        Assertions.assertEquals(ReplicationSchedule.DAILY, model.value().get(0).replicationSchedule());
-        Assertions.assertEquals("iofz", model.value().get(0).remoteVolumeResourceId());
-        Assertions.assertEquals("qsemwabne", model.value().get(0).remoteVolumeRegion());
-        Assertions.assertEquals("xbxwa", model.nextLink());
+        Assertions.assertEquals(EndpointType.SRC, model.value().get(0).endpointType());
+        Assertions.assertEquals(ReplicationSchedule.HOURLY, model.value().get(0).replicationSchedule());
+        Assertions.assertEquals("w", model.value().get(0).remoteVolumeResourceId());
+        Assertions.assertEquals("mslyzrpzbchckqqz", model.value().get(0).remoteVolumeRegion());
+        Assertions.assertEquals("qgxqquezikyw", model.nextLink());
     }
 }

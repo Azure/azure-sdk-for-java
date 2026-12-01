@@ -29,7 +29,7 @@ public final class VolumesRevertMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .revert("ke", "bgvopemt", "oqujlyegqavn", "gflqqbtnyjp", new VolumeRevert().withSnapshotId("xdb"),
+            .revert("epfwwt", "f", "o", "sxxh", new VolumeRevert().withSnapshotId("cdbcky"),
                 com.azure.core.util.Context.NONE);
 
     }

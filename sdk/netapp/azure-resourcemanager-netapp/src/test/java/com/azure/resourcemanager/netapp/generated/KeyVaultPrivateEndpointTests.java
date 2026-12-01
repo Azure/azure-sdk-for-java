@@ -12,18 +12,18 @@ public final class KeyVaultPrivateEndpointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         KeyVaultPrivateEndpoint model
-            = BinaryData.fromString("{\"virtualNetworkId\":\"vzrrryveimi\",\"privateEndpointId\":\"kdyzatvfuzk\"}")
+            = BinaryData.fromString("{\"virtualNetworkId\":\"acarvvlf\",\"privateEndpointId\":\"ymtpo\"}")
                 .toObject(KeyVaultPrivateEndpoint.class);
-        Assertions.assertEquals("vzrrryveimi", model.virtualNetworkId());
-        Assertions.assertEquals("kdyzatvfuzk", model.privateEndpointId());
+        Assertions.assertEquals("acarvvlf", model.virtualNetworkId());
+        Assertions.assertEquals("ymtpo", model.privateEndpointId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         KeyVaultPrivateEndpoint model
-            = new KeyVaultPrivateEndpoint().withVirtualNetworkId("vzrrryveimi").withPrivateEndpointId("kdyzatvfuzk");
+            = new KeyVaultPrivateEndpoint().withVirtualNetworkId("acarvvlf").withPrivateEndpointId("ymtpo");
         model = BinaryData.fromObject(model).toObject(KeyVaultPrivateEndpoint.class);
-        Assertions.assertEquals("vzrrryveimi", model.virtualNetworkId());
-        Assertions.assertEquals("kdyzatvfuzk", model.privateEndpointId());
+        Assertions.assertEquals("acarvvlf", model.virtualNetworkId());
+        Assertions.assertEquals("ymtpo", model.privateEndpointId());
     }
 }

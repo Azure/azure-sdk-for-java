@@ -13,14 +13,14 @@ public final class VolumeNamespacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeNamespaceProperties model
-            = BinaryData.fromString("{\"originVolume\":\"Disabled\"}").toObject(VolumeNamespaceProperties.class);
-        Assertions.assertEquals(OriginVolume.DISABLED, model.originVolume());
+            = BinaryData.fromString("{\"originVolume\":\"Enabled\"}").toObject(VolumeNamespaceProperties.class);
+        Assertions.assertEquals(OriginVolume.ENABLED, model.originVolume());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeNamespaceProperties model = new VolumeNamespaceProperties().withOriginVolume(OriginVolume.DISABLED);
+        VolumeNamespaceProperties model = new VolumeNamespaceProperties().withOriginVolume(OriginVolume.ENABLED);
         model = BinaryData.fromObject(model).toObject(VolumeNamespaceProperties.class);
-        Assertions.assertEquals(OriginVolume.DISABLED, model.originVolume());
+        Assertions.assertEquals(OriginVolume.ENABLED, model.originVolume());
     }
 }

@@ -182,19 +182,7 @@ public final class SvmPeersClientImpl implements SvmPeersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the SVM Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @param svmPeerId The name of the SvmPeer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SVM Peer along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SvmPeerInner> getWithResponse(String resourceGroupName, String externalClusterName, String peerId,
         String svmPeerId, Context context) {
@@ -229,18 +217,7 @@ public final class SvmPeersClientImpl implements SvmPeersClient {
             resourceGroupName, externalClusterName, peerId, svmPeerId, accept, context);
     }
 
-    /**
-     * Get the SVM Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @param svmPeerId The name of the SvmPeer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SVM Peer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SvmPeerInner get(String resourceGroupName, String externalClusterName, String peerId, String svmPeerId) {
         return getWithResponse(resourceGroupName, externalClusterName, peerId, svmPeerId, Context.NONE).getValue();
@@ -321,34 +298,7 @@ public final class SvmPeersClientImpl implements SvmPeersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SvmPeerInner> listByParentSinglePage(String resourceGroupName, String externalClusterName,
         String peerId) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        if (peerId == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter peerId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SvmPeerListResult> res
-            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, externalClusterName, peerId, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentSinglePage(resourceGroupName, externalClusterName, peerId, Context.NONE);
     }
 
     /**
@@ -396,36 +346,14 @@ public final class SvmPeersClientImpl implements SvmPeersClient {
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List and describe all SVM Peers under a Cluster Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SvmPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SvmPeerInner> listByParent(String resourceGroupName, String externalClusterName,
         String peerId) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, externalClusterName, peerId),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, externalClusterName, peerId, Context.NONE);
     }
 
-    /**
-     * List and describe all SVM Peers under a Cluster Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SvmPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SvmPeerInner> listByParent(String resourceGroupName, String externalClusterName, String peerId,
         Context context) {
@@ -472,20 +400,7 @@ public final class SvmPeersClientImpl implements SvmPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SvmPeerInner> listByParentNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<SvmPeerListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

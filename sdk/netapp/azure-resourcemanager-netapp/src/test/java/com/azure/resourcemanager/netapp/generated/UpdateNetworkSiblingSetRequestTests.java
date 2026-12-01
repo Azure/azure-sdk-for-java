@@ -13,24 +13,24 @@ public final class UpdateNetworkSiblingSetRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateNetworkSiblingSetRequest model = BinaryData.fromString(
-            "{\"networkSiblingSetId\":\"xls\",\"subnetId\":\"ihmxrfdsajredn\",\"networkSiblingSetStateId\":\"yyshtuwgmevua\",\"networkFeatures\":\"Standard\"}")
+            "{\"networkSiblingSetId\":\"g\",\"subnetId\":\"lkvec\",\"networkSiblingSetStateId\":\"ujcngo\",\"networkFeatures\":\"Basic_Standard\"}")
             .toObject(UpdateNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("xls", model.networkSiblingSetId());
-        Assertions.assertEquals("ihmxrfdsajredn", model.subnetId());
-        Assertions.assertEquals("yyshtuwgmevua", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.STANDARD, model.networkFeatures());
+        Assertions.assertEquals("g", model.networkSiblingSetId());
+        Assertions.assertEquals("lkvec", model.subnetId());
+        Assertions.assertEquals("ujcngo", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UpdateNetworkSiblingSetRequest model = new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("xls")
-            .withSubnetId("ihmxrfdsajredn")
-            .withNetworkSiblingSetStateId("yyshtuwgmevua")
-            .withNetworkFeatures(NetworkFeatures.STANDARD);
+        UpdateNetworkSiblingSetRequest model = new UpdateNetworkSiblingSetRequest().withNetworkSiblingSetId("g")
+            .withSubnetId("lkvec")
+            .withNetworkSiblingSetStateId("ujcngo")
+            .withNetworkFeatures(NetworkFeatures.BASIC_STANDARD);
         model = BinaryData.fromObject(model).toObject(UpdateNetworkSiblingSetRequest.class);
-        Assertions.assertEquals("xls", model.networkSiblingSetId());
-        Assertions.assertEquals("ihmxrfdsajredn", model.subnetId());
-        Assertions.assertEquals("yyshtuwgmevua", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.STANDARD, model.networkFeatures());
+        Assertions.assertEquals("g", model.networkSiblingSetId());
+        Assertions.assertEquals("lkvec", model.subnetId());
+        Assertions.assertEquals("ujcngo", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
     }
 }

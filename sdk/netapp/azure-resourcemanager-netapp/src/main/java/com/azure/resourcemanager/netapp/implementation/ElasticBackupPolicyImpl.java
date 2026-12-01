@@ -93,10 +93,7 @@ public final class ElasticBackupPolicyImpl
     }
 
     public ElasticBackupPolicy create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .createOrUpdate(resourceGroupName, accountName, backupPolicyName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticBackupPolicy create(Context context) {
@@ -118,10 +115,7 @@ public final class ElasticBackupPolicyImpl
     }
 
     public ElasticBackupPolicy apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .update(resourceGroupName, accountName, backupPolicyName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticBackupPolicy apply(Context context) {
@@ -147,11 +141,7 @@ public final class ElasticBackupPolicyImpl
     }
 
     public ElasticBackupPolicy refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackupPolicies()
-            .getWithResponse(resourceGroupName, accountName, backupPolicyName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticBackupPolicy refresh(Context context) {

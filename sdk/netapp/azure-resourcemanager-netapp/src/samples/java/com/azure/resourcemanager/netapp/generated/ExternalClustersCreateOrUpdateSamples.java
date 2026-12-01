@@ -18,7 +18,7 @@ import java.util.Map;
  */
 public final class ExternalClustersCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalClusters_CreateOrUpdate.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalClusters_CreateOrUpdate.json
      */
     /**
      * Sample code: ExternalClusters_CreateOrUpdate.

@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class SvmPeersListByParentSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/SvmPeers_ListByParent.json
+     * x-ms-original-file: 2026-09-15-preview/SvmPeers_ListByParent.json
      */
     /**
      * Sample code: SvmPeers_ListByParent.

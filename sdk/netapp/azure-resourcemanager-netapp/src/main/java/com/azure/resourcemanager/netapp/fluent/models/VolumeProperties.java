@@ -16,7 +16,6 @@ import com.azure.resourcemanager.netapp.models.AvsDataStore;
 import com.azure.resourcemanager.netapp.models.BreakthroughMode;
 import com.azure.resourcemanager.netapp.models.CoolAccessRetrievalPolicy;
 import com.azure.resourcemanager.netapp.models.CoolAccessTieringPolicy;
-import com.azure.resourcemanager.netapp.models.EnableSubvolumes;
 import com.azure.resourcemanager.netapp.models.EncryptionKeySource;
 import com.azure.resourcemanager.netapp.models.FileAccessLogs;
 import com.azure.resourcemanager.netapp.models.LargeVolumeType;
@@ -34,6 +33,7 @@ import com.azure.resourcemanager.netapp.models.VolumeNamespaceProperties;
 import com.azure.resourcemanager.netapp.models.VolumePropertiesDataProtection;
 import com.azure.resourcemanager.netapp.models.VolumePropertiesExportPolicy;
 import com.azure.resourcemanager.netapp.models.VolumeStorageToNetworkProximity;
+import com.azure.resourcemanager.netapp.models.WorkloadApplicationType;
 import java.io.IOException;
 import java.util.List;
 
@@ -356,12 +356,6 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
     private List<PlacementKeyValuePairs> placementRules;
 
     /*
-     * Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     */
-    private EnableSubvolumes enableSubvolumes;
-
-    /*
      * The availability zone where the volume is provisioned. This refers to the logical availability zone where the
      * volume resides.
      */
@@ -405,6 +399,11 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
      * Geographic namespace properties for this volume.
      */
     private VolumeNamespaceProperties geoNamespaceProperties;
+
+    /*
+     * Specifies the workload application type.
+     */
+    private WorkloadApplicationType workloadApplicationType;
 
     /**
      * Creates an instance of VolumeProperties class.
@@ -1457,28 +1456,6 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
     }
 
     /**
-     * Get the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    public EnableSubvolumes enableSubvolumes() {
-        return this.enableSubvolumes;
-    }
-
-    /**
-     * Set the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @param enableSubvolumes the enableSubvolumes value to set.
-     * @return the VolumeProperties object itself.
-     */
-    public VolumeProperties withEnableSubvolumes(EnableSubvolumes enableSubvolumes) {
-        this.enableSubvolumes = enableSubvolumes;
-        return this;
-    }
-
-    /**
      * Get the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -1615,6 +1592,26 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
     }
 
     /**
+     * Get the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    public WorkloadApplicationType workloadApplicationType() {
+        return this.workloadApplicationType;
+    }
+
+    /**
+     * Set the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @param workloadApplicationType the workloadApplicationType value to set.
+     * @return the VolumeProperties object itself.
+     */
+    public VolumeProperties withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType) {
+        this.workloadApplicationType = workloadApplicationType;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -1708,8 +1705,6 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
         jsonWriter.writeStringField("volumeSpecName", this.volumeSpecName);
         jsonWriter.writeArrayField("placementRules", this.placementRules,
             (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeStringField("enableSubvolumes",
-            this.enableSubvolumes == null ? null : this.enableSubvolumes.toString());
         jsonWriter.writeBooleanField("isLargeVolume", this.isLargeVolume);
         jsonWriter.writeStringField("largeVolumeType",
             this.largeVolumeType == null ? null : this.largeVolumeType.toString());
@@ -1717,6 +1712,8 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
         jsonWriter.writeStringField("breakthroughMode",
             this.breakthroughMode == null ? null : this.breakthroughMode.toString());
         jsonWriter.writeJsonField("geoNamespaceProperties", this.geoNamespaceProperties);
+        jsonWriter.writeStringField("workloadApplicationType",
+            this.workloadApplicationType == null ? null : this.workloadApplicationType.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -1861,8 +1858,6 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
                     List<PlacementKeyValuePairs> placementRules
                         = reader.readArray(reader1 -> PlacementKeyValuePairs.fromJson(reader1));
                     deserializedVolumeProperties.placementRules = placementRules;
-                } else if ("enableSubvolumes".equals(fieldName)) {
-                    deserializedVolumeProperties.enableSubvolumes = EnableSubvolumes.fromString(reader.getString());
                 } else if ("provisionedAvailabilityZone".equals(fieldName)) {
                     deserializedVolumeProperties.provisionedAvailabilityZone = reader.getString();
                 } else if ("isLargeVolume".equals(fieldName)) {
@@ -1879,6 +1874,9 @@ public final class VolumeProperties implements JsonSerializable<VolumeProperties
                     deserializedVolumeProperties.breakthroughMode = BreakthroughMode.fromString(reader.getString());
                 } else if ("geoNamespaceProperties".equals(fieldName)) {
                     deserializedVolumeProperties.geoNamespaceProperties = VolumeNamespaceProperties.fromJson(reader);
+                } else if ("workloadApplicationType".equals(fieldName)) {
+                    deserializedVolumeProperties.workloadApplicationType
+                        = WorkloadApplicationType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
