@@ -58,11 +58,7 @@ public final class MessageIdsImpl {
      * @return the serviceVersion value.
      */
     public QueueServiceVersion getServiceVersion() {
-        try {
-            return client.getServiceVersion();
-        } catch (QueueStorageErrorException internalException) {
-            throw ModelHelper.mapToQueueStorageException(internalException);
-        }
+        return client.getServiceVersion();
     }
 
     /**
