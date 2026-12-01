@@ -12,6 +12,8 @@
 
 #### Other Changes
 
+* Upgraded Micrometer from `1.15.1` to `1.15.12`.
+
 ### 4.50.0 (2026-09-22)
 
 #### Other Changes
