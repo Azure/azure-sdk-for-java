@@ -108,6 +108,7 @@ extends:
               TimeoutInMinutes: 120
               TestOptions: '$(ProfileFlag) $(AdditionalArgs)'
               PreSteps:
+              - ${{ parameters.PreTestSteps }}
               - template: /eng/common/pipelines/templates/steps/cosmos-emulator.yml
                 parameters:
                   StartParameters: '/noexplorer /noui /enablepreview /EnableSqlComputeEndpoint /SqlComputePort=9999 /disableratelimiting /partitioncount=50 /consistency=Strong'
@@ -201,6 +202,7 @@ extends:
                   ${{ else }}:
                     TestOptions: '$(ProfileFlag) $(AdditionalArgs) -DACCOUNT_HOST=http://localhost:8081/ -DCOSMOS.HTTP_CONNECTION_WITHOUT_TLS_ALLOWED=true'
                   PreSteps:
+                    - ${{ parameters.PreTestSteps }}
                     - template: /eng/pipelines/templates/steps/cosmos-vnext-emulator.yml
                       parameters:
                         Https: ${{ eq(mode, 'Https') }}

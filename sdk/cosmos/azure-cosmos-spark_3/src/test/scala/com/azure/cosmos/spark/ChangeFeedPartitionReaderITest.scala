@@ -202,16 +202,15 @@ class ChangeFeedPartitionReaderITest
    diagnosticsConfig,
    ""
   )
-  implicit val ec: ExecutionContext = ExecutionContext.global
-  val future = Future {
-   var count = 0
-   while (changeFeedPartitionReader.next()) {
-    changeFeedPartitionReader.get()
-    count += 1
-   }
-   count
-  }
   try {
+   var count = 0
+   implicit val ec: ExecutionContext = ExecutionContext.global
+   val future = Future {
+    while (changeFeedPartitionReader.next()) {
+     changeFeedPartitionReader.get()
+     count += 1
+    }
+   }
    sleep(2000)
    future.isCompleted shouldEqual false
    while (lsn1 != lsn2) {
@@ -225,11 +224,12 @@ class ChangeFeedPartitionReaderITest
    for (_ <- 0 until 15) {
     ingestTestDocuments(sourceContainer, Random.nextInt())
    }
-   val count = Await.result(future, 2.minutes)
+   Await.result(future, 1.minute)
    count shouldEqual inputtedDocuments + 2
   } finally {
    changeFeedPartitionReader.close()
   }
+
  }
 
  "change feed partition reader" should "report custom metrics" in {

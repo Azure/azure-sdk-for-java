@@ -68,7 +68,7 @@ mvn -f sdk\cosmos\azure-cosmos-kafka-connect\pom.xml -Pbuild-kafka,kafka-integra
 
 Existing `kafka-emulator` and `kafka` pipeline profiles remain in use. Integration/image checks require a Docker-capable machine and correctly scoped Cosmos test-account configuration. Verify the actual worker Kafka/JVM versions and plugin/task health; dependency resolution alone does not verify a worker image.
 
-The two Kafka matrices use Java 17/21, and the Cosmos pipeline excludes the obsolete Kafka Java 11 emulator leg. A Cosmos-specific pre-test hook removes only the Kafka connector from shared Java 8/11 build and test project lists; Java 17+ jobs retain it. The connector continues to enforce Java 17 for builds. Other SDKs' project selection and Java matrices are unchanged.
+The two Kafka matrices use Java 17/21, and the Cosmos pipeline excludes the obsolete Kafka Java 11 emulator leg. A Cosmos-specific pre-test hook removes only the Kafka connector from Java 8/11 build and test project lists in the shared, classic emulator, and VNext emulator stages; Java 17+ jobs retain it. The connector continues to enforce Java 17 for builds. Other SDKs' project selection and Java matrices are unchanged.
 
 ## Optional local demo (manual only)
 

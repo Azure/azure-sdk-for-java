@@ -608,10 +608,10 @@ class SparkE2EChangeFeedITest
             .start()
 
         try {
-            // Establish the NOW offset before producing changes.
+            // Establish the NOW bookmark before producing any changes.
             microBatchQuery.processAllAvailable()
-
             val container = cosmosClient.getDatabase(cosmosDatabase).getContainer(cosmosContainerName)
+            val sinkContainer = cosmosClient.getDatabase(cosmosDatabase).getContainer(sinkContainerName)
 
             val createdObjectIds = new mutable.HashMap[String, String]()
             val replacedObjectIds = new mutable.HashMap[String, String]()
@@ -653,18 +653,11 @@ class SparkE2EChangeFeedITest
             changeFeedDF.schema.equals(
                 ChangeFeedTable.defaultFullFidelityChangeFeedSchemaForInferenceDisabled) shouldEqual true
 
-            val sinkContainer = cosmosClient.getDatabase(cosmosDatabase).getContainer(sinkContainerName)
-            eventually(timeout(60.seconds), interval(1.second)) {
+            eventually(timeout(60.seconds), interval(500.milliseconds)) {
                 microBatchQuery.processAllAvailable()
                 val feedResponses = sinkContainer.queryItems("SELECT * FROM c", classOf[ObjectNode])
                     .byPage().collectList().block()
-
-                var numResults = 0
-                for (feedResponse <- feedResponses.asScala) {
-                    numResults += feedResponse.getResults.size()
-                }
-
-                // Basic validation that something was written from bulk
+                val numResults = feedResponses.asScala.map(_.getResults.size()).sum
                 numResults should be > 0
             }
         } finally {
