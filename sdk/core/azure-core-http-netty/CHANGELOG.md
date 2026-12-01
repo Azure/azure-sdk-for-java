@@ -13,6 +13,8 @@
 
 ### Other Changes
 
+- Upgraded Netty dependencies from `4.2.19.Final` to `4.2.21.Final`.
+
 ## 1.17.0 (2026-10-27)
 
 ### Features Added

@@ -23,6 +23,8 @@
 
 ### Other Changes
 
+- Upgraded `vertx-codegen` and `vertx-core` from `4.5.35` to `4.5.36`.
+
 ## 1.3.0 (2026-10-27)
 
 ### Features Added
