@@ -272,17 +272,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External Cache Connection along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExternalCacheConnectionInner> getByResourceGroupWithResponse(String resourceGroupName,
         String externalCacheConnectionName, Context context) {
@@ -310,16 +300,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             this.client.getSubscriptionId(), resourceGroupName, externalCacheConnectionName, accept, context);
     }
 
-    /**
-     * Get the External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External Cache Connection.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheConnectionInner getByResourceGroup(String resourceGroupName,
         String externalCacheConnectionName) {
@@ -386,36 +367,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName,
         String externalCacheConnectionName, ExternalCacheConnectionInner resource) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalCacheConnectionName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter externalCacheConnectionName is required and cannot be null."));
-        }
-        if (resource == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resource is required and cannot be null."));
-        } else {
-            resource.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalCacheConnectionName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, externalCacheConnectionName, resource, Context.NONE);
     }
 
     /**
@@ -488,40 +440,14 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             this.client.getContext());
     }
 
-    /**
-     * Create or update the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external Cache Connection resource, representing a cache connection
-     * relationship between External and Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalCacheConnectionInner>, ExternalCacheConnectionInner> beginCreateOrUpdate(
         String resourceGroupName, String externalCacheConnectionName, ExternalCacheConnectionInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, externalCacheConnectionName, resource);
-        return this.client.<ExternalCacheConnectionInner, ExternalCacheConnectionInner>getLroResult(response,
-            ExternalCacheConnectionInner.class, ExternalCacheConnectionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, externalCacheConnectionName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external Cache Connection resource, representing a cache connection
-     * relationship between External and Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalCacheConnectionInner>, ExternalCacheConnectionInner> beginCreateOrUpdate(
         String resourceGroupName, String externalCacheConnectionName, ExternalCacheConnectionInner resource,
@@ -551,41 +477,19 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external Cache Connection resource, representing a cache connection relationship between External and
-     * Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheConnectionInner createOrUpdate(String resourceGroupName, String externalCacheConnectionName,
         ExternalCacheConnectionInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, externalCacheConnectionName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, externalCacheConnectionName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external Cache Connection resource, representing a cache connection relationship between External and
-     * Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheConnectionInner createOrUpdate(String resourceGroupName, String externalCacheConnectionName,
         ExternalCacheConnectionInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, externalCacheConnectionName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, externalCacheConnectionName, resource, context));
     }
 
     /**
@@ -648,36 +552,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String externalCacheConnectionName,
         ExternalCacheConnectionTagsUpdate properties) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalCacheConnectionName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter externalCacheConnectionName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
-        } else {
-            properties.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalCacheConnectionName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, externalCacheConnectionName, properties, Context.NONE);
     }
 
     /**
@@ -750,39 +625,14 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             this.client.getContext());
     }
 
-    /**
-     * Patch the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external Cache Connection resource, representing a cache connection
-     * relationship between External and Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalCacheConnectionInner>, ExternalCacheConnectionInner> beginUpdate(
         String resourceGroupName, String externalCacheConnectionName, ExternalCacheConnectionTagsUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, externalCacheConnectionName, properties);
-        return this.client.<ExternalCacheConnectionInner, ExternalCacheConnectionInner>getLroResult(response,
-            ExternalCacheConnectionInner.class, ExternalCacheConnectionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, externalCacheConnectionName, properties, Context.NONE);
     }
 
-    /**
-     * Patch the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external Cache Connection resource, representing a cache connection
-     * relationship between External and Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalCacheConnectionInner>, ExternalCacheConnectionInner> beginUpdate(
         String resourceGroupName, String externalCacheConnectionName, ExternalCacheConnectionTagsUpdate properties,
@@ -812,41 +662,19 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external Cache Connection resource, representing a cache connection relationship between External and
-     * Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheConnectionInner update(String resourceGroupName, String externalCacheConnectionName,
         ExternalCacheConnectionTagsUpdate properties) {
-        return beginUpdate(resourceGroupName, externalCacheConnectionName, properties).getFinalResult();
+        return update(resourceGroupName, externalCacheConnectionName, properties, Context.NONE);
     }
 
-    /**
-     * Patch the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external Cache Connection resource, representing a cache connection relationship between External and
-     * Azure NetApp Files volumes.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheConnectionInner update(String resourceGroupName, String externalCacheConnectionName,
         ExternalCacheConnectionTagsUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, externalCacheConnectionName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, externalCacheConnectionName, properties, context));
     }
 
     /**
@@ -896,27 +724,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String externalCacheConnectionName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalCacheConnectionName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter externalCacheConnectionName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalCacheConnectionName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, externalCacheConnectionName, Context.NONE);
     }
 
     /**
@@ -974,34 +782,14 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             this.client.getContext());
     }
 
-    /**
-     * Delete the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName,
         String externalCacheConnectionName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, externalCacheConnectionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, externalCacheConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String externalCacheConnectionName,
         Context context) {
@@ -1025,33 +813,16 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String externalCacheConnectionName) {
-        beginDelete(resourceGroupName, externalCacheConnectionName).getFinalResult();
+        delete(resourceGroupName, externalCacheConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete the specified External Cache Connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalCacheConnectionName The name of the ExternalCacheConnection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String externalCacheConnectionName, Context context) {
-        beginDelete(resourceGroupName, externalCacheConnectionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, externalCacheConnectionName, context));
     }
 
     /**
@@ -1114,25 +885,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheConnectionInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheConnectionList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
     }
 
     /**
@@ -1169,31 +922,13 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all External Cache Connections in the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of External Cache Connection resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheConnectionInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List all External Cache Connections in the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of External Cache Connection resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheConnectionInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1249,21 +984,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheConnectionInner> listSinglePage() {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheConnectionList> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listSinglePage(Context.NONE);
     }
 
     /**
@@ -1294,27 +1015,13 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all External Cache Connections in the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of External Cache Connection resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheConnectionInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List all External Cache Connections in the subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of External Cache Connection resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheConnectionInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1360,20 +1067,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheConnectionInner> listByResourceGroupNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheConnectionList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1444,20 +1138,7 @@ public final class ExternalCacheConnectionsClientImpl implements ExternalCacheCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheConnectionInner> listBySubscriptionNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheConnectionList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

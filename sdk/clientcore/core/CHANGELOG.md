@@ -19,9 +19,22 @@
 - Fixed HTTP timeout resolution to prefer explicit builder values, then builder-specific configuration, then global
   configuration, and finally SDK defaults. Global timeouts are resolved when needed rather than cached at class
   initialization. Nonpositive JDK HTTP timeouts now disable the timeout, including the connection timeout.
+- Fixed suffix wildcards in `ProxyOptions` non-proxy hosts removing the character before the wildcard, so `storage1*`
+  matched `storage2.example.com` and `10.*` matched `100.64.0.1`. This affected `setNonProxyHosts` as well as
+  `http.nonProxyHosts`, `http.proxy.non-proxy-hosts`, and `NO_PROXY`. Entries such as `.*` no longer throw
+  `StringIndexOutOfBoundsException`. ([#51341](https://github.com/Azure/azure-sdk-for-java/issues/51341))
+- Fixed `ProxyOptions` non-proxy hosts with a leading or trailing dot, or a bracketed IPv6 address, matching other
+  hosts. `.example.com` now matches `example.com` and its subdomains but not `badexample.com`, `192.168.` no longer
+  matches `192.1689.0.1`, and `[::1]` is matched literally instead of as a regex character class.
 
 ### Other Changes
 
+- Added package-private multi-release implementations for hexadecimal and span ID formatting on Java 17 and later
+  and range-based numeric parsing on Java 11 and later, retaining Java 8 fallbacks.
+- Added multi-release implementations for bulk `BinaryData` stream operations on Java 11 and later and
+  position-preserving `ByteBuffer` copies on Java 13 and later, retaining Java 8 fallbacks. Stream operations preserve
+  `ByteArrayInputStream`, `FileInputStream`, and `FileOutputStream` subclass overrides, including through wrapped inputs,
+  and limit direct heap-buffer writes to 8 KiB.
 - Documented the JDK `Host` header configuration and HTTP/2 authority limitations.
 
 ## 1.0.0-beta.11 (2025-07-21)

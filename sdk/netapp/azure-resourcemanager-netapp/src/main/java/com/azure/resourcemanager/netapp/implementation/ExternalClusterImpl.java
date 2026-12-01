@@ -90,10 +90,7 @@ public final class ExternalClusterImpl implements ExternalCluster, ExternalClust
     }
 
     public ExternalCluster create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalClusters()
-            .createOrUpdate(resourceGroupName, externalClusterName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ExternalCluster create(Context context) {
@@ -115,10 +112,7 @@ public final class ExternalClusterImpl implements ExternalCluster, ExternalClust
     }
 
     public ExternalCluster apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalClusters()
-            .update(resourceGroupName, externalClusterName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ExternalCluster apply(Context context) {
@@ -141,11 +135,7 @@ public final class ExternalClusterImpl implements ExternalCluster, ExternalClust
     }
 
     public ExternalCluster refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getExternalClusters()
-            .getByResourceGroupWithResponse(resourceGroupName, externalClusterName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ExternalCluster refresh(Context context) {

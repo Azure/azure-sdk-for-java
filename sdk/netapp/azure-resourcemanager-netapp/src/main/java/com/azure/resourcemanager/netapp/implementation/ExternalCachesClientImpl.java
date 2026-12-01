@@ -194,20 +194,7 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the External Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param externalCacheResourceName The externalCacheName with unique identifier added and leading underscores (if
-     * any) removed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External Cache along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExternalCacheInner> getWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName, String externalCacheResourceName, Context context) {
@@ -243,19 +230,7 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
             resourceGroupName, externalClusterName, externalSvmName, externalCacheResourceName, accept, context);
     }
 
-    /**
-     * Get the External Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param externalCacheResourceName The externalCacheName with unique identifier added and leading underscores (if
-     * any) removed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalCacheInner get(String resourceGroupName, String externalClusterName, String externalSvmName,
         String externalCacheResourceName) {
@@ -341,34 +316,7 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheInner> listByParentSinglePage(String resourceGroupName,
         String externalClusterName, String externalSvmName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, externalClusterName,
-            externalSvmName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentSinglePage(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
     /**
@@ -416,37 +364,14 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all External Caches under an External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExternalCache list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheInner> listByParent(String resourceGroupName, String externalClusterName,
         String externalSvmName) {
-        return new PagedIterable<>(
-            () -> listByParentSinglePage(resourceGroupName, externalClusterName, externalSvmName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
-    /**
-     * List all External Caches under an External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExternalCache list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalCacheInner> listByParent(String resourceGroupName, String externalClusterName,
         String externalSvmName, Context context) {
@@ -493,20 +418,7 @@ public final class ExternalCachesClientImpl implements ExternalCachesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalCacheInner> listByParentNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalCacheListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

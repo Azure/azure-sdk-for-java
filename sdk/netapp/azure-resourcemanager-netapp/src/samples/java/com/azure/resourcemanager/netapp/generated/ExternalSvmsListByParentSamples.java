@@ -9,7 +9,7 @@ package com.azure.resourcemanager.netapp.generated;
  */
 public final class ExternalSvmsListByParentSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalSvms_ListByParent.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalSvms_ListByParent.json
      */
     /**
      * Sample code: ExternalSvms_ListByParent.

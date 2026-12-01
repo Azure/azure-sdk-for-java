@@ -1,17 +1,34 @@
 # Release History
 
-## 12.31.0-beta.1 (Unreleased)
+## 12.31.0-beta.2 (Unreleased)
 
 ### Features Added
-
-- Added opt-in session-based authentication for eligible Blob GET requests when using a `TokenCredential`. Configure
-  it with `SessionContext.setSessionMode(SessionMode.ENABLED)`; the default `AUTO` mode currently resolves to `SessionMode.DISABLED`.
 
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed `DataLakeFileSystemAsyncClient.createIfNotExists` and `createIfNotExistsWithResponse` to return `false` when the file system already exists.
+  `deleteIfExists` and `deleteIfExistsWithResponse` now return `false` when the file system does not exist.
+- Fixed `createIfNotExists` and `createIfNotExistsWithResponse` on `DataLakeFileSystemClient` and `DataLakeFileSystemAsyncClient` treating every 409 as "already exists". They now return `false` only for `ContainerAlreadyExists`; a 409 `ContainerBeingDeleted` (the file system was just deleted and the service has not finished) throws `DataLakeStorageException`.
+- Fixed the methods that create a file or directory if it does not exist (`createIfNotExists`, `createFileIfNotExists`,
+  `createDirectoryIfNotExists`, `createSubdirectoryIfNotExists`, and their `WithResponse` variants) treating every 409
+  as "already exists". They now do so only for `PathAlreadyExists`, and throw `DataLakeStorageException` for other
+  conflicts, such as `PathConflict` when a path of a different type already exists.
 
 ### Other Changes
+
+## 12.31.0-beta.1 (2026-11-05)
+
+### Features Added
+- Added opt-in session-based authentication for eligible Blob GET requests when using a `TokenCredential`. Configure
+  it with `SessionContext.setSessionMode(SessionMode.ENABLED)`; the default `AUTO` mode currently resolves to `SessionMode.DISABLED`.
+- Added support for service version 2027-03-07.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-storage-blob` from `12.37.2` to version `12.38.0-beta.1`.
 
 ## 12.30.2 (2026-11-03)
 

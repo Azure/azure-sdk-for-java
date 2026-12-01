@@ -177,18 +177,7 @@ public final class ClusterPeersClientImpl implements ClusterPeersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the Cluster Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Cluster Peer along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterPeerInner> getWithResponse(String resourceGroupName, String externalClusterName,
         String peerId, Context context) {
@@ -219,17 +208,7 @@ public final class ClusterPeersClientImpl implements ClusterPeersClient {
             resourceGroupName, externalClusterName, peerId, accept, context);
     }
 
-    /**
-     * Get the Cluster Peer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param peerId The name of the ClusterPeer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Cluster Peer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterPeerInner get(String resourceGroupName, String externalClusterName, String peerId) {
         return getWithResponse(resourceGroupName, externalClusterName, peerId, Context.NONE).getValue();
@@ -303,30 +282,7 @@ public final class ClusterPeersClientImpl implements ClusterPeersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterPeerInner> listByParentSinglePage(String resourceGroupName,
         String externalClusterName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ClusterPeerListResult> res
-            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, externalClusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentSinglePage(resourceGroupName, externalClusterName, Context.NONE);
     }
 
     /**
@@ -369,33 +325,13 @@ public final class ClusterPeersClientImpl implements ClusterPeersClient {
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all Cluster Peers under an External Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterPeerInner> listByParent(String resourceGroupName, String externalClusterName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, externalClusterName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, externalClusterName, Context.NONE);
     }
 
-    /**
-     * List all Cluster Peers under an External Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterPeer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterPeerInner> listByParent(String resourceGroupName, String externalClusterName,
         Context context) {
@@ -441,20 +377,7 @@ public final class ClusterPeersClientImpl implements ClusterPeersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterPeerInner> listByParentNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ClusterPeerListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

@@ -22,7 +22,7 @@ public final class MaintenanceEventsApplyNowMockTests {
     @Test
     public void testApplyNow() throws Exception {
         String responseStr
-            = "{\"maintenanceEventId\":\"mkmlmvevfx\",\"serverId\":\"pj\",\"status\":\"InProgress\",\"plannedStartTime\":\"2021-03-18T17:42:19Z\",\"plannedEndTime\":\"2021-05-23T07:43:32Z\",\"appliedNow\":true,\"lastUpdatedTime\":\"2021-09-18T13:29:51Z\"}";
+            = "{\"maintenanceEventId\":\"qagnepzwakl\",\"serverId\":\"sbq\",\"status\":\"InProgress\",\"plannedStartTime\":\"2021-02-03T05:08:52Z\",\"plannedEndTime\":\"2021-01-23T19:03:24Z\",\"appliedNow\":false,\"lastUpdatedTime\":\"2021-04-17T03:46:06Z\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,15 +31,15 @@ public final class MaintenanceEventsApplyNowMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        MaintenanceEventActionResponse response = manager.maintenanceEvents()
-            .applyNow("rrrouuxvnsa", "bcrymodizrx", "lobdxna", com.azure.core.util.Context.NONE);
+        MaintenanceEventActionResponse response
+            = manager.maintenanceEvents().applyNow("a", "s", "bxrblmliowxihspn", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mkmlmvevfx", response.maintenanceEventId());
-        Assertions.assertEquals("pj", response.serverId());
+        Assertions.assertEquals("qagnepzwakl", response.maintenanceEventId());
+        Assertions.assertEquals("sbq", response.serverId());
         Assertions.assertEquals(MaintenanceEventStatus.IN_PROGRESS, response.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-18T17:42:19Z"), response.plannedStartTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-23T07:43:32Z"), response.plannedEndTime());
-        Assertions.assertTrue(response.appliedNow());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-18T13:29:51Z"), response.lastUpdatedTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-03T05:08:52Z"), response.plannedStartTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-23T19:03:24Z"), response.plannedEndTime());
+        Assertions.assertFalse(response.appliedNow());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-17T03:46:06Z"), response.lastUpdatedTime());
     }
 }

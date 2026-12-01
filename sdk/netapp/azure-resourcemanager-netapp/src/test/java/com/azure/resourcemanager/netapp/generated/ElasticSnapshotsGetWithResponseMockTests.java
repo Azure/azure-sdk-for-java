@@ -20,7 +20,7 @@ public final class ElasticSnapshotsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Creating\"},\"id\":\"rqolnthbb\",\"name\":\"kgzukwdrnzkjth\",\"type\":\"ceyjnc\"}";
+            = "{\"properties\":{\"provisioningState\":\"Creating\"},\"id\":\"pb\",\"name\":\"fqvz\",\"type\":\"jmspugzfeuzjlj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,8 +30,7 @@ public final class ElasticSnapshotsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ElasticSnapshot response = manager.elasticSnapshots()
-            .getWithResponse("jusuzgfjzc", "aaxoialahfxwcc", "kdxkuk", "kczynuhhoqeqsh", "vl",
-                com.azure.core.util.Context.NONE)
+            .getWithResponse("pg", "ttbas", "alapdlndbe", "qb", "ixv", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

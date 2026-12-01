@@ -22,7 +22,7 @@ public final class OperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"cvhd\",\"display\":{\"provider\":\"wqqxeysko\",\"resource\":\"zinkfkbgbzbowxeq\",\"operation\":\"ljmygvkzqkjjeokb\",\"description\":\"fezrx\"},\"isDataAction\":true,\"origin\":\"system\",\"properties\":{\"serviceSpecification\":{\"metricSpecifications\":[{\"name\":\"q\",\"displayName\":\"kwv\",\"displayDescription\":\"nzvdfbzdixzmq\",\"unit\":\"odawopqhewjptmcg\",\"aggregationType\":\"ostzelndlatu\",\"supportedAggregationTypes\":[\"lbiojlvfhrb\",\"pn\",\"qvcww\",\"yurmochpprprs\"],\"supportedTimeGrainTypes\":[\"k\",\"yzejnhlbk\",\"bzpcpiljhahzvec\",\"ndbnwieh\"],\"category\":\"ewjwiuubw\"},{\"name\":\"qsfapaqt\",\"displayName\":\"rrqwexjk\",\"displayDescription\":\"xap\",\"unit\":\"og\",\"aggregationType\":\"nobpudcdabtqwpw\",\"supportedAggregationTypes\":[\"bzasqbucljgkyexa\",\"guyaip\",\"dsdaultxijjumf\"],\"supportedTimeGrainTypes\":[\"z\",\"nqnm\",\"jng\",\"qdqx\"],\"category\":\"jw\"},{\"name\":\"yfu\",\"displayName\":\"zsvtuikzhajqgl\",\"displayDescription\":\"hm\",\"unit\":\"qryxyn\",\"aggregationType\":\"zrdpsovwxznptgoe\",\"supportedAggregationTypes\":[\"b\",\"bp\"],\"supportedTimeGrainTypes\":[\"f\"],\"category\":\"kvntjlrigjkskyri\"},{\"name\":\"vzidsxwaab\",\"displayName\":\"ifrygzn\",\"displayDescription\":\"axri\",\"unit\":\"zob\",\"aggregationType\":\"pxl\",\"supportedAggregationTypes\":[\"nelxieixynll\",\"ecwcrojphslhcawj\",\"tifdwfmvi\"],\"supportedTimeGrainTypes\":[\"qj\"],\"category\":\"tzh\"}],\"logSpecifications\":[{\"name\":\"kafhonqj\",\"displayName\":\"eickpz\",\"blobDuration\":\"p\"}]}}}]}";
+            = "{\"value\":[{\"name\":\"snewmozqvbub\",\"display\":{\"provider\":\"m\",\"resource\":\"ycxhxzgaztta\",\"operation\":\"idvmfqhppubo\",\"description\":\"epdfgkmtdherng\"},\"isDataAction\":false,\"origin\":\"NotSpecified\",\"properties\":{\"serviceSpecification\":{\"metricSpecifications\":[{\"name\":\"tobkauxofshfph\",\"displayName\":\"nulaiywzejywhsl\",\"displayDescription\":\"ojpllndnpdwrpqaf\",\"unit\":\"ug\",\"aggregationType\":\"n\",\"supportedAggregationTypes\":[\"et\",\"fypococtfjgti\"],\"supportedTimeGrainTypes\":[\"vzuyturmlmu\",\"wolba\"],\"category\":\"ropions\"},{\"name\":\"nw\",\"displayName\":\"gajinnixjawrtmj\",\"displayDescription\":\"myccx\",\"unit\":\"hcoxov\",\"aggregationType\":\"khenlus\",\"supportedAggregationTypes\":[\"dtjxtxrdcqt\"],\"supportedTimeGrainTypes\":[\"dt\",\"gepuslvyjtc\",\"uwkasiz\"],\"category\":\"sfuughtuqfecjx\"}],\"logSpecifications\":[{\"name\":\"uhxu\",\"displayName\":\"buew\",\"blobDuration\":\"s\"},{\"name\":\"jlxuz\",\"displayName\":\"wpusxjbaqehg\",\"blobDuration\":\"ohzjqatucoigeb\"},{\"name\":\"cnwfepbnwgfmxjg\",\"displayName\":\"bjb\",\"blobDuration\":\"lfgtdysnaquflqbc\"}]}}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,6 +33,6 @@ public final class OperationsListMockTests {
 
         PagedIterable<Operation> response = manager.operations().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertTrue(response.iterator().next().isDataAction());
+        Assertions.assertFalse(response.iterator().next().isDataAction());
     }
 }

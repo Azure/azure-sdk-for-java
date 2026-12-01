@@ -37,14 +37,7 @@ public class VertxHttpClientProviderTests extends HttpClientOptionsProviderTests
     public void nullOptionsReturnsBaseClient() {
         VertxHttpClient httpClient = (VertxHttpClient) new VertxHttpClientProvider().createInstance(null);
 
-        ProxyOptions environmentProxy = ProxyOptions.fromConfiguration(Configuration.getGlobalConfiguration());
-        io.vertx.core.net.ProxyOptions proxyOptions = httpClient.buildOptions.getProxyOptions();
-        if (environmentProxy == null) {
-            assertNull(proxyOptions);
-        } else {
-            assertNotNull(proxyOptions);
-            assertEquals(environmentProxy.getAddress().getHostName(), proxyOptions.getHost());
-        }
+        assertUsesEnvironmentProxy(httpClient);
     }
 
     @Test
@@ -52,14 +45,37 @@ public class VertxHttpClientProviderTests extends HttpClientOptionsProviderTests
         VertxHttpClient httpClient
             = (VertxHttpClient) new VertxHttpClientProvider().createInstance(new HttpClientOptions());
 
-        ProxyOptions environmentProxy = ProxyOptions.fromConfiguration(Configuration.getGlobalConfiguration());
+        assertUsesEnvironmentProxy(httpClient);
+    }
+
+    /*
+     * Checks that the client uses the environment proxy, which CI agents set but most dev machines don't. The proxy is
+     * set on each request instead of on the Vert.x options when the environment's non-proxy hosts are converted by
+     * AZURE_NON_PROXY_PARSER_VERSION 2.
+     */
+    private static void assertUsesEnvironmentProxy(VertxHttpClient httpClient) {
         io.vertx.core.net.ProxyOptions proxyOptions = httpClient.buildOptions.getProxyOptions();
+        if (proxyOptions == null) {
+            proxyOptions = httpClient.getProxyOptions("example.com");
+        }
+
+        ProxyOptions environmentProxy = loadEnvironmentProxy();
         if (environmentProxy == null) {
             assertNull(proxyOptions);
         } else {
             assertNotNull(proxyOptions);
             assertEquals(environmentProxy.getAddress().getHostName(), proxyOptions.getHost());
+            assertEquals(environmentProxy.getAddress().getPort(), proxyOptions.getPort());
         }
+    }
+
+    /*
+     * Loads the environment proxy the way VertxHttpClientBuilder does, unresolved. Resolving it would make
+     * getHostName() perform a reverse DNS lookup when the proxy host is an IP address, returning a name that doesn't
+     * match the host the client was configured with.
+     */
+    private static ProxyOptions loadEnvironmentProxy() {
+        return ProxyOptions.fromConfiguration(Configuration.getGlobalConfiguration(), true);
     }
 
     @Test

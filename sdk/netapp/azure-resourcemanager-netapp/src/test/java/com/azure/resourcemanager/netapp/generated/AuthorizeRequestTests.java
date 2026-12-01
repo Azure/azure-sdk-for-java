@@ -12,14 +12,14 @@ public final class AuthorizeRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AuthorizeRequest model
-            = BinaryData.fromString("{\"remoteVolumeResourceId\":\"l\"}").toObject(AuthorizeRequest.class);
-        Assertions.assertEquals("l", model.remoteVolumeResourceId());
+            = BinaryData.fromString("{\"remoteVolumeResourceId\":\"edndr\"}").toObject(AuthorizeRequest.class);
+        Assertions.assertEquals("edndr", model.remoteVolumeResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AuthorizeRequest model = new AuthorizeRequest().withRemoteVolumeResourceId("l");
+        AuthorizeRequest model = new AuthorizeRequest().withRemoteVolumeResourceId("edndr");
         model = BinaryData.fromObject(model).toObject(AuthorizeRequest.class);
-        Assertions.assertEquals("l", model.remoteVolumeResourceId());
+        Assertions.assertEquals("edndr", model.remoteVolumeResourceId());
     }
 }

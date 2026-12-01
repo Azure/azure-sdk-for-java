@@ -12,24 +12,24 @@ public final class DailyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DailySchedule model = BinaryData.fromString(
-            "{\"snapshotsToKeep\":1821555350,\"hour\":456914071,\"minute\":1516044260,\"usedBytes\":4782165638110518920}")
+            "{\"snapshotsToKeep\":574519404,\"hour\":175295404,\"minute\":1945766703,\"usedBytes\":5235551722595643187}")
             .toObject(DailySchedule.class);
-        Assertions.assertEquals(1821555350, model.snapshotsToKeep());
-        Assertions.assertEquals(456914071, model.hour());
-        Assertions.assertEquals(1516044260, model.minute());
-        Assertions.assertEquals(4782165638110518920L, model.usedBytes());
+        Assertions.assertEquals(574519404, model.snapshotsToKeep());
+        Assertions.assertEquals(175295404, model.hour());
+        Assertions.assertEquals(1945766703, model.minute());
+        Assertions.assertEquals(5235551722595643187L, model.usedBytes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DailySchedule model = new DailySchedule().withSnapshotsToKeep(1821555350)
-            .withHour(456914071)
-            .withMinute(1516044260)
-            .withUsedBytes(4782165638110518920L);
+        DailySchedule model = new DailySchedule().withSnapshotsToKeep(574519404)
+            .withHour(175295404)
+            .withMinute(1945766703)
+            .withUsedBytes(5235551722595643187L);
         model = BinaryData.fromObject(model).toObject(DailySchedule.class);
-        Assertions.assertEquals(1821555350, model.snapshotsToKeep());
-        Assertions.assertEquals(456914071, model.hour());
-        Assertions.assertEquals(1516044260, model.minute());
-        Assertions.assertEquals(4782165638110518920L, model.usedBytes());
+        Assertions.assertEquals(574519404, model.snapshotsToKeep());
+        Assertions.assertEquals(175295404, model.hour());
+        Assertions.assertEquals(1945766703, model.minute());
+        Assertions.assertEquals(5235551722595643187L, model.usedBytes());
     }
 }
