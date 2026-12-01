@@ -31,6 +31,7 @@
 ### Other Changes
 
 - Upgraded Jackson from `2.18.11` to `2.18.12`.
+- Upgraded `reactor-core` from `3.8.7` to `3.8.9`.
 - Added an internal `Context` key, `azure-stream-response-body`, that lets a client library opt in to the
   asynchronous `RestProxy` streaming a `BinaryData` response body as it's consumed instead of buffering it, matching
   the synchronous `RestProxy`. For such calls, the HTTP tracing span ends when the body has been consumed, fails, or

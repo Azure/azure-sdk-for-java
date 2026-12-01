@@ -13,6 +13,9 @@
 
 ### Other Changes
 
+- Upgraded Netty dependencies from `4.2.19.Final` to `4.2.21.Final`.
+- Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9` and `netty-tcnative-boringssl-static` from `2.0.84.Final` to `2.0.86.Final`.
+
 ## 1.17.0 (2026-10-27)
 
 ### Features Added
