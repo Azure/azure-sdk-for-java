@@ -18,6 +18,7 @@ import com.nimbusds.jwt.proc.ConfigurableJWTProcessor;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import com.nimbusds.jwt.proc.JWTClaimsSetAwareJWSKeySelector;
 import com.nimbusds.jwt.proc.JWTProcessor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -35,6 +36,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
+import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
@@ -56,17 +58,12 @@ public class AadB2cResourceServerAutoConfiguration {
 
     private final AadB2cProperties properties;
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
-    @SuppressWarnings("removal")
-    private final RestTemplateBuilder jwtRestTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
     @SuppressWarnings("removal")
-    AadB2cResourceServerAutoConfiguration(AadB2cProperties properties, RestTemplateBuilder restTemplateBuilder) {
+    AadB2cResourceServerAutoConfiguration(AadB2cProperties properties, @Nullable RestTemplateBuilder restTemplateBuilder) {
         this.properties = properties;
         this.restTemplateBuilder = restTemplateBuilder;
-        this.jwtRestTemplateBuilder = restTemplateBuilder
-            .connectTimeout(properties.getJwtConnectTimeout())
-            .readTimeout(properties.getJwtReadTimeout());
     }
 
     @Bean
@@ -80,7 +77,7 @@ public class AadB2cResourceServerAutoConfiguration {
     @ConditionalOnMissingBean(ResourceRetriever.class)
     ResourceRetriever jwtResourceRetriever(ApplicationContext context) {
         return resolveJwtRestClient(context).<ResourceRetriever>map(RestClientResourceRetriever::new)
-            .orElseGet(() -> new RestOperationsResourceRetriever(jwtRestTemplateBuilder));
+            .orElseGet(() -> new RestOperationsResourceRetriever(jwtRestTemplateBuilder()));
     }
 
     @Bean
@@ -92,13 +89,19 @@ public class AadB2cResourceServerAutoConfiguration {
         return resolveJwtRestClient(context)
             .map(client -> AadIssuerJwsKeySelector.withRestClient(client, aadTrustedIssuerRepository, resourceRetriever))
             .orElseGet(() -> new AadIssuerJwsKeySelector(
-                jwtRestTemplateBuilder, aadTrustedIssuerRepository, resourceRetriever));
+                jwtRestTemplateBuilder(), aadTrustedIssuerRepository, resourceRetriever));
     }
 
     private Optional<RestClient> resolveJwtRestClient(ApplicationContext context) {
-        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
-            .map(builder -> AadRestClientBuilderResolver.buildWithTimeouts(context, builder,
-                properties.getJwtConnectTimeout(), properties.getJwtReadTimeout()));
+        return AadRestClientBuilderResolver.resolveWithTimeouts(context, restTemplateBuilder,
+            properties.getJwtConnectTimeout(), properties.getJwtReadTimeout());
+    }
+
+    @SuppressWarnings("removal")
+    private RestTemplateBuilder jwtRestTemplateBuilder() {
+        Assert.state(restTemplateBuilder != null, "A RestTemplateBuilder is required for the legacy JWT transport");
+        return restTemplateBuilder.connectTimeout(properties.getJwtConnectTimeout())
+            .readTimeout(properties.getJwtReadTimeout());
     }
 
     @Bean

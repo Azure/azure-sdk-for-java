@@ -14,6 +14,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClie
 import com.nimbusds.jose.jwk.source.DefaultJWKSetCache;
 import com.nimbusds.jose.jwk.source.JWKSetCache;
 import com.nimbusds.jose.util.ResourceRetriever;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -49,11 +50,11 @@ public class AadAuthenticationFilterAutoConfiguration {
     private final AadAuthenticationProperties properties;
     private final AadAuthorizationServerEndpoints endpoints;
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
     @SuppressWarnings("removal")
     AadAuthenticationFilterAutoConfiguration(AadAuthenticationProperties properties,
-                                             RestTemplateBuilder restTemplateBuilder) {
+                                             @Nullable RestTemplateBuilder restTemplateBuilder) {
         this.properties = properties;
         this.restTemplateBuilder = restTemplateBuilder;
         this.endpoints = new AadAuthorizationServerEndpoints(

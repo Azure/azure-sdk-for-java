@@ -4,11 +4,15 @@
 
 ### Spring Cloud Azure Autoconfigure
 
+#### Breaking Changes
+
+- Spring Cloud Azure no longer brings in Spring Boot's Jackson 2 auto-configuration. Applications that relied on its Jackson 2 `ObjectMapper` bean can opt in to `spring-boot-jackson2` on Boot versions that still provide it. Cosmos DB's Jackson 2 API is unchanged. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+
 #### Bugs Fixed
 
-- Updated Microsoft Entra ID and Azure AD B2C token requests to use `RestClient` directly while retaining existing `RestTemplate` customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Updated the default Microsoft Entra ID and Azure AD B2C token requests to use an independent, Boot-configured `RestClient` without requiring a `RestTemplateBuilder` bean, while retaining explicitly configured `RestTemplate` customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Updated the default Microsoft Graph membership client to use `RestClient` without re-encoding pagination links, while retaining explicitly configured legacy clients. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Updated the default Microsoft Entra ID and Azure AD B2C JWKS and discovery transport to use `RestClient`, retaining existing validation, key caching, and configured JWT timeouts. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Updated the default Microsoft Entra ID and Azure AD B2C JWKS and discovery transport to use `RestClient`, retaining existing validation, key caching, and configured JWT timeouts on the default request factory. Explicit `RestClientCustomizer` request factories take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)

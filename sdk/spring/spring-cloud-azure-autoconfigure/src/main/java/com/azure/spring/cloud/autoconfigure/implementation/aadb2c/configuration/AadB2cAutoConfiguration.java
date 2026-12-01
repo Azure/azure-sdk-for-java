@@ -10,6 +10,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.conditions.AadB2cConditions;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cOidcIdTokenDecoderFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -37,10 +38,10 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadR
 public class AadB2cAutoConfiguration {
 
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
     @SuppressWarnings("removal")
-    AadB2cAutoConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    AadB2cAutoConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
 

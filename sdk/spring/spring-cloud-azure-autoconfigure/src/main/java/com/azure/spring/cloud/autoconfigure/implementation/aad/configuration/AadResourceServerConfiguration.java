@@ -19,6 +19,7 @@ import com.nimbusds.jose.jwk.source.JWKSetCache;
 import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.ResourceRetriever;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -56,10 +57,10 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.A
 class AadResourceServerConfiguration {
 
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
     @SuppressWarnings("removal")
-    AadResourceServerConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    AadResourceServerConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
 
@@ -80,10 +81,9 @@ class AadResourceServerConfiguration {
     @SuppressWarnings("deprecation")
     private JWKSource<SecurityContext> createJwkSource(String jwkSetEndpoint,
         AadAuthenticationProperties aadAuthenticationProperties, ApplicationContext context) {
-        ResourceRetriever resourceRetriever = AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
-            .<ResourceRetriever>map(builder -> new RestClientResourceRetriever(
-                AadRestClientBuilderResolver.buildWithTimeouts(context, builder,
-                    aadAuthenticationProperties.getJwtConnectTimeout(), aadAuthenticationProperties.getJwtReadTimeout())))
+        ResourceRetriever resourceRetriever = AadRestClientBuilderResolver.resolveWithTimeouts(context, restTemplateBuilder,
+                aadAuthenticationProperties.getJwtConnectTimeout(), aadAuthenticationProperties.getJwtReadTimeout())
+            .<ResourceRetriever>map(RestClientResourceRetriever::new)
             .orElseGet(() -> new RestOperationsResourceRetriever(restTemplateBuilder
                 .connectTimeout(aadAuthenticationProperties.getJwtConnectTimeout())
                 .readTimeout(aadAuthenticationProperties.getJwtReadTimeout())));

@@ -26,15 +26,23 @@ public class WebApplicationContextRunnerUtils {
 
     @SuppressWarnings("removal")
     public static AutoConfigurations aadHttpAutoConfigurations(Class<?>... configurations) {
-        // AAD still requires Boot's legacy builder to support explicitly configured transports.
+        return aadModernHttpAutoConfigurations(Stream.concat(Arrays.stream(configurations),
+            Stream.of(RestTemplateAutoConfiguration.class)).toArray(Class<?>[]::new));
+    }
+
+    public static AutoConfigurations aadModernHttpAutoConfigurations(Class<?>... configurations) {
         return AutoConfigurations.of(Stream.concat(Arrays.stream(configurations),
-            Stream.of(HttpMessageConvertersAutoConfiguration.class, RestClientAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class)).toArray(Class<?>[]::new));
+            Stream.of(HttpMessageConvertersAutoConfiguration.class, RestClientAutoConfiguration.class))
+            .toArray(Class<?>[]::new));
     }
 
     public static WebApplicationContextRunner oauthClientAndResourceServerRunner() {
+        return oauthClientAndResourceServerRunner(aadHttpAutoConfigurations());
+    }
+
+    private static WebApplicationContextRunner oauthClientAndResourceServerRunner(AutoConfigurations http) {
         return new WebApplicationContextRunner()
-            .withConfiguration(aadHttpAutoConfigurations())
+            .withConfiguration(http)
             .withUserConfiguration(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 AadAutoConfiguration.class)
@@ -56,8 +64,20 @@ public class WebApplicationContextRunnerUtils {
             .withPropertyValues(withWebApplicationOrResourceServerWithOboPropertyValues());
     }
 
+    public static WebApplicationContextRunner modernHttpWebApplicationContextRunner() {
+        return oauthClientAndResourceServerRunner(aadModernHttpAutoConfigurations())
+            .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
+            .withPropertyValues(withWebApplicationOrResourceServerWithOboPropertyValues());
+    }
+
     public static WebApplicationContextRunner resourceServerContextRunner() {
         return resourceServerRunner()
+            .withPropertyValues(withResourceServerPropertyValues());
+    }
+
+    public static WebApplicationContextRunner modernHttpResourceServerContextRunner() {
+        return oauthClientAndResourceServerRunner(aadModernHttpAutoConfigurations())
+            .withClassLoader(new FilteredClassLoader(ClientRegistration.class))
             .withPropertyValues(withResourceServerPropertyValues());
     }
 

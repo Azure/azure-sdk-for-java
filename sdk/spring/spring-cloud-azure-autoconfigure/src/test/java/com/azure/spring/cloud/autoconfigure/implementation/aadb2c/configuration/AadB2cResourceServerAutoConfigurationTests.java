@@ -37,6 +37,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ContextConsumer;
@@ -62,6 +63,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -83,9 +85,14 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     }
 
     private WebApplicationContextRunner getResourceServerContextRunner(String... propertyValues) {
+        return getResourceServerContextRunner(aadHttpAutoConfigurations(), propertyValues);
+    }
+
+    private WebApplicationContextRunner getResourceServerContextRunner(AutoConfigurations http, String... propertyValues) {
         return new WebApplicationContextRunner()
             .withClassLoader(new FilteredClassLoader(OAuth2LoginAuthenticationFilter.class))
-            .withConfiguration(aadHttpAutoConfigurations(
+            .withConfiguration(http)
+            .withConfiguration(AutoConfigurations.of(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebResourceServerTestApp.class,
                 AadB2cResourceServerAutoConfiguration.class))
@@ -214,15 +221,18 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         ClientHttpRequestFactory requestFactory =
             (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
-        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> requestFactory;
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> (uri, method) -> {
+            throw new AssertionError("JWT timeouts replaced the customized discovery request factory");
+        };
         URI jwksUri = URI.create("https://example.test/keys");
         ResourceRetriever retriever = mock(ResourceRetriever.class);
         var publicJwk = TestJwks.DEFAULT_RSA_JWK.toPublicJWK();
         doReturn(new Resource(new JWKSet(publicJwk).toString(), "UTF-8"))
             .when(retriever).retrieveResource(jwksUri.toURL());
 
-        getResourceServerContextRunner()
+        getResourceServerContextRunner(aadModernHttpAutoConfigurations(), getB2CResourceServerProperties())
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(requestFactory))
             .withBean(ResourceRetriever.class, () -> retriever)
             .run(context -> {
                 assertThat(context).hasNotFailed();

@@ -8,6 +8,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.pro
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadOAuth2UserService;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.GraphClient;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.restclient.RestTemplateBuilder;
@@ -31,10 +32,10 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.A
 class AadWebApplicationConfiguration {
 
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
     @SuppressWarnings("removal")
-    AadWebApplicationConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    AadWebApplicationConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
 

@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.modernHttpResourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.withResourceServerPropertyValues;
@@ -81,7 +82,7 @@ class AadResourceServerConfigurationTests {
 
     @Test
     void testJwtDecoderTimeoutDefaultValues() {
-        resourceServerContextRunner()
+        modernHttpResourceServerContextRunner()
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.enabled=true")
             .run(context -> {

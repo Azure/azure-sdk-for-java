@@ -8,6 +8,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.AadB2cUrl;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AuthorizationClientProperties;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -56,11 +57,11 @@ class AadB2cOAuth2ClientConfiguration {
     private static final Logger LOGGER = LoggerFactory.getLogger(AadB2cOAuth2ClientConfiguration.class);
     private final AadB2cProperties properties;
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
     private final ApplicationContext context;
 
     @SuppressWarnings("removal")
-    AadB2cOAuth2ClientConfiguration(AadB2cProperties properties, RestTemplateBuilder restTemplateBuilder,
+    AadB2cOAuth2ClientConfiguration(AadB2cProperties properties, @Nullable RestTemplateBuilder restTemplateBuilder,
         ApplicationContext context) {
         this.properties = properties;
         this.restTemplateBuilder = restTemplateBuilder;

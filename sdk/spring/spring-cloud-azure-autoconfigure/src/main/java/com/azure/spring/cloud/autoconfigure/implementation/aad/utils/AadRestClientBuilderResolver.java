@@ -3,16 +3,21 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.aad.utils;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.boot.restclient.RestTemplateRequestCustomizer;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
+import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateBuilderConfigurer;
+import org.springframework.boot.restclient.autoconfigure.RestTemplateObservationAutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ResolvableType;
@@ -20,10 +25,12 @@ import org.springframework.core.type.MethodMetadata;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Optional;
 
 /**
  * Selects the modern HTTP builder when using it would not bypass legacy HTTP configuration.
+ * Spring Framework's {@code RestTemplate} is deprecated since 7.1 for removal in 8.0.
  */
 public final class AadRestClientBuilderResolver {
 
@@ -34,35 +41,56 @@ public final class AadRestClientBuilderResolver {
      * Resolves the HTTP builder for the default AAD transport.
      *
      * @param context the application context, if available
-     * @param templateBuilder the builder used by the legacy transport
+     * @param templateBuilder the legacy builder, or {@code null} if none is configured
      * @return the modern builder, or empty when the legacy transport should be used
      */
     @SuppressWarnings("removal")
-    public static Optional<RestClient.Builder> resolve(ApplicationContext context, RestTemplateBuilder templateBuilder) {
+    public static Optional<RestClient.Builder> resolve(@Nullable ApplicationContext context,
+        @Nullable RestTemplateBuilder templateBuilder) {
+        return resolveConfigurer(context, templateBuilder).map(configurer -> configurer.configure(RestClient.builder()));
+    }
+
+    /**
+     * Resolves the HTTP client for JWT requests using the configured timeouts on the default request factory.
+     * A {@link RestClientCustomizer} that explicitly sets another factory takes precedence.
+     *
+     * @param context the application context
+     * @param templateBuilder the legacy builder, or {@code null} if none is configured
+     * @param connectTimeout the JWT connection timeout
+     * @param readTimeout the JWT read timeout
+     * @return the configured HTTP client, or empty when the legacy transport should be used
+     */
+    @SuppressWarnings("removal")
+    public static Optional<RestClient> resolveWithTimeouts(ApplicationContext context,
+        @Nullable RestTemplateBuilder templateBuilder, Duration connectTimeout, Duration readTimeout) {
+        return resolveConfigurer(context, templateBuilder)
+            .map(configurer -> buildWithTimeouts(context, connectTimeout, readTimeout));
+    }
+
+    @SuppressWarnings("removal")
+    private static Optional<RestClientBuilderConfigurer> resolveConfigurer(@Nullable ApplicationContext context,
+        @Nullable RestTemplateBuilder templateBuilder) {
+        if (context == null) {
+            return Optional.empty();
+        }
+        if (templateBuilder == null) {
+            return Optional.of(context.getBean(RestClientBuilderConfigurer.class));
+        }
         if (!(context instanceof ConfigurableApplicationContext configurable) || context.getParent() != null) {
             return Optional.empty();
         }
         ConfigurableListableBeanFactory beanFactory = configurable.getBeanFactory();
         if (isBootTemplateBean(beanFactory, RestTemplateBuilder.class)
             && isBootTemplateBean(beanFactory, RestTemplateBuilderConfigurer.class)
-            && beanFactory.getBeanNamesForType(RestTemplateCustomizer.class).length == 0
+            && !hasLegacyTemplateCustomizer(beanFactory)
             && beanFactory.getBeanNamesForType(RestTemplateRequestCustomizer.class).length == 0
             && templateBuilder == context.getBean(RestTemplateBuilder.class)) {
-            return Optional.ofNullable(context.getBeanProvider(RestClient.Builder.class).getIfUnique());
+            return Optional.ofNullable(context.getBeanProvider(RestClientBuilderConfigurer.class).getIfAvailable());
         }
         return Optional.empty();
     }
 
-    /**
-     * Builds a client with JWT-specific timeout overrides and the configured Boot HTTP settings.
-     *
-     * @param context the application context
-     * @param builder the resolved HTTP builder
-     * @param connectTimeout the JWT connection timeout
-     * @param readTimeout the JWT read timeout
-     * @return the configured HTTP client
-     */
-    public static RestClient buildWithTimeouts(ApplicationContext context, RestClient.Builder builder,
+    private static RestClient buildWithTimeouts(ApplicationContext context,
         Duration connectTimeout, Duration readTimeout) {
         ObjectProvider<ClientHttpRequestFactoryBuilder<?>> factoryBuilders = context.getBeanProvider(
             ResolvableType.forClass(ClientHttpRequestFactoryBuilder.class));
@@ -71,17 +99,34 @@ public final class AadRestClientBuilderResolver {
         HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
             .getIfAvailable(HttpClientSettings::defaults)
             .withTimeouts(connectTimeout, readTimeout);
-        return builder.clone().requestFactory(factoryBuilder.build(clientSettings)).build();
+        // Boot's configurer has no per-client settings override. Set the default factory before running customizers.
+        RestClient.Builder builder = RestClient.builder().requestFactory(factoryBuilder.build(clientSettings));
+        context.getBeanProvider(RestClientCustomizer.class).orderedStream().forEach(customizer -> customizer.customize(builder));
+        return builder.build();
+    }
+
+    @SuppressWarnings("removal")
+    private static boolean hasLegacyTemplateCustomizer(ConfigurableListableBeanFactory beanFactory) {
+        String[] names = beanFactory.getBeanNamesForType(RestTemplateCustomizer.class);
+        return names.length > 0
+            && (names.length != 1
+                || !isBeanFrom(beanFactory, names[0], RestTemplateObservationAutoConfiguration.class)
+                || Arrays.stream(beanFactory.getBeanNamesForType(RestClientCustomizer.class, true, false))
+                    .noneMatch(name -> isBeanFrom(beanFactory, name, RestClientObservationAutoConfiguration.class)));
     }
 
     @SuppressWarnings("removal")
     private static boolean isBootTemplateBean(ConfigurableListableBeanFactory beanFactory, Class<?> type) {
         String[] names = beanFactory.getBeanNamesForType(type, true, false);
-        if (names.length != 1 || !beanFactory.containsBeanDefinition(names[0])
-            || !(beanFactory.getBeanDefinition(names[0]) instanceof AnnotatedBeanDefinition definition)) {
+        return names.length == 1 && isBeanFrom(beanFactory, names[0], RestTemplateAutoConfiguration.class);
+    }
+
+    private static boolean isBeanFrom(ConfigurableListableBeanFactory beanFactory, String beanName, Class<?> source) {
+        if (!beanFactory.containsBeanDefinition(beanName)
+            || !(beanFactory.getBeanDefinition(beanName) instanceof AnnotatedBeanDefinition definition)) {
             return false;
         }
         MethodMetadata method = definition.getFactoryMethodMetadata();
-        return method != null && RestTemplateAutoConfiguration.class.getName().equals(method.getDeclaringClassName());
+        return method != null && source.getName().equals(method.getDeclaringClassName());
     }
 }

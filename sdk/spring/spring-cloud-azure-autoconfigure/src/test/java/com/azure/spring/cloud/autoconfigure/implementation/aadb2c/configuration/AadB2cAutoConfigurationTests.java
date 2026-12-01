@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
@@ -27,7 +29,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.client.RestClient;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -35,6 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,8 +80,13 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
 
     @Override
     WebApplicationContextRunner getDefaultContextRunner() {
+        return webContextRunner(aadHttpAutoConfigurations());
+    }
+
+    private WebApplicationContextRunner webContextRunner(AutoConfigurations http) {
         return new WebApplicationContextRunner()
-            .withConfiguration(aadHttpAutoConfigurations(
+            .withConfiguration(http)
+            .withConfiguration(AutoConfigurations.of(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebOAuth2ClientTestApp.class,
                 AadB2cAutoConfiguration.class))
@@ -272,8 +279,8 @@ class AadB2cAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigu
     @Test
     void tokenClientsUseRestClientBuilder() {
         ClientHttpRequestFactory factory = mock(ClientHttpRequestFactory.class);
-        getDefaultContextRunner()
-            .withBean(RestClient.Builder.class, () -> RestClient.builder().requestFactory(factory))
+        webContextRunner(aadModernHttpAutoConfigurations())
+            .withBean(RestClientCustomizer.class, () -> builder -> builder.requestFactory(factory))
             .withUserConfiguration(AadB2cTestWebSecurityConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.b2c.enabled=true")
             .run(context -> {

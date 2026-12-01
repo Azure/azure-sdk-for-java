@@ -3,16 +3,19 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.aad.utils;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.converter.FormHttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.client.RestClient;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
@@ -33,12 +36,12 @@ public final class AadOAuth2TokenRestClientFactory {
      * Builds a token client without bypassing a legacy builder supplied by the caller.
      *
      * @param context the application context, if available
-     * @param templateBuilder the builder used by the legacy token path
+     * @param templateBuilder the legacy builder, or {@code null} if none is configured
      * @return the configured token client
      */
     @SuppressWarnings("removal")
-    public static RestClient create(ApplicationContext context, RestTemplateBuilder templateBuilder) {
-        if (CONVERTER_LIST_CUSTOMIZATION_AVAILABLE) {
+    public static RestClient create(@Nullable ApplicationContext context, @Nullable RestTemplateBuilder templateBuilder) {
+        if (CONVERTER_LIST_CUSTOMIZATION_AVAILABLE || templateBuilder == null) {
             RestClient.Builder builder = AadRestClientBuilderResolver.resolve(context, templateBuilder).orElse(null);
             if (builder != null) {
                 return createTokenClient(builder);
@@ -49,14 +52,27 @@ public final class AadOAuth2TokenRestClientFactory {
 
     private static RestClient createTokenClient(RestClient.Builder builder) {
         OAuth2ErrorResponseErrorHandler oauthErrors = new OAuth2ErrorResponseErrorHandler();
-        return builder.clone()
-            .configureMessageConverters(converters -> converters.configureMessageConvertersList(list -> {
+        RestClient.Builder tokenBuilder = builder.clone();
+        List<HttpMessageConverter<?>> tokenConverters = List.of(
+            new FormHttpMessageConverter(), new OAuth2AccessTokenResponseHttpMessageConverter());
+        if (CONVERTER_LIST_CUSTOMIZATION_AVAILABLE) {
+            tokenBuilder.configureMessageConverters(converters -> converters.configureMessageConvertersList(list -> {
                 list.clear();
-                list.add(new FormHttpMessageConverter());
-                list.add(new OAuth2AccessTokenResponseHttpMessageConverter());
-            }))
+                list.addAll(tokenConverters);
+            }));
+        } else {
+            configureEarlyFrameworkConverters(tokenBuilder, tokenConverters);
+        }
+        return tokenBuilder
             .defaultStatusHandler(HttpStatusCode::isError,
                 (request, response) -> oauthErrors.handleError(request.getURI(), request.getMethod(), response))
             .build();
+    }
+
+    @SuppressWarnings("removal")
+    private static void configureEarlyFrameworkConverters(RestClient.Builder builder,
+        List<HttpMessageConverter<?>> tokenConverters) {
+        // Early Framework 7.0 releases put this list ahead of Boot's default converters.
+        builder.messageConverters(tokenConverters);
     }
 }

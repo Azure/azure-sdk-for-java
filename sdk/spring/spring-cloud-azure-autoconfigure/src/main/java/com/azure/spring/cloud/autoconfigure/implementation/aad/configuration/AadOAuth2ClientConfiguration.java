@@ -18,6 +18,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properti
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadProfileProperties;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.restclient.RestTemplateBuilder;
@@ -46,11 +47,11 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadR
 class AadOAuth2ClientConfiguration {
 
     @SuppressWarnings("removal")
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
     private final ApplicationContext context;
 
     @SuppressWarnings("removal")
-    AadOAuth2ClientConfiguration(RestTemplateBuilder restTemplateBuilder, ApplicationContext context) {
+    AadOAuth2ClientConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder, ApplicationContext context) {
         this.restTemplateBuilder = restTemplateBuilder;
         this.context = context;
     }

@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProvider
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthorizationCodeAuthenticationProvider;
 import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationProvider;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
@@ -57,8 +58,14 @@ public final class RestTemplateTestUtil {
     }
 
     public static RestClient authorizationCodeTokenRestClient(ApplicationContext context) {
+        return (RestClient) getField(RestClientAuthorizationCodeTokenResponseClient.class, "restClient",
+            authorizationCodeTokenClient(context));
+    }
+
+    public static RestClientAuthorizationCodeTokenResponseClient authorizationCodeTokenClient(ApplicationContext context) {
         OAuth2AuthorizationCodeAuthenticationProvider provider = getOAuth2AuthorizationCodeAuthenticationProvider(context);
-        return tokenRestClient(provider);
+        return (RestClientAuthorizationCodeTokenResponseClient) getField(provider.getClass(),
+            "accessTokenResponseClient", provider);
     }
 
     private static OAuth2AuthorizationCodeAuthenticationProvider getOAuth2AuthorizationCodeAuthenticationProvider(ApplicationContext context) {

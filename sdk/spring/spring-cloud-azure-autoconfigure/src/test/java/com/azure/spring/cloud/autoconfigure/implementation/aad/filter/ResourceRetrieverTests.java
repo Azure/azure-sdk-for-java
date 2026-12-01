@@ -7,34 +7,48 @@ import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.Aad
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
 import com.nimbusds.jose.util.ResourceRetriever;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationHandler;
+import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.restclient.RestClientCustomizer;
+import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
+import org.springframework.boot.restclient.autoconfigure.RestTemplateObservationAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.observation.ClientRequestObservationContext;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class ResourceRetrieverTests {
-    private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-        .withConfiguration(aadHttpAutoConfigurations(
-            AzureGlobalPropertiesAutoConfiguration.class,
-            AadAuthenticationFilterAutoConfiguration.class))
-        .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
-        .withPropertyValues(
-            "spring.cloud.azure.active-directory.enabled=true",
-            "spring.cloud.azure.active-directory.credential.client-id=fake-client-id",
-            "spring.cloud.azure.active-directory.credential.client-secret=fake-client-secret"
-        );
+    private final WebApplicationContextRunner contextRunner = aadContextRunner(aadHttpAutoConfigurations());
+
+    private static WebApplicationContextRunner aadContextRunner(AutoConfigurations http) {
+        return new WebApplicationContextRunner()
+            .withConfiguration(http)
+            .withConfiguration(AutoConfigurations.of(
+                AzureGlobalPropertiesAutoConfiguration.class, AadAuthenticationFilterAutoConfiguration.class))
+            .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
+            .withPropertyValues(
+                "spring.cloud.azure.active-directory.enabled=true",
+                "spring.cloud.azure.active-directory.credential.client-id=fake-client-id",
+                "spring.cloud.azure.active-directory.credential.client-secret=fake-client-secret");
+    }
 
     @Test
     void resourceRetrieverDefaultConfig() {
@@ -63,13 +77,57 @@ class ResourceRetrieverTests {
                 throw new AssertionError("Default JWKS retrieval used the legacy HTTP client");
             };
 
-        contextRunner.withBean(RestClient.Builder.class, () -> builder)
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        aadContextRunner(aadModernHttpAutoConfigurations())
+            .withBean(RestClient.Builder.class, () -> RestClient.builder().requestInterceptor(
+                (request, body, execution) -> {
+                    throw new AssertionError("SCA used the application's unrelated RestClient.Builder");
+                }))
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> legacyFactoryBuilder)
+            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(factory))
             .run(context -> {
                 assertThat(context).hasNotFailed();
+                assertThat(context).hasSingleBean(RestClient.Builder.class);
                 assertThat(context.getBean(ResourceRetriever.class).retrieveResource(uri.toURL()).getContent())
                     .isEqualTo(jwks);
                 server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void bootObservationKeepsTheModernTransportAndRecordsTheRequest() {
+        URI uri = URI.create("https://example.test/keys");
+        AtomicInteger observations = new AtomicInteger();
+        ObservationRegistry registry = ObservationRegistry.create();
+        registry.observationConfig().observationHandler(new ObservationHandler<ClientRequestObservationContext>() {
+            @Override
+            public boolean supportsContext(Observation.Context context) {
+                return context instanceof ClientRequestObservationContext;
+            }
+
+            @Override
+            public void onStop(ClientRequestObservationContext context) {
+                observations.incrementAndGet();
+            }
+        });
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+
+        contextRunner.withConfiguration(AutoConfigurations.of(RestTemplateObservationAutoConfiguration.class,
+                RestClientObservationAutoConfiguration.class))
+            .withBean(ObservationRegistry.class, () -> registry)
+            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(factory))
+            .run(context -> {
+                assertThat(context).hasNotFailed().hasBean("observationRestTemplateCustomizer")
+                    .hasBean("observationRestClientCustomizer");
+                ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                assertThat(retriever).isInstanceOf(RestClientResourceRetriever.class);
+                retriever.retrieveResource(uri.toURL());
+                server.verify();
+                assertThat(observations.get()).isEqualTo(1);
             });
     }
 

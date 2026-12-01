@@ -21,28 +21,34 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.JwtBearerOAuth2AuthorizedClientProvider;
 import org.springframework.security.oauth2.client.endpoint.JwtBearerGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.RestClientJwtBearerTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationExchange;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponse;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertRestTemplateWellConfigured;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertTokenClientRequestFactories;
-import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.authorizationCodeTokenRestClient;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.authorizationCodeTokenClient;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration.FACTORY;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.modernHttpWebApplicationContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.oauthClientAndResourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerWithOboContextRunner;
@@ -238,34 +244,42 @@ class AadOAuth2ClientConfigurationTests {
     }
 
     @Test
-    void tokenClientsUseRestClientBuilderAndPreserveOAuth2Responses() {
+    @SuppressWarnings("removal")
+    void tokenClientsExchangeAnAuthorizationCodeWithoutLegacyHttpBeans() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
         String tokenUri = "https://example.test/token";
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "authorization_code");
-        server.expect(requestTo(tokenUri)).andExpect(content().formData(form))
+        String authorizationUri = "https://example.test/authorize";
+        String redirectUri = "https://app.example.test/login/oauth2/code/graph";
+        ClientRegistration registration = ClientRegistration.withRegistrationId("graph").clientId("test-client")
+            .clientSecret("test-secret").authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+            .authorizationUri(authorizationUri).tokenUri(tokenUri).redirectUri(redirectUri).scope("User.Read").build();
+        OAuth2AuthorizationRequest request = OAuth2AuthorizationRequest.authorizationCode()
+            .authorizationUri(authorizationUri).clientId(registration.getClientId()).redirectUri(redirectUri).build();
+        OAuth2AuthorizationResponse authorization = OAuth2AuthorizationResponse.success("test-code").redirectUri(redirectUri).build();
+        OAuth2AuthorizationCodeGrantRequest grant = new OAuth2AuthorizationCodeGrantRequest(registration,
+            new OAuth2AuthorizationExchange(request, authorization));
+        server.expect(requestTo(tokenUri))
+            .andExpect(content().formDataContains(Map.of(
+                "grant_type", "authorization_code", "code", "test-code", "scope", "User.Read")))
             .andRespond(withSuccess("{\"access_token\":\"test-token\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
         server.expect(requestTo(tokenUri))
             .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
                 .body("{\"error\":\"invalid_grant\"}"));
 
-        webApplicationContextRunner()
+        modernHttpWebApplicationContextRunner()
             .withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory))
             .run(context -> {
-                assertThat(context).hasNotFailed();
+                assertThat(context).hasNotFailed().doesNotHaveBean(RestTemplateBuilder.class);
                 assertTokenClientRequestFactories(context, factory);
-                RestClient client = authorizationCodeTokenRestClient(context);
-                OAuth2AccessTokenResponse response = client.post().uri(tokenUri)
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
-                    .retrieve().body(OAuth2AccessTokenResponse.class);
+                var client = authorizationCodeTokenClient(context);
+                OAuth2AccessTokenResponse response = client.getTokenResponse(grant);
                 assertThat(response).isNotNull();
                 assertThat(response.getAccessToken().getTokenValue()).isEqualTo("test-token");
 
                 OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
-                    () -> client.post().uri(tokenUri).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
-                        .retrieve().body(OAuth2AccessTokenResponse.class));
+                    () -> client.getTokenResponse(grant));
                 assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
                 server.verify();
             });

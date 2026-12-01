@@ -22,6 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.ArrayList;
 import java.util.Optional;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.modernHttpWebApplicationContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.webApplicationContextRunner;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,7 +48,7 @@ class GraphClientTest {
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
         ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> factory;
 
-        webApplicationContextRunner()
+        modernHttpWebApplicationContextRunner()
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
             .run(context -> {
                 assertThat(context).hasNotFailed();

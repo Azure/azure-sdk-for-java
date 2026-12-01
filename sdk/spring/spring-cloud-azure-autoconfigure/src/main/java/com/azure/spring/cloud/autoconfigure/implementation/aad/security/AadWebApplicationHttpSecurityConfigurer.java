@@ -6,6 +6,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.security;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadOAuth2TokenRestClientFactory;
 import jakarta.servlet.Filter;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.ApplicationContext;
@@ -38,10 +39,10 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
     protected ClientRegistrationRepository repo;
 
     /**
-     * restTemplateBuilder bean used to create RestTemplate for Azure AD related http request.
+     * Legacy builder used for Azure AD HTTP requests, or {@code null} when no legacy builder is configured.
      */
     @SuppressWarnings("removal")
-    protected RestTemplateBuilder restTemplateBuilder;
+    protected @Nullable RestTemplateBuilder restTemplateBuilder;
 
     /**
      * OIDC user service.
@@ -78,7 +79,7 @@ public class AadWebApplicationHttpSecurityConfigurer extends AbstractHttpConfigu
 
         this.repo = context.getBean(ClientRegistrationRepository.class);
         this.properties = context.getBean(AadAuthenticationProperties.class);
-        this.restTemplateBuilder = context.getBean(RestTemplateBuilder.class);
+        this.restTemplateBuilder = context.getBeanProvider(RestTemplateBuilder.class).getIfAvailable();
 
         ObjectProvider<OAuth2UserService<OidcUserRequest, OidcUser>> oidcUserServiceProvider = context.getBeanProvider(
             ResolvableType.forClassWithGenerics(OAuth2UserService.class, OidcUserRequest.class, OidcUser.class));
