@@ -73,6 +73,7 @@ import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
@@ -1994,6 +1995,33 @@ class ServiceBusReceiverAsyncClientTest {
     }
 
     @Test
+    void receiveResourceLimitExhaustionPreservesQuotaReason() {
+        final Exception resourceLimit = ExceptionUtil
+            .toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(), "resource limit", null);
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.getConnection()).thenReturn(Mono.just(connection));
+        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setMaxRetries(0));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(resourceLimit));
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false), wrapper,
+            CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, CLIENT_IDENTIFIER);
+        try {
+            StepVerifier.create(client.receiveMessages()).expectErrorSatisfies(failure -> {
+                final ServiceBusException exception = (ServiceBusException) failure;
+                assertEquals(ServiceBusFailureReason.QUOTA_EXCEEDED, exception.getReason());
+                assertEquals(ServiceBusErrorSource.RECEIVE, exception.getErrorSource());
+            }).verify(DEFAULT_TIMEOUT);
+            verify(connection).createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+                any(MessagingEntityType.class), anyString());
+            verify(wrapper, never()).invalidateConnection(any(ServiceBusAmqpConnection.class));
+        } finally {
+            client.close();
+        }
+    }
+
+    @Test
     void receiveResourceLimitRetriesWithoutRemovingTheSession() {
         final Exception resourceLimit = ExceptionUtil
             .toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(), "resource limit", null);
@@ -2021,8 +2049,9 @@ class ServiceBusReceiverAsyncClientTest {
         }
     }
 
-    @Test
-    void receiveRecoveryDoesNotAcquireOrRemoveTheReplacementSession() {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void receiveRecoveryDoesNotAcquireOrRemoveTheReplacementSession(boolean wrapped) {
         final ServiceBusAmqpConnection replacement = mock(ServiceBusAmqpConnection.class);
         final AtomicReference<ServiceBusAmqpConnection> current = new AtomicReference<>(connection);
         final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
@@ -2035,7 +2064,7 @@ class ServiceBusReceiverAsyncClientTest {
         when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
             any(MessagingEntityType.class), anyString())).thenAnswer(invocation -> {
                 current.set(replacement);
-                return Mono.error(failed);
+                return Mono.error(wrapped ? Exceptions.retryExhausted("inner retry", failed) : failed);
             });
         when(replacement.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
             any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(terminal));

@@ -1010,7 +1010,7 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
             return RetryUtil
                 .withRetry(
                     getSendLink(callSite, operationConnection).doOnNext(operationLink::set)
-                        .flatMap(link -> link.getLinkSize().map(size -> Tuples.of(link, size)))
+                        .flatMap(link -> awaitLinkSize(link, link.getLinkSize()).map(size -> Tuples.of(link, size)))
                         .onErrorMap(RecoveryUtils::unwrapRetryExhaustion)
                         .onErrorResume(e -> recoverBeforeRetry(e, "getSendLinkAndSize-" + callSite, operationLink,
                             operationConnection).then(Mono.error(RecoveryUtils.asRetriable(e)))),
@@ -1036,7 +1036,7 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
             final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
             return RetryUtil.withRetry(
                 getSendLink(callSite, operationConnection).doOnNext(operationLink::set)
-                    .flatMap(link -> link.getMaxBatchSize().map(size -> Tuples.of(link, size)))
+                    .flatMap(link -> awaitLinkSize(link, link.getMaxBatchSize()).map(size -> Tuples.of(link, size)))
                     .onErrorMap(RecoveryUtils::unwrapRetryExhaustion)
                     .onErrorResume(e -> recoverBeforeRetry(e, "getSendLinkAndMaxBatchSize-" + callSite, operationLink,
                         operationConnection).then(Mono.error(RecoveryUtils.asRetriable(e)))),
@@ -1044,7 +1044,22 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
         });
     }
 
+    private Mono<Integer> awaitLinkSize(AmqpSendLink link, Mono<Integer> size) {
+        return Mono.defer(() -> {
+            final AtomicBoolean negotiating = new AtomicBoolean(true);
+            return size.doOnTerminate(() -> negotiating.set(false)).doOnCancel(() -> {
+                if (negotiating.compareAndSet(true, false)) {
+                    link.closeAsync().subscribe(unused -> {
+                    }, error -> logger.atWarning()
+                        .addKeyValue(ENTITY_PATH_KEY, entityName)
+                        .log("Error closing send link after abandoned size negotiation.", error));
+                }
+            }).timeout(retryOptions.getTryTimeout());
+        });
+    }
+
     private Throwable mapError(Throwable throwable) {
+        throwable = RecoveryUtils.unwrapRetryExhaustion(throwable);
         if (!(throwable instanceof ServiceBusException)) {
             return new ServiceBusException(throwable, ServiceBusErrorSource.SEND);
         }

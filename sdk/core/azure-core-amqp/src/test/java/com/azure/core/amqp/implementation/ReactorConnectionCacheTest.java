@@ -30,6 +30,13 @@ import java.time.Duration;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -318,6 +325,52 @@ public class ReactorConnectionCacheTest {
         } finally {
             connectionSupplier.dispose();
             connectionCache.dispose();
+        }
+    }
+
+    @Test
+    public void delayedUntargetedInvalidationPreservesReplacementRecovery() throws Exception {
+        final ReactorConnection first = mock(ReactorConnection.class);
+        final ReactorConnection second = mock(ReactorConnection.class);
+        final ReactorConnection third = mock(ReactorConnection.class);
+        final ReactorConnection[] connections = { first, second, third };
+        for (int i = 0; i < connections.length; i++) {
+            when(connections[i].getId()).thenReturn("connection-" + i);
+            when(connections[i].connectAndAwaitToActive()).thenReturn(Mono.just(connections[i]));
+            when(connections[i].closeAsync()).thenReturn(Mono.empty());
+        }
+        final AtomicInteger supplied = new AtomicInteger();
+        final ReactorConnectionCache<ReactorConnection> cache = new ReactorConnectionCache<>(
+            () -> connections[supplied.getAndIncrement()], FQDN, ENTITY_PATH, retryPolicy, new HashMap<>());
+        final CountDownLatch captured = new CountDownLatch(1);
+        final CountDownLatch resume = new CountDownLatch(1);
+        final AtomicReference<Thread> invalidator = new AtomicReference<>();
+        final ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Assertions.assertSame(first, cache.get().block(VERIFY_TIMEOUT));
+            when(first.getId()).thenAnswer(invocation -> {
+                if (Thread.currentThread() == invalidator.get()) {
+                    captured.countDown();
+                    Assertions.assertTrue(resume.await(30, TimeUnit.SECONDS));
+                }
+                return "connection-0";
+            });
+            final Future<?> pending = executor.submit(() -> {
+                invalidator.set(Thread.currentThread());
+                cache.invalidateConnection();
+            });
+            Assertions.assertTrue(captured.await(30, TimeUnit.SECONDS));
+            cache.invalidateConnection("connection-0");
+            Assertions.assertSame(second, cache.get().block(VERIFY_TIMEOUT));
+            cache.invalidateConnection("connection-1");
+            resume.countDown();
+            pending.get(30, TimeUnit.SECONDS);
+            Assertions.assertSame(third, cache.get().block(VERIFY_TIMEOUT));
+            Assertions.assertEquals(3, supplied.get());
+        } finally {
+            resume.countDown();
+            executor.shutdownNow();
+            cache.dispose();
         }
     }
 

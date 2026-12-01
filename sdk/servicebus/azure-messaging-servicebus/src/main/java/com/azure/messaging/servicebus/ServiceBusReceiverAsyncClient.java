@@ -2062,6 +2062,7 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
      * Map the error to {@link ServiceBusException}
      */
     private Throwable mapError(Throwable throwable, ServiceBusErrorSource errorSource) {
+        throwable = RecoveryUtils.unwrapRetryExhaustion(throwable);
         if (!(throwable instanceof ServiceBusException)) {
             return new ServiceBusException(throwable, errorSource);
         }

@@ -34,11 +34,14 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
@@ -193,6 +196,33 @@ class ServiceBusSessionManagerTest {
             .verify(Duration.ofSeconds(2));
         verify(connection, times(1)).createReceiveLink(eq(sessionId), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class),
             isNull(), eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), eq(sessionId));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "LINK_DETACH_FORCED", "CONNECTION_FORCED" })
+    void wrappedAcquisitionFailureRecovers(AmqpErrorCondition condition) {
+        final ConnectionCacheWrapper wrapper = Mockito.mock(ConnectionCacheWrapper.class);
+        when(wrapper.getConnection()).thenReturn(Mono.just(connection));
+        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        final ReceiverOptions options = createUnnamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1,
+            MAX_LOCK_RENEWAL, false, 5, SESSION_IDLE_TIMEOUT);
+        sessionManager = new ServiceBusSessionManager(ENTITY_PATH, ENTITY_TYPE, wrapper, messageSerializer, options,
+            CLIENT_IDENTIFIER, NOOP_TRACER);
+        final AmqpException cause = new AmqpException(true, condition, "acquisition failed", null);
+        when(connection.createReceiveLink(anyString(), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class), isNull(),
+            eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), isNull()))
+                .thenReturn(Mono.error(Exceptions.retryExhausted("inner retry", cause)))
+                .thenReturn(Mono.just(amqpReceiveLink));
+
+        StepVerifier.create(sessionManager.getActiveLink())
+            .assertNext(link -> assertSame(amqpReceiveLink, link))
+            .expectComplete()
+            .verify(Duration.ofSeconds(2));
+        verify(connection, times(2)).createReceiveLink(anyString(), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class),
+            isNull(), eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), isNull());
+        verify(wrapper, times(condition == AmqpErrorCondition.CONNECTION_FORCED ? 1 : 0))
+            .invalidateConnection(connection);
     }
 
     @Test

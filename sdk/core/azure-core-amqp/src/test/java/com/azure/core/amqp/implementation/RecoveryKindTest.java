@@ -7,6 +7,9 @@ import com.azure.core.amqp.exception.AmqpErrorCondition;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.exception.OperationCancelledException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import reactor.core.Exceptions;
 
 import java.util.concurrent.TimeoutException;
 
@@ -16,6 +19,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Tests for {@link RecoveryKind#classify(Throwable)}.
  */
 class RecoveryKindTest {
+
+    @ParameterizedTest
+    @EnumSource(
+        value = AmqpErrorCondition.class,
+        names = { "LINK_DETACH_FORCED", "CONNECTION_FORCED", "NOT_FOUND", "RESOURCE_LIMIT_EXCEEDED", "TIMEOUT_ERROR" })
+    void retryExhaustionPreservesRecoveryTier(AmqpErrorCondition condition) {
+        final AmqpException cause = new AmqpException(true, condition, "original failure", null);
+        assertEquals(RecoveryKind.classify(cause),
+            RecoveryKind.classify(Exceptions.retryExhausted("inner retry", cause)));
+    }
 
     @Test
     void nullErrorReturnsNone() {

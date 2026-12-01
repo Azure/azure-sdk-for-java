@@ -6,6 +6,7 @@ package com.azure.core.amqp.implementation;
 import com.azure.core.amqp.exception.AmqpErrorCondition;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.exception.OperationCancelledException;
+import reactor.core.Exceptions;
 
 import java.util.Locale;
 import java.util.concurrent.TimeoutException;
@@ -57,6 +58,9 @@ public enum RecoveryKind {
      * @return The recovery kind for the given error.
      */
     public static RecoveryKind classify(Throwable error) {
+        while (Exceptions.isRetryExhausted(error) && error.getCause() != null) {
+            error = error.getCause();
+        }
         if (error == null) {
             return NONE;
         }

@@ -305,7 +305,7 @@ class ServiceBusSessionManager implements AutoCloseable, IServiceBusSessionManag
                     .log("Error closing abandoned session receive link.", error)))
                 .timeout(operationTimeout)
                 .then(Mono.just(link))).retryWhen(Retry.from(retrySignals -> retrySignals.flatMap(signal -> {
-                    final Throwable failure = signal.failure();
+                    final Throwable failure = RecoveryUtils.unwrapRetryExhaustion(signal.failure());
                     final RecoveryKind kind = RecoveryKind.classify(failure);
                     LOGGER.atInfo()
                         .addKeyValue(ENTITY_PATH_KEY, entityPath)

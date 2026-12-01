@@ -40,6 +40,7 @@ final class RecoveryUtils {
      *     {@link AmqpException} wrapping it for LINK/CONNECTION errors or a same-link resource-limit retry.
      */
     static Throwable asRetriable(Throwable error) {
+        error = unwrapRetryExhaustion(error);
         if (error instanceof TimeoutException
             || (error instanceof AmqpException && ((AmqpException) error).isTransient())) {
             return error;

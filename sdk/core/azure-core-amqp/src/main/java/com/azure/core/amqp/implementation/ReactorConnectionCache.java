@@ -208,10 +208,8 @@ public final class ReactorConnectionCache<T extends ReactorConnection> implement
      */
     public void invalidateConnection() {
         final T connection = currentConnection;
-        if (connection != null && !connection.isDisposed()) {
-            withConnectionId(logger, connection.getId())
-                .log("Marking connection for force-invalidation. Next get() will close and replace it.");
-            forceInvalidateConnectionId.set(connection.getId());
+        if (connection != null) {
+            invalidateConnection(connection.getId());
         }
     }
 
