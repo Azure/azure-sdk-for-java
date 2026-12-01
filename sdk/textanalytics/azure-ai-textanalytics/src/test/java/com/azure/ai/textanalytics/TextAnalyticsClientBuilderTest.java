@@ -6,43 +6,25 @@ package com.azure.ai.textanalytics;
 import com.azure.ai.textanalytics.models.DetectLanguageResult;
 import com.azure.ai.textanalytics.models.ExtractKeyPhraseResult;
 import com.azure.core.credential.AzureKeyCredential;
-import com.azure.core.credential.TokenCredential;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.http.HttpClient;
-import com.azure.core.http.HttpHeaders;
-import com.azure.core.http.HttpPipeline;
-import com.azure.core.http.HttpPipelineBuilder;
-import com.azure.core.http.policy.AddDatePolicy;
-import com.azure.core.http.policy.AddHeadersFromContextPolicy;
-import com.azure.core.http.policy.AddHeadersPolicy;
-import com.azure.core.http.policy.BearerTokenAuthenticationPolicy;
+import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.policy.FixedDelay;
 import com.azure.core.http.policy.HttpLogDetailLevel;
 import com.azure.core.http.policy.HttpLogOptions;
-import com.azure.core.http.policy.HttpLoggingPolicy;
-import com.azure.core.http.policy.HttpPipelinePolicy;
-import com.azure.core.http.policy.HttpPolicyProviders;
-import com.azure.core.http.policy.RequestIdPolicy;
 import com.azure.core.http.policy.RetryPolicy;
-import com.azure.core.http.policy.UserAgentPolicy;
-import com.azure.core.test.TestMode;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.annotation.DoNotRecord;
 import com.azure.core.test.http.MockHttpResponse;
-import com.azure.core.test.models.CustomMatcher;
-import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.ClientOptions;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.Header;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -54,8 +36,6 @@ import static com.azure.ai.textanalytics.TestUtils.DISPLAY_NAME_WITH_ARGUMENTS;
 import static com.azure.ai.textanalytics.TestUtils.KEY_PHRASE_FRENCH_INPUTS;
 import static com.azure.ai.textanalytics.TestUtils.SPANISH_SAME_AS_ENGLISH_INPUTS;
 import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.AZURE_TEXT_ANALYTICS_API_KEY;
-import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_API_KEY;
-import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_ENDPOINT;
 import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.AZURE_TEXT_ANALYTICS_ENDPOINT;
 import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.validateKeyPhrases;
 import static com.azure.ai.textanalytics.TextAnalyticsClientTestBase.validatePrimaryLanguage;
@@ -68,9 +48,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
     private static final String INVALID_KEY = "invalid key";
-    private static final String SDK_NAME = "client_name";
-    private static final String SDK_VERSION = "client_version";
-    private static final String DEFAULT_SCOPE = "https://cognitiveservices.azure.com/.default";
 
     /**
      * Test client builder with valid API key
@@ -117,7 +94,7 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
     }
 
     /**
-     * Test for null service version, which would take take the default service version by default
+     * Test for null service version, which would take the default service version by default
      */
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
@@ -199,10 +176,9 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void clientBuilderWithDefaultLanguage(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        clientBuilderWithDefaultLanguageRunner(httpClient, serviceVersion, clientBuilder -> (input) -> {
-            validateKeyPhrases(
-                clientBuilder.buildClient().extractKeyPhrases(input).stream().collect(Collectors.toList()));
-        });
+        clientBuilderWithDefaultLanguageRunner(httpClient, serviceVersion,
+            clientBuilder -> (input) -> validateKeyPhrases(
+                clientBuilder.buildClient().extractKeyPhrases(input).stream().collect(Collectors.toList())));
     }
 
     /**
@@ -243,30 +219,32 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
             });
     }
 
+    @SuppressWarnings("deprecation")
     @Test
     @DoNotRecord
     public void applicationIdFallsBackToLogOptions() {
-        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint(false))
-            .credential(new AzureKeyCredential(getApiKey(false)))
+        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint())
+            .credential(new AzureKeyCredential(getApiKey()))
             .httpLogOptions(new HttpLogOptions().setApplicationId("anOldApplication"))
             .retryPolicy(new RetryPolicy(new FixedDelay(3, Duration.ofMillis(1))))
             .httpClient(httpRequest -> {
-                assertTrue(httpRequest.getHeaders().getValue("User-Agent").contains("anOldApplication"));
+                assertTrue(httpRequest.getHeaders().getValue(HttpHeaderName.USER_AGENT).contains("anOldApplication"));
                 return Mono.just(new MockHttpResponse(httpRequest, 400));
             })
             .buildClient();
         assertThrows(HttpResponseException.class, () -> textAnalyticsClient.detectLanguage("hello world"));
     }
 
+    @SuppressWarnings("deprecation")
     @Test
     @DoNotRecord
     public void clientOptionsIsPreferredOverLogOptions() {
-        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint(false))
-            .credential(new AzureKeyCredential(getApiKey(false)))
+        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint())
+            .credential(new AzureKeyCredential(getApiKey()))
             .httpLogOptions(new HttpLogOptions().setApplicationId("anOldApplication"))
             .clientOptions(new ClientOptions().setApplicationId("aNewApplication"))
             .httpClient(httpRequest -> {
-                assertTrue(httpRequest.getHeaders().getValue("User-Agent").contains("aNewApplication"));
+                assertTrue(httpRequest.getHeaders().getValue(HttpHeaderName.USER_AGENT).contains("aNewApplication"));
                 return Mono.just(new MockHttpResponse(httpRequest, 400));
             })
             .buildClient();
@@ -276,13 +254,13 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
     @Test
     @DoNotRecord
     public void clientOptionHeadersAreAddedLast() {
-        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint(false))
-            .credential(new AzureKeyCredential(getApiKey(false)))
+        TextAnalyticsClient textAnalyticsClient = new TextAnalyticsClientBuilder().endpoint(getEndpoint())
+            .credential(new AzureKeyCredential(getApiKey()))
             .clientOptions(
                 new ClientOptions().setHeaders(Collections.singletonList(new Header("User-Agent", "custom"))))
             .retryPolicy(new RetryPolicy(new FixedDelay(3, Duration.ofMillis(1))))
             .httpClient(httpRequest -> {
-                assertEquals("custom", httpRequest.getHeaders().getValue("User-Agent"));
+                assertEquals("custom", httpRequest.getHeaders().getValue(HttpHeaderName.USER_AGENT));
                 return Mono.just(new MockHttpResponse(httpRequest, 400));
             })
             .buildClient();
@@ -292,23 +270,23 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
     // Client builder runner
     void clientBuilderWithValidApiKeyCredentialRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
-        final TextAnalyticsClientBuilder clientBuilder = createClientBuilder(httpClient, serviceVersion,
-            getEndpoint(false), new AzureKeyCredential(getApiKey(false)));
+        final TextAnalyticsClientBuilder clientBuilder
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()));
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
     }
 
     void clientBuilderWithInvalidApiKeyCredentialRunner(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion, Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         final TextAnalyticsClientBuilder clientBuilder
-            = createClientBuilder(httpClient, serviceVersion, getEndpoint(false), new AzureKeyCredential(INVALID_KEY));
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(INVALID_KEY));
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
     }
 
     void clientBuilderWithRotateToInvalidKeyRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
-        final AzureKeyCredential credential = new AzureKeyCredential(getApiKey(false));
+        final AzureKeyCredential credential = new AzureKeyCredential(getApiKey());
         final TextAnalyticsClientBuilder clientBuilder
-            = createClientBuilder(httpClient, serviceVersion, getEndpoint(false), credential);
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), credential);
         // Update to invalid key
         credential.update(INVALID_KEY);
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
@@ -318,34 +296,35 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         final AzureKeyCredential credential = new AzureKeyCredential(INVALID_KEY);
         final TextAnalyticsClientBuilder clientBuilder
-            = createClientBuilder(httpClient, serviceVersion, getEndpoint(false), credential);
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), credential);
         // Update to valid key
-        credential.update(getApiKey(false));
+        credential.update(getApiKey());
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
     }
 
     void clientBuilderWithNullServiceVersionRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         final TextAnalyticsClientBuilder clientBuilder
-            = createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).retryPolicy(new RetryPolicy()).serviceVersion(null);
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .retryPolicy(new RetryPolicy())
+                .serviceVersion(null);
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
     }
 
     void clientBuilderWithDefaultPipelineRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         final TextAnalyticsClientBuilder clientBuilder
-            = createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).configuration(Configuration.getGlobalConfiguration())
-                    .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BODY_AND_HEADERS));
+            = createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .configuration(Configuration.getGlobalConfiguration())
+                .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BODY_AND_HEADERS));
         testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
     }
 
     void clientBuilderWithDefaultCountryHintRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         testRunner
-            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).defaultCountryHint("MX"))
+            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .defaultCountryHint("MX"))
             .accept(SPANISH_SAME_AS_ENGLISH_INPUTS.get(0));
     }
 
@@ -353,8 +332,8 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
         TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<List<String>>> testRunner) {
         testRunner
-            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).defaultCountryHint("MX"))
+            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .defaultCountryHint("MX"))
             .accept(SPANISH_SAME_AS_ENGLISH_INPUTS);
     }
 
@@ -362,84 +341,26 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
         TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<List<String>>> testRunner) {
         testRunner
-            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).defaultCountryHint("MX"))
+            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .defaultCountryHint("MX"))
             .accept(SPANISH_SAME_AS_ENGLISH_INPUTS);
     }
 
     void clientBuilderWithDefaultLanguageRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
         testRunner
-            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-                new AzureKeyCredential(getApiKey(false))).defaultLanguage("FR"))
+            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .defaultLanguage("FR"))
             .accept(KEY_PHRASE_FRENCH_INPUTS.get(0));
     }
 
     void clientBuilderWithDefaultLanguageForBatchOperationRunner(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion,
         Function<TextAnalyticsClientBuilder, Consumer<List<String>>> testRunner) {
-        testRunner.apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(false),
-            new AzureKeyCredential(getApiKey(false))).defaultLanguage("FR")).accept(KEY_PHRASE_FRENCH_INPUTS);
-    }
-
-    void clientBuilderWithAadRunner(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion,
-        Function<TextAnalyticsClientBuilder, Consumer<String>> testRunner) {
-
-        final TextAnalyticsClientBuilder clientBuilder = new TextAnalyticsClientBuilder().endpoint(getEndpoint(false))
-            .pipeline(getHttpPipeline(httpClient))
-            .serviceVersion(serviceVersion);
-
-        if (interceptorManager.isRecordMode()) {
-            clientBuilder.addPolicy(interceptorManager.getRecordPolicy());
-        } else if (interceptorManager.isPlaybackMode()) {
-            // since running in playback mode won't have the token credential, so skipping matching it.
-            interceptorManager
-                .addMatchers(Arrays.asList(new CustomMatcher().setExcludedHeaders(Arrays.asList("Authorization"))));
-
-            clientBuilder.credential(new MockTokenCredential());
-        }
-        if (!interceptorManager.isPlaybackMode()) {
-            clientBuilder.credential(new DefaultAzureCredentialBuilder().build());
-        }
-
-        testRunner.apply(clientBuilder).accept(DETECT_LANGUAGE_INPUTS.get(0));
-    }
-
-    HttpPipeline getHttpPipeline(HttpClient httpClient) {
-        TokenCredential credential = null;
-
-        if (!interceptorManager.isPlaybackMode()) {
-            credential = new DefaultAzureCredentialBuilder().build();
-        }
-
-        // Closest to API goes first, closest to wire goes last.
-        final List<HttpPipelinePolicy> policies = new ArrayList<>();
-        policies.add(new AddHeadersPolicy(new HttpHeaders()));
-        policies.add(new AddHeadersFromContextPolicy());
-        policies.add(new UserAgentPolicy(null, SDK_NAME, SDK_VERSION, Configuration.getGlobalConfiguration().clone()));
-        policies.add(new RequestIdPolicy());
-
-        HttpPolicyProviders.addBeforeRetryPolicies(policies);
-        policies.add(new RetryPolicy());
-        policies.add(new AddDatePolicy());
-
-        if (credential != null) {
-            policies.add(new BearerTokenAuthenticationPolicy(credential, DEFAULT_SCOPE));
-        }
-
-        HttpPolicyProviders.addAfterRetryPolicies(policies);
-
-        policies.add(new HttpLoggingPolicy(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BODY_AND_HEADERS)));
-
-        if (getTestMode() == TestMode.RECORD) {
-            policies.add(interceptorManager.getRecordPolicy());
-        }
-
-        HttpPipeline pipeline = new HttpPipelineBuilder().policies(policies.toArray(new HttpPipelinePolicy[0]))
-            .httpClient(interceptorManager.isPlaybackMode() ? interceptorManager.getPlaybackClient() : httpClient)
-            .build();
-
-        return pipeline;
+        testRunner
+            .apply(createClientBuilder(httpClient, serviceVersion, getEndpoint(), new AzureKeyCredential(getApiKey()))
+                .defaultLanguage("FR"))
+            .accept(KEY_PHRASE_FRENCH_INPUTS);
     }
 
     /**
@@ -463,15 +384,11 @@ public class TextAnalyticsClientBuilderTest extends TestProxyTestBase {
         return clientBuilder;
     }
 
-    String getEndpoint(boolean isStaticResource) {
-        return interceptorManager.isPlaybackMode()
-            ? "https://localhost:8080"
-            : isStaticResource ? AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_ENDPOINT : AZURE_TEXT_ANALYTICS_ENDPOINT;
+    String getEndpoint() {
+        return interceptorManager.isPlaybackMode() ? "https://localhost:8080" : AZURE_TEXT_ANALYTICS_ENDPOINT;
     }
 
-    String getApiKey(boolean isStaticSource) {
-        return interceptorManager.isPlaybackMode()
-            ? "apiKeyInPlayback"
-            : isStaticSource ? AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_API_KEY : AZURE_TEXT_ANALYTICS_API_KEY;
+    String getApiKey() {
+        return interceptorManager.isPlaybackMode() ? "apiKeyInPlayback" : AZURE_TEXT_ANALYTICS_API_KEY;
     }
 }

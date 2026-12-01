@@ -71,14 +71,18 @@ import com.azure.ai.textanalytics.util.RecognizeCustomEntitiesResultCollection;
 import com.azure.ai.textanalytics.util.RecognizeEntitiesResultCollection;
 import com.azure.ai.textanalytics.util.RecognizeLinkedEntitiesResultCollection;
 import com.azure.ai.textanalytics.util.RecognizePiiEntitiesResultCollection;
-import com.azure.core.credential.AzureKeyCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.InterceptorManager;
 import com.azure.core.test.TestProxyTestBase;
+import com.azure.core.test.models.CustomMatcher;
+import com.azure.core.test.models.TestProxySanitizer;
+import com.azure.core.test.models.TestProxySanitizerType;
+import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.IterableStream;
 import com.azure.core.util.polling.SyncPoller;
+import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -97,7 +101,6 @@ import static com.azure.ai.textanalytics.TestUtils.CUSTOM_ENTITIES_INPUT;
 import static com.azure.ai.textanalytics.TestUtils.CUSTOM_MULTI_CLASSIFICATION;
 import static com.azure.ai.textanalytics.TestUtils.CUSTOM_SINGLE_CLASSIFICATION;
 import static com.azure.ai.textanalytics.TestUtils.DETECT_LANGUAGE_INPUTS;
-import static com.azure.ai.textanalytics.TestUtils.FAKE_API_KEY;
 import static com.azure.ai.textanalytics.TestUtils.HEALTHCARE_INPUTS;
 import static com.azure.ai.textanalytics.TestUtils.KEY_PHRASE_INPUTS;
 import static com.azure.ai.textanalytics.TestUtils.LINKED_ENTITY_INPUTS;
@@ -117,16 +120,16 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     static final String INVALID_DOCUMENT_BATCH_NPE_MESSAGE = "'documents' cannot be null.";
     static final String INVALID_DOCUMENT_EMPTY_LIST_EXCEPTION_MESSAGE = "'documents' cannot be empty.";
     static final String INVALID_DOCUMENT_NPE_MESSAGE = "'document' cannot be null.";
-    static final String REDACTED = "REDACTED";
+
+    // Match the project and deployment names in the existing Test Proxy recordings.
+    private static final String RECORDED_CUSTOM_ENTITIES_NAME = "88ee0f78-fbca-444d-98e2-7c4c8631e494";
+    private static final String RECORDED_SINGLE_CLASSIFICATION_NAME = "659c1851-be0b-4142-b12a-087da9785926";
+    private static final String RECORDED_MULTI_CLASSIFICATION_NAME = "7cdace98-537b-494a-b69a-c19754718025";
 
     static final String AZURE_TEXT_ANALYTICS_ENDPOINT
         = Configuration.getGlobalConfiguration().get("AZURE_TEXT_ANALYTICS_ENDPOINT");
-    static final String AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_ENDPOINT
-        = Configuration.getGlobalConfiguration().get("AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_ENDPOINT");
     static final String AZURE_TEXT_ANALYTICS_API_KEY
         = Configuration.getGlobalConfiguration().get("AZURE_TEXT_ANALYTICS_API_KEY");
-    static final String AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_API_KEY
-        = Configuration.getGlobalConfiguration().get("AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_API_KEY");
     static final String AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME
         = Configuration.getGlobalConfiguration().get("AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME");
     static final String AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME
@@ -972,11 +975,11 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     }
 
     void detectLanguageInputEmptyIdRunner(Consumer<List<DetectLanguageInput>> testRunner) {
-        testRunner.accept(asList(new DetectLanguageInput("", DETECT_LANGUAGE_INPUTS.get(0))));
+        testRunner.accept(Collections.singletonList(new DetectLanguageInput("", DETECT_LANGUAGE_INPUTS.get(0))));
     }
 
     void emptyDocumentIdRunner(Consumer<List<TextDocumentInput>> testRunner) {
-        testRunner.accept(asList(new TextDocumentInput("", CATEGORIZED_ENTITY_INPUTS.get(0))));
+        testRunner.accept(Collections.singletonList(new TextDocumentInput("", CATEGORIZED_ENTITY_INPUTS.get(0))));
     }
 
     void tooManyDocumentsRunner(Consumer<List<String>> testRunner) {
@@ -989,10 +992,6 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     // offset runners
     void emojiRunner(Consumer<String> testRunner, String text) {
         testRunner.accept("👩 " + text); // count as 3 units
-    }
-
-    void batchEmojiRunner(Consumer<List<TextDocumentInput>> testRunner, String text) {
-        testRunner.accept(Collections.singletonList(new TextDocumentInput("0", "👩 " + text))); // count as 3 units
     }
 
     void emojiWithSkinToneModifierRunner(Consumer<String> testRunner, String text) {
@@ -1042,11 +1041,11 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
             new AnalyzeHealthcareEntitiesOptions().setIncludeStatistics(true));
     }
 
-    void healthcareLroPaginationRunner(BiConsumer<List<TextDocumentInput>, AnalyzeHealthcareEntitiesOptions> testRunner,
-        int totalDocuments) {
+    void healthcareLroPaginationRunner(
+        BiConsumer<List<TextDocumentInput>, AnalyzeHealthcareEntitiesOptions> testRunner) {
         List<TextDocumentInput> documents = new ArrayList<>();
         // Service has 10 as the default size per page. So there will be 2 remaining page in the next page link
-        for (int i = 0; i < totalDocuments; i++) {
+        for (int i = 0; i < 10; i++) {
             documents.add(new TextDocumentInput(Integer.toString(i), HEALTHCARE_INPUTS.get(0)));
         }
         testRunner.accept(documents, new AnalyzeHealthcareEntitiesOptions().setIncludeStatistics(true));
@@ -1055,8 +1054,8 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     void analyzeHealthcareEntitiesForAssertionRunner(
         BiConsumer<List<String>, AnalyzeHealthcareEntitiesOptions> testRunner) {
         testRunner.accept(
-            asList("All female participants that are premenopausal will be required to have a pregnancy test; "
-                + "any participant who is pregnant or breastfeeding will not be included"),
+            Collections.singletonList("All female participants that are premenopausal will be required to have a "
+                + "pregnancy test; any participant who is pregnant or breastfeeding will not be included"),
             new AnalyzeHealthcareEntitiesOptions().setIncludeStatistics(false));
     }
 
@@ -1110,7 +1109,7 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     }
 
     void analyzeActionsWithActionNamesRunner(BiConsumer<List<TextDocumentInput>, TextAnalyticsActions> testRunner) {
-        testRunner.accept(asList(new TextDocumentInput("0", CATEGORIZED_ENTITY_INPUTS.get(0))),
+        testRunner.accept(Collections.singletonList(new TextDocumentInput("0", CATEGORIZED_ENTITY_INPUTS.get(0))),
             new TextAnalyticsActions()
                 .setRecognizeEntitiesActions(new RecognizeEntitiesAction().setActionName(CUSTOM_ACTION_NAME))
                 .setRecognizePiiEntitiesActions(new RecognizePiiEntitiesAction().setActionName(CUSTOM_ACTION_NAME))
@@ -1132,10 +1131,9 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         );
     }
 
-    void analyzeBatchActionsPaginationRunner(BiConsumer<List<TextDocumentInput>, TextAnalyticsActions> testRunner,
-        int documentsInTotal) {
+    void analyzeBatchActionsPaginationRunner(BiConsumer<List<TextDocumentInput>, TextAnalyticsActions> testRunner) {
         List<TextDocumentInput> documents = new ArrayList<>();
-        for (int i = 0; i < documentsInTotal; i++) {
+        for (int i = 0; i < 22; i++) {
             documents.add(new TextDocumentInput(Integer.toString(i), PII_ENTITY_INPUTS.get(0)));
         }
         testRunner.accept(documents,
@@ -1197,41 +1195,61 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     }
 
     void recognizeCustomEntitiesActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
+        List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME,
+            AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME, RECORDED_CUSTOM_ENTITIES_NAME);
         testRunner.accept(CUSTOM_ENTITIES_INPUT,
-            new TextAnalyticsActions().setRecognizeCustomEntitiesActions(
-                new RecognizeCustomEntitiesAction(AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME,
-                    AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME)));
+            new TextAnalyticsActions()
+                .setRecognizeCustomEntitiesActions(new RecognizeCustomEntitiesAction(names.get(0), names.get(1))));
     }
 
     void classifyCustomSingleCategoryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
+        List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
+            AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_SINGLE_CLASSIFICATION_NAME);
         testRunner.accept(CUSTOM_SINGLE_CLASSIFICATION,
-            new TextAnalyticsActions().setSingleLabelClassifyActions(
-                new SingleLabelClassifyAction(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
-                    AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME)));
+            new TextAnalyticsActions()
+                .setSingleLabelClassifyActions(new SingleLabelClassifyAction(names.get(0), names.get(1))));
     }
 
     void classifyCustomMultiCategoryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
+        List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
+            AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_MULTI_CLASSIFICATION_NAME);
         testRunner.accept(CUSTOM_MULTI_CLASSIFICATION,
-            new TextAnalyticsActions().setMultiLabelClassifyActions(
-                new MultiLabelClassifyAction(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
-                    AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME)));
+            new TextAnalyticsActions()
+                .setMultiLabelClassifyActions(new MultiLabelClassifyAction(names.get(0), names.get(1))));
     }
 
     void recognizeCustomEntitiesRunner(BiConsumer<List<String>, List<String>> testRunner) {
-        testRunner.accept(CUSTOM_ENTITIES_INPUT, asList(AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME,
-            AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME));
+        testRunner.accept(CUSTOM_ENTITIES_INPUT,
+            getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME,
+                AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME, RECORDED_CUSTOM_ENTITIES_NAME));
     }
 
     void classifyCustomSingleLabelRunner(BiConsumer<List<String>, List<String>> testRunner) {
         testRunner.accept(CUSTOM_SINGLE_CLASSIFICATION,
-            asList(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
-                AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME));
+            getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
+                AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_SINGLE_CLASSIFICATION_NAME));
     }
 
     void classifyCustomMultiLabelRunner(BiConsumer<List<String>, List<String>> testRunner) {
         testRunner.accept(CUSTOM_MULTI_CLASSIFICATION,
-            asList(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
-                AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME));
+            getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
+                AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_MULTI_CLASSIFICATION_NAME));
+    }
+
+    private List<String> getCustomProjectAndDeployment(String projectName, String deploymentName, String recordedName) {
+        if (interceptorManager.isPlaybackMode()) {
+            return asList(recordedName, recordedName);
+        }
+        if (projectName == null || projectName.trim().isEmpty()
+            || deploymentName == null || deploymentName.trim().isEmpty()) {
+            throw new IllegalStateException("Custom text project and deployment names must be configured.");
+        }
+        if (interceptorManager.isRecordMode()) {
+            interceptorManager.addSanitizers(
+                new TestProxySanitizer("$..projectName", null, recordedName, TestProxySanitizerType.BODY_KEY),
+                new TestProxySanitizer("$..deploymentName", null, recordedName, TestProxySanitizerType.BODY_KEY));
+        }
+        return asList(projectName, deploymentName);
     }
 
     void extractiveSummaryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner,
@@ -1248,52 +1266,41 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
             .setOrderBy(extractiveSummarySentencesOrder));
     }
 
-    void extractiveSummaryMaxOverloadRunner(BiConsumer<List<TextDocumentInput>, ExtractiveSummaryOptions> testRunner,
-        Integer maxSentenceCount, ExtractiveSummarySentencesOrder extractiveSummarySentencesOrder) {
-        testRunner.accept(TestUtils.getTextDocumentInputs(SUMMARY_INPUTS),
-            new ExtractiveSummaryOptions().setMaxSentenceCount(maxSentenceCount)
-                .setOrderBy(extractiveSummarySentencesOrder));
-    }
-
-    void abstractiveSummaryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner,
-        Integer sentenceCount) {
+    void abstractiveSummaryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
         testRunner.accept(SUMMARY_INPUTS, new TextAnalyticsActions()
-            .setAbstractiveSummaryActions(new AbstractiveSummaryAction().setSentenceCount(sentenceCount)));
+            .setAbstractiveSummaryActions(new AbstractiveSummaryAction().setSentenceCount(null)));
     }
 
-    void abstractiveSummaryRunner(BiConsumer<List<String>, AbstractiveSummaryOptions> testRunner,
-        Integer sentenceCount) {
-        testRunner.accept(SUMMARY_INPUTS, new AbstractiveSummaryOptions().setSentenceCount(sentenceCount));
+    void abstractiveSummaryRunner(BiConsumer<List<String>, AbstractiveSummaryOptions> testRunner) {
+        testRunner.accept(SUMMARY_INPUTS, new AbstractiveSummaryOptions().setSentenceCount(4));
     }
 
-    void abstractiveSummaryMaxOverloadRunner(BiConsumer<List<TextDocumentInput>, AbstractiveSummaryOptions> testRunner,
-        Integer sentenceCount) {
+    void abstractiveSummaryMaxOverloadRunner(
+        BiConsumer<List<TextDocumentInput>, AbstractiveSummaryOptions> testRunner) {
         testRunner.accept(TestUtils.getTextDocumentInputs(SUMMARY_INPUTS),
-            new AbstractiveSummaryOptions().setSentenceCount(sentenceCount));
+            new AbstractiveSummaryOptions().setSentenceCount(4));
     }
 
-    String getEndpoint(boolean isStaticResource) {
-        return interceptorManager.isPlaybackMode()
-            ? "https://localhost:8080"
-            : isStaticResource ? AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_ENDPOINT : AZURE_TEXT_ANALYTICS_ENDPOINT;
-    }
-
-    String getApiKey(boolean isStaticSource) {
-        return interceptorManager.isPlaybackMode()
-            ? FAKE_API_KEY
-            : isStaticSource ? AZURE_TEXT_ANALYTICS_CUSTOM_TEXT_API_KEY : AZURE_TEXT_ANALYTICS_API_KEY;
+    String getEndpoint() {
+        return interceptorManager.isPlaybackMode() ? "https://localhost:8080" : AZURE_TEXT_ANALYTICS_ENDPOINT;
     }
 
     TextAnalyticsClientBuilder getTextAnalyticsClientBuilder(HttpClient httpClient,
-        TextAnalyticsServiceVersion serviceVersion, boolean isStaticResource) {
-        TextAnalyticsClientBuilder builder = new TextAnalyticsClientBuilder().endpoint(getEndpoint(isStaticResource))
-            .credential(new AzureKeyCredential(getApiKey(isStaticResource)))
+        TextAnalyticsServiceVersion serviceVersion) {
+        TextAnalyticsClientBuilder builder = new TextAnalyticsClientBuilder().endpoint(getEndpoint())
+            .credential(interceptorManager.isPlaybackMode()
+                ? new MockTokenCredential()
+                : new DefaultAzureCredentialBuilder().build())
             .httpClient(httpClient)
             .serviceVersion(serviceVersion);
         if (interceptorManager.isRecordMode()) {
             builder.addPolicy(interceptorManager.getRecordPolicy());
         }
         if (!interceptorManager.isLiveMode()) {
+            // Older recordings use API keys, while live clients now authenticate with Microsoft Entra ID.
+            interceptorManager.addMatchers(new CustomMatcher()
+                .setExcludedHeaders(asList("Authorization", "Ocp-Apim-Subscription-Key"))
+                .setComparingBodies(true));
             // Remove `operation-location, `id` and `name` sanitizers from the list of common sanitizers.
             interceptorManager.removeSanitizers("AZSDK3430", "AZSDK3493", "AZSDK2030");
         }
@@ -1356,19 +1363,6 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         validateExtractKeyPhrasesResultCollection(showStatistics, response.getValue());
     }
 
-    static void validateClassifyDocumentResult(ClassifyDocumentResult actual) {
-        assertNotNull(actual.getId());
-
-        if (actual.isError()) {
-            assertNull(actual.getError());
-            List<ClassificationCategory> actualClassifications
-                = actual.getClassifications().stream().collect(Collectors.toList());
-            for (ClassificationCategory actualClassification : actualClassifications) {
-                assertNotNull(actualClassification.getCategory());
-            }
-        }
-    }
-
     static void validateExtractKeyPhrasesResultCollection(boolean showStatistics,
         ExtractKeyPhrasesResultCollection actual) {
         validateTextAnalyticsResult(showStatistics, actual,
@@ -1390,7 +1384,7 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     static void validateAnalyzeHealthcareEntitiesResultCollection(boolean showStatistics,
         AnalyzeHealthcareEntitiesResultCollection actual) {
         validateTextAnalyticsResult(showStatistics, actual,
-            (actualItem) -> validateHealthcareEntityDocumentResult(actualItem));
+            TextAnalyticsClientTestBase::validateHealthcareEntityDocumentResult);
     }
 
     /**
@@ -1425,8 +1419,8 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
      * @param actualKeyPhrases key phrases returned by the API.
      */
     static void validateKeyPhrases(List<String> actualKeyPhrases) {
-        for (int i = 0; i < actualKeyPhrases.size(); i++) {
-            assertNotNull(actualKeyPhrases.get(i));
+        for (String actualKeyPhrase : actualKeyPhrases) {
+            assertNotNull(actualKeyPhrase);
         }
     }
 
@@ -1501,8 +1495,7 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
      * @param actualSentenceOpinions a list of sentence opinions returned by the API.
      */
     static void validateSentenceOpinions(List<SentenceOpinion> actualSentenceOpinions) {
-        for (int i = 0; i < actualSentenceOpinions.size(); i++) {
-            final SentenceOpinion actualSentenceOpinion = actualSentenceOpinions.get(i);
+        for (final SentenceOpinion actualSentenceOpinion : actualSentenceOpinions) {
             validateTargetSentiment(actualSentenceOpinion.getTarget());
             validateAssessmentList(actualSentenceOpinion.getAssessments().stream().collect(Collectors.toList()));
         }
@@ -1553,13 +1546,9 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
 
     static void validateLabelClassificationResult(ClassifyDocumentResult documentResult) {
         assertNotNull(documentResult.getId());
-        if (documentResult.isError()) {
-            assertNotNull(documentResult.getError());
-        } else {
-            assertNull(documentResult.getError());
-            for (ClassificationCategory classification : documentResult.getClassifications()) {
-                assertNotNull(classification.getCategory());
-            }
+        assertNull(documentResult.getError(), "Custom classification should not return a document error.");
+        for (ClassificationCategory classification : documentResult.getClassifications()) {
+            assertNotNull(classification.getCategory());
         }
     }
 
@@ -1577,8 +1566,8 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     }
 
     static void validateHealthcareEntityRelations(List<HealthcareEntityRelation> actual) {
-        for (int i = 0; i < actual.size(); i++) {
-            validateHealthcareEntityRelation(actual.get(i));
+        for (HealthcareEntityRelation healthcareEntityRelation : actual) {
+            validateHealthcareEntityRelation(healthcareEntityRelation);
         }
     }
 
@@ -1610,147 +1599,120 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     }
 
     // Analyze tasks
-    static void validateAnalyzeBatchActionsResultList(boolean showStatistics, boolean includeOpinionMining,
-        List<AnalyzeActionsResult> actual) {
+    static void validateAnalyzeBatchActionsResultList(List<AnalyzeActionsResult> actual) {
         for (AnalyzeActionsResult analyzeActionsResult : actual) {
-            validateAnalyzeActionsResult(showStatistics, includeOpinionMining, analyzeActionsResult);
+            validateAnalyzeActionsResult(analyzeActionsResult);
         }
     }
 
-    static void validateAnalyzeActionsResult(boolean showStatistics, boolean includeOpinionMining,
-        AnalyzeActionsResult actual) {
-        // TODO: batch actions has return non statistics.
-        // Issue: https://github.com/Azure/azure-sdk-for-java/issues/19672
-        //        final TextDocumentBatchStatistics expectedOperationStatistics = expected.getStatistics();
-        //        final TextDocumentBatchStatistics actualOperationStatistics = actual.getStatistics();
-        //        if (showStatistics) {
-        //            assertEquals(expectedOperationStatistics.getDocumentCount(), actualOperationStatistics.getDocumentCount());
-        //            assertEquals(expectedOperationStatistics.getInvalidDocumentCount(),
-        //                actualOperationStatistics.getDocumentCount());
-        //            assertEquals(expectedOperationStatistics.getValidDocumentCount(),
-        //                actualOperationStatistics.getValidDocumentCount());
-        //            assertEquals(expectedOperationStatistics.getTransactionCount(),
-        //                actualOperationStatistics.getTransactionCount());
-        //        }
-
-        validateRecognizeEntitiesActionResults(showStatistics,
+    static void validateAnalyzeActionsResult(AnalyzeActionsResult actual) {
+        validateRecognizeEntitiesActionResults(
             actual.getRecognizeEntitiesResults().stream().collect(Collectors.toList()));
-        validateRecognizeLinkedEntitiesActionResults(showStatistics,
+        validateRecognizeLinkedEntitiesActionResults(
             actual.getRecognizeLinkedEntitiesResults().stream().collect(Collectors.toList()));
-        validateRecognizePiiEntitiesActionResults(showStatistics,
+        validateRecognizePiiEntitiesActionResults(
             actual.getRecognizePiiEntitiesResults().stream().collect(Collectors.toList()));
-        validateAnalyzeHealthcareEntitiesActionResults(showStatistics,
+        validateAnalyzeHealthcareEntitiesActionResults(
             actual.getAnalyzeHealthcareEntitiesResults().stream().collect(Collectors.toList()));
-        validateExtractKeyPhrasesActionResults(showStatistics,
+        validateExtractKeyPhrasesActionResults(
             actual.getExtractKeyPhrasesResults().stream().collect(Collectors.toList()));
-        validateAnalyzeSentimentActionResults(showStatistics, includeOpinionMining,
+        validateAnalyzeSentimentActionResults(
             actual.getAnalyzeSentimentResults().stream().collect(Collectors.toList()));
-        validateExtractiveSummaryActionResults(showStatistics,
+        validateExtractiveSummaryActionResults(
             actual.getExtractiveSummaryResults().stream().collect(Collectors.toList()));
-        validateAbstractiveSummaryActionResults(showStatistics,
+        validateAbstractiveSummaryActionResults(
             actual.getAbstractiveSummaryResults().stream().collect(Collectors.toList()));
     }
 
     // Action results validation
-    static void validateRecognizeEntitiesActionResults(boolean showStatistics,
-        List<RecognizeEntitiesActionResult> actual) {
+    static void validateRecognizeEntitiesActionResults(List<RecognizeEntitiesActionResult> actual) {
         for (RecognizeEntitiesActionResult recognizeEntitiesActionResult : actual) {
-            validateRecognizeEntitiesActionResult(showStatistics, recognizeEntitiesActionResult);
+            validateRecognizeEntitiesActionResult(recognizeEntitiesActionResult);
         }
     }
 
-    static void validateRecognizeLinkedEntitiesActionResults(boolean showStatistics,
-        List<RecognizeLinkedEntitiesActionResult> actual) {
+    static void validateRecognizeLinkedEntitiesActionResults(List<RecognizeLinkedEntitiesActionResult> actual) {
         for (RecognizeLinkedEntitiesActionResult recognizeLinkedEntitiesActionResult : actual) {
-            validateRecognizeLinkedEntitiesActionResult(showStatistics, recognizeLinkedEntitiesActionResult);
+            validateRecognizeLinkedEntitiesActionResult(recognizeLinkedEntitiesActionResult);
         }
     }
 
-    static void validateRecognizePiiEntitiesActionResults(boolean showStatistics,
-        List<RecognizePiiEntitiesActionResult> actual) {
+    static void validateRecognizePiiEntitiesActionResults(List<RecognizePiiEntitiesActionResult> actual) {
         for (RecognizePiiEntitiesActionResult recognizePiiEntitiesActionResult : actual) {
-            validateRecognizePiiEntitiesActionResult(showStatistics, recognizePiiEntitiesActionResult);
+            validateRecognizePiiEntitiesActionResult(recognizePiiEntitiesActionResult);
         }
     }
 
-    static void validateAnalyzeHealthcareEntitiesActionResults(boolean showStatistics,
-        List<AnalyzeHealthcareEntitiesActionResult> actual) {
+    static void validateAnalyzeHealthcareEntitiesActionResults(List<AnalyzeHealthcareEntitiesActionResult> actual) {
         for (AnalyzeHealthcareEntitiesActionResult analyzeHealthcareEntitiesActionResult : actual) {
-            validateAnalyzeHealthcareEntitiesActionResult(showStatistics, analyzeHealthcareEntitiesActionResult);
+            validateAnalyzeHealthcareEntitiesActionResult(analyzeHealthcareEntitiesActionResult);
         }
     }
 
-    static void validateExtractKeyPhrasesActionResults(boolean showStatistics,
-        List<ExtractKeyPhrasesActionResult> actual) {
+    static void validateExtractKeyPhrasesActionResults(List<ExtractKeyPhrasesActionResult> actual) {
         for (ExtractKeyPhrasesActionResult extractKeyPhrasesActionResult : actual) {
-            validateExtractKeyPhrasesActionResult(showStatistics, extractKeyPhrasesActionResult);
+            validateExtractKeyPhrasesActionResult(extractKeyPhrasesActionResult);
         }
     }
 
-    static void validateAnalyzeSentimentActionResults(boolean showStatistics, boolean includeOpinionMining,
-        List<AnalyzeSentimentActionResult> actual) {
+    static void validateAnalyzeSentimentActionResults(List<AnalyzeSentimentActionResult> actual) {
         for (AnalyzeSentimentActionResult analyzeSentimentActionResult : actual) {
-            validateAnalyzeSentimentActionResult(showStatistics, includeOpinionMining, analyzeSentimentActionResult);
+            validateAnalyzeSentimentActionResult(analyzeSentimentActionResult);
         }
     }
 
     // Action result validation
-    static void validateRecognizeEntitiesActionResult(boolean showStatistics, RecognizeEntitiesActionResult actual) {
+    static void validateRecognizeEntitiesActionResult(RecognizeEntitiesActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateCategorizedEntitiesResultCollection(showStatistics, actual.getDocumentsResults());
+            validateCategorizedEntitiesResultCollection(false, actual.getDocumentsResults());
         }
     }
 
-    static void validateRecognizeLinkedEntitiesActionResult(boolean showStatistics,
-        RecognizeLinkedEntitiesActionResult actual) {
+    static void validateRecognizeLinkedEntitiesActionResult(RecognizeLinkedEntitiesActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateLinkedEntitiesResultCollection(showStatistics, actual.getDocumentsResults());
+            validateLinkedEntitiesResultCollection(false, actual.getDocumentsResults());
         }
     }
 
-    static void validateRecognizePiiEntitiesActionResult(boolean showStatistics,
-        RecognizePiiEntitiesActionResult actual) {
+    static void validateRecognizePiiEntitiesActionResult(RecognizePiiEntitiesActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validatePiiEntitiesResultCollection(showStatistics, actual.getDocumentsResults());
+            validatePiiEntitiesResultCollection(false, actual.getDocumentsResults());
         }
     }
 
-    static void validateAnalyzeHealthcareEntitiesActionResult(boolean showStatistics,
-        AnalyzeHealthcareEntitiesActionResult actual) {
+    static void validateAnalyzeHealthcareEntitiesActionResult(AnalyzeHealthcareEntitiesActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateAnalyzeHealthcareEntitiesResultCollection(showStatistics, actual.getDocumentsResults());
+            validateAnalyzeHealthcareEntitiesResultCollection(false, actual.getDocumentsResults());
         }
     }
 
-    static void validateExtractKeyPhrasesActionResult(boolean showStatistics, ExtractKeyPhrasesActionResult actual) {
+    static void validateExtractKeyPhrasesActionResult(ExtractKeyPhrasesActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateExtractKeyPhrasesResultCollection(showStatistics, actual.getDocumentsResults());
+            validateExtractKeyPhrasesResultCollection(false, actual.getDocumentsResults());
         }
     }
 
-    static void validateAnalyzeSentimentActionResult(boolean showStatistics, boolean includeOpinionMining,
-        AnalyzeSentimentActionResult actual) {
+    static void validateAnalyzeSentimentActionResult(AnalyzeSentimentActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateAnalyzeSentimentResultCollection(showStatistics, includeOpinionMining,
-                actual.getDocumentsResults());
+            validateAnalyzeSentimentResultCollection(false, false, actual.getDocumentsResults());
         }
     }
 
@@ -1876,29 +1838,27 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         assertNotNull(actualError.getMessage());
     }
 
-    static void validateExtractiveSummaryResultCollection(boolean showStatistics,
-        ExtractiveSummaryResultCollection actual) {
-        validateTextAnalyticsResult(showStatistics, actual,
-            (actualItem) -> validateDocumentExtractiveSummaryResult(actualItem));
+    static void validateExtractiveSummaryResultCollection(ExtractiveSummaryResultCollection actual) {
+        validateTextAnalyticsResult(false, actual,
+            TextAnalyticsClientTestBase::validateDocumentExtractiveSummaryResult);
     }
 
     static void validateDocumentExtractiveSummaryResult(ExtractiveSummaryResult actual) {
         validateExtractiveSummarySentenceList(actual.getSentences().stream().collect(Collectors.toList()));
     }
 
-    static void validateExtractiveSummaryActionResults(boolean showStatistics,
-        List<ExtractiveSummaryActionResult> actual) {
+    static void validateExtractiveSummaryActionResults(List<ExtractiveSummaryActionResult> actual) {
         for (ExtractiveSummaryActionResult extractiveSummaryActionResult : actual) {
-            validateExtractiveSummaryActionResult(showStatistics, extractiveSummaryActionResult);
+            validateExtractiveSummaryActionResult(extractiveSummaryActionResult);
         }
     }
 
-    static void validateExtractiveSummaryActionResult(boolean showStatistics, ExtractiveSummaryActionResult actual) {
+    static void validateExtractiveSummaryActionResult(ExtractiveSummaryActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateExtractiveSummaryResultCollection(showStatistics, actual.getDocumentsResults());
+            validateExtractiveSummaryResultCollection(actual.getDocumentsResults());
         }
     }
 
@@ -1932,26 +1892,24 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         return true;
     }
 
-    static void validateAbstractiveSummaryActionResults(boolean showStatistics,
-        List<AbstractiveSummaryActionResult> actual) {
+    static void validateAbstractiveSummaryActionResults(List<AbstractiveSummaryActionResult> actual) {
         for (AbstractiveSummaryActionResult abstractiveSummaryActionResult : actual) {
-            validateAbstractiveSummaryActionResult(showStatistics, abstractiveSummaryActionResult);
+            validateAbstractiveSummaryActionResult(abstractiveSummaryActionResult);
         }
     }
 
-    static void validateAbstractiveSummaryActionResult(boolean showStatistics, AbstractiveSummaryActionResult actual) {
+    static void validateAbstractiveSummaryActionResult(AbstractiveSummaryActionResult actual) {
         if (actual.isError()) {
             assertNotNull(actual.getError());
             validateErrorDocument(actual.getError());
         } else {
-            validateAbstractiveSummaryResultCollection(showStatistics, actual.getDocumentsResults());
+            validateAbstractiveSummaryResultCollection(actual.getDocumentsResults());
         }
     }
 
-    static void validateAbstractiveSummaryResultCollection(boolean showStatistics,
-        AbstractiveSummaryResultCollection actual) {
-        validateTextAnalyticsResult(showStatistics, actual,
-            (actualItem) -> validateDocumentAbstractiveSummaryResult(actualItem));
+    static void validateAbstractiveSummaryResultCollection(AbstractiveSummaryResultCollection actual) {
+        validateTextAnalyticsResult(false, actual,
+            TextAnalyticsClientTestBase::validateDocumentAbstractiveSummaryResult);
     }
 
     static void validateDocumentAbstractiveSummaryResult(AbstractiveSummaryResult actual) {

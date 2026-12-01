@@ -77,11 +77,11 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     }
 
     private TextAnalyticsAsyncClient getTextAnalyticsAsyncClient(HttpClient httpClient,
-        TextAnalyticsServiceVersion serviceVersion, boolean isStaticResource) {
+        TextAnalyticsServiceVersion serviceVersion) {
         return getTextAnalyticsClientBuilder(
             buildAsyncAssertingClient(
                 interceptorManager.isPlaybackMode() ? interceptorManager.getPlaybackClient() : httpClient),
-            serviceVersion, isStaticResource).buildAsyncClient();
+            serviceVersion).buildAsyncClient();
     }
 
     // Detected Languages
@@ -93,7 +93,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguagesBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageShowStatisticsRunner(
             (inputs, options) -> StepVerifier.create(client.detectLanguageBatchWithResponse(inputs, options))
                 .assertNext(response -> validateDetectLanguageResultCollectionWithResponse(true, response))
@@ -107,7 +107,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguagesBatchInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageRunner((inputs) -> StepVerifier.create(client.detectLanguageBatchWithResponse(inputs, null))
             .assertNext(response -> validateDetectLanguageResultCollectionWithResponse(false, response))
             .expectComplete()
@@ -120,7 +120,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguagesBatchListCountryHint(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguagesCountryHintRunner(
             (inputs, countryHint) -> StepVerifier.create(client.detectLanguageBatch(inputs, countryHint, null))
                 .assertNext(actualResults -> validateDetectLanguageResultCollection(false, actualResults))
@@ -135,7 +135,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguagesBatchListCountryHintWithOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguagesBatchListCountryHintWithOptionsRunner(
             (inputs, options) -> StepVerifier.create(client.detectLanguageBatch(inputs, null, options))
                 .assertNext(response -> validateDetectLanguageResultCollection(true, response))
@@ -149,7 +149,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguagesBatchStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageStringInputRunner((inputs) -> StepVerifier.create(client.detectLanguageBatch(inputs, null, null))
             .assertNext(response -> validateDetectLanguageResultCollection(false, response))
             .expectComplete()
@@ -162,9 +162,9 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectSingleTextLanguage(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectSingleTextLanguageRunner(input -> StepVerifier.create(client.detectLanguage(input))
-            .assertNext(response -> validatePrimaryLanguage(response))
+            .assertNext(TextAnalyticsClientTestBase::validatePrimaryLanguage)
             .expectComplete()
             .verify(DEFAULT_TIMEOUT));
     }
@@ -175,7 +175,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageInvalidCountryHint(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageInvalidCountryHintRunner(
             (input, countryHint) -> StepVerifier.create(client.detectLanguage(input, countryHint))
                 .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
@@ -189,7 +189,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(input -> StepVerifier.create(client.detectLanguage(input))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -202,7 +202,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageDuplicateIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageDuplicateIdRunner(
             (inputs, options) -> StepVerifier.create(client.detectLanguageBatchWithResponse(inputs, options))
                 .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
@@ -215,7 +215,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageInputEmptyIdRunner(
             inputs -> StepVerifier.create(client.detectLanguageBatchWithResponse(inputs, null))
                 .expectErrorSatisfies(ex -> {
@@ -232,10 +232,10 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageEmptyCountryHint(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageEmptyCountryHintRunner(
             (input, countryHint) -> StepVerifier.create(client.detectLanguage(input, countryHint))
-                .assertNext(response -> validatePrimaryLanguage(response))
+                .assertNext(TextAnalyticsClientTestBase::validatePrimaryLanguage)
                 .expectComplete()
                 .verify(DEFAULT_TIMEOUT));
     }
@@ -246,10 +246,10 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void detectLanguageNoneCountryHint(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         detectLanguageNoneCountryHintRunner(
             (input, countryHint) -> StepVerifier.create(client.detectLanguage(input, countryHint))
-                .assertNext(response -> validatePrimaryLanguage(response))
+                .assertNext(TextAnalyticsClientTestBase::validatePrimaryLanguage)
                 .expectComplete()
                 .verify(DEFAULT_TIMEOUT));
     }
@@ -258,7 +258,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForTextInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCategorizedEntitiesForSingleTextInputRunner(
             input -> StepVerifier.create(client.recognizeEntities(input))
                 .assertNext(response -> validateCategorizedEntities(response.stream().collect(Collectors.toList())))
@@ -269,7 +269,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(input -> StepVerifier.create(client.recognizeEntities(input))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -279,7 +279,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesDuplicateIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         duplicateIdRunner(inputs -> StepVerifier.create(client.recognizeEntitiesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
             .verify(DEFAULT_TIMEOUT));
@@ -288,7 +288,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyDocumentIdRunner(inputs -> StepVerifier.create(client.recognizeEntitiesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -302,7 +302,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesBatchInputSingleError(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchCategorizedEntitySingleErrorRunner(
             (inputs) -> StepVerifier.create(client.recognizeEntitiesBatchWithResponse(inputs, null))
                 .assertNext(resultCollection -> resultCollection.getValue().forEach(recognizeEntitiesResult -> {
@@ -318,7 +318,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForBatchInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchCategorizedEntityRunner(
             (inputs) -> StepVerifier.create(client.recognizeEntitiesBatchWithResponse(inputs, null))
                 .assertNext(response -> validateCategorizedEntitiesResultCollectionWithResponse(false, response))
@@ -329,7 +329,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchCategorizedEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizeEntitiesBatchWithResponse(inputs, options))
                 .assertNext(response -> validateCategorizedEntitiesResultCollectionWithResponse(true, response))
@@ -341,7 +341,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForBatchStringInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCategorizedEntityStringInputRunner(
             (inputs) -> StepVerifier.create(client.recognizeEntitiesBatch(inputs, null, null))
                 .assertNext(response -> validateCategorizedEntitiesResultCollection(false, response))
@@ -353,7 +353,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForListLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCategorizedEntitiesLanguageHintRunner(
             (inputs, language) -> StepVerifier.create(client.recognizeEntitiesBatch(inputs, language, null))
                 .assertNext(response -> validateCategorizedEntitiesResultCollection(false, response))
@@ -364,7 +364,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesForListWithOptions(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeStringBatchCategorizedEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizeEntitiesBatch(inputs, null, options))
                 .assertNext(response -> validateCategorizedEntitiesResultCollection(true, response))
@@ -376,7 +376,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesBatchTooManyDocuments(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         tooManyDocumentsRunner(inputs -> StepVerifier.create(client.recognizeEntitiesBatch(inputs, null, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -389,7 +389,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesEmoji(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -403,7 +403,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesEmojiWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -416,7 +416,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesEmojiFamily(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -429,7 +429,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesEmojiFamilyWIthSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -442,7 +442,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesDiacriticsNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfcRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -455,7 +455,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesDiacriticsNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfdRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -468,7 +468,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesKoreanNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfcRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -481,7 +481,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesKoreanNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfdRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -494,7 +494,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeEntitiesZalgoText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         zalgoTextRunner(document -> StepVerifier.create(client.recognizeEntities(document))
             .assertNext(result -> result.forEach(categorizedEntity -> {
                 assertEquals(9, categorizedEntity.getLength());
@@ -509,7 +509,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForTextInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizePiiSingleDocumentRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(response -> validatePiiEntities(response.stream().collect(Collectors.toList())))
             .expectComplete()
@@ -519,7 +519,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -530,7 +530,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesDuplicateIdInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         duplicateIdRunner(inputs -> StepVerifier.create(client.recognizePiiEntitiesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
             .verify(DEFAULT_TIMEOUT));
@@ -539,7 +539,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyDocumentIdRunner(inputs -> StepVerifier.create(client.recognizePiiEntitiesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -553,7 +553,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesBatchInputSingleError(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchPiiEntitySingleErrorRunner(
             (inputs) -> StepVerifier.create(client.recognizePiiEntitiesBatchWithResponse(inputs, null))
                 .assertNext(resultCollection -> resultCollection.getValue().forEach(recognizePiiEntitiesResult -> {
@@ -569,7 +569,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForBatchInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchPiiEntitiesRunner(
             (inputs) -> StepVerifier.create(client.recognizePiiEntitiesBatchWithResponse(inputs, null))
                 .assertNext(response -> validatePiiEntitiesResultCollectionWithResponse(false, response))
@@ -581,7 +581,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchPiiEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizePiiEntitiesBatchWithResponse(inputs, options))
                 .assertNext(response -> validatePiiEntitiesResultCollectionWithResponse(true, response))
@@ -593,7 +593,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForListLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizePiiLanguageHintRunner(
             (inputs, language) -> StepVerifier.create(client.recognizePiiEntitiesBatch(inputs, language, null))
                 .assertNext(response -> validatePiiEntitiesResultCollection(false, response))
@@ -605,7 +605,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForListStringWithOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeStringBatchPiiEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizePiiEntitiesBatch(inputs, null, options))
                 .assertNext(response -> validatePiiEntitiesResultCollection(true, response))
@@ -617,7 +617,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesBatchTooManyDocuments(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         tooManyDocumentsRunner(inputs -> StepVerifier.create(client.recognizePiiEntitiesBatch(inputs, null, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -630,7 +630,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesEmoji(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -644,7 +644,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesEmojiWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -657,7 +657,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesEmojiFamily(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -671,7 +671,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesEmojiFamilyWIthSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -684,7 +684,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesDiacriticsNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfcRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -697,7 +697,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesDiacriticsNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfdRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -710,7 +710,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesKoreanNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfcRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -723,7 +723,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesKoreanNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfdRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -736,7 +736,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesZalgoText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         zalgoTextRunner(document -> StepVerifier.create(client.recognizePiiEntities(document))
             .assertNext(result -> result.forEach(piiEntity -> {
                 assertEquals(11, piiEntity.getLength());
@@ -749,7 +749,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForDomainFilter(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizePiiDomainFilterRunner(
             (document, options) -> StepVerifier.create(client.recognizePiiEntities(document, "en", options))
                 .assertNext(response -> validatePiiEntities(response.stream().collect(Collectors.toList())))
@@ -761,7 +761,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForBatchInputStringForDomainFilter(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizePiiLanguageHintRunner(
             (inputs,
                 language) -> StepVerifier
@@ -777,7 +777,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForBatchInputForDomainFilter(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchPiiEntitiesRunner((inputs) -> StepVerifier
             .create(client.recognizePiiEntitiesBatchWithResponse(inputs,
                 new RecognizePiiEntitiesOptions().setDomainFilter(PiiEntityDomain.PROTECTED_HEALTH_INFORMATION)))
@@ -790,7 +790,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntitiesForBatchInputForCategoriesFilter(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeStringBatchPiiEntitiesForCategoriesFilterRunner(
             (inputs, options) -> StepVerifier.create(client.recognizePiiEntitiesBatch(inputs, "en", options))
                 .assertNext(resultCollection -> validatePiiEntitiesResultCollection(false, resultCollection))
@@ -802,7 +802,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizePiiEntityWithCategoriesFilterFromOtherResult(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeStringBatchPiiEntitiesForCategoriesFilterRunner((inputs, options) -> {
             List<PiiEntityCategory> categories = new ArrayList<>();
             StepVerifier.create(client.recognizePiiEntitiesBatch(inputs, "en", options))
@@ -820,8 +820,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
                 .verify(DEFAULT_TIMEOUT);
 
             // Override whatever the categoriesFiler has currently
-            final PiiEntityCategory[] piiEntityCategories
-                = categories.toArray(new PiiEntityCategory[categories.size()]);
+            final PiiEntityCategory[] piiEntityCategories = categories.toArray(new PiiEntityCategory[0]);
             options.setCategoriesFilter(piiEntityCategories);
 
             // Use the categories from another endpoint to call.
@@ -836,7 +835,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForTextInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeLinkedEntitiesForSingleTextInputRunner(
             input -> StepVerifier.create(client.recognizeLinkedEntities(input))
                 .assertNext(response -> validateLinkedEntity(response.iterator().next()))
@@ -847,7 +846,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(input -> StepVerifier.create(client.recognizeLinkedEntities(input))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -858,7 +857,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesDuplicateIdInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         duplicateIdRunner(inputs -> StepVerifier.create(client.recognizeLinkedEntitiesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
             .verify(DEFAULT_TIMEOUT));
@@ -867,7 +866,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyDocumentIdRunner(
             inputs -> StepVerifier.create(client.recognizeLinkedEntitiesBatchWithResponse(inputs, null))
                 .expectErrorSatisfies(ex -> {
@@ -882,7 +881,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForBatchInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchLinkedEntityRunner(
             (inputs) -> StepVerifier.create(client.recognizeLinkedEntitiesBatchWithResponse(inputs, null))
                 .assertNext(response -> validateLinkedEntitiesResultCollectionWithResponse(false, response))
@@ -894,7 +893,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchLinkedEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizeLinkedEntitiesBatchWithResponse(inputs, options))
                 .assertNext(response -> validateLinkedEntitiesResultCollectionWithResponse(true, response))
@@ -906,7 +905,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForBatchStringInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeLinkedStringInputRunner(
             (inputs) -> StepVerifier.create(client.recognizeLinkedEntitiesBatch(inputs, null, null))
                 .assertNext(response -> validateLinkedEntitiesResultCollection(false, response))
@@ -918,7 +917,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForListLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeLinkedLanguageHintRunner(
             (inputs, language) -> StepVerifier.create(client.recognizeLinkedEntitiesBatch(inputs, language, null))
                 .assertNext(response -> validateLinkedEntitiesResultCollection(false, response))
@@ -930,7 +929,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesForListStringWithOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeBatchStringLinkedEntitiesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.recognizeLinkedEntitiesBatch(inputs, null, options))
                 .assertNext(response -> validateLinkedEntitiesResultCollection(true, response))
@@ -942,7 +941,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesBatchTooManyDocuments(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         tooManyDocumentsRunner(inputs -> StepVerifier.create(client.recognizeLinkedEntitiesBatch(inputs, null, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -955,14 +954,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesEmoji(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(13, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -971,14 +969,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesEmojiWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(15, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -986,14 +983,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesEmojiFamily(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(22, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1002,14 +998,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesEmojiFamilyWIthSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyWithSkinToneModifierRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(30, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1018,14 +1013,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesDiacriticsNfc(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfcRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(14, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1034,14 +1028,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesDiacriticsNfd(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfdRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(15, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1049,14 +1042,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesKoreanNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfcRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(13, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1064,14 +1056,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesKoreanNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfdRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(13, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1079,14 +1070,13 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeLinkedEntitiesZalgoText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         zalgoTextRunner(document -> StepVerifier.create(client.recognizeLinkedEntities(document))
-            .assertNext(result -> result.forEach(linkedEntity -> {
-                linkedEntity.getMatches().forEach(linkedEntityMatch -> {
+            .assertNext(
+                result -> result.forEach(linkedEntity -> linkedEntity.getMatches().forEach(linkedEntityMatch -> {
                     assertEquals(9, linkedEntityMatch.getLength());
                     assertEquals(126, linkedEntityMatch.getOffset());
-                });
-            }))
+                })))
             .expectComplete()
             .verify(DEFAULT_TIMEOUT), LINKED_ENTITY_INPUTS.get(1));
     }
@@ -1095,7 +1085,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForTextInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractKeyPhrasesForSingleTextInputRunner(input -> StepVerifier.create(client.extractKeyPhrases(input))
             .assertNext(
                 keyPhrasesCollection -> validateKeyPhrases(keyPhrasesCollection.stream().collect(Collectors.toList())))
@@ -1106,7 +1096,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(input -> StepVerifier.create(client.extractKeyPhrases(input))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -1116,7 +1106,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesDuplicateIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         duplicateIdRunner(inputs -> StepVerifier.create(client.extractKeyPhrasesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
             .verify(DEFAULT_TIMEOUT));
@@ -1125,7 +1115,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyDocumentIdRunner(inputs -> StepVerifier.create(client.extractKeyPhrasesBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -1138,7 +1128,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForBatchInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractBatchKeyPhrasesRunner(
             (inputs) -> StepVerifier.create(client.extractKeyPhrasesBatchWithResponse(inputs, null))
                 .assertNext(response -> validateExtractKeyPhrasesResultCollectionWithResponse(false, response))
@@ -1151,7 +1141,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractBatchKeyPhrasesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.extractKeyPhrasesBatchWithResponse(inputs, options))
                 .assertNext(response -> validateExtractKeyPhrasesResultCollectionWithResponse(true, response))
@@ -1163,7 +1153,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForBatchStringInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractKeyPhrasesStringInputRunner(
             (inputs) -> StepVerifier.create(client.extractKeyPhrasesBatch(inputs, null, null))
                 .assertNext(response -> validateExtractKeyPhrasesResultCollection(false, response))
@@ -1175,7 +1165,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForListLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractKeyPhrasesLanguageHintRunner(
             (inputs, language) -> StepVerifier.create(client.extractKeyPhrasesBatch(inputs, language, null))
                 .assertNext(response -> validateExtractKeyPhrasesResultCollection(false, response))
@@ -1187,7 +1177,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesForListStringWithOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractBatchStringKeyPhrasesShowStatsRunner(
             (inputs, options) -> StepVerifier.create(client.extractKeyPhrasesBatch(inputs, null, options))
                 .assertNext(response -> validateExtractKeyPhrasesResultCollection(true, response))
@@ -1199,7 +1189,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void extractKeyPhrasesBatchTooManyDocuments(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         tooManyDocumentsRunner(inputs -> StepVerifier.create(client.extractKeyPhrasesBatch(inputs, null, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -1217,7 +1207,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForTextInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentForSingleTextInputRunner(input -> StepVerifier.create(client.analyzeSentiment(input))
             .assertNext(response -> validateDocumentSentiment(false, response))
             .expectComplete()
@@ -1231,7 +1221,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForTextInputWithDefaultLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentForSingleTextInputRunner(input -> StepVerifier.create(client.analyzeSentiment(input, null))
             .assertNext(response -> validateDocumentSentiment(false, response))
             .expectComplete()
@@ -1245,7 +1235,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForTextInputWithOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentForTextInputWithOpinionMiningRunner(
             (input, options) -> StepVerifier.create(client.analyzeSentiment(input, "en", options))
                 .assertNext(response -> validateDocumentSentiment(true, response))
@@ -1259,7 +1249,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForEmptyText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyTextRunner(document -> StepVerifier.create(client.analyzeSentiment(document))
             .expectErrorMatches(throwable -> throwable instanceof TextAnalyticsException
                 && INVALID_DOCUMENT.equals(((TextAnalyticsException) throwable).getErrorCode()))
@@ -1269,10 +1259,11 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Test analyzing sentiment for a duplicate ID list.
      */
+    @SuppressWarnings("deprecation")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentDuplicateIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         duplicateIdRunner(inputs -> StepVerifier
             .create(client.analyzeSentimentBatchWithResponse(inputs, new TextAnalyticsRequestOptions()))
             .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
@@ -1285,7 +1276,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentEmptyIdInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyDocumentIdRunner(inputs -> StepVerifier.create(client.analyzeSentimentBatchWithResponse(inputs, null))
             .expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -1299,14 +1290,15 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
      * Verify that the collection result excludes request statistics and sentence options when given a batch of
      * String documents with null TextAnalyticsRequestOptions and null language code which will use the default language
      * code, 'en'.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      * which TextAnalyticsRequestOptions is null and null language code which will use the default language code, 'en'.
      */
+    @SuppressWarnings("deprecation")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentStringInputRunner(
             inputs -> StepVerifier.create(client.analyzeSentimentBatch(inputs, null, new TextAnalyticsRequestOptions()))
                 .assertNext(response -> validateAnalyzeSentimentResultCollection(false, false, response))
@@ -1317,15 +1309,16 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result excludes request statistics and sentence options when given a batch of
      * String documents with null TextAnalyticsRequestOptions and given a language code.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      * which TextAnalyticsRequestOptions is null and given a language code.
      */
+    @SuppressWarnings("deprecation")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForListStringWithLanguageHint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentLanguageHintRunner((inputs, language) -> StepVerifier
             .create(client.analyzeSentimentBatch(inputs, language, new TextAnalyticsRequestOptions()))
             .assertNext(response -> validateAnalyzeSentimentResultCollection(false, false, response))
@@ -1336,7 +1329,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result includes request statistics but not sentence options when given a batch of
      * String documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, AnalyzeSentimentOptions)}
      * which to show the request statistics only and verify the analyzed sentiment result.
      */
@@ -1344,7 +1337,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForListStringShowStatisticsExcludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchStringSentimentShowStatsAndIncludeOpinionMiningRunner((inputs, options) -> StepVerifier
             .create(client.analyzeSentimentBatch(inputs, null, options.setIncludeOpinionMining(false)))
             .assertNext(response -> validateAnalyzeSentimentResultCollection(true, false, response))
@@ -1355,7 +1348,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result includes sentence options but not request statistics when given a batch of
      * String documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions includes opinion mining and request statistics.
      */
@@ -1363,7 +1356,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForListStringNotShowStatisticsButIncludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchStringSentimentShowStatsAndIncludeOpinionMiningRunner((inputs, options) -> {
             options.setIncludeStatistics(false);
             StepVerifier.create(client.analyzeSentimentBatch(inputs, null, options))
@@ -1376,7 +1369,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result includes sentence options and request statistics when given a batch of
      * String documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions includes opinion mining and request statistics.
      */
@@ -1384,7 +1377,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForListStringShowStatisticsAndIncludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchStringSentimentShowStatsAndIncludeOpinionMiningRunner(
             (inputs, options) -> StepVerifier.create(client.analyzeSentimentBatch(inputs, null, options))
                 .assertNext(response -> validateAnalyzeSentimentResultCollection(true, true, response))
@@ -1395,15 +1388,16 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result excludes request statistics and sentence options when given a batch of
      * TextDocumentInput documents with null TextAnalyticsRequestOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions)}
      * which TextAnalyticsRequestOptions is null.
      */
+    @SuppressWarnings("deprecation")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputWithNullRequestOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchSentimentRunner(inputs -> StepVerifier
             .create(client.analyzeSentimentBatchWithResponse(inputs, (TextAnalyticsRequestOptions) null))
             .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(false, false, response))
@@ -1414,15 +1408,16 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that we can get statistics on the collection result when given a batch of
      * TextDocumentInput documents with TextAnalyticsRequestOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions)}
      * which TextAnalyticsRequestOptions includes request statistics.
      */
+    @SuppressWarnings("deprecation")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputShowStatistics(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchSentimentShowStatsRunner((inputs, requestOptions) -> StepVerifier
             .create(client.analyzeSentimentBatchWithResponse(inputs, requestOptions))
             .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(true, false, response))
@@ -1433,7 +1428,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result excludes request statistics and sentence options when given a batch of
      * TextDocumentInput documents with null AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions is null.
      */
@@ -1441,18 +1436,18 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputWithNullAnalyzeSentimentOptions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
-        analyzeBatchSentimentOpinionMining((inputs, options) -> StepVerifier
-            .create(client.analyzeSentimentBatchWithResponse(inputs, (AnalyzeSentimentOptions) null))
-            .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(false, false, response))
-            .expectComplete()
-            .verify(DEFAULT_TIMEOUT));
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
+        analyzeBatchSentimentOpinionMining(
+            (inputs, options) -> StepVerifier.create(client.analyzeSentimentBatchWithResponse(inputs, null))
+                .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(false, false, response))
+                .expectComplete()
+                .verify(DEFAULT_TIMEOUT));
     }
 
     /**
      * Verify that the collection result includes request statistics but not sentence options when given a batch of
      * TextDocumentInput documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions includes request statistics but not opinion mining.
      */
@@ -1460,7 +1455,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputShowStatisticsExcludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchSentimentOpinionMining((inputs, options) -> StepVerifier
             .create(client.analyzeSentimentBatchWithResponse(inputs, options.setIncludeOpinionMining(false)))
             .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(true, false, response))
@@ -1471,7 +1466,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result includes sentence options but not request statistics when given a batch of
      * TextDocumentInput documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions includes opinion mining but not request statistics.
      */
@@ -1479,7 +1474,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputNotShowStatisticsButIncludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchSentimentOpinionMining((inputs, options) -> {
             options.setIncludeStatistics(false);
             StepVerifier.create(client.analyzeSentimentBatchWithResponse(inputs, options))
@@ -1492,7 +1487,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     /**
      * Verify that the collection result includes sentence options and request statistics when given a batch of
      * TextDocumentInput documents with AnalyzeSentimentOptions.
-     *
+     * <p>
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, AnalyzeSentimentOptions)}
      * which AnalyzeSentimentOptions includes opinion mining and request statistics.
      */
@@ -1500,7 +1495,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentForBatchInputShowStatisticsAndIncludeOpinionMining(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchSentimentOpinionMining(
             (inputs, options) -> StepVerifier.create(client.analyzeSentimentBatchWithResponse(inputs, options))
                 .assertNext(response -> validateAnalyzeSentimentResultCollectionWithResponse(true, true, response))
@@ -1515,7 +1510,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentBatchTooManyDocuments(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         tooManyDocumentsRunner(
             inputs -> StepVerifier.create(client.analyzeSentimentBatch(inputs, null, null)).expectErrorSatisfies(ex -> {
                 final HttpResponseException httpResponseException = (HttpResponseException) ex;
@@ -1527,7 +1522,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentEmoji(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1552,7 +1547,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentEmojiWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiWithSkinToneModifierRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1576,7 +1571,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentEmojiFamily(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1601,7 +1596,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentEmojiFamilyWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyWithSkinToneModifierRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1625,7 +1620,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentDiacriticsNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfcRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1649,7 +1644,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentDiacriticsNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfdRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1673,7 +1668,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentKoreanNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfcRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1697,7 +1692,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentKoreanNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfdRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1721,7 +1716,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentZalgoText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         zalgoTextRunner(document -> StepVerifier
             .create(
                 client.analyzeSentiment(document, null, new AnalyzeSentimentOptions().setIncludeOpinionMining(true)))
@@ -1746,7 +1741,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void healthcareStringInputWithoutOptions(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         healthcareStringInputRunner((documents, dummyOptions) -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller
                 = client.beginAnalyzeHealthcareEntities(documents).getSyncPoller();
@@ -1761,7 +1756,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void healthcareStringInputWithOptions(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         healthcareStringInputRunner((documents, options) -> {
             boolean isValidApiVersionForDisplayName = serviceVersion != TextAnalyticsServiceVersion.V3_0
                 && serviceVersion != TextAnalyticsServiceVersion.V3_1;
@@ -1785,7 +1780,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void healthcareMaxOverload(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         healthcareLroRunner((documents, options) -> {
             boolean isValidApiVersionForDisplayName = serviceVersion != TextAnalyticsServiceVersion.V3_0
                 && serviceVersion != TextAnalyticsServiceVersion.V3_1;
@@ -1808,7 +1803,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void healthcareLroPagination(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         healthcareLroPaginationRunner((documents, options) -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller
                 = client.beginAnalyzeHealthcareEntities(documents, options).getSyncPoller();
@@ -1817,19 +1812,18 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             AnalyzeHealthcareEntitiesPagedFlux analyzeHealthcareEntitiesPagedFlux = syncPoller.getFinalResult();
             validateAnalyzeHealthcareEntitiesResultCollectionList(options.isIncludeStatistics(),
                 analyzeHealthcareEntitiesPagedFlux.toStream().collect(Collectors.toList()));
-        }, 10);
+        });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void healthcareLroEmptyInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
-        emptyListRunner((documents, errorMessage) -> {
-            StepVerifier.create(client.beginAnalyzeHealthcareEntities(documents, null))
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
+        emptyListRunner(
+            (documents, errorMessage) -> StepVerifier.create(client.beginAnalyzeHealthcareEntities(documents, null))
                 .expectErrorMatches(throwable -> throwable instanceof IllegalArgumentException
                     && errorMessage.equals(throwable.getMessage()))
-                .verify(DEFAULT_TIMEOUT);
-        });
+                .verify(DEFAULT_TIMEOUT));
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
@@ -1837,7 +1831,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/22257")
     public void analyzeHealthcareEntitiesEmojiUnicodeCodePoint(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         //        emojiRunner(
         //            document -> {
         //                SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, PagedFlux<AnalyzeHealthcareEntitiesResultCollection>>
@@ -1864,7 +1858,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesEmoji(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1884,7 +1878,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesEmojiWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiWithSkinToneModifierRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1904,7 +1898,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesEmojiFamily(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1924,7 +1918,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesEmojiFamilyWithSkinToneModifier(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emojiFamilyWithSkinToneModifierRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1944,7 +1938,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesDiacriticsNfc(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfcRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1964,7 +1958,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesDiacriticsNfd(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         diacriticsNfdRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -1983,7 +1977,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesKoreanNfc(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfcRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -2002,7 +1996,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesKoreanNfd(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         koreanNfdRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -2021,7 +2015,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesZalgoText(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         zalgoTextRunner(document -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller = client
                 .beginAnalyzeHealthcareEntities(Collections.singletonList(new TextDocumentInput("0", document)), null)
@@ -2042,7 +2036,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareEntitiesForAssertion(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeHealthcareEntitiesForAssertionRunner((documents, options) -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller
                 = client.beginAnalyzeHealthcareEntities(documents, "en", options).getSyncPoller();
@@ -2073,7 +2067,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void cancelHealthcareLro(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         cancelHealthcareLroRunner((documents, options) -> {
             SyncPoller<AnalyzeHealthcareEntitiesOperationDetail, AnalyzeHealthcareEntitiesPagedFlux> syncPoller
                 = client.beginAnalyzeHealthcareEntities(documents, options).getSyncPoller();
@@ -2092,7 +2086,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeActionsStringInputRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks).getSyncPoller();
@@ -2100,14 +2094,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsWithOptions(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchActionsRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2116,7 +2110,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
@@ -2125,7 +2119,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsWithMultiSameKindActions(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeActionsWithMultiSameKindActionsRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, null).getSyncPoller();
@@ -2146,7 +2140,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsWithActionNames(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeActionsWithActionNamesRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, null).getSyncPoller();
@@ -2187,7 +2181,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsPagination(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeBatchActionsPaginationRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2195,14 +2189,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller = setPollInterval(syncPoller);
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
-        }, 22);
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
+        });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeActionsEmptyInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         emptyListRunner((documents, errorMessage) -> StepVerifier
             .create(client.beginAnalyzeActions(documents,
                 new TextAnalyticsActions().setRecognizeEntitiesActions(new RecognizeEntitiesAction()), null))
@@ -2214,7 +2208,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeEntitiesRecognitionAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeEntitiesRecognitionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2223,7 +2217,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
@@ -2231,7 +2225,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzePiiEntityRecognitionWithCategoriesFilters(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzePiiEntityRecognitionWithCategoriesFiltersRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2240,7 +2234,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
@@ -2248,7 +2242,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzePiiEntityRecognitionWithDomainFilters(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzePiiEntityRecognitionWithDomainFiltersRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2257,14 +2251,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeLinkedEntityActions(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeLinkedEntityRecognitionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller = client
                 .beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2273,14 +2267,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeKeyPhrasesExtractionAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractKeyPhrasesRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller = client
                 .beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2289,14 +2283,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeSentimentAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeSentimentRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller = client
                 .beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions().setIncludeStatistics(false))
@@ -2304,29 +2298,28 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller = setPollInterval(syncPoller);
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeHealthcareAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         analyzeHealthcareEntitiesRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", null).getSyncPoller();
             syncPoller = setPollInterval(syncPoller);
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeCustomEntitiesAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCustomEntitiesActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", null).getSyncPoller();
@@ -2343,11 +2336,10 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void singleLabelClassificationAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomSingleCategoryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", null).getSyncPoller();
@@ -2359,15 +2351,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
 
             actionsResults.forEach(actionsResult -> actionsResult.getSingleLabelClassifyResults()
                 .forEach(customSingleCategoryActionResult -> customSingleCategoryActionResult.getDocumentsResults()
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult))));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult)));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void multiCategoryClassifyAction(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomMultiCategoryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", null).getSyncPoller();
@@ -2379,15 +2370,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
 
             actionsResults.forEach(actionsResult -> actionsResult.getMultiLabelClassifyResults()
                 .forEach(customMultiCategoryActionResult -> customMultiCategoryActionResult.getDocumentsResults()
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult))));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult)));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeCustomEntitiesStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCustomEntitiesRunner((documents, parameters) -> {
             SyncPoller<RecognizeCustomEntitiesOperationDetail, RecognizeCustomEntitiesPagedFlux> syncPoller
                 = client.beginRecognizeCustomEntities(documents, parameters.get(0), parameters.get(1)).getSyncPoller();
@@ -2401,11 +2391,10 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void recognizeCustomEntities(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         recognizeCustomEntitiesRunner((documents, parameters) -> {
             RecognizeCustomEntitiesOptions options
                 = new RecognizeCustomEntitiesOptions().setDisplayName("operationName");
@@ -2423,12 +2412,11 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void singleLabelClassificationStringInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomSingleLabelRunner((documents, parameters) -> {
             SyncPoller<ClassifyDocumentOperationDetail, ClassifyDocumentPagedFlux> syncPoller
                 = client.beginSingleLabelClassify(documents, parameters.get(0), parameters.get(1)).getSyncPoller();
@@ -2438,15 +2426,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             pagedFlux.toStream()
                 .collect(Collectors.toList())
                 .forEach(resultCollection -> resultCollection
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult)));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void singleLabelClassification(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomSingleLabelRunner((documents, parameters) -> {
             SingleLabelClassifyOptions options = new SingleLabelClassifyOptions().setDisplayName("operationName");
             SyncPoller<ClassifyDocumentOperationDetail, ClassifyDocumentPagedFlux> syncPoller
@@ -2459,15 +2446,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             pagedFlux.toStream()
                 .collect(Collectors.toList())
                 .forEach(resultCollection -> resultCollection
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult)));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void multiLabelClassificationStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomMultiLabelRunner((documents, parameters) -> {
             SyncPoller<ClassifyDocumentOperationDetail, ClassifyDocumentPagedFlux> syncPoller
                 = client.beginMultiLabelClassify(documents, parameters.get(0), parameters.get(1)).getSyncPoller();
@@ -2477,15 +2463,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             pagedFlux.toStream()
                 .collect(Collectors.toList())
                 .forEach(resultCollection -> resultCollection
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult)));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult));
         });
     }
 
-    @Disabled("https://github.com/Azure/azure-sdk-for-java/issues/33555")
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void multiLabelClassification(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, true);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         classifyCustomMultiLabelRunner((documents, parameters) -> {
             MultiLabelClassifyOptions options = new MultiLabelClassifyOptions().setDisplayName("operationName");
             SyncPoller<ClassifyDocumentOperationDetail, ClassifyDocumentPagedFlux> syncPoller
@@ -2498,7 +2483,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             pagedFlux.toStream()
                 .collect(Collectors.toList())
                 .forEach(resultCollection -> resultCollection
-                    .forEach(documentResult -> validateLabelClassificationResult(documentResult)));
+                    .forEach(TextAnalyticsClientTestBase::validateLabelClassificationResult));
         });
     }
 
@@ -2506,7 +2491,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionWithDefaultParameterValues(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2514,7 +2499,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
             // We are expecting the top 3 highest rank score and these scores are sorted by offset by default
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
         }, null, null);
     }
 
@@ -2522,7 +2507,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionSortedByOffset(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2543,7 +2528,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionSortedByRankScore(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2563,7 +2548,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionWithSentenceCountLessThanMaxCount(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2584,7 +2569,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionWithNonDefaultSentenceCount(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2596,8 +2581,8 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
 
             actionsResults.forEach(actionsResult -> actionsResult.getExtractiveSummaryResults()
                 .forEach(extractiveSummaryActionResult -> extractiveSummaryActionResult.getDocumentsResults()
-                    .forEach(documentResult -> assertEquals(
-                        documentResult.getSentences().stream().collect(Collectors.toList()).size(), 5))));
+                    .forEach(documentResult -> assertEquals(5,
+                        documentResult.getSentences().stream().collect(Collectors.toList()).size()))));
         }, 5, null);
     }
 
@@ -2605,7 +2590,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeExtractSummaryActionMaxSentenceCountInvalidRangeException(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         // The range of max sentences count is at between 1 and 20.
         int[] invalidMaxSentenceCounts = { 0, 21 };
 
@@ -2617,7 +2602,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
                             .getSyncPoller();
                     syncPoller = setPollInterval(syncPoller);
                     syncPoller.waitForCompletion();
-                    AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
+                    AnalyzeActionsResultPagedFlux ignored = syncPoller.getFinalResult();
                 });
                 assertEquals(INVALID_PARAMETER_VALUE, ((TextAnalyticsError) exception.getValue()).getErrorCode());
             }, invalidCount, null);
@@ -2628,7 +2613,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void analyzeAbstractiveSummaryActionWithDefaultParameterValues(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         abstractiveSummaryActionRunner((documents, tasks) -> {
             SyncPoller<AnalyzeActionsOperationDetail, AnalyzeActionsResultPagedFlux> syncPoller
                 = client.beginAnalyzeActions(documents, tasks, "en", new AnalyzeActionsOptions()).getSyncPoller();
@@ -2636,26 +2621,24 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             syncPoller.waitForCompletion();
             AnalyzeActionsResultPagedFlux result = syncPoller.getFinalResult();
 
-            validateAnalyzeBatchActionsResultList(false, false, result.toStream().collect(Collectors.toList()));
-        }, null);
+            validateAnalyzeBatchActionsResultList(result.toStream().collect(Collectors.toList()));
+        });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginAbstractSummaryDuplicateIdInput(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
-        duplicateIdRunner(inputs -> {
-            StepVerifier.create(client.beginAbstractSummary(inputs, null))
-                .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
-                .verify(DEFAULT_TIMEOUT);
-        });
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
+        duplicateIdRunner(inputs -> StepVerifier.create(client.beginAbstractSummary(inputs, null))
+            .expectErrorSatisfies(ex -> assertEquals(HttpResponseException.class, ex.getClass()))
+            .verify(DEFAULT_TIMEOUT));
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginAbstractSummaryStringInput(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         abstractiveSummaryRunner((documents, options) -> {
             SyncPoller<AbstractiveSummaryOperationDetail, AbstractiveSummaryPagedFlux> syncPoller
                 = client.beginAbstractSummary(documents).getSyncPoller();
@@ -2664,14 +2647,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             AbstractiveSummaryPagedFlux result = syncPoller.getFinalResult();
             result.toStream()
                 .collect(Collectors.toList())
-                .forEach(documentResult -> validateAbstractiveSummaryResultCollection(false, documentResult));
-        }, 4);
+                .forEach(TextAnalyticsClientTestBase::validateAbstractiveSummaryResultCollection);
+        });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginAbstractSummaryMaxOverload(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         abstractiveSummaryMaxOverloadRunner((documents, options) -> {
             SyncPoller<AbstractiveSummaryOperationDetail, AbstractiveSummaryPagedFlux> syncPoller
                 = client.beginAbstractSummary(documents, options).getSyncPoller();
@@ -2680,14 +2663,14 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             AbstractiveSummaryPagedFlux result = syncPoller.getFinalResult();
             result.toStream()
                 .collect(Collectors.toList())
-                .forEach(documentResult -> validateAbstractiveSummaryResultCollection(false, documentResult));
-        }, 4);
+                .forEach(TextAnalyticsClientTestBase::validateAbstractiveSummaryResultCollection);
+        });
     }
 
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginExtractSummarySortedByOffset(HttpClient httpClient, TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryRunner((documents, options) -> {
             SyncPoller<ExtractiveSummaryOperationDetail, ExtractiveSummaryPagedFlux> syncPoller
                 = client.beginExtractSummary(documents, "en", options).getSyncPoller();
@@ -2705,7 +2688,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginExtractSummarySortedByRankScore(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryRunner((documents, options) -> {
             SyncPoller<ExtractiveSummaryOperationDetail, ExtractiveSummaryPagedFlux> syncPoller
                 = client.beginExtractSummary(documents, "en", options).getSyncPoller();
@@ -2724,7 +2707,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginExtractSummarySentenceCountLessThanMaxCount(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryRunner((documents, options) -> {
             SyncPoller<ExtractiveSummaryOperationDetail, ExtractiveSummaryPagedFlux> syncPoller
                 = client.beginExtractSummary(documents, "en", options).getSyncPoller();
@@ -2743,7 +2726,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginExtractSummaryNonDefaultSentenceCount(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         extractiveSummaryRunner((documents, options) -> {
             SyncPoller<ExtractiveSummaryOperationDetail, ExtractiveSummaryPagedFlux> syncPoller
                 = client.beginExtractSummary(documents, "en", options).getSyncPoller();
@@ -2752,8 +2735,8 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
             ExtractiveSummaryPagedFlux result = syncPoller.getFinalResult();
             result.toStream()
                 .collect(Collectors.toList())
-                .forEach(documentResultCollection -> documentResultCollection.forEach(documentResult -> assertEquals(
-                    documentResult.getSentences().stream().collect(Collectors.toList()).size(), 5)));
+                .forEach(documentResultCollection -> documentResultCollection.forEach(documentResult -> assertEquals(5,
+                    documentResult.getSentences().stream().collect(Collectors.toList()).size())));
         }, 5, null);
     }
 
@@ -2761,7 +2744,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
     @MethodSource("com.azure.ai.textanalytics.TestUtils#getTestParameters")
     public void beginExtractSummaryMaxSentenceCountInvalidRangeException(HttpClient httpClient,
         TextAnalyticsServiceVersion serviceVersion) {
-        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion, false);
+        client = getTextAnalyticsAsyncClient(httpClient, serviceVersion);
         // The range of max sentences count is at between 1 and 20.
         int[] invalidMaxSentenceCounts = { 0, 21 };
 
@@ -2772,7 +2755,7 @@ public class TextAnalyticsAsyncClientTest extends TextAnalyticsClientTestBase {
                         = client.beginExtractSummary(documents, "en", options).getSyncPoller();
                     syncPoller = setPollInterval(syncPoller);
                     syncPoller.waitForCompletion();
-                    ExtractiveSummaryPagedFlux result = syncPoller.getFinalResult();
+                    ExtractiveSummaryPagedFlux ignored = syncPoller.getFinalResult();
                 });
                 assertEquals(INVALID_PARAMETER_VALUE, ((TextAnalyticsError) exception.getValue()).getErrorCode());
             }, invalidCount, null);

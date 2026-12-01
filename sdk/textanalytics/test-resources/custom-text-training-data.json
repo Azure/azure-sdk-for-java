@@ -1,0 +1,139 @@
+{
+  "customEntities": {
+    "kind": "CustomEntityRecognition",
+    "training": [
+      {
+        "text": "The International Food Information Council published its annual nutrition report.",
+        "entity": "International Food Information Council"
+      },
+      {
+        "text": "The Food Safety Research Institute reviewed the new inspection guidance.",
+        "entity": "Food Safety Research Institute"
+      },
+      {
+        "text": "The National Nutrition Council announced its community health initiative.",
+        "entity": "National Nutrition Council"
+      },
+      {
+        "text": "The Center for Food Policy released a study about ingredient labeling.",
+        "entity": "Center for Food Policy"
+      },
+      {
+        "text": "The Global Food Safety Alliance convened experts from several countries.",
+        "entity": "Global Food Safety Alliance"
+      },
+      {
+        "text": "The Institute for Public Nutrition shared new dietary recommendations.",
+        "entity": "Institute for Public Nutrition"
+      },
+      {
+        "text": "The Food Standards Committee examined the proposed packaging rules.",
+        "entity": "Food Standards Committee"
+      },
+      {
+        "text": "The Center for Nutrition Research published its findings this morning.",
+        "entity": "Center for Nutrition Research"
+      },
+      {
+        "text": "The International Food Council hosted a public discussion on food safety.",
+        "entity": "International Food Council"
+      },
+      {
+        "text": "The Public Health and Food Institute opened a regional research office.",
+        "entity": "Public Health and Food Institute"
+      }
+    ],
+    "testDocuments": [
+      {
+        "text": "David Schmidt, senior vice president--Food Safety, International Food Information Council (IFIC), Washington, D.C., discussed the physical activity component.",
+        "entity": "International Food Information Council"
+      }
+    ]
+  },
+  "customSingleLabelClassification": {
+    "kind": "CustomSingleLabelClassification",
+    "training": {
+      "Environment": [
+        "Federal land managers are assessing how oil development affects wildlife habitat.",
+        "A conservation group is measuring river water quality near industrial sites.",
+        "The forest service announced a plan to restore damaged wetlands.",
+        "Researchers tracked air pollution levels around the growing metropolitan area.",
+        "The state introduced new standards to reduce carbon emissions from factories.",
+        "A drought has reduced water supplies for farms across the western region.",
+        "Scientists are studying how rising temperatures affect coastal ecosystems.",
+        "The agency expanded protections for endangered species and their habitats.",
+        "Local officials approved a recycling program to reduce landfill waste.",
+        "Environmental inspectors reviewed the impact of mining on nearby streams."
+      ],
+      "Government": [
+        "The congressional committee held a hearing on federal procurement policy.",
+        "The city council approved next year's budget during its public meeting.",
+        "The election office published updated voter registration instructions.",
+        "A federal auditor reviewed spending across several government departments.",
+        "The legislature introduced a bill to modernize public records systems.",
+        "The county administrator announced changes to local permit applications.",
+        "The public agency hired additional staff to process benefit requests.",
+        "A government report describes the results of its annual program review.",
+        "The department issued new guidance for its regional field offices.",
+        "The oversight board requested more information about agency staffing."
+      ]
+    },
+    "testDocuments": [
+      {
+        "text": "A recent report by the Government Accountability Office (GAO) found that the dramatic increase in oil and natural gas development on federal lands over the past six years has stretched the staff of the BLM to a point that it has been unable to meet its environmental protection responsibilities.",
+        "categories": ["Environment"]
+      },
+      {
+        "text": "The government agency released its annual review of staffing, public services, and federal program budgets.",
+        "categories": ["Government"]
+      }
+    ]
+  },
+  "customMultiLabelClassification": {
+    "kind": "CustomMultiLabelClassification",
+    "training": {
+      "Restaurant": [
+        "Find a quiet restaurant that serves fresh pasta for dinner.",
+        "Please reserve a table for two at the downtown cafe.",
+        "The family wants an indoor restaurant with vegetarian choices.",
+        "Can you recommend a place for lunch near the hotel?",
+        "Book a table at a seafood restaurant for Saturday evening.",
+        "We need a restaurant that can accommodate a large group.",
+        "Show me nearby dining rooms that are open after nine.",
+        "The travelers are looking for a casual place to eat tonight.",
+        "I would like to order a meal from the neighborhood bistro.",
+        "Please find a restaurant with outdoor seating and good service."
+      ],
+      "Music": [
+        "Play jazz music while I finish preparing dinner.",
+        "Add this new song to my favorite music playlist.",
+        "The band released an album with several upbeat tracks.",
+        "Turn down the music and play a quiet instrumental song.",
+        "I want to listen to classical music during the trip.",
+        "Please start a playlist of popular songs from the eighties.",
+        "The concert featured live music from local performers.",
+        "Find a playlist with relaxing music for the evening.",
+        "Skip this track and play the next song in the queue.",
+        "The radio station is playing music from a new artist."
+      ],
+      "Travel": [
+        "I need a hotel reservation for my trip to China.",
+        "Find a train ticket from Beijing to Shanghai tomorrow.",
+        "The travelers are planning a vacation in the city center.",
+        "Please show flights leaving for China this weekend.",
+        "We need directions to the airport from the downtown hotel.",
+        "Book a room near the railway station for two nights.",
+        "The family is planning a tour of several historic sites.",
+        "Can you find a taxi to take us to the hotel?",
+        "I am looking for travel information about visiting Shanghai.",
+        "The itinerary includes a flight, a hotel, and local transportation."
+      ]
+    },
+    "testDocuments": [
+      {
+        "text": "I need a reservation for an indoor restaurant in China. Please don't stop the music. Play music and add it to my playlist",
+        "categories": ["Restaurant", "Music", "Travel"]
+      }
+    ]
+  }
+}

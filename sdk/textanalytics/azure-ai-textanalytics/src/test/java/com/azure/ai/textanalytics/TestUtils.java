@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -31,20 +32,20 @@ final class TestUtils {
 
     static final String CUSTOM_ACTION_NAME = "customActionName";
 
-    static final List<String> CUSTOM_ENTITIES_INPUT = asList(
+    static final List<String> CUSTOM_ENTITIES_INPUT = Collections.singletonList(
         "David Schmidt, senior vice president--Food Safety, International Food Information Council (IFIC), Washington,"
             + " D.C., discussed the physical activity component.");
 
-    static final List<String> CUSTOM_SINGLE_CLASSIFICATION
-        = asList("A recent report by the Government Accountability Office (GAO) found that the dramatic increase in oil"
-            + " and natural gas development on federal lands over the past six years has stretched the staff of "
-            + "the BLM to a point that it has been unable to meet its environmental protection responsibilities.");
+    static final List<String> CUSTOM_SINGLE_CLASSIFICATION = Collections.singletonList(
+        "A recent report by the Government Accountability Office (GAO) found that the dramatic increase in oil and "
+            + "natural gas development on federal lands over the past six years has stretched the staff of the BLM to "
+            + "a point that it has been unable to meet its environmental protection responsibilities.");
 
-    static final List<String> CUSTOM_MULTI_CLASSIFICATION = asList(
+    static final List<String> CUSTOM_MULTI_CLASSIFICATION = Collections.singletonList(
         "I need a reservation for an indoor restaurant in China. Please don't stop the music. Play music and add"
             + " it to my playlist");
 
-    static final List<String> SUMMARY_INPUTS = asList(
+    static final List<String> SUMMARY_INPUTS = Collections.singletonList(
         "At Microsoft, we have been on a quest to advance AI beyond existing techniques, by taking a more holistic,"
             + " human-centric approach to learning and understanding. As Chief Technology Officer of Azure AI "
             + "Cognitive Services, I have been working with a team of amazing scientists and engineers to turn this"
@@ -130,14 +131,12 @@ final class TestUtils {
      * @return A stream of HttpClient and service version combinations to test.
      */
     static Stream<Arguments> getTestParameters() {
-        // when this issues is closed, the newer version of junit will have better support for
-        // cartesian product of arguments - https://github.com/junit-team/junit5/issues/1427
+        // when this issue is closed, the newer version of JUnit will have better support for
+        // Cartesian product of arguments - https://github.com/junit-team/junit5/issues/1427
         List<Arguments> argumentsList = new ArrayList<>();
-        getHttpClients().forEach(httpClient -> {
-            Arrays.stream(TextAnalyticsServiceVersion.values())
-                .filter(TestUtils::shouldServiceVersionBeTested)
-                .forEach(serviceVersion -> argumentsList.add(Arguments.of(httpClient, serviceVersion)));
-        });
+        getHttpClients().forEach(httpClient -> Arrays.stream(TextAnalyticsServiceVersion.values())
+            .filter(TestUtils::shouldServiceVersionBeTested)
+            .forEach(serviceVersion -> argumentsList.add(Arguments.of(httpClient, serviceVersion))));
         return argumentsList.stream();
     }
 
