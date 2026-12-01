@@ -3191,32 +3191,12 @@ public class BlobAsyncApiTests extends BlobTestBase {
         BlobAsyncClient blobClient = ccAsync.getBlobAsyncClient(blobName);
         blobClient.upload(BinaryData.fromBytes(data), true).block();
 
-        Map<String, List<String>> downloadAuthSchemesByRange = Collections.synchronizedMap(new HashMap<>());
-        WireTapHttpClient inspect = new WireTapHttpClient(getHttpClient(), req -> {
-            String auth = req.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
-            String path = req.getUrl().getPath();
-            String query = req.getUrl().getQuery();
-            if (auth != null
-                && req.getHttpMethod() == HttpMethod.GET
-                && path != null
-                && path.endsWith("/" + blobName)
-                && (query == null || !query.contains("comp="))) {
-                String range = req.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
-                if (range == null) {
-                    range = req.getHeaders().getValue(HttpHeaderName.fromString("Range"));
-                }
-                String rangeKey = range == null ? "<no range>" : range;
-                synchronized (downloadAuthSchemesByRange) {
-                    downloadAuthSchemesByRange.computeIfAbsent(rangeKey, ignored -> new ArrayList<>())
-                        .add(auth.startsWith("Session ") ? "Session" : "Bearer");
-                }
-            }
-        });
-
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
         BlobAsyncClient sessionBlob
-            = getOAuthServiceAsyncClient(new SessionContext().setSessionMode(SessionMode.ENABLED), inspect)
-                .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
-                .getBlobAsyncClient(blobName);
+            = getOAuthServiceAsyncClient(new SessionContext().setSessionMode(SessionMode.ENABLED),
+                getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
+                    .getBlobContainerAsyncClient(ccAsync.getBlobContainerName())
+                    .getBlobAsyncClient(blobName);
 
         File outFile = new File(prefix + "-session-download.tmp");
         createdFiles.add(outFile);
@@ -3227,10 +3207,7 @@ public class BlobAsyncApiTests extends BlobTestBase {
             false)).expectNextCount(1).verifyComplete();
 
         Assertions.assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
-        assertTrue(downloadAuthSchemesByRange.size() > 1,
-            "Expected multiple chunked download ranges; saw " + downloadAuthSchemesByRange);
-        assertTrue(downloadAuthSchemesByRange.values().stream().allMatch(schemes -> schemes.contains("Session")),
-            "Expected every chunked blob download range to attempt Session auth; saw " + downloadAuthSchemesByRange);
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session");
     }
 
     @Test
@@ -3264,7 +3241,7 @@ public class BlobAsyncApiTests extends BlobTestBase {
             .verifyComplete();
 
         Assertions.assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
-        assertEveryRangeServedBySessionStructuredMessage(downloadAttemptsByRange);
+        assertEveryDownloadAttempt(downloadAttemptsByRange, "Session+StructuredMessage");
     }
 
     @Test

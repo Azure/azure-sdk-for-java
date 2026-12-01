@@ -14,7 +14,6 @@ import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.HttpPipelineBuilder;
 import com.azure.core.http.HttpPipelineCallContext;
 import com.azure.core.http.HttpPipelineNextPolicy;
-import com.azure.core.http.HttpPipelineNextSyncPolicy;
 import com.azure.core.http.HttpPipelinePosition;
 import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
@@ -73,6 +72,7 @@ import com.azure.storage.common.test.shared.StorageCommonTestUtils;
 import com.azure.storage.common.test.shared.TestAccount;
 import com.azure.storage.common.test.shared.TestDataFactory;
 import com.azure.storage.common.test.shared.TestEnvironment;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.PerCallVersionPolicy;
 import com.azure.xml.XmlWriter;
 import org.junit.jupiter.params.provider.Arguments;
@@ -1633,78 +1633,55 @@ public class BlobTestBase extends TestProxyTestBase {
     }
 
     /**
-     * Creates a per-retry policy that records each GET of {@code blobName}, keyed by download range, as
-     * {@code <Session|Bearer>[+StructuredMessage]:<status>}. Because it runs after the authentication policy, it observes
-     * the final authorization scheme of every attempt, including bearer fallbacks after a rejected session.
+     * Creates a wire tap that records each GET of {@code blobName} sent on the wire, keyed by download range, as
+     * {@code <Session|Bearer>[+StructuredMessage]}. A session rejected with 401 is resent with a bearer token, so a
+     * fallback appears as an additional Bearer attempt for the same range.
      *
      * @param blobName The name of the blob whose downloads are recorded.
      * @param attemptsByRange The map that receives the recorded attempts.
-     * @return The recording policy.
+     * @return The recording HTTP client.
      */
-    protected static HttpPipelinePolicy getBlobDownloadAttemptRecorder(String blobName,
+    protected WireTapHttpClient getBlobDownloadAttemptRecorder(String blobName,
         Map<String, List<String>> attemptsByRange) {
-        return new HttpPipelinePolicy() {
-            @Override
-            public HttpPipelinePosition getPipelinePosition() {
-                return HttpPipelinePosition.PER_RETRY;
+        return new WireTapHttpClient(getHttpClient(), request -> {
+            String auth = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+            String path = request.getUrl().getPath();
+            String query = request.getUrl().getQuery();
+            if (auth == null
+                || request.getHttpMethod() != HttpMethod.GET
+                || path == null
+                || !path.endsWith("/" + blobName)
+                || (query != null && query.contains("comp="))) {
+                return;
             }
-
-            @Override
-            public Mono<HttpResponse> process(HttpPipelineCallContext context, HttpPipelineNextPolicy next) {
-                return next.process().doOnNext(response -> record(context.getHttpRequest(), response));
+            String range = request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
+            if (range == null) {
+                range = request.getHeaders().getValue(HttpHeaderName.RANGE);
             }
-
-            @Override
-            public HttpResponse processSync(HttpPipelineCallContext context, HttpPipelineNextSyncPolicy next) {
-                HttpResponse response = next.processSync();
-                record(context.getHttpRequest(), response);
-                return response;
+            String attempt = (auth.startsWith("Session ") ? "Session" : "Bearer")
+                + (request.getHeaders().getValue(Constants.HeaderConstants.STRUCTURED_BODY_TYPE_HEADER_NAME) == null
+                    ? ""
+                    : "+StructuredMessage");
+            synchronized (attemptsByRange) {
+                attemptsByRange.computeIfAbsent(range == null ? "<no range>" : range, ignored -> new ArrayList<>())
+                    .add(attempt);
             }
-
-            private void record(HttpRequest request, HttpResponse response) {
-                String auth = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
-                String path = request.getUrl().getPath();
-                String query = request.getUrl().getQuery();
-                if (auth == null
-                    || request.getHttpMethod() != HttpMethod.GET
-                    || path == null
-                    || !path.endsWith("/" + blobName)
-                    || (query != null && query.contains("comp="))) {
-                    return;
-                }
-                String range = request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
-                if (range == null) {
-                    range = request.getHeaders().getValue(HttpHeaderName.RANGE);
-                }
-                String attempt = (auth.startsWith("Session ") ? "Session" : "Bearer")
-                    + (request.getHeaders().getValue(Constants.HeaderConstants.STRUCTURED_BODY_TYPE_HEADER_NAME) == null
-                        ? ""
-                        : "+StructuredMessage")
-                    + ":" + response.getStatusCode();
-                synchronized (attemptsByRange) {
-                    attemptsByRange.computeIfAbsent(range == null ? "<no range>" : range, ignored -> new ArrayList<>())
-                        .add(attempt);
-                }
-            }
-        };
+        });
     }
 
     /**
-     * Asserts that every recorded download range was served by a successful session-authenticated structured message
-     * response, so a rejected session attempt followed by a successful bearer retry does not satisfy the check.
+     * Asserts that the download was split into multiple ranges and that every recorded attempt matches
+     * {@code expectedAttempt}, so a rejected session that fell back to bearer auth fails the check.
      *
      * @param attemptsByRange Attempts recorded by {@link #getBlobDownloadAttemptRecorder(String, Map)}.
+     * @param expectedAttempt The attempt every request must match, such as {@code Session+StructuredMessage}.
      */
-    protected static void assertEveryRangeServedBySessionStructuredMessage(Map<String, List<String>> attemptsByRange) {
+    protected static void assertEveryDownloadAttempt(Map<String, List<String>> attemptsByRange,
+        String expectedAttempt) {
         synchronized (attemptsByRange) {
             assertTrue(attemptsByRange.size() > 1, "Expected multiple chunked download ranges; saw " + attemptsByRange);
-            assertTrue(
-                attemptsByRange.values()
-                    .stream()
-                    .allMatch(attempts -> attempts.stream()
-                        .anyMatch(attempt -> attempt.startsWith("Session+StructuredMessage:2"))),
-                "Expected every download range to succeed with Session auth and a structured message; saw "
-                    + attemptsByRange);
+            assertTrue(attemptsByRange.values().stream().flatMap(List::stream).allMatch(expectedAttempt::equals),
+                "Expected every download attempt to be " + expectedAttempt + "; saw " + attemptsByRange);
         }
     }
 
