@@ -89,9 +89,9 @@ public class ModelHelper {
     /**
      * Validates a message ID before it is used as a path segment in a message-level request.
      * <p>
-     * An empty message ID, {@code "."} or {@code ".."} would make the request path resolve to the messages collection
-     * or to the queue itself instead of a single message. For example, {@code DELETE /{queue}/messages/..} resolves
-     * to Delete Queue. These values are never valid message IDs, so they are rejected before a request is sent.
+     * A message ID of {@code ".."} makes the request path resolve to the queue itself instead of a single message, so
+     * {@code DELETE /{queue}/messages/..} resolves to Delete Queue. Empty and {@code "."} message IDs are never valid
+     * either, so all of these are rejected before a request is sent.
      *
      * @param messageId The message ID to validate.
      * @throws NullPointerException If {@code messageId} is null.
