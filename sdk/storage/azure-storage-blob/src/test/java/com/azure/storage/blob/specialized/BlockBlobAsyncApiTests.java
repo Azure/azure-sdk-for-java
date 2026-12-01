@@ -2441,6 +2441,40 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
             .verifyComplete();
     }
 
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2020-04-08")
+    @ParameterizedTest
+    @MethodSource("commitBlockListMetadataSupplier")
+    public void uploadFromUrlMetadata(String key1, String value1, String key2, String value2) {
+        Map<String, String> metadata = new HashMap<>();
+        if (key1 != null) {
+            metadata.put(key1, value1);
+        }
+        if (key2 != null) {
+            metadata.put(key2, value2);
+        }
+        BlobAsyncClient sourceBlob = primaryBlobServiceAsyncClient.getBlobContainerAsyncClient(containerName)
+            .getBlobAsyncClient(generateBlobName());
+        String sas = sourceBlob.generateSas(new BlobServiceSasSignatureValues(testResourceNamer.now().plusDays(1),
+            new BlobContainerSasPermission().setReadPermission(true)));
+        BlobUploadFromUrlOptions options
+            = new BlobUploadFromUrlOptions(sourceBlob.getBlobUrl() + "?" + sas).setMetadata(metadata);
+
+        Mono<Response<BlobProperties>> response
+            = sourceBlob.upload(DATA.getDefaultFlux(), null).then(blockBlobAsyncClient.exists()).flatMap(r -> {
+                if (r) {
+                    return blockBlobAsyncClient.delete();
+                }
+                return Mono.empty();
+            })
+                .then(blockBlobAsyncClient.uploadFromUrlWithResponse(options))
+                .then(blockBlobAsyncClient.getPropertiesWithResponse(null));
+
+        StepVerifier.create(response).assertNext(r -> {
+            assertResponseStatusCode(r, 200);
+            assertEquals(metadata, r.getValue().getMetadata());
+        }).verifyComplete();
+    }
+
     @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2024-08-04")
     @Test
     public void uploadFromUrlSourceErrorAndStatusCode() {
