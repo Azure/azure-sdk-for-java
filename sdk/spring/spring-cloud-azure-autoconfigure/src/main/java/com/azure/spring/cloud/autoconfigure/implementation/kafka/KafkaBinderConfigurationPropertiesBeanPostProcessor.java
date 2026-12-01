@@ -73,7 +73,7 @@ class KafkaBinderConfigurationPropertiesBeanPostProcessor extends AbstractKafkaP
     @SuppressWarnings("removal")
     private Map<String, Object> mergeAdminProperties(KafkaBinderConfigurationProperties properties) {
         KafkaProperties kafkaProperties = properties.getKafkaProperties();
-        final Map<String, Object> adminProperties = invokeBuildKafkaProperties(kafkaProperties, "buildAdminProperties");
+        final Map<String, Object> adminProperties = buildClientProperties(kafkaProperties, ClientType.ADMIN);
         normalalizeBootPropsWithBinder(adminProperties, kafkaProperties, properties);
         AzureKafkaPropertiesUtils.AzureKafkaPasswordlessPropertiesMapping.getPropertyKeys()
             .forEach(k -> PROPERTY_MAPPER.from(properties.getConfiguration().get(k)).to(v -> adminProperties.put(k, v)));
