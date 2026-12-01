@@ -1,14 +1,10 @@
 # Release History
 
-## 2.64.0-beta.1 (Unreleased)
+## 2.64.0 (2026-12-01)
 
 ### Features Added
 
-### Breaking Changes
-
-### Bugs Fixed
-
-### Other Changes
+- Package API versions: Compute to `2026-04-01`, ComputeDisk to `2026-03-02`, ComputeGallery to `2026-03-03`, and ComputeSku to `2021-07-01`.
 
 ## 2.63.1 (2026-11-02)
 
