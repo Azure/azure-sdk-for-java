@@ -24,7 +24,6 @@ import java.util.Arrays;
 class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar {
 
     @Override
-    @SuppressWarnings("removal")
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
         // Environment and JDBC post-processors bind these types outside bean registration.
         BindableRuntimeHintsRegistrar.forTypes(AzureGlobalProperties.class, AzurePasswordlessProperties.class,
@@ -32,20 +31,17 @@ class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar
             .registerHints(hints);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.spring.cloud.service.implementation.identity.credential.provider.SpringTokenCredentialProvider",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
 
