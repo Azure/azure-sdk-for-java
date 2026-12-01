@@ -596,10 +596,9 @@ public final class BlockBlobAsyncClient extends BlobAsyncClientBase {
             throw LOGGER.logExceptionAsError(new IllegalArgumentException("'sourceUrl' is not a valid url.", ex));
         }
 
-        // TODO (kasobol-msft) add metadata back (https://github.com/Azure/azure-sdk-for-net/issues/15969)
         return this.azureBlobStorage.getBlockBlobs()
-            .putBlobFromUrlWithResponseAsync(containerName, blobName, 0, options.getSourceUrl(), null, null, null,
-                destinationRequestConditions.getLeaseId(), options.getTier(),
+            .putBlobFromUrlWithResponseAsync(containerName, blobName, 0, options.getSourceUrl(), null, null,
+                options.getMetadata(), destinationRequestConditions.getLeaseId(), options.getTier(),
                 destinationRequestConditions.getIfModifiedSince(), destinationRequestConditions.getIfUnmodifiedSince(),
                 destinationRequestConditions.getIfMatch(), destinationRequestConditions.getIfNoneMatch(),
                 destinationRequestConditions.getTagsConditions(), sourceRequestConditions.getIfModifiedSince(),

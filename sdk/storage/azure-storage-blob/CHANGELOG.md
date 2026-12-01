@@ -3,6 +3,9 @@
 ## 12.38.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added `getMetadata()` and `setMetadata(Map<String, String>)` to `BlobUploadFromUrlOptions`, so that
+  `uploadFromUrlWithResponse` on `BlockBlobClient` and `BlockBlobAsyncClient` can set the destination blob's metadata.
+  (#51447)
 
 ### Breaking Changes
 
