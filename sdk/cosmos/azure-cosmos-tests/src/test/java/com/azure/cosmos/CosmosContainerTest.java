@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static com.azure.cosmos.FeedRangeAssertions.assertEffectiveRange;
 import static com.azure.cosmos.FeedRangeAssertions.assertFeedRange;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
@@ -687,14 +688,12 @@ public class CosmosContainerTest extends TestSuiteBase {
             .isNotNull()
             .hasSize(3);
 
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)).equals(firstEpkRange))
-            .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)).equals(secondEpkRange))
-            .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(2)).equals(thirdEpkRange))
-            .isTrue();
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)), firstEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)), secondEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(2)), thirdEpkRange,
+            containerProperties.getPartitionKeyDefinition());
     }
 
     @Test(groups = { "emulator" }, timeOut = TIMEOUT)
@@ -739,14 +738,12 @@ public class CosmosContainerTest extends TestSuiteBase {
             .isNotNull()
             .hasSize(3);
 
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)).equals(firstEpkRange))
-            .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)).equals(secondEpkRange))
-            .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(2)).equals(thirdEpkRange))
-            .isTrue();
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)), firstEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)), secondEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(2)), thirdEpkRange,
+            containerProperties.getPartitionKeyDefinition());
     }
 
     @Test(groups = { "emulator" }, timeOut = TIMEOUT)
@@ -786,11 +783,10 @@ public class CosmosContainerTest extends TestSuiteBase {
                 .isNotNull()
                 .hasSize(2);
 
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)).equals(firstEpkRange))
-                .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)).equals(secondEpkRange))
-                .isTrue();
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)), firstEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)), secondEpkRange,
+            containerProperties.getPartitionKeyDefinition());
 
     }
 
@@ -831,11 +827,10 @@ public class CosmosContainerTest extends TestSuiteBase {
                 .isNotNull()
                 .hasSize(2);
 
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)).equals(firstEpkRange))
-                .isTrue();
-
-        assertThat(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)).equals(secondEpkRange))
-                .isTrue();
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(0)), firstEpkRange,
+            containerProperties.getPartitionKeyDefinition());
+        assertEffectiveRange(getEffectiveRange(syncContainer, feedRangesAfterSplit.get(1)), secondEpkRange,
+            containerProperties.getPartitionKeyDefinition());
 
     }
 

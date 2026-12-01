@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public final class FeedRangeAssertions {
     private static final int HASH_COMPONENT_HEX_LENGTH = 32;
+    private static final String ZERO_HASH_COMPONENT = StringUtils.repeat('0', HASH_COMPONENT_HEX_LENGTH);
 
     private FeedRangeAssertions() {
     }
@@ -33,9 +34,28 @@ public final class FeedRangeAssertions {
             || PartitionKeyRange.MAXIMUM_EXCLUSIVE_EFFECTIVE_PARTITION_KEY.equals(expected)) {
             assertThat(actual).isEqualTo(expected);
         } else {
-            assertThat(actual).isIn(expected,
-                StringUtils.rightPad(expected, HASH_COMPONENT_HEX_LENGTH * hierarchyCount, '0'));
+            int normalizedLength = HASH_COMPONENT_HEX_LENGTH * hierarchyCount;
+            String shortExpected = expected;
+            if (expected.length() == normalizedLength) {
+                while (shortExpected.length() > HASH_COMPONENT_HEX_LENGTH
+                    && shortExpected.endsWith(ZERO_HASH_COMPONENT)) {
+                    shortExpected = shortExpected.substring(0, shortExpected.length() - HASH_COMPONENT_HEX_LENGTH);
+                }
+            }
+            assertThat(actual).isIn(shortExpected, StringUtils.rightPad(shortExpected, normalizedLength, '0'));
         }
+    }
+
+    public static void assertEffectiveRange(
+        Range<String> actual, Range<String> expected, PartitionKeyDefinition definition) {
+        assertThat(actual).isNotNull();
+        assertThat(expected).isNotNull();
+        assertThat(definition).isNotNull();
+        int hierarchyCount = definition.getKind() == PartitionKind.MULTI_HASH ? definition.getPaths().size() : 0;
+        assertEffectivePartitionKey(actual.getMin(), expected.getMin(), hierarchyCount);
+        assertEffectivePartitionKey(actual.getMax(), expected.getMax(), hierarchyCount);
+        assertThat(actual.isMinInclusive()).isEqualTo(expected.isMinInclusive());
+        assertThat(actual.isMaxInclusive()).isEqualTo(expected.isMaxInclusive());
     }
 
     public static void assertFeedRange(FeedRange actual, String expectedJson, PartitionKeyDefinition definition) {
@@ -50,8 +70,7 @@ public final class FeedRangeAssertions {
             assertThat(expected).isInstanceOf(FeedRangeEpkImpl.class);
             Range<String> actualRange = ((FeedRangeEpkImpl) actual).getRange();
             Range<String> expectedRange = ((FeedRangeEpkImpl) expected).getRange();
-            assertEffectivePartitionKey(actualRange.getMin(), expectedRange.getMin(), hierarchyCount);
-            assertEffectivePartitionKey(actualRange.getMax(), expectedRange.getMax(), hierarchyCount);
+            assertEffectiveRange(actualRange, expectedRange, definition);
 
             // Only the validated bounds may differ; retain exact serialization and inclusivity checks.
             Range<String> expectedWithActualBounds = new Range<>(actualRange.getMin(), actualRange.getMax(),

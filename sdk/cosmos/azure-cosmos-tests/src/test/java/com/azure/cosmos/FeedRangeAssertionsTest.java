@@ -3,18 +3,24 @@
 
 package com.azure.cosmos;
 
+import com.azure.cosmos.implementation.DocumentCollection;
+import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.feedranges.FeedRangeEpkImpl;
 import com.azure.cosmos.implementation.routing.Range;
 import com.azure.cosmos.models.PartitionKeyDefinition;
+import com.azure.cosmos.models.PartitionKeyDefinitionVersion;
 import com.azure.cosmos.models.PartitionKind;
 import org.apache.commons.lang3.StringUtils;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
+import reactor.core.publisher.Mono;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static com.azure.cosmos.FeedRangeAssertions.assertEffectivePartitionKey;
+import static com.azure.cosmos.FeedRangeAssertions.assertEffectiveRange;
 import static com.azure.cosmos.FeedRangeAssertions.assertFeedRange;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -35,11 +41,29 @@ public class FeedRangeAssertionsTest {
 
                 assertEffectivePartitionKey(min, min, hierarchies);
                 assertEffectivePartitionKey(normalizedMax, max, hierarchies);
+                assertEffectivePartitionKey(max, normalizedMax, hierarchies);
                 assertFeedRange(range(min, max), expectedJson, definition);
                 assertFeedRange(range(normalizedMin, normalizedMax), expectedJson, definition);
                 assertFeedRange(range(min, normalizedMax), expectedJson, definition);
+                assertFeedRange(range(min, max), range(normalizedMin, normalizedMax).toJson(), definition);
             }
         }
+    }
+
+    @Test(groups = { "unit" })
+    public void sdkSplitRangesMatchNormalizedServiceRanges() {
+        PartitionKeyDefinition definition = hierarchicalDefinition(3);
+        definition.setVersion(PartitionKeyDefinitionVersion.V2);
+        DocumentCollection collection = new DocumentCollection();
+        collection.setPartitionKey(definition);
+        List<FeedRangeEpkImpl> splitRanges = range("", "FF").trySplit(null, null,
+            Mono.just(Utils.ValueHolder.initialize(collection)), 2).block();
+        String normalizedBoundary = "1FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF" + StringUtils.repeat('0', 64);
+
+        assertFeedRange(splitRanges.get(0), range("", normalizedBoundary).toJson(), definition);
+        assertFeedRange(splitRanges.get(1), range(normalizedBoundary, "FF").toJson(), definition);
+        assertEffectiveRange(splitRanges.get(0).getRange(), range("", normalizedBoundary).getRange(), definition);
+        assertEffectiveRange(splitRanges.get(1).getRange(), range(normalizedBoundary, "FF").getRange(), definition);
     }
 
     @Test(groups = { "unit" })
