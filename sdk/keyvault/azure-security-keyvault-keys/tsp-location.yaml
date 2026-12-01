@@ -1,4 +1,5 @@
 directory: specification/keyvault/data-plane/Keys
-commit: cca7d8aa23da771c2f70457092238b6fbdf6dd17
+commit: 6d796c326c4b12c8e61778c24899a32bdae80a5b
 repo: Azure/azure-rest-api-specs
-cleanup: true
+additionalDirectories: 
+- specification/keyvault/data-plane/Keys/common
