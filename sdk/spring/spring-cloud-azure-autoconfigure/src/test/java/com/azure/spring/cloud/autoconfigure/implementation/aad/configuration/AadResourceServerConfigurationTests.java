@@ -16,12 +16,8 @@ import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jwt.proc.JWTClaimsSetAwareJWSKeySelector;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.HttpClientSettings;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLoggingListener;
-import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -52,6 +48,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.withResourceServerPropertyValues;
@@ -85,7 +82,6 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutDefaultValues() {
         resourceServerContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.enabled=true")
             .run(context -> {
@@ -120,7 +116,6 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutCustomValues() {
         resourceServerContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.enabled=true",
@@ -368,9 +363,7 @@ class AadResourceServerConfigurationTests {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void useCustomJwtGrantedAuthoritiesConverter() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 TestAadResourceServerConfiguration.class,
@@ -420,9 +413,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void useCustomSecurityFilterChain() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(AzureGlobalPropertiesAutoConfiguration.class,
                 TestAadResourceServerConfiguration.class,
                 AadAutoConfiguration.class)

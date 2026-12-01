@@ -166,7 +166,7 @@ class AadOidcIdTokenDecoderFactoryTests {
         AadAuthenticationProperties properties = new AadAuthenticationProperties();
         properties.getProfile().setTenantId(tenantId);
         properties.getCredential().setClientId(CLIENT_ID);
-        return new AadOidcIdTokenDecoderFactory(JWK_SET_URI, new RestTemplate(), properties);
+        return AadOidcIdTokenDecoderFactory.withRestClient(JWK_SET_URI, RestClient.create(), properties);
     }
 
     private static ClientRegistration clientRegistration() {

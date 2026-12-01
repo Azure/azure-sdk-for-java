@@ -11,11 +11,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPr
 import com.nimbusds.jose.JWSObject;
 import com.nimbusds.jwt.JWTClaimsSet;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.http.HttpMethod;
@@ -43,6 +39,7 @@ import java.text.ParseException;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.withWebApplicationOrResourceServerWithOboPropertyValues;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -77,7 +74,6 @@ class UserPrincipalMicrosoftGraphTests {
     }
 
     @Test
-    @SuppressWarnings("removal")
     void filterFollowsEncodedGraphNextLinkWithoutReencoding() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer mockServer = MockRestServiceServer.bindTo(builder).build();
@@ -87,9 +83,8 @@ class UserPrincipalMicrosoftGraphTests {
 
         new WebApplicationContextRunner()
             .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
-            .withConfiguration(AutoConfigurations.of(AzureGlobalPropertiesAutoConfiguration.class,
-                AadAuthenticationFilterAutoConfiguration.class, HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class, RestClientAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations(AzureGlobalPropertiesAutoConfiguration.class,
+                AadAuthenticationFilterAutoConfiguration.class))
             .withPropertyValues(withWebApplicationOrResourceServerWithOboPropertyValues())
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
             .run(context -> {

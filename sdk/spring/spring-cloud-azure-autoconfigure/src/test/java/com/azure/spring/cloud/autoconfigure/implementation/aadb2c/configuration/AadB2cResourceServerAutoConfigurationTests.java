@@ -38,9 +38,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -64,6 +61,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -87,24 +85,20 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     private WebApplicationContextRunner getResourceServerContextRunner(String... propertyValues) {
         return new WebApplicationContextRunner()
             .withClassLoader(new FilteredClassLoader(OAuth2LoginAuthenticationFilter.class))
-            .withConfiguration(AutoConfigurations.of(
+            .withConfiguration(aadHttpAutoConfigurations(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 WebResourceServerTestApp.class,
-                AadB2cResourceServerAutoConfiguration.class,
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+                AadB2cResourceServerAutoConfiguration.class))
             .withPropertyValues(propertyValues);
     }
 
     @Override
     WebApplicationContextRunner getDefaultContextRunner() {
         return new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
+            .withConfiguration(aadHttpAutoConfigurations(
                 WebOAuth2ClientTestApp.class,
                 AzureGlobalPropertiesAutoConfiguration.class,
-                AadB2cResourceServerAutoConfiguration.class,
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+                AadB2cResourceServerAutoConfiguration.class))
             .withPropertyValues(getB2CResourceServerProperties());
     }
 
@@ -186,7 +180,6 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutDefaultValues() {
         getResourceServerContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .run(context -> {
                 AadB2cProperties properties = context.getBean(AadB2cProperties.class);
@@ -203,7 +196,6 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
     @Test
     void testB2CTimeoutCustomValues() {
         getResourceServerContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.b2c.jwt-connect-timeout=2000",
@@ -230,7 +222,6 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
             .when(retriever).retrieveResource(jwksUri.toURL());
 
         getResourceServerContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
             .withBean(ResourceRetriever.class, () -> retriever)
             .run(context -> {

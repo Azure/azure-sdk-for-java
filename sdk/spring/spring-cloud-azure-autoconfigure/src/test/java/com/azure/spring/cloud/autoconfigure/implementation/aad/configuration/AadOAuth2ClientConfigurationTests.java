@@ -11,12 +11,8 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.util.Base64URL;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpStatus;
@@ -45,6 +41,7 @@ import java.util.Set;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertRestTemplateWellConfigured;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertTokenClientRequestFactories;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.authorizationCodeTokenRestClient;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration.FACTORY;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.oauthClientAndResourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
@@ -67,9 +64,7 @@ class AadOAuth2ClientConfigurationTests {
     @Test
     void testWithoutAnyPropertiesSet() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(AadOAuth2ClientConfiguration.class)
             .run(context -> {
                 assertThat(context).doesNotHaveBean(AadAuthenticationProperties.class);
@@ -257,7 +252,6 @@ class AadOAuth2ClientConfigurationTests {
                 .body("{\"error\":\"invalid_grant\"}"));
 
         webApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory))
             .run(context -> {
                 assertThat(context).hasNotFailed();
@@ -281,7 +275,6 @@ class AadOAuth2ClientConfigurationTests {
     @SuppressWarnings("removal")
     void tokenClientsRetainAnExplicitRestTemplateBuilder() {
         webApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withBean(RestTemplateBuilder.class, () -> new RestTemplateBuilder().requestFactory(() -> FACTORY))
             .run(context -> {
                 assertThat(context).hasNotFailed();
@@ -292,7 +285,6 @@ class AadOAuth2ClientConfigurationTests {
     @Test
     void restTemplateWellConfiguredWhenNotUsingPrivateKeyJwtMethod() {
         webApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withUserConfiguration(AadOAuth2ClientConfiguration.class, RestTemplateProxyCustomizerTestConfiguration.class)
             .run(context -> {
                 assertThat(context).doesNotHaveBean(OAuth2ClientAuthenticationJwkResolver.class);

@@ -6,10 +6,8 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadOAuth2UserService;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -50,7 +48,6 @@ class GraphClientTest {
         ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> factory;
 
         webApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
             .run(context -> {
                 assertThat(context).hasNotFailed();
@@ -104,14 +101,15 @@ class GraphClientTest {
     @Test
     void testGetUserMembershipsCorrectly() {
         Memberships memberships = new Memberships(null, new ArrayList<>());
-        RestTemplate restTemplate = new RestTemplate();
-        GraphClient graphClient = new GraphClient(new AadAuthenticationProperties(), restTemplate);
-        MockRestServiceServer mockServer = MockRestServiceServer.createServer(restTemplate);
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer mockServer = MockRestServiceServer.bindTo(builder).build();
+        GraphClient graphClient = GraphClient.withRestClient(new AadAuthenticationProperties(), builder.build());
         mockServer.expect(ExpectedCount.once(), requestTo(FAKE_GRAPH_MEMBERSHIP_URI)).andRespond(withSuccess(JsonMapper.builder().build().writeValueAsString(memberships), MediaType.APPLICATION_JSON));
 
         Optional<Memberships> userMemberships = graphClient.getUserMemberships(FAKE_ACCESS_TOKEN, FAKE_GRAPH_MEMBERSHIP_URI);
 
         assertTrue(userMemberships.isPresent());
+        mockServer.verify();
     }
 
     @Test
