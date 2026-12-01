@@ -334,7 +334,16 @@ constructing an unconfigured credential does not defer failure to a manually com
 | `Received null token from OIDC request.` | The GitHub OIDC response body is missing or empty. | Check connectivity and any proxy affecting the GitHub OIDC endpoint. |
 | `"value" field not detected in the response.` | The JSON response does not contain a nonempty string `value`. | Check that the request reaches the GitHub OIDC endpoint. Do not log the response body; it can contain an assertion. |
 | `Failed to parse OIDC response.` | The response contains malformed JSON or trailing content. | Check connectivity and any proxy affecting the GitHub OIDC endpoint. Do not log the response body. |
-| Entra reports no matching federated identity record | The presented issuer, subject, or audience does not match the app's federation configuration. | Match the actual claims for the repository/ref, including immutable subject IDs when applicable, and the audience derived from the authority host. |
+| `AADSTS700213: No matching federated identity record found for presented assertion subject` | The GitHub OIDC subject does not match the subject configured in the federated identity credential. | Check the subject and GitHub Actions OIDC settings as described below. |
+| Entra reports no matching federated identity record for the issuer or audience | The presented issuer or audience does not match the federation configuration. | Match the issuer and the audience derived from the authority host to the federated identity credential. |
+
+For `AADSTS700213`, check the federated identity credential on the app registration or user-assigned managed identity:
+
+- Compare its **Subject identifier** with the subject in the error message. The values must match exactly.
+- For the **GitHub Actions deploying Azure resources** scenario, ensure the configured entity matches the workflow's environment, branch, pull request, or tag.
+- Check the GitHub Actions OIDC settings for the repository or organization. If using the default GitHub Actions subject format with immutable owner and repository IDs, check that **Use default template** and **Use immutable subject claim** are selected, and that the **Default subject claim prefix** matches the prefix of the Azure subject. Repositories created before July 15, 2026 keep the previous subject format unless they opt in, and custom subject templates must also match the Azure subject. See [GitHub's immutable subject claim documentation](https://docs.github.com/actions/reference/security/oidc#immutable-subject-claims).
+
+Changing the GitHub subject format can affect other federated credentials that trust the repository or organization; update their configurations as needed.
 
 See [GitHub's Azure OIDC setup guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)
 for federation prerequisites. Never include the runner bearer token, OIDC assertion, access token, or raw token
