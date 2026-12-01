@@ -104,22 +104,19 @@ class ServiceBusSingleSessionManagerTest {
         when(sessionReceiver.getSessionId()).thenReturn("session");
         when(sessionReceiver.receive())
             .thenReturn(Flux.just(new ServiceBusSessionReactorReceiver.SessionMessage(original, sessionReceiver)));
-        when(sessionReceiver.getEndpointStates()).thenReturn(Flux.just(AmqpEndpointState.ACTIVE).concatWith(Flux.never()));
+        when(sessionReceiver.getEndpointStates())
+            .thenReturn(Flux.just(AmqpEndpointState.ACTIVE).concatWith(Flux.never()));
         when(sessionReceiver.closeAsync()).thenReturn(Mono.empty());
         when(serializer.deserialize(original, ServiceBusReceivedMessage.class)).thenReturn(received);
         final ServiceBusSingleSessionManager manager = new ServiceBusSingleSessionManager(LOGGER, "test-identifier",
-            sessionReceiver, 0, serializer, new AmqpRetryOptions(),
-            new ServiceBusReceiverInstrumentation(null, null, "namespace.servicebus.windows.net", "queue", null,
-                ReceiverKind.ASYNC_RECEIVER));
+            sessionReceiver, 0, serializer, new AmqpRetryOptions(), new ServiceBusReceiverInstrumentation(null, null,
+                "namespace.servicebus.windows.net", "queue", null, ReceiverKind.ASYNC_RECEIVER));
 
         try {
-            StepVerifier.create(manager.receiveMessages())
-                .assertNext(actual -> {
-                    assertSame(received, actual);
-                    assertSame(sessionReceiver, actual.getSessionLink());
-                })
-                .thenCancel()
-                .verify();
+            StepVerifier.create(manager.receiveMessages()).assertNext(actual -> {
+                assertSame(received, actual);
+                assertSame(sessionReceiver, actual.getSessionLink());
+            }).thenCancel().verify();
         } finally {
             manager.close();
         }

@@ -221,7 +221,8 @@ final class ServiceBusSessionReactorReceiver implements AmqpReceiveLink {
         }
 
         ServiceBusReceivedMessage deserialize(MessageSerializer serializer) {
-            final ServiceBusReceivedMessage deserialized = serializer.deserialize(message, ServiceBusReceivedMessage.class);
+            final ServiceBusReceivedMessage deserialized
+                = serializer.deserialize(message, ServiceBusReceivedMessage.class);
             deserialized.setSessionLink(receiver);
             return deserialized;
         }

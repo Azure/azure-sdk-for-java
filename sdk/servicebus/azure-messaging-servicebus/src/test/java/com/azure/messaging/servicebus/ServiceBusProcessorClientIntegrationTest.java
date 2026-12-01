@@ -155,50 +155,47 @@ public class ServiceBusProcessorClientIntegrationTest extends IntegrationTestBas
         final AtomicReference<ServiceBusReceivedMessageContext> original = new AtomicReference<>();
         final CompletableFuture<Void> outcome = new CompletableFuture<>();
         final ServiceBusSenderAsyncClient sender = createSender(MessagingEntityType.QUEUE, entityIndex, true);
-        final ServiceBusClientBuilder builder = getBuilder(false)
-            .configuration(new ConfigurationBuilder()
-                .putProperty("com.azure.messaging.servicebus.session.processor.asyncReceive.v2", Boolean.toString(useV2))
-                .build())
-            .retryOptions(RETRY_OPTIONS);
-        final ServiceBusProcessorClient processor
-            = toClose(builder.sessionProcessor()
-                .queueName(getSessionQueueName(entityIndex))
-                .maxConcurrentSessions(1)
-                .maxConcurrentCalls(1)
-                .sessionIdleTimeout(Duration.ofSeconds(5))
-                .disableAutoComplete()
-                .processMessage(context -> {
-                    try {
-                        final String messageId = context.getMessage().getMessageId();
-                        if ("first".equals(messageId)) {
-                            assertNull(context.getSessionState());
-                            context.setSessionState(state);
-                            assertArrayEquals(state, context.getSessionState());
-                            original.set(context);
+        final ServiceBusClientBuilder builder = getBuilder(false).configuration(new ConfigurationBuilder()
+            .putProperty("com.azure.messaging.servicebus.session.processor.asyncReceive.v2", Boolean.toString(useV2))
+            .build()).retryOptions(RETRY_OPTIONS);
+        final ServiceBusProcessorClient processor = toClose(builder.sessionProcessor()
+            .queueName(getSessionQueueName(entityIndex))
+            .maxConcurrentSessions(1)
+            .maxConcurrentCalls(1)
+            .sessionIdleTimeout(Duration.ofSeconds(5))
+            .disableAutoComplete()
+            .processMessage(context -> {
+                try {
+                    final String messageId = context.getMessage().getMessageId();
+                    if ("first".equals(messageId)) {
+                        assertNull(context.getSessionState());
+                        context.setSessionState(state);
+                        assertArrayEquals(state, context.getSessionState());
+                        original.set(context);
+                        context.complete();
+                        sender.sendMessage(getServiceBusMessage("data", "other").setSessionId(otherSessionId))
+                            .block(TIMEOUT);
+                    } else {
+                        assertThrows(IllegalStateException.class, () -> original.get().getSessionState());
+                        assertThrows(IllegalStateException.class, () -> original.get().setSessionState(staleState));
+                        if ("other".equals(messageId)) {
                             context.complete();
-                            sender.sendMessage(getServiceBusMessage("data", "other").setSessionId(otherSessionId))
+                            sender.sendMessage(getServiceBusMessage("data", "reacquired").setSessionId(sessionId))
                                 .block(TIMEOUT);
                         } else {
-                            assertThrows(IllegalStateException.class, () -> original.get().getSessionState());
-                            assertThrows(IllegalStateException.class, () -> original.get().setSessionState(staleState));
-                            if ("other".equals(messageId)) {
-                                context.complete();
-                                sender.sendMessage(getServiceBusMessage("data", "reacquired").setSessionId(sessionId))
-                                    .block(TIMEOUT);
-                            } else {
-                                assertArrayEquals(state, context.getSessionState());
-                                context.setSessionState(null);
-                                assertNull(context.getSessionState());
-                                context.complete();
-                                outcome.complete(null);
-                            }
+                            assertArrayEquals(state, context.getSessionState());
+                            context.setSessionState(null);
+                            assertNull(context.getSessionState());
+                            context.complete();
+                            outcome.complete(null);
                         }
-                    } catch (RuntimeException | AssertionError error) {
-                        outcome.completeExceptionally(error);
                     }
-                })
-                .processError(context -> outcome.completeExceptionally(context.getException()))
-                .buildProcessorClient());
+                } catch (RuntimeException | AssertionError error) {
+                    outcome.completeExceptionally(error);
+                }
+            })
+            .processError(context -> outcome.completeExceptionally(context.getException()))
+            .buildProcessorClient());
 
         sender.sendMessage(getServiceBusMessage("data", "first").setSessionId(sessionId)).block(TIMEOUT);
         try {

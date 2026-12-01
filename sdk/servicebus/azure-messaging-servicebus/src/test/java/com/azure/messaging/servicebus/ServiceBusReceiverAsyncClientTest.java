@@ -1317,10 +1317,9 @@ class ServiceBusReceiverAsyncClientTest {
     void messageSessionStateRejectsInactiveSession(boolean read, String lifecycle) {
         final byte[] state = new byte[] { 1, 2, 3 };
         final ServiceBusSessionManager manager = mock(ServiceBusSessionManager.class);
-        final ServiceBusReceiverAsyncClient client
-            = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH, ENTITY_TYPE,
-                createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
-                connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
+            connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
         when(receivedMessage.getSessionId()).thenReturn(SESSION_ID);
         final ServiceBusReceiveLink originalLink = mock(ServiceBusReceiveLink.class);
         when(originalLink.getLinkName()).thenReturn("original-link");
@@ -1350,10 +1349,9 @@ class ServiceBusReceiverAsyncClientTest {
     @ValueSource(booleans = { true, false })
     void messageSessionStatePreservesEmptyReadAndClear(boolean read) {
         final ServiceBusSessionManager manager = mock(ServiceBusSessionManager.class);
-        final ServiceBusReceiverAsyncClient client
-            = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH, ENTITY_TYPE,
-                createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
-                connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false, SESSION_ID),
+            connectionCacheWrapper, CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, manager);
         final ServiceBusReceiveLink link = mock(ServiceBusReceiveLink.class);
         when(link.getLinkName()).thenReturn("original-link");
         when(manager.getLinkName(SESSION_ID)).thenReturn("original-link");

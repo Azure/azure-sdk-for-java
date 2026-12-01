@@ -35,7 +35,8 @@ class SessionReceiversTrackerTest {
         return messageForSession(sessionId, null);
     }
 
-    private static ServiceBusReceivedMessage messageForSession(String sessionId, ServiceBusSessionReactorReceiver receiver) {
+    private static ServiceBusReceivedMessage messageForSession(String sessionId,
+        ServiceBusSessionReactorReceiver receiver) {
         final ServiceBusReceivedMessage message = new ServiceBusReceivedMessage(BinaryData.fromString("data"));
         if (sessionId != null) {
             message.setSessionId(sessionId);
@@ -92,8 +93,8 @@ class SessionReceiversTrackerTest {
         when(receiver.setSessionState(STATE)).thenReturn(Mono.empty());
         tracker.track(receiver);
 
-        final ServiceBusReceivedMessageContext context
-            = new ServiceBusReceivedMessageContext(tracker, new ServiceBusMessageContext(messageForSession("s1", receiver)));
+        final ServiceBusReceivedMessageContext context = new ServiceBusReceivedMessageContext(tracker,
+            new ServiceBusMessageContext(messageForSession("s1", receiver)));
         assertThrows(IllegalStateException.class, () -> {
             if (read) {
                 context.getSessionState();

@@ -2060,8 +2060,10 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
     }
 
     private <T> Mono<T> sessionNotActiveError(String sessionId) {
-        return monoError(LOGGER, new IllegalStateException(String.format(
-            "Cannot access session state; the session '%s' that delivered the message is no longer active.", sessionId)));
+        return monoError(LOGGER,
+            new IllegalStateException(String.format(
+                "Cannot access session state; the session '%s' that delivered the message is no longer active.",
+                sessionId)));
     }
 
     /**
