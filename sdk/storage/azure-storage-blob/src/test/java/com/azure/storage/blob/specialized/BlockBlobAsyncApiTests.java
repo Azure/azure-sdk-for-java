@@ -2441,6 +2441,40 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
             .verifyComplete();
     }
 
+    @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2020-04-08")
+    @ParameterizedTest
+    @MethodSource("commitBlockListMetadataSupplier")
+    public void uploadFromUrlMetadata(String key1, String value1, String key2, String value2) {
+        Map<String, String> metadata = new HashMap<>();
+        if (key1 != null) {
+            metadata.put(key1, value1);
+        }
+        if (key2 != null) {
+            metadata.put(key2, value2);
+        }
+        BlobAsyncClient sourceBlob = primaryBlobServiceAsyncClient.getBlobContainerAsyncClient(containerName)
+            .getBlobAsyncClient(generateBlobName());
+        String sas = sourceBlob.generateSas(new BlobServiceSasSignatureValues(testResourceNamer.now().plusDays(1),
+            new BlobContainerSasPermission().setReadPermission(true)));
+        BlobUploadFromUrlOptions options
+            = new BlobUploadFromUrlOptions(sourceBlob.getBlobUrl() + "?" + sas).setMetadata(metadata);
+
+        Mono<Response<BlobProperties>> response
+            = sourceBlob.upload(DATA.getDefaultFlux(), null).then(blockBlobAsyncClient.exists()).flatMap(r -> {
+                if (r) {
+                    return blockBlobAsyncClient.delete();
+                }
+                return Mono.empty();
+            })
+                .then(blockBlobAsyncClient.uploadFromUrlWithResponse(options))
+                .then(blockBlobAsyncClient.getPropertiesWithResponse(null));
+
+        StepVerifier.create(response).assertNext(r -> {
+            assertResponseStatusCode(r, 200);
+            assertEquals(metadata, r.getValue().getMetadata());
+        }).verifyComplete();
+    }
+
     @RequiredServiceVersion(clazz = BlobServiceVersion.class, min = "2024-08-04")
     @Test
     public void uploadFromUrlSourceErrorAndStatusCode() {
@@ -2523,6 +2557,7 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
                     .setDestinationRequestConditions(new BlobRequestConditions().setIfMatch(tuple.getT2().getETag()))
                     .setSourceRequestConditions(new BlobRequestConditions().setIfMatch(tuple.getT1().getETag()))
                     .setHeaders(new BlobHttpHeaders().setContentType("text"))
+                    .setMetadata(Collections.singletonMap("newkey", "newvalue"))
                     .setTier(AccessTier.COOL);
                 return blockBlobAsyncClient.uploadFromUrlWithResponse(options);
             });
@@ -2540,6 +2575,7 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
         StepVerifier.create(blobAsyncClient.getProperties()).assertNext(r -> {
             assertEquals("en-GB", r.getContentLanguage());
             assertEquals("text", r.getContentType());
+            assertEquals("newvalue", r.getMetadata().get("newkey"));
             assertEquals(AccessTier.COOL, r.getAccessTier());
         }).verifyComplete();
 

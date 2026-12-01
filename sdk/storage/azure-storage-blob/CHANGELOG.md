@@ -21,6 +21,9 @@
   `PageBlobClient`, and `PageBlobAsyncClient` suppressing every 409 response. They now suppress only
   `BlobAlreadyExists`, and throw `BlobStorageException` for other conflicts, such as `InvalidBlobType` when a 
   blob of a different type already exists. 
+- Added `getMetadata()` and `setMetadata(Map<String, String>)` to `BlobUploadFromUrlOptions`, so that
+    `uploadFromUrlWithResponse` on `BlockBlobClient` and `BlockBlobAsyncClient` can set the destination blob's metadata.
+    (#51447)
 
 ### Other Changes
 
