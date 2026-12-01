@@ -13,22 +13,22 @@ public final class BackupRestoreFilesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupRestoreFiles model = BinaryData.fromString(
-            "{\"fileList\":[\"nwivkcqhrxh\",\"knlccrmmkyup\",\"jubyqjfkakfq\",\"rke\"],\"restoreFilePath\":\"il\",\"destinationVolumeId\":\"udxjascowv\"}")
+            "{\"fileList\":[\"ggmuwdcho\",\"fnkf\",\"xlvxnoakiz\",\"oaiknaqlnuwig\"],\"restoreFilePath\":\"xly\",\"destinationVolumeId\":\"wphvxz\"}")
             .toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("nwivkcqhrxh", model.fileList().get(0));
-        Assertions.assertEquals("il", model.restoreFilePath());
-        Assertions.assertEquals("udxjascowv", model.destinationVolumeId());
+        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
+        Assertions.assertEquals("xly", model.restoreFilePath());
+        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         BackupRestoreFiles model
-            = new BackupRestoreFiles().withFileList(Arrays.asList("nwivkcqhrxh", "knlccrmmkyup", "jubyqjfkakfq", "rke"))
-                .withRestoreFilePath("il")
-                .withDestinationVolumeId("udxjascowv");
+            = new BackupRestoreFiles().withFileList(Arrays.asList("ggmuwdcho", "fnkf", "xlvxnoakiz", "oaiknaqlnuwig"))
+                .withRestoreFilePath("xly")
+                .withDestinationVolumeId("wphvxz");
         model = BinaryData.fromObject(model).toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("nwivkcqhrxh", model.fileList().get(0));
-        Assertions.assertEquals("il", model.restoreFilePath());
-        Assertions.assertEquals("udxjascowv", model.destinationVolumeId());
+        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
+        Assertions.assertEquals("xly", model.restoreFilePath());
+        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
     }
 }

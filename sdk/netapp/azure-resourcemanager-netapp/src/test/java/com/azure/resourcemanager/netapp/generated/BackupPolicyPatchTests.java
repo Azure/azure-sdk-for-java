@@ -14,31 +14,30 @@ public final class BackupPolicyPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPolicyPatch model = BinaryData.fromString(
-            "{\"location\":\"ufgmjzrwrdg\",\"id\":\"wae\",\"name\":\"uzkopbminrfd\",\"type\":\"yuhhziu\",\"tags\":{\"oftrmaequia\":\"ozbhdmsmlmzq\",\"z\":\"xicslfao\",\"kaivwit\":\"iyylhalnswhccsp\",\"bwemhairs\":\"scywuggwoluhc\"},\"properties\":{\"backupPolicyId\":\"z\",\"provisioningState\":\"msweypqwdxggicc\",\"dailyBackupsToKeep\":1758343782,\"weeklyBackupsToKeep\":1393765548,\"monthlyBackupsToKeep\":942987228,\"volumesAssigned\":1510973538,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"tvlz\",\"volumeResourceId\":\"emhzrncsdtc\",\"backupsCount\":1367209105,\"policyEnabled\":true},{\"volumeName\":\"bsfgytguslfea\",\"volumeResourceId\":\"ygqukyhejh\",\"backupsCount\":435176888,\"policyEnabled\":true},{\"volumeName\":\"pelol\",\"volumeResourceId\":\"vk\",\"backupsCount\":1892459462,\"policyEnabled\":false}]}}")
+            "{\"location\":\"vtldgmfpgvmpip\",\"id\":\"ltha\",\"name\":\"x\",\"type\":\"mwutwbdsre\",\"tags\":{\"d\":\"rhneuyowq\",\"gpikpzimejza\":\"ytisibir\",\"rjqc\":\"lfzxiavrmbzonoki\"},\"properties\":{\"backupPolicyId\":\"zpfrla\",\"provisioningState\":\"zrnw\",\"dailyBackupsToKeep\":409653705,\"weeklyBackupsToKeep\":1988160983,\"monthlyBackupsToKeep\":618267634,\"volumesAssigned\":506888609,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"tlhflsjcdhszf\",\"volumeResourceId\":\"fbgofeljagrqmqh\",\"backupsCount\":1366830771,\"policyEnabled\":true},{\"volumeName\":\"iojnalghfkvtv\",\"volumeResourceId\":\"xsowu\",\"backupsCount\":750613603,\"policyEnabled\":true},{\"volumeName\":\"ahhxvrh\",\"volumeResourceId\":\"kwpjgwwspughftqs\",\"backupsCount\":757221546,\"policyEnabled\":true}]}}")
             .toObject(BackupPolicyPatch.class);
-        Assertions.assertEquals("ufgmjzrwrdg", model.location());
-        Assertions.assertEquals("ozbhdmsmlmzq", model.tags().get("oftrmaequia"));
-        Assertions.assertEquals(1758343782, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1393765548, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(942987228, model.monthlyBackupsToKeep());
+        Assertions.assertEquals("vtldgmfpgvmpip", model.location());
+        Assertions.assertEquals("rhneuyowq", model.tags().get("d"));
+        Assertions.assertEquals(409653705, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1988160983, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(618267634, model.monthlyBackupsToKeep());
         Assertions.assertTrue(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupPolicyPatch model = new BackupPolicyPatch().withLocation("ufgmjzrwrdg")
-            .withTags(mapOf("oftrmaequia", "ozbhdmsmlmzq", "z", "xicslfao", "kaivwit", "iyylhalnswhccsp", "bwemhairs",
-                "scywuggwoluhc"))
-            .withDailyBackupsToKeep(1758343782)
-            .withWeeklyBackupsToKeep(1393765548)
-            .withMonthlyBackupsToKeep(942987228)
+        BackupPolicyPatch model = new BackupPolicyPatch().withLocation("vtldgmfpgvmpip")
+            .withTags(mapOf("d", "rhneuyowq", "gpikpzimejza", "ytisibir", "rjqc", "lfzxiavrmbzonoki"))
+            .withDailyBackupsToKeep(409653705)
+            .withWeeklyBackupsToKeep(1988160983)
+            .withMonthlyBackupsToKeep(618267634)
             .withEnabled(true);
         model = BinaryData.fromObject(model).toObject(BackupPolicyPatch.class);
-        Assertions.assertEquals("ufgmjzrwrdg", model.location());
-        Assertions.assertEquals("ozbhdmsmlmzq", model.tags().get("oftrmaequia"));
-        Assertions.assertEquals(1758343782, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1393765548, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(942987228, model.monthlyBackupsToKeep());
+        Assertions.assertEquals("vtldgmfpgvmpip", model.location());
+        Assertions.assertEquals("rhneuyowq", model.tags().get("d"));
+        Assertions.assertEquals(409653705, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1988160983, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(618267634, model.monthlyBackupsToKeep());
         Assertions.assertTrue(model.enabled());
     }
 

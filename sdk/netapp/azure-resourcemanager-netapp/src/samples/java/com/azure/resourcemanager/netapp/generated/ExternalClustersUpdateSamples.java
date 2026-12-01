@@ -12,7 +12,7 @@ import com.azure.resourcemanager.netapp.models.ExternalClusterUpdateProperties;
  */
 public final class ExternalClustersUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalClusters_Update.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalClusters_Update.json
      */
     /**
      * Sample code: ExternalClusters_Update.

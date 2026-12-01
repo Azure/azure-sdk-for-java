@@ -255,18 +255,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the External SVM resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External SVM resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExternalSvmInner> getWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName, Context context) {
@@ -297,17 +286,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             resourceGroupName, externalClusterName, externalSvmName, accept, context);
     }
 
-    /**
-     * Get the External SVM resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the External SVM resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalSvmInner get(String resourceGroupName, String externalClusterName, String externalSvmName) {
         return getWithResponse(resourceGroupName, externalClusterName, externalSvmName, Context.NONE).getValue();
@@ -379,39 +358,8 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName, ExternalSvmInner resource) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        if (resource == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resource is required and cannot be null."));
-        } else {
-            resource.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, externalClusterName, externalSvmName, resource,
+            Context.NONE);
     }
 
     /**
@@ -488,42 +436,14 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             ExternalSvmInner.class, ExternalSvmInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external SVM (Storage Virtual Machine, Vserver) resource,
-     * representing an SVM on an external NetApp ONTAP system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalSvmInner>, ExternalSvmInner> beginCreateOrUpdate(String resourceGroupName,
         String externalClusterName, String externalSvmName, ExternalSvmInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, externalClusterName, externalSvmName, resource);
-        return this.client.<ExternalSvmInner, ExternalSvmInner>getLroResult(response, ExternalSvmInner.class,
-            ExternalSvmInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, externalClusterName, externalSvmName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external SVM (Storage Virtual Machine, Vserver) resource,
-     * representing an SVM on an external NetApp ONTAP system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalSvmInner>, ExternalSvmInner> beginCreateOrUpdate(String resourceGroupName,
         String externalClusterName, String externalSvmName, ExternalSvmInner resource, Context context) {
@@ -553,44 +473,19 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external SVM (Storage Virtual Machine, Vserver) resource, representing an SVM on an external NetApp ONTAP
-     * system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalSvmInner createOrUpdate(String resourceGroupName, String externalClusterName, String externalSvmName,
         ExternalSvmInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, externalClusterName, externalSvmName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, externalClusterName, externalSvmName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external SVM (Storage Virtual Machine, Vserver) resource, representing an SVM on an external NetApp ONTAP
-     * system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalSvmInner createOrUpdate(String resourceGroupName, String externalClusterName, String externalSvmName,
         ExternalSvmInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, externalClusterName, externalSvmName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, externalClusterName, externalSvmName, resource, context));
     }
 
     /**
@@ -659,39 +554,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName, ExternalSvmTagsUpdate properties) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
-        } else {
-            properties.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName, contentType,
-            accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, externalClusterName, externalSvmName, properties, Context.NONE);
     }
 
     /**
@@ -768,42 +631,14 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             ExternalSvmInner.class, ExternalSvmInner.class, this.client.getContext());
     }
 
-    /**
-     * Patch the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external SVM (Storage Virtual Machine, Vserver) resource,
-     * representing an SVM on an external NetApp ONTAP system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalSvmInner>, ExternalSvmInner> beginUpdate(String resourceGroupName,
         String externalClusterName, String externalSvmName, ExternalSvmTagsUpdate properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, externalClusterName, externalSvmName, properties);
-        return this.client.<ExternalSvmInner, ExternalSvmInner>getLroResult(response, ExternalSvmInner.class,
-            ExternalSvmInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, externalClusterName, externalSvmName, properties, Context.NONE);
     }
 
-    /**
-     * Patch the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of external SVM (Storage Virtual Machine, Vserver) resource,
-     * representing an SVM on an external NetApp ONTAP system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExternalSvmInner>, ExternalSvmInner> beginUpdate(String resourceGroupName,
         String externalClusterName, String externalSvmName, ExternalSvmTagsUpdate properties, Context context) {
@@ -833,44 +668,19 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external SVM (Storage Virtual Machine, Vserver) resource, representing an SVM on an external NetApp ONTAP
-     * system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalSvmInner update(String resourceGroupName, String externalClusterName, String externalSvmName,
         ExternalSvmTagsUpdate properties) {
-        return beginUpdate(resourceGroupName, externalClusterName, externalSvmName, properties).getFinalResult();
+        return update(resourceGroupName, externalClusterName, externalSvmName, properties, Context.NONE);
     }
 
-    /**
-     * Patch the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return external SVM (Storage Virtual Machine, Vserver) resource, representing an SVM on an external NetApp ONTAP
-     * system.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExternalSvmInner update(String resourceGroupName, String externalClusterName, String externalSvmName,
         ExternalSvmTagsUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, externalClusterName, externalSvmName, properties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, externalClusterName, externalSvmName, properties, context));
     }
 
     /**
@@ -927,30 +737,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String externalClusterName,
         String externalSvmName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        if (externalSvmName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalSvmName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
     /**
@@ -1014,36 +801,14 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String externalClusterName,
         String externalSvmName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, externalClusterName, externalSvmName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
-    /**
-     * Delete the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String externalClusterName,
         String externalSvmName, Context context) {
@@ -1069,35 +834,17 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String externalClusterName, String externalSvmName) {
-        beginDelete(resourceGroupName, externalClusterName, externalSvmName).getFinalResult();
+        delete(resourceGroupName, externalClusterName, externalSvmName, Context.NONE);
     }
 
-    /**
-     * Delete the specified External SVM.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param externalSvmName The name of the ExternalSvm.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String externalClusterName, String externalSvmName, Context context) {
-        beginDelete(resourceGroupName, externalClusterName, externalSvmName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, externalClusterName, externalSvmName, context));
     }
 
     /**
@@ -1168,30 +915,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalSvmInner> listByParentSinglePage(String resourceGroupName,
         String externalClusterName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (externalClusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter externalClusterName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalSvmListResult> res
-            = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, externalClusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentSinglePage(resourceGroupName, externalClusterName, Context.NONE);
     }
 
     /**
@@ -1234,33 +958,13 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all External SVMs under an External Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExternalSvm list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalSvmInner> listByParent(String resourceGroupName, String externalClusterName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, externalClusterName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, externalClusterName, Context.NONE);
     }
 
-    /**
-     * List all External SVMs under an External Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param externalClusterName The name of the ExternalCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExternalSvm list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExternalSvmInner> listByParent(String resourceGroupName, String externalClusterName,
         Context context) {
@@ -1306,20 +1010,7 @@ public final class ExternalSvmsClientImpl implements ExternalSvmsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExternalSvmInner> listByParentNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ExternalSvmListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

@@ -13,12 +13,12 @@ public final class RegionInfosListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionInfosList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndT2AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"qehbhbcds\",\"isAvailable\":false}]},\"id\":\"randoypmb\",\"name\":\"t\",\"type\":\"ormkfqlwxldyk\"},{\"properties\":{\"storageToNetworkProximity\":\"T1AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"lnjpnnbmjksibjgs\",\"isAvailable\":true},{\"availabilityZone\":\"ahmrnadzyqegxyi\",\"isAvailable\":false},{\"availabilityZone\":\"bmh\",\"isAvailable\":true}]},\"id\":\"jkgqxnhmbkez\",\"name\":\"jauj\",\"type\":\"aan\"},{\"properties\":{\"storageToNetworkProximity\":\"AcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"kdtaaw\",\"isAvailable\":false},{\"availabilityZone\":\"ka\",\"isAvailable\":true}]},\"id\":\"qmbzmq\",\"name\":\"ratbnxwbjs\",\"type\":\"dbirkfpksokdgo\"}],\"nextLink\":\"wijymr\"}")
+            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"br\",\"isAvailable\":true},{\"availabilityZone\":\"l\",\"isAvailable\":false},{\"availabilityZone\":\"utvlxhr\",\"isAvailable\":true},{\"availabilityZone\":\"mblcouqehbhbcds\",\"isAvailable\":false}]},\"id\":\"randoypmb\",\"name\":\"t\",\"type\":\"ormkfqlwxldyk\"}],\"nextLink\":\"sy\"}")
             .toObject(RegionInfosList.class);
-        Assertions.assertEquals(RegionStorageToNetworkProximity.T1AND_T2AND_ACROSS_T2,
+        Assertions.assertEquals(RegionStorageToNetworkProximity.T1AND_ACROSS_T2,
             model.value().get(0).storageToNetworkProximity());
-        Assertions.assertEquals("qehbhbcds", model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
-        Assertions.assertFalse(model.value().get(0).availabilityZoneMappings().get(0).isAvailable());
-        Assertions.assertEquals("wijymr", model.nextLink());
+        Assertions.assertEquals("br", model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
+        Assertions.assertTrue(model.value().get(0).availabilityZoneMappings().get(0).isAvailable());
+        Assertions.assertEquals("sy", model.nextLink());
     }
 }

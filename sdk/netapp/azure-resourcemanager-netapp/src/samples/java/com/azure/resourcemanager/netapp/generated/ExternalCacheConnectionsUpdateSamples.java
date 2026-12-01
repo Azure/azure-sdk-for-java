@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class ExternalCacheConnectionsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_Update.json
+     * x-ms-original-file: 2026-09-15-preview/ExternalCacheConnections_Update.json
      */
     /**
      * Sample code: ExternalCacheConnections_Update.

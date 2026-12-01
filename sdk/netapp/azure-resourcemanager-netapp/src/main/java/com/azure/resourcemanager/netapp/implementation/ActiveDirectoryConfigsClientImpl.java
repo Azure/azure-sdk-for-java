@@ -273,17 +273,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the details of the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the specified active directory configuration along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ActiveDirectoryConfigInner> getByResourceGroupWithResponse(String resourceGroupName,
         String activeDirectoryConfigName, Context context) {
@@ -311,16 +301,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             this.client.getSubscriptionId(), resourceGroupName, activeDirectoryConfigName, accept, context);
     }
 
-    /**
-     * Get the details of the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the specified active directory configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActiveDirectoryConfigInner getByResourceGroup(String resourceGroupName, String activeDirectoryConfigName) {
         return getByResourceGroupWithResponse(resourceGroupName, activeDirectoryConfigName, Context.NONE).getValue();
@@ -385,35 +366,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigInner body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter activeDirectoryConfigName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, activeDirectoryConfigName, contentType, accept, body,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
     /**
@@ -483,37 +436,14 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             this.client.getContext());
     }
 
-    /**
-     * Create or update the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ActiveDirectoryConfigInner>, ActiveDirectoryConfigInner> beginCreateOrUpdate(
         String resourceGroupName, String activeDirectoryConfigName, ActiveDirectoryConfigInner body) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, activeDirectoryConfigName, body);
-        return this.client.<ActiveDirectoryConfigInner, ActiveDirectoryConfigInner>getLroResult(response,
-            ActiveDirectoryConfigInner.class, ActiveDirectoryConfigInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
-    /**
-     * Create or update the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ActiveDirectoryConfigInner>, ActiveDirectoryConfigInner> beginCreateOrUpdate(
         String resourceGroupName, String activeDirectoryConfigName, ActiveDirectoryConfigInner body, Context context) {
@@ -541,39 +471,19 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActiveDirectoryConfigInner createOrUpdate(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigInner body) {
-        return beginCreateOrUpdate(resourceGroupName, activeDirectoryConfigName, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
-    /**
-     * Create or update the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActiveDirectoryConfigInner createOrUpdate(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, activeDirectoryConfigName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, activeDirectoryConfigName, body, context));
     }
 
     /**
@@ -635,35 +545,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigUpdate body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter activeDirectoryConfigName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, activeDirectoryConfigName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
     /**
@@ -733,37 +615,14 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             this.client.getContext());
     }
 
-    /**
-     * Patch the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ActiveDirectoryConfigInner>, ActiveDirectoryConfigInner>
         beginUpdate(String resourceGroupName, String activeDirectoryConfigName, ActiveDirectoryConfigUpdate body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, activeDirectoryConfigName, body);
-        return this.client.<ActiveDirectoryConfigInner, ActiveDirectoryConfigInner>getLroResult(response,
-            ActiveDirectoryConfigInner.class, ActiveDirectoryConfigInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
-    /**
-     * Patch the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ActiveDirectoryConfigInner>, ActiveDirectoryConfigInner> beginUpdate(
         String resourceGroupName, String activeDirectoryConfigName, ActiveDirectoryConfigUpdate body, Context context) {
@@ -790,39 +649,19 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActiveDirectoryConfigInner update(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigUpdate body) {
-        return beginUpdate(resourceGroupName, activeDirectoryConfigName, body).getFinalResult();
+        return update(resourceGroupName, activeDirectoryConfigName, body, Context.NONE);
     }
 
-    /**
-     * Patch the specified active directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param body The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return active Directory Configuration resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ActiveDirectoryConfigInner update(String resourceGroupName, String activeDirectoryConfigName,
         ActiveDirectoryConfigUpdate body, Context context) {
-        return beginUpdate(resourceGroupName, activeDirectoryConfigName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, activeDirectoryConfigName, body, context));
     }
 
     /**
@@ -872,27 +711,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String activeDirectoryConfigName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (activeDirectoryConfigName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter activeDirectoryConfigName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, activeDirectoryConfigName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, activeDirectoryConfigName, Context.NONE);
     }
 
     /**
@@ -950,33 +769,13 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             this.client.getContext());
     }
 
-    /**
-     * Delete the specified Active Directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String activeDirectoryConfigName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, activeDirectoryConfigName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, activeDirectoryConfigName, Context.NONE);
     }
 
-    /**
-     * Delete the specified Active Directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String activeDirectoryConfigName,
         Context context) {
@@ -1000,33 +799,16 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the specified Active Directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String activeDirectoryConfigName) {
-        beginDelete(resourceGroupName, activeDirectoryConfigName).getFinalResult();
+        delete(resourceGroupName, activeDirectoryConfigName, Context.NONE);
     }
 
-    /**
-     * Delete the specified Active Directory configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param activeDirectoryConfigName The name of the ActiveDirectoryConfig.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String activeDirectoryConfigName, Context context) {
-        beginDelete(resourceGroupName, activeDirectoryConfigName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, activeDirectoryConfigName, context));
     }
 
     /**
@@ -1089,25 +871,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActiveDirectoryConfigInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ActiveDirectoryConfigListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
     }
 
     /**
@@ -1144,31 +908,13 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all active directory configurations within the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ActiveDirectoryConfig list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActiveDirectoryConfigInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List all active directory configurations within the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ActiveDirectoryConfig list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActiveDirectoryConfigInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1224,21 +970,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActiveDirectoryConfigInner> listSinglePage() {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ActiveDirectoryConfigListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listSinglePage(Context.NONE);
     }
 
     /**
@@ -1269,27 +1001,13 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all active directory configurations within the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ActiveDirectoryConfig list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActiveDirectoryConfigInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List all active directory configurations within the subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ActiveDirectoryConfig list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ActiveDirectoryConfigInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1335,20 +1053,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActiveDirectoryConfigInner> listByResourceGroupNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ActiveDirectoryConfigListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1419,20 +1124,7 @@ public final class ActiveDirectoryConfigsClientImpl implements ActiveDirectoryCo
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ActiveDirectoryConfigInner> listBySubscriptionNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ActiveDirectoryConfigListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**

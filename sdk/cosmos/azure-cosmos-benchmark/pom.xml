@@ -93,19 +93,19 @@ Licensed under the MIT License.
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-core</artifactId>
-      <version>1.15.1</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
+      <version>1.15.12</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
     </dependency>
 
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-registry-azure-monitor</artifactId>
-      <version>1.15.1</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
+      <version>1.15.12</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
     </dependency>
 
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-registry-graphite</artifactId>
-      <version>1.15.1</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-graphite;external_dependency} -->
+      <version>1.15.12</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-graphite;external_dependency} -->
     </dependency>
 
     <dependency>
@@ -167,7 +167,7 @@ Licensed under the MIT License.
     <dependency>
       <groupId>com.azure</groupId>
       <artifactId>azure-security-keyvault-keys</artifactId>
-      <version>4.12.1</version> <!-- {x-version-update;com.azure:azure-security-keyvault-keys;dependency} -->
+      <version>4.13.0</version> <!-- {x-version-update;com.azure:azure-security-keyvault-keys;dependency} -->
       <scope>compile</scope>
     </dependency>
   </dependencies>
@@ -259,9 +259,9 @@ Licensed under the MIT License.
 
                 <!-- The benchmarking tool is allowed additional dependencies as it is not a library -->
                 <include>com.google.guava:guava:[33.0.0-jre]</include> <!-- {x-include-update;cosmos_com.google.guava:guava;external_dependency} -->
-                <include>io.micrometer:micrometer-core:[1.15.1]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
-                <include>io.micrometer:micrometer-registry-azure-monitor:[1.15.1]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
-                <include>io.micrometer:micrometer-registry-graphite:[1.15.1]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-graphite;external_dependency} -->
+                <include>io.micrometer:micrometer-core:[1.15.12]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
+                <include>io.micrometer:micrometer-registry-azure-monitor:[1.15.12]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
+                <include>io.micrometer:micrometer-registry-graphite:[1.15.12]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-graphite;external_dependency} -->
                 <include>org.apache.commons:commons-lang3:[3.18.0]</include> <!-- {x-include-update;org.apache.commons:commons-lang3;external_dependency} -->
                 <include>org.apache.logging.log4j:log4j-api:[2.26.0]</include> <!-- {x-include-update;org.apache.logging.log4j:log4j-api;external_dependency} -->
                 <include>org.apache.logging.log4j:log4j-core:[2.26.0]</include> <!-- {x-include-update;org.apache.logging.log4j:log4j-core;external_dependency} -->

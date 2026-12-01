@@ -13,22 +13,21 @@ public final class BucketServerPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BucketServerPatchProperties model = BinaryData
-            .fromString(
-                "{\"fqdn\":\"zauorsuk\",\"certificateObject\":\"wbqpl\",\"onCertificateConflictAction\":\"Update\"}")
+            .fromString("{\"fqdn\":\"yhgk\",\"certificateObject\":\"in\",\"onCertificateConflictAction\":\"Fail\"}")
             .toObject(BucketServerPatchProperties.class);
-        Assertions.assertEquals("zauorsuk", model.fqdn());
-        Assertions.assertEquals("wbqpl", model.certificateObject());
-        Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
+        Assertions.assertEquals("yhgk", model.fqdn());
+        Assertions.assertEquals("in", model.certificateObject());
+        Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BucketServerPatchProperties model = new BucketServerPatchProperties().withFqdn("zauorsuk")
-            .withCertificateObject("wbqpl")
-            .withOnCertificateConflictAction(OnCertificateConflictAction.UPDATE);
+        BucketServerPatchProperties model = new BucketServerPatchProperties().withFqdn("yhgk")
+            .withCertificateObject("in")
+            .withOnCertificateConflictAction(OnCertificateConflictAction.FAIL);
         model = BinaryData.fromObject(model).toObject(BucketServerPatchProperties.class);
-        Assertions.assertEquals("zauorsuk", model.fqdn());
-        Assertions.assertEquals("wbqpl", model.certificateObject());
-        Assertions.assertEquals(OnCertificateConflictAction.UPDATE, model.onCertificateConflictAction());
+        Assertions.assertEquals("yhgk", model.fqdn());
+        Assertions.assertEquals("in", model.certificateObject());
+        Assertions.assertEquals(OnCertificateConflictAction.FAIL, model.onCertificateConflictAction());
     }
 }
