@@ -2557,6 +2557,7 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
                     .setDestinationRequestConditions(new BlobRequestConditions().setIfMatch(tuple.getT2().getETag()))
                     .setSourceRequestConditions(new BlobRequestConditions().setIfMatch(tuple.getT1().getETag()))
                     .setHeaders(new BlobHttpHeaders().setContentType("text"))
+                    .setMetadata(Collections.singletonMap("newkey", "newvalue"))
                     .setTier(AccessTier.COOL);
                 return blockBlobAsyncClient.uploadFromUrlWithResponse(options);
             });
@@ -2574,6 +2575,7 @@ public class BlockBlobAsyncApiTests extends BlobTestBase {
         StepVerifier.create(blobAsyncClient.getProperties()).assertNext(r -> {
             assertEquals("en-GB", r.getContentLanguage());
             assertEquals("text", r.getContentType());
+            assertEquals("newvalue", r.getMetadata().get("newkey"));
             assertEquals(AccessTier.COOL, r.getAccessTier());
         }).verifyComplete();
 

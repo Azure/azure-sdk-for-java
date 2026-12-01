@@ -1561,6 +1561,7 @@ public class BlockBlobApiTests extends BlobTestBase {
                     new BlobRequestConditions().setIfMatch(destinationPropertiesBefore.getETag()))
                 .setSourceRequestConditions(new BlobRequestConditions().setIfMatch(sourceProperties.getETag()))
                 .setHeaders(new BlobHttpHeaders().setContentType("text"))
+                .setMetadata(Collections.singletonMap("newkey", "newvalue"))
                 .setTier(AccessTier.COOL);
         Response<BlockBlobItem> response = blockBlobClient.uploadFromUrlWithResponse(options, null, null);
         BlobProperties destinationProperties = blobClient.getProperties();
@@ -1579,6 +1580,7 @@ public class BlockBlobApiTests extends BlobTestBase {
         TestUtils.assertArraysEqual(DATA.getDefaultBytes(), os.toByteArray());
         assertEquals("en-GB", destinationProperties.getContentLanguage());
         assertEquals("text", destinationProperties.getContentType());
+        assertEquals("newvalue", destinationProperties.getMetadata().get("newkey"));
         assertEquals(AccessTier.COOL, destinationProperties.getAccessTier());
     }
 
