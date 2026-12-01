@@ -1164,6 +1164,58 @@ public class SessionTests {
 
         @ParameterizedTest
         @ValueSource(booleans = { true, false })
+        public void structuredMessageDownloadFallsBackToBearerAfterSessionRejection(boolean async) {
+            List<String> downloadAuthorizations = new CopyOnWriteArrayList<>();
+            List<String> downloadStructuredBodies = new CopyOnWriteArrayList<>();
+            HttpClient transport = request -> {
+                if (request.getHttpMethod() == HttpMethod.POST) {
+                    return sessionResponse(request, "structured");
+                }
+                String authorization = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+                String structuredBody
+                    = request.getHeaders().getValue(Constants.HeaderConstants.STRUCTURED_BODY_TYPE_HEADER_NAME);
+                downloadAuthorizations.add(authorization);
+                downloadStructuredBodies.add(structuredBody);
+                // Reject the session-signed attempt to force the fallback to bearer.
+                if (authorization.startsWith("Session ")) {
+                    return Mono.just(new MockHttpResponse(request, 401));
+                }
+                // Like the service, return a structured message only when the request asks for one.
+                return structuredBody == null ? downloadResponse(request) : structuredDownloadResponse(request);
+            };
+            BlobServiceClientBuilder builder = serviceClientBuilder().httpClient(transport)
+                .sessionContext(new SessionContext().setSessionMode(SessionMode.ENABLED));
+            BlobDownloadContentOptions options
+                = new BlobDownloadContentOptions().setContentValidationAlgorithm(ContentValidationAlgorithm.CRC64);
+
+            if (async) {
+                StepVerifier
+                    .create(builder.buildAsyncClient()
+                        .getBlobContainerAsyncClient("container")
+                        .getBlobAsyncClient("blob")
+                        .downloadContentWithResponse(options))
+                    .assertNext(response -> assertEquals("data", response.getValue().toString()))
+                    .verifyComplete();
+            } else {
+                assertEquals("data",
+                    builder.buildClient()
+                        .getBlobContainerClient("container")
+                        .getBlobClient("blob")
+                        .downloadContentWithResponse(options, null, Context.NONE)
+                        .getValue()
+                        .toString());
+            }
+
+            // The bearer retry keeps the structured body header, so its response is still decoded and validated.
+            assertEquals(2, downloadAuthorizations.size(), "Expected one session attempt and one bearer retry.");
+            assertTrue(downloadAuthorizations.get(0).startsWith("Session structured:"));
+            assertTrue(downloadAuthorizations.get(1).startsWith("Bearer "));
+            assertEquals(StructuredMessageConstants.STRUCTURED_BODY_TYPE_VALUE, downloadStructuredBodies.get(0));
+            assertEquals(StructuredMessageConstants.STRUCTURED_BODY_TYPE_VALUE, downloadStructuredBodies.get(1));
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = { true, false })
         public void customAcquisitionInheritsRetrySettings(boolean async) {
             AtomicInteger attempts = new AtomicInteger();
             AtomicInteger perCallInvocations = new AtomicInteger();
