@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -79,10 +80,12 @@ public class ExternalEvaluationPolicyE2ETests {
         String expectedAcquireBody = "{\"operation\":{\"uri\":\"" + operationUrl
             + "\",\"httpMethod\":\"PUT\",\"content\":" + EXPECTED_REQUEST_BODY + "}}";
         RecordingHttpClient httpClient = new RecordingHttpClient();
-        StorageManager storageManager = StorageManager.configure()
-            .withHttpClient(httpClient)
-            .withExternalEvaluation()
-            .authenticate(credential(), profile(endpoint));
+        AtomicInteger credentialCalls = new AtomicInteger();
+        StorageManager storageManager
+            = StorageManager.configure().withHttpClient(httpClient).withExternalEvaluation().authenticate(request -> {
+                credentialCalls.incrementAndGet();
+                return credential().getToken(request);
+            }, profile(endpoint));
 
         StorageAccountInner result = storageManager.serviceClient()
             .getResourceProviders()
@@ -98,6 +101,10 @@ public class ExternalEvaluationPolicyE2ETests {
         assertRequest(httpClient.requests.get(1), HttpMethod.POST, acquireUrl, null, expectedAcquireBody);
         assertRequest(httpClient.requests.get(2), HttpMethod.PUT, operationUrl, POLICY_TOKEN_VALUE,
             EXPECTED_REQUEST_BODY);
+        assertEquals(1, credentialCalls.get(), "Acquisition should reuse the management bearer-token cache.");
+        for (CapturedRequest request : httpClient.requests) {
+            assertEquals("Bearer dummy-token", request.authorization);
+        }
     }
 
     @Test
@@ -147,7 +154,8 @@ public class ExternalEvaluationPolicyE2ETests {
         public Mono<HttpResponse> send(HttpRequest request) {
             String token = request.getHeaders().getValue(HttpHeaderName.fromString(EE_HEADER));
             String body = request.getBodyAsBinaryData() == null ? null : request.getBodyAsBinaryData().toString();
-            requests.add(new CapturedRequest(request.getHttpMethod(), request.getUrl().toString(), token, body));
+            requests.add(new CapturedRequest(request.getHttpMethod(), request.getUrl().toString(), token, body,
+                request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION)));
 
             if (request.getHttpMethod() == HttpMethod.POST && request.getUrl().getPath().equals(ACQUIRE_PATH)) {
                 return response(request, 200, ACQUIRE_BODY);
@@ -172,12 +180,14 @@ public class ExternalEvaluationPolicyE2ETests {
         private final String url;
         private final String token;
         private final String body;
+        private final String authorization;
 
-        private CapturedRequest(HttpMethod method, String url, String token, String body) {
+        private CapturedRequest(HttpMethod method, String url, String token, String body, String authorization) {
             this.method = method;
             this.url = url;
             this.token = token;
             this.body = body;
+            this.authorization = authorization;
         }
     }
 }
