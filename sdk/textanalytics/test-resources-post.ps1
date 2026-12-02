@@ -79,37 +79,85 @@ function Invoke-LanguageRequest {
     return [Uri]::new([Uri] $Uri, $operationLocation).AbsoluteUri
 }
 
-function Wait-ForLanguageOperation {
+function Test-LanguageOperationCompleted {
     param (
         [Parameter(Mandatory)] [string] $OperationUri,
-        [Parameter(Mandatory)] [string] $Description,
-        [int] $TimeoutSeconds = 3600
+        [Parameter(Mandatory)] [string] $Description
     )
 
-    $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-    while ($stopwatch.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
-        $operation = Invoke-WithRetry -Description "poll $Description" -Action {
-            Invoke-RestMethod -Method Get -Uri $OperationUri -Headers (Get-LanguageHeaders) -ErrorAction Stop
-        }
-        $status = [string] $operation.status
-        if ([string]::IsNullOrWhiteSpace($status)) {
-            $status = [string] $operation.jobStatus
-        }
-
-        if ($status -match "^(Succeeded|Completed)$") {
-            Write-Host "$Description completed."
-            return $operation
-        }
-
-        if ($status -match "^(Failed|Canceled|Cancelled)$") {
-            $operationDetails = $operation | ConvertTo-Json -Depth 20 -Compress
-            throw "$Description failed: $operationDetails"
-        }
-
-        Start-Sleep -Seconds 15
+    $operation = Invoke-WithRetry -Description "poll $Description" -Action {
+        Invoke-RestMethod -Method Get -Uri $OperationUri -Headers (Get-LanguageHeaders) -ErrorAction Stop
+    }
+    $status = [string] $operation.status
+    if ([string]::IsNullOrWhiteSpace($status)) {
+        $status = [string] $operation.jobStatus
     }
 
-    throw "Timed out after $TimeoutSeconds seconds waiting for $Description."
+    if ($status -match "^(Succeeded|Completed)$") {
+        Write-Host "$Description completed."
+        return $true
+    }
+
+    if ($status -match "^(Failed|Canceled|Cancelled)$") {
+        $operationDetails = $operation | ConvertTo-Json -Depth 20 -Compress
+        throw "$Description failed: $operationDetails"
+    }
+
+    return $false
+}
+
+function Start-ProjectStage {
+    param (
+        [Parameter(Mandatory)] [hashtable] $State,
+        [Parameter(Mandatory)] [ValidateSet("Import", "Train", "Deploy")] [string] $Stage
+    )
+
+    switch ($Stage) {
+        "Import" {
+            $description = "project import '$($State.ProjectName)'"
+            $operationUri = Invoke-LanguageRequest -Method "POST" -Uri $State.ImportUri -Body $State.ImportBody `
+                -Description $description
+        }
+        "Train" {
+            $description = "model training for '$($State.ProjectName)'"
+            $operationUri = Invoke-LanguageRequest -Method "POST" -Uri $State.TrainUri -Body $State.TrainBody `
+                -Description $description
+        }
+        "Deploy" {
+            $description = "deployment '$($State.DeploymentName)'"
+            $operationUri = Invoke-LanguageRequest -Method "PUT" -Uri $State.DeploymentUri -Body $State.DeploymentBody `
+                -Description $description
+        }
+    }
+
+    Write-Host "Started $description."
+    $State.Stage = $Stage
+    $State.Description = $description
+    $State.OperationUri = $operationUri
+}
+
+function Import-RequiredModule {
+    param (
+        [Parameter(Mandatory)] [string] $Name,
+        [Parameter(Mandatory)] [version] $MinimumVersion
+    )
+
+    $loadedModule = Get-Module -Name $Name | Sort-Object Version -Descending | Select-Object -First 1
+    if ($loadedModule -and $loadedModule.Version -ge $MinimumVersion) {
+        return
+    }
+
+    $availableModule = Get-Module -Name $Name -ListAvailable |
+        Where-Object { $_.Version -ge $MinimumVersion } |
+        Sort-Object Version -Descending |
+        Select-Object -First 1
+    if (-not $availableModule) {
+        Write-Host "Installing module '$Name' (minimum version $MinimumVersion)."
+        Install-Module -Name $Name -MinimumVersion $MinimumVersion -Repository PSGallery -Scope CurrentUser `
+            -Force -AllowClobber -ErrorAction Stop
+    }
+
+    Import-Module -Name $Name -MinimumVersion $MinimumVersion -ErrorAction Stop
 }
 
 function New-ProjectDocument {
@@ -260,7 +308,7 @@ if ([string]::IsNullOrWhiteSpace($languageEndpoint) `
     throw "The test resource deployment did not return all Text Analytics and storage outputs."
 }
 
-Import-Module Az.Storage -ErrorAction Stop
+Import-RequiredModule -Name Az.Storage -MinimumVersion "7.0.0"
 $storageContext = New-AzStorageContext -StorageAccountName $storageAccountName -UseConnectedAccount `
     -Endpoint (Get-AzContext).Environment.StorageEndpointSuffix
 Invoke-WithRetry -Description "accessing the training container '$containerName'" -Action {
@@ -296,6 +344,7 @@ try {
         }
     )
 
+    $projectStates = @()
     foreach ($projectConfiguration in $projects) {
         $project = $projectConfiguration.data
         $projectName = [string] $DeploymentOutputs[$projectConfiguration.projectOutput]
@@ -323,32 +372,57 @@ try {
         } | ConvertTo-Json -Depth 30 -Compress
 
         $encodedProjectName = [Uri]::EscapeDataString($projectName)
-        $importUri = "$languageEndpoint/language/authoring/analyze-text/projects/$encodedProjectName/:import?api-version=$apiVersion"
-        $importOperation = Invoke-LanguageRequest -Method "POST" -Uri $importUri -Body $importBody `
-            -Description "project import '$projectName'"
-        Wait-ForLanguageOperation -OperationUri $importOperation `
-            -Description "project import '$projectName'" | Out-Null
-
-        $trainUri = "$languageEndpoint/language/authoring/analyze-text/projects/$encodedProjectName/:train?api-version=$apiVersion"
-        $trainBody = @{
-            modelLabel = "sdk-test-model"
-            trainingConfigVersion = "latest"
-            evaluationOptions = @{ kind = "manual" }
-        } | ConvertTo-Json -Depth 10 -Compress
-        $trainOperation = Invoke-LanguageRequest -Method "POST" -Uri $trainUri -Body $trainBody `
-            -Description "model training for '$projectName'"
-        Wait-ForLanguageOperation -OperationUri $trainOperation `
-            -Description "model training for '$projectName'" | Out-Null
-
         $encodedDeploymentName = [Uri]::EscapeDataString($deploymentName)
-        $deploymentUri = "$languageEndpoint/language/authoring/analyze-text/projects/$encodedProjectName/deployments/" +
-            "$encodedDeploymentName" + "?api-version=$apiVersion"
-        $deploymentBody = @{ trainedModelLabel = "sdk-test-model" } | ConvertTo-Json -Compress
-        $deploymentOperation = Invoke-LanguageRequest -Method "PUT" -Uri $deploymentUri `
-            -Body $deploymentBody -Description "deployment '$deploymentName'"
-        Wait-ForLanguageOperation -OperationUri $deploymentOperation `
-            -Description "deployment '$deploymentName'" | Out-Null
+        $projectUri = "$languageEndpoint/language/authoring/analyze-text/projects/$encodedProjectName"
+        $projectState = @{
+            ProjectName = $projectName
+            DeploymentName = $deploymentName
+            ImportUri = "$projectUri/:import?api-version=$apiVersion"
+            ImportBody = $importBody
+            TrainUri = "$projectUri/:train?api-version=$apiVersion"
+            TrainBody = @{
+                modelLabel = "sdk-test-model"
+                trainingConfigVersion = "latest"
+                evaluationOptions = @{ kind = "manual" }
+            } | ConvertTo-Json -Depth 10 -Compress
+            DeploymentUri = "$projectUri/deployments/$encodedDeploymentName" + "?api-version=$apiVersion"
+            DeploymentBody = @{ trainedModelLabel = "sdk-test-model" } | ConvertTo-Json -Compress
+        }
+
+        # Start each import as soon as its documents are uploaded so the projects progress concurrently.
+        Start-ProjectStage -State $projectState -Stage "Import"
+        $projectStates += $projectState
     }
+
+    $pollIntervalSeconds = 5
+    $timeoutSeconds = 3600
+    $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        $pendingStates = @($projectStates | Where-Object { $_.Stage -ne "Completed" })
+        if ($pendingStates.Count -eq 0) {
+            break
+        }
+
+        if ($stopwatch.Elapsed.TotalSeconds -ge $timeoutSeconds) {
+            $pendingOperations = ($pendingStates | ForEach-Object { $_.Description }) -join ", "
+            throw "Timed out after $timeoutSeconds seconds waiting for: $pendingOperations."
+        }
+
+        Start-Sleep -Seconds $pollIntervalSeconds
+        foreach ($state in $pendingStates) {
+            if (-not (Test-LanguageOperationCompleted -OperationUri $state.OperationUri -Description $state.Description)) {
+                continue
+            }
+
+            switch ($state.Stage) {
+                "Import" { Start-ProjectStage -State $state -Stage "Train" }
+                "Train" { Start-ProjectStage -State $state -Stage "Deploy" }
+                "Deploy" { $state.Stage = "Completed" }
+            }
+        }
+    }
+
+    Write-Host "All custom text projects were trained and deployed in $([int] $stopwatch.Elapsed.TotalSeconds) seconds."
 } finally {
     if (Test-Path -LiteralPath $script:TemporaryDirectory) {
         Remove-Item -LiteralPath $script:TemporaryDirectory -Recurse -Force
