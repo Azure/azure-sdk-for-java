@@ -6,6 +6,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.utils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
@@ -125,11 +126,18 @@ public final class AadRestClientBuilderResolver {
     }
 
     private static boolean isBeanFrom(ConfigurableListableBeanFactory beanFactory, String beanName, Class<?> source) {
-        if (!beanFactory.containsBeanDefinition(beanName)
-            || !(beanFactory.getBeanDefinition(beanName) instanceof AnnotatedBeanDefinition definition)) {
+        if (!beanFactory.containsBeanDefinition(beanName)) {
             return false;
         }
-        MethodMetadata method = definition.getFactoryMethodMetadata();
-        return method != null && source.getName().equals(method.getDeclaringClassName());
+        BeanDefinition definition = beanFactory.getBeanDefinition(beanName);
+        if (definition instanceof AnnotatedBeanDefinition annotated) {
+            MethodMetadata method = annotated.getFactoryMethodMetadata();
+            return method != null && source.getName().equals(method.getDeclaringClassName());
+        }
+        // AOT keeps the factory bean name even when Spring no longer exposes the annotation metadata.
+        String factoryBeanName = definition.getFactoryBeanName();
+        return factoryBeanName != null
+            && beanFactory.containsBeanDefinition(factoryBeanName)
+            && source.equals(beanFactory.getType(factoryBeanName, false));
     }
 }
