@@ -5,9 +5,14 @@ package com.azure.ai.textanalytics;
 
 import com.azure.ai.textanalytics.models.DetectLanguageInput;
 import com.azure.ai.textanalytics.models.TextDocumentInput;
+import com.azure.core.credential.TokenCredential;
 import com.azure.core.http.HttpClient;
+import com.azure.core.test.TestMode;
+import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
+import com.azure.identity.AzurePipelinesCredentialBuilder;
+import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.ArrayList;
@@ -101,6 +106,24 @@ final class TestUtils {
     static final String DISPLAY_NAME_WITH_ARGUMENTS = "{displayName} with [{arguments}]";
     private static final String AZURE_TEXT_ANALYTICS_TEST_SERVICE_VERSIONS
         = "AZURE_TEXT_ANALYTICS_TEST_SERVICE_VERSIONS";
+
+    static TokenCredential createTestTokenCredential(TestMode mode, Configuration configuration) {
+        if (mode == TestMode.PLAYBACK) {
+            return new MockTokenCredential();
+        }
+
+        String serviceConnectionId = configuration.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
+        if (!CoreUtils.isNullOrEmpty(serviceConnectionId)) {
+            return new AzurePipelinesCredentialBuilder().configuration(configuration)
+                .serviceConnectionId(serviceConnectionId)
+                .clientId(configuration.get("AZURESUBSCRIPTION_CLIENT_ID"))
+                .tenantId(configuration.get("AZURESUBSCRIPTION_TENANT_ID"))
+                .systemAccessToken(configuration.get("SYSTEM_ACCESSTOKEN"))
+                .build();
+        }
+
+        return new DefaultAzureCredentialBuilder().configuration(configuration).build();
+    }
 
     static List<DetectLanguageInput> getDetectLanguageInputs() {
         return asList(new DetectLanguageInput("0", DETECT_LANGUAGE_INPUTS.get(0), "US"),
