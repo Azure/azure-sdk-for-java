@@ -4,10 +4,6 @@
 
 ### Spring Cloud Azure Autoconfigure
 
-#### Breaking Changes
-
-- Spring Cloud Azure no longer brings in Spring Boot's Jackson 2 auto-configuration. Applications that relied on its Jackson 2 `ObjectMapper` bean can opt in to `spring-boot-jackson2` on Boot versions that still provide it. Cosmos DB's Jackson 2 API is unchanged. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-
 #### Bugs Fixed
 
 - Updated the compatibility verifier to accept Spring Boot 4.2.x, including when version information is unavailable in the manifest. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))

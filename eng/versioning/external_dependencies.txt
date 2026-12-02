@@ -298,7 +298,6 @@ storage_com.microsoft.azure:azure-storage;8.6.6
 springboot4_com.diffplug.spotless:spotless-maven-plugin;2.30.0
 springboot4_com.fasterxml.jackson.core:jackson-annotations;2.21
 springboot4_com.fasterxml.jackson.datatype:jackson-datatype-jdk8;2.21.7
-springboot4_com.fasterxml.jackson.datatype:jackson-datatype-jsr310;2.21.7
 springboot4_com.fasterxml.jackson.module:jackson-module-parameter-names;2.21.7
 springboot4_com.github.spotbugs:spotbugs-maven-plugin;4.8.2.0
 springboot4_com.google.code.findbugs:jsr305;3.0.2
