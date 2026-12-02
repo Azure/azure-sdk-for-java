@@ -52,7 +52,8 @@ public final class AadRestClientBuilderResolver {
 
     /**
      * Resolves the HTTP client for JWT requests using the configured timeouts on the default request factory.
-     * A {@link RestClientCustomizer} that explicitly sets another factory takes precedence.
+     * If an application configurer or a {@link RestClientCustomizer} installs a different request factory,
+     * that factory's settings take precedence over the default JWT timeouts.
      *
      * @param context the application context
      * @param templateBuilder the legacy builder, or {@code null} if none is configured
@@ -64,7 +65,7 @@ public final class AadRestClientBuilderResolver {
     public static Optional<RestClient> resolveWithTimeouts(ApplicationContext context,
         @Nullable RestTemplateBuilder templateBuilder, Duration connectTimeout, Duration readTimeout) {
         return resolveConfigurer(context, templateBuilder)
-            .map(configurer -> buildWithTimeouts(context, connectTimeout, readTimeout));
+            .map(configurer -> buildWithTimeouts(context, configurer, connectTimeout, readTimeout));
     }
 
     @SuppressWarnings("removal")
@@ -90,7 +91,7 @@ public final class AadRestClientBuilderResolver {
         return Optional.empty();
     }
 
-    private static RestClient buildWithTimeouts(ApplicationContext context,
+    private static RestClient buildWithTimeouts(ApplicationContext context, RestClientBuilderConfigurer configurer,
         Duration connectTimeout, Duration readTimeout) {
         ObjectProvider<ClientHttpRequestFactoryBuilder<?>> factoryBuilders = context.getBeanProvider(
             ResolvableType.forClass(ClientHttpRequestFactoryBuilder.class));
@@ -99,8 +100,10 @@ public final class AadRestClientBuilderResolver {
         HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
             .getIfAvailable(HttpClientSettings::defaults)
             .withTimeouts(connectTimeout, readTimeout);
-        // Boot's configurer has no per-client settings override. Set the default factory before running customizers.
-        RestClient.Builder builder = RestClient.builder().requestFactory(factoryBuilder.build(clientSettings));
+        RestClient.Builder timedBuilder = RestClient.builder().requestFactory(factoryBuilder.build(clientSettings));
+        // Boot's default configurer would replace the timed factory with one using global settings.
+        RestClient.Builder builder = configurer.getClass() == RestClientBuilderConfigurer.class
+            ? timedBuilder : configurer.configure(timedBuilder);
         context.getBeanProvider(RestClientCustomizer.class).orderedStream().forEach(customizer -> customizer.customize(builder));
         return builder.build();
     }

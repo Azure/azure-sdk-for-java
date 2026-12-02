@@ -5,6 +5,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.filter;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.AadAuthenticationFilterAutoConfiguration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
 import com.nimbusds.jose.util.ResourceRetriever;
 import io.micrometer.observation.Observation;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.restclient.RestClientCustomizer;
+import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateObservationAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -27,11 +30,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -90,6 +95,43 @@ class ResourceRetrieverTests {
                 assertThat(context).hasSingleBean(RestClient.Builder.class);
                 assertThat(context.getBean(ResourceRetriever.class).retrieveResource(uri.toURL()).getContent())
                     .isEqualTo(jwks);
+                server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void jwksRequestUsesTheCustomConfigurerAndKeepsJwtTimeouts() {
+        URI uri = URI.create("https://example.test/keys");
+        Duration connectTimeout = Duration.ofSeconds(2);
+        Duration readTimeout = Duration.ofSeconds(3);
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andExpect(header("X-Custom-Configurer", "jwks"))
+            .andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> (requestUri, method) -> {
+            assertThat(settings.connectTimeout()).isEqualTo(connectTimeout);
+            assertThat(settings.readTimeout()).isEqualTo(readTimeout);
+            return factory.createRequest(requestUri, method);
+        };
+
+        contextRunner
+            .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(RestClientBuilderConfigurer.class, () -> new RestClientBuilderConfigurer() {
+                @Override
+                public RestClient.Builder configure(RestClient.Builder client) {
+                    return client.requestInterceptor((request, body, execution) -> {
+                        request.getHeaders().set("X-Custom-Configurer", "jwks");
+                        return execution.execute(request, body);
+                    });
+                }
+            })
+            .run(context -> {
+                RestClient client = AadRestClientBuilderResolver.resolveWithTimeouts(context,
+                    context.getBean(RestTemplateBuilder.class), connectTimeout, readTimeout).orElseThrow();
+                ResourceRetriever retriever = new RestClientResourceRetriever(client);
+                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
                 server.verify();
             });
     }

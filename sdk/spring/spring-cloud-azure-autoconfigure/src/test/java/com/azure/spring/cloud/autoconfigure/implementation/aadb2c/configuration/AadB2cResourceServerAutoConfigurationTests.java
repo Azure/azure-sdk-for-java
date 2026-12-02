@@ -37,8 +37,9 @@ import org.mockito.Mockito;
 import org.springframework.beans.BeanUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
-import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.http.client.HttpClientSettings;
+import org.springframework.boot.restclient.RestClientCustomizer;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -215,8 +216,9 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
             });
     }
 
-    @Test
-    void discoveryChecksIssuerBeforeHttpAndKeepsTheCustomResourceRetriever() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void discoveryChecksIssuerBeforeHttpAndKeepsTheCustomResourceRetriever(boolean useConfigurer) throws Exception {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         ClientHttpRequestFactory requestFactory =
@@ -230,26 +232,36 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
         doReturn(new Resource(new JWKSet(publicJwk).toString(), "UTF-8"))
             .when(retriever).retrieveResource(jwksUri.toURL());
 
-        getResourceServerContextRunner(aadModernHttpAutoConfigurations(), getB2CResourceServerProperties())
+        WebApplicationContextRunner runner = getResourceServerContextRunner(
+            aadModernHttpAutoConfigurations(), getB2CResourceServerProperties())
             .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
-            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(requestFactory))
-            .withBean(ResourceRetriever.class, () -> retriever)
-            .run(context -> {
-                assertThat(context).hasNotFailed();
-                AadIssuerJwsKeySelector selector = context.getBean(AadIssuerJwsKeySelector.class);
-                AadTrustedIssuerRepository repository = context.getBean(AadTrustedIssuerRepository.class);
-                String issuer = repository.getTrustedIssuers().stream().filter(repository::hasSpecialOidcIssuerLocation)
-                    .findFirst().orElseThrow();
-                JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(publicJwk.getKeyID()).build();
-                assertThrows(IllegalArgumentException.class, () -> selector.selectKeys(header,
-                    new JWTClaimsSet.Builder().issuer("https://unknown.example.test/issuer").build(), null));
-                server.expect(requestTo(repository.getSpecialOidcIssuerLocation(issuer) + ".well-known/openid-configuration"))
-                    .andRespond(withSuccess("{\"jwks_uri\":\"" + jwksUri + "\"}", MediaType.APPLICATION_JSON));
-                assertThat(selector.selectKeys(header, new JWTClaimsSet.Builder().issuer(issuer).build(), null))
-                    .singleElement().isEqualTo(publicJwk.toRSAPublicKey());
-                verify(retriever).retrieveResource(jwksUri.toURL());
-                server.verify();
+            .withBean(ResourceRetriever.class, () -> retriever);
+        if (useConfigurer) {
+            runner = runner.withBean(RestClientBuilderConfigurer.class, () -> new RestClientBuilderConfigurer() {
+                @Override
+                public RestClient.Builder configure(RestClient.Builder client) {
+                    return client.requestFactory(requestFactory);
+                }
             });
+        } else {
+            runner = runner.withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(requestFactory));
+        }
+        runner.run(context -> {
+            assertThat(context).hasNotFailed();
+            AadIssuerJwsKeySelector selector = context.getBean(AadIssuerJwsKeySelector.class);
+            AadTrustedIssuerRepository repository = context.getBean(AadTrustedIssuerRepository.class);
+            String issuer = repository.getTrustedIssuers().stream().filter(repository::hasSpecialOidcIssuerLocation)
+                .findFirst().orElseThrow();
+            JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(publicJwk.getKeyID()).build();
+            assertThrows(IllegalArgumentException.class, () -> selector.selectKeys(header,
+                new JWTClaimsSet.Builder().issuer("https://unknown.example.test/issuer").build(), null));
+            server.expect(requestTo(repository.getSpecialOidcIssuerLocation(issuer) + ".well-known/openid-configuration"))
+                .andRespond(withSuccess("{\"jwks_uri\":\"" + jwksUri + "\"}", MediaType.APPLICATION_JSON));
+            assertThat(selector.selectKeys(header, new JWTClaimsSet.Builder().issuer(issuer).build(), null))
+                .singleElement().isEqualTo(publicJwk.toRSAPublicKey());
+            verify(retriever).retrieveResource(jwksUri.toURL());
+            server.verify();
+        });
     }
 
     @Test
