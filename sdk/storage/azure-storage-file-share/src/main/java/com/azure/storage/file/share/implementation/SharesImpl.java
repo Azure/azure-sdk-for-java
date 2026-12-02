@@ -59,11 +59,7 @@ public final class SharesImpl {
      * @return the serviceVersion value.
      */
     public ShareServiceVersion getServiceVersion() {
-        try {
-            return client.getServiceVersion();
-        } catch (ShareStorageErrorException internalException) {
-            throw ModelHelper.mapToShareStorageException(internalException);
-        }
+        return client.getServiceVersion();
     }
 
     /**
