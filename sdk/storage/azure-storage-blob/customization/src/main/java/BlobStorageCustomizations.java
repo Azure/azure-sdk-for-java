@@ -19,7 +19,6 @@ import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.ConditionalExpr;
-import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
@@ -102,12 +101,6 @@ public class BlobStorageCustomizations extends Customization {
         "AppendBlobClient", "AppendBlobAsyncClient",
         "BlockBlobClient", "BlockBlobAsyncClient",
         "PageBlobClient", "PageBlobAsyncClient");
-
-    // Types the generated clients import from com.azure.storage.blob.implementation; once the client itself lives
-    // in that package those imports are same-package and Checkstyle rejects them as redundant.
-    private static final List<String> IMPL_PACKAGE_TYPES = Arrays.asList(
-        "ServicesImpl", "ContainersImpl", "BlobsImpl", "AppendBlobsImpl", "BlockBlobsImpl", "PageBlobsImpl",
-        "MultipartFormDataHelper", "XmlSerializerProviders");
 
     // The generated operation groups that send the service requests.
     private static final List<String> OPERATION_GROUP_CLASSES = Arrays.asList(
@@ -213,8 +206,7 @@ public class BlobStorageCustomizations extends Customization {
      * <li>avoids a name clash between the generated and hand-written {@code BlobClient}/{@code BlobAsyncClient}.</li>
      * </ul>
      * Each moved class also gets a public constructor, because the hand-written clients now call it from another
-     * package, and loses its {@code @ServiceClient} annotation, because the builder it refers to is deleted. Its
-     * imports of the {@code *Impl} classes become same-package, so they're removed.
+     * package, and loses its {@code @ServiceClient} annotation, because the builder it refers to is deleted.
      *
      * @param customization The library customization.
      * @param logger The logger.
@@ -232,10 +224,6 @@ public class BlobStorageCustomizations extends Customization {
             // literally named ServiceClient carries the annotation fully-qualified to avoid the name clash, so match
             // both @ServiceClient(...) and @com.azure.core.annotation.ServiceClient(...).
             content = content.replaceAll("(?m)^@(com\\.azure\\.core\\.annotation\\.)?ServiceClient\\([^)]*\\)\\r?\\n", "");
-            content = content.replace("import com.azure.core.annotation.ServiceClient;\n", "");
-            for (String implType : IMPL_PACKAGE_TYPES) {
-                content = content.replace("import " + IMPL_PACKAGE + "." + implType + ";\n", "");
-            }
             // Make the package-private constructor public; callers now live in a different package.
             content = content.replaceFirst("(?m)^(\\s*)" + className + "\\(", "$1public " + className + "(");
             // Rename the class (declaration, constructor, self-references) to the Blob*-Internal name.
@@ -262,7 +250,6 @@ public class BlobStorageCustomizations extends Customization {
             : generatedName;
         return prefixed + "Internal";
     }
-
 
     /**
      * Restores the "fluent" shape of models that shipped as {@code @Fluent} (public no-arg constructor + setters)
@@ -293,9 +280,6 @@ public class BlobStorageCustomizations extends Customization {
     private static void restoreFluentModel(PackageCustomization models, String modelName, boolean restoreConstructors,
         Logger logger) {
         models.getClass(modelName).customizeAst(ast -> {
-            ast.addImport("com.azure.core.annotation.Fluent");
-            ast.addImport("com.azure.core.annotation.Generated");
-            ast.getImports().removeIf(i -> i.getNameAsString().equals("com.azure.core.annotation.Immutable"));
             ast.getClassByName(modelName).ifPresent(clazz -> {
                 // @Immutable -> @Fluent
                 clazz.getAnnotationByName("Immutable").ifPresent(annotation -> annotation.remove());
@@ -328,12 +312,7 @@ public class BlobStorageCustomizations extends Customization {
                         noArgConstructor.addMarkerAnnotation("Generated");
                         noArgConstructor.setJavadocComment(new Javadoc(
                             JavadocDescription.parseText("Creates an instance of " + modelName + " class.")));
-                        int firstConstructorIndex = indexOfFirstConstructor(members);
-                        if (firstConstructorIndex >= 0) {
-                            members.add(firstConstructorIndex, noArgConstructor);
-                        } else {
-                            members.add(noArgConstructor);
-                        }
+                        members.add(indexOfFirstConstructor(members), noArgConstructor);
                     }
 
                 }
@@ -348,9 +327,8 @@ public class BlobStorageCustomizations extends Customization {
                         String fieldName = variable.getNameAsString();
                         // The setter is named after the getter, so isX() pairs with setX(), as in the shipped models.
                         int getterIndex = indexOfGetter(members, fieldName);
-                        String getterName = getterIndex >= 0
-                            ? ((MethodDeclaration) members.get(getterIndex)).getNameAsString()
-                            : "get" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
+                        MethodDeclaration getter = (MethodDeclaration) members.get(getterIndex);
+                        String getterName = getter.getNameAsString();
                         String setterName = "set" + getterName.substring(getterName.startsWith("is") ? 2 : 3);
                         if (!clazz.getMethodsByName(setterName).isEmpty()) {
                             return;
@@ -358,9 +336,7 @@ public class BlobStorageCustomizations extends Customization {
 
                         // The setter takes the getter's type. For dates the service sends in RFC 1123 format the
                         // field is a DateTimeRfc1123 while the getter returns an OffsetDateTime, so convert.
-                        Type setterType = getterIndex >= 0
-                            ? ((MethodDeclaration) members.get(getterIndex)).getType().clone()
-                            : variable.getType().clone();
+                        Type setterType = getter.getType().clone();
                         String value = "DateTimeRfc1123".equals(variable.getTypeAsString())
                             && !"DateTimeRfc1123".equals(setterType.asString())
                                 ? fieldName + " == null ? null : new DateTimeRfc1123(" + fieldName + ")"
@@ -379,11 +355,7 @@ public class BlobStorageCustomizations extends Customization {
                             .addBlockTag("param", fieldName, "the " + fieldName + " value to set.")
                             .addBlockTag("return", "the " + modelName + " object itself."));
 
-                        if (getterIndex >= 0) {
-                            members.add(getterIndex + 1, setter);
-                        } else {
-                            members.add(setter);
-                        }
+                        members.add(getterIndex + 1, setter);
                     });
             });
             logger.info("Restored fluent shape for model: {}", modelName);
@@ -574,9 +546,6 @@ public class BlobStorageCustomizations extends Customization {
      */
     private static void addDeprecatedErrorCode(ClassOrInterfaceDeclaration clazz, String constant, String wireValue,
         String replacement) {
-        if (clazz.getFieldByName(constant).isPresent()) {
-            return;
-        }
         FieldDeclaration field = new FieldDeclaration(
             new NodeList<>(Modifier.publicModifier(), Modifier.staticModifier(), Modifier.finalModifier()),
             new VariableDeclarator(new ClassOrInterfaceType(null, "BlobErrorCode"), constant,
@@ -587,8 +556,7 @@ public class BlobStorageCustomizations extends Customization {
                 .addBlockTag("deprecated", "Please use {@link BlobErrorCode#" + replacement + "}"));
 
         NodeList<BodyDeclaration<?>> members = clazz.getMembers();
-        int replacementIndex = clazz.getFieldByName(replacement).map(members::indexOf).orElse(members.size() - 1);
-        members.add(replacementIndex + 1, field);
+        members.add(members.indexOf(clazz.getFieldByName(replacement).get()) + 1, field);
     }
 
     private static int indexOfFirstConstructor(NodeList<BodyDeclaration<?>> members) {
@@ -616,7 +584,6 @@ public class BlobStorageCustomizations extends Customization {
         return -1;
     }
 
-
     /**
      * Restores JSON deserialization on the internal {@code BlobStorageError}. The emitter generates a model as either
      * {@code XmlSerializable} or {@code JsonSerializable}, never both, so the XML-only error model would fall back to
@@ -633,9 +600,6 @@ public class BlobStorageCustomizations extends Customization {
     private static void restoreBlobStorageErrorJson(LibraryCustomization customization, Logger logger) {
         customization.getClass("com.azure.storage.blob.implementation.models", "BlobStorageError")
             .customizeAst(ast -> ast.getClassByName("BlobStorageError").ifPresent(clazz -> {
-                if (!clazz.getMethodsByName("fromJson").isEmpty()) {
-                    return;
-                }
                 ast.addImport("com.azure.json.JsonReader");
                 ast.addImport("com.azure.json.JsonSerializable");
                 ast.addImport("com.azure.json.JsonToken");
@@ -649,74 +613,112 @@ public class BlobStorageCustomizations extends Customization {
                     .map(field -> field.getVariable(0))
                     .collect(Collectors.toList());
 
-                BlockStmt toJsonBody = new BlockStmt().addStatement("jsonWriter.writeStartObject();");
-                fields.forEach(field -> toJsonBody.addStatement(jsonWriteStatement(field)));
-                toJsonBody.addStatement("return jsonWriter.writeEndObject();");
-                MethodDeclaration toJson = clazz.addMethod("toJson", Modifier.Keyword.PUBLIC);
-                toJson.setType("JsonWriter");
-                toJson.addParameter("JsonWriter", "jsonWriter");
-                toJson.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
-                toJson.addMarkerAnnotation("Override");
-                toJson.setBody(toJsonBody);
-
-                MethodDeclaration fromJson = clazz.addMethod("fromJson", Modifier.Keyword.PUBLIC,
-                    Modifier.Keyword.STATIC);
-                fromJson.setType("BlobStorageError");
-                fromJson.addParameter("JsonReader", "jsonReader");
-                fromJson.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
-                fromJson.setBody(StaticJavaParser.parseBlock(String.join("\n",
-                    "{",
-                    "    return jsonReader.readObject(reader -> {",
-                    "        // The error may be the object itself or wrapped in an \"error\" node.",
-                    "        JsonReader bufferedReader = reader.bufferObject();",
-                    "        bufferedReader.nextToken();",
-                    "        while (bufferedReader.nextToken() != JsonToken.END_OBJECT) {",
-                    "            String fieldName = bufferedReader.getFieldName();",
-                    "            bufferedReader.nextToken();",
-                    "            if (\"error\".equals(fieldName)) {",
-                    "                return readBlobStorageError(bufferedReader);",
-                    "            }",
-                    "            bufferedReader.skipChildren();",
-                    "        }",
-                    "        return readBlobStorageError(bufferedReader.reset());",
-                    "    });",
-                    "}")));
-                fromJson.setJavadocComment(new Javadoc(
-                    JavadocDescription.parseText("Reads an instance of BlobStorageError from the JsonReader."))
-                    .addBlockTag("param", "jsonReader", "The JsonReader being read.")
-                    .addBlockTag("return", "An instance of BlobStorageError if the JsonReader was pointing to an "
-                        + "instance of it, or null if it was pointing to JSON null.")
-                    .addBlockTag("throws", "IOException", "If an error occurs while reading the BlobStorageError."));
-
-                // One branch per field, then skip anything else.
-                Statement readField = StaticJavaParser.parseBlock("{ reader.skipChildren(); }");
-                for (int i = fields.size() - 1; i >= 0; i--) {
-                    String name = fields.get(i).getNameAsString();
-                    readField = new IfStmt(StaticJavaParser.parseExpression("\"" + name + "\".equals(fieldName)"),
-                        new BlockStmt().addStatement("deserialized." + name + " = " + jsonReadExpression(fields.get(i))
-                            + ";"),
-                        readField);
-                }
-                BlockStmt readObject = StaticJavaParser.parseBlock(String.join("\n",
-                    "{",
-                    "    BlobStorageError deserialized = new BlobStorageError();",
-                    "    while (reader.nextToken() != JsonToken.END_OBJECT) {",
-                    "        String fieldName = reader.getFieldName();",
-                    "        reader.nextToken();",
-                    "    }",
-                    "    return deserialized;",
-                    "}"));
-                readObject.findFirst(WhileStmt.class).get().getBody().asBlockStmt().addStatement(readField);
-                MethodDeclaration readBlobStorageError = clazz.addMethod("readBlobStorageError",
-                    Modifier.Keyword.PRIVATE, Modifier.Keyword.STATIC);
-                readBlobStorageError.setType("BlobStorageError");
-                readBlobStorageError.addParameter("JsonReader", "jsonReader");
-                readBlobStorageError.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
-                readBlobStorageError.setBody(new BlockStmt().addStatement(new ReturnStmt(new MethodCallExpr(
-                    new NameExpr("jsonReader"), "readObject",
-                    new NodeList<>(new LambdaExpr(new Parameter(new UnknownType(), "reader"), readObject))))));
+                addToJson(clazz, fields);
+                addFromJson(clazz);
+                addReadBlobStorageError(clazz, fields);
                 logger.info("Restored JSON deserialization on BlobStorageError");
             }));
+    }
+
+    /**
+     * Adds {@code toJson}, which writes each field under its own name.
+     *
+     * @param clazz The BlobStorageError class.
+     * @param fields The instance fields of BlobStorageError.
+     */
+    private static void addToJson(ClassOrInterfaceDeclaration clazz, List<VariableDeclarator> fields) {
+        BlockStmt body = new BlockStmt().addStatement("jsonWriter.writeStartObject();");
+        fields.forEach(field -> body.addStatement(jsonWriteStatement(field)));
+        body.addStatement("return jsonWriter.writeEndObject();");
+
+        MethodDeclaration toJson = clazz.addMethod("toJson", Modifier.Keyword.PUBLIC);
+        toJson.setType("JsonWriter");
+        toJson.addParameter("JsonWriter", "jsonWriter");
+        toJson.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
+        toJson.addMarkerAnnotation("Override");
+        toJson.setBody(body);
+    }
+
+    /**
+     * Adds {@code fromJson}, which accepts the error either as the object itself or wrapped in an {@code "error"}
+     * node, and reads it with {@code readBlobStorageError}.
+     *
+     * @param clazz The BlobStorageError class.
+     */
+    private static void addFromJson(ClassOrInterfaceDeclaration clazz) {
+        MethodDeclaration fromJson = clazz.addMethod("fromJson", Modifier.Keyword.PUBLIC, Modifier.Keyword.STATIC);
+        fromJson.setType("BlobStorageError");
+        fromJson.addParameter("JsonReader", "jsonReader");
+        fromJson.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
+        fromJson.setBody(StaticJavaParser.parseBlock(String.join("\n",
+            "{",
+            "    return jsonReader.readObject(reader -> {",
+            "        // The error may be the object itself or wrapped in an \"error\" node.",
+            "        JsonReader bufferedReader = reader.bufferObject();",
+            "        bufferedReader.nextToken();",
+            "        while (bufferedReader.nextToken() != JsonToken.END_OBJECT) {",
+            "            String fieldName = bufferedReader.getFieldName();",
+            "            bufferedReader.nextToken();",
+            "            if (\"error\".equals(fieldName)) {",
+            "                return readBlobStorageError(bufferedReader);",
+            "            }",
+            "            bufferedReader.skipChildren();",
+            "        }",
+            "        return readBlobStorageError(bufferedReader.reset());",
+            "    });",
+            "}")));
+        fromJson.setJavadocComment(new Javadoc(
+            JavadocDescription.parseText("Reads an instance of BlobStorageError from the JsonReader."))
+            .addBlockTag("param", "jsonReader", "The JsonReader being read.")
+            .addBlockTag("return", "An instance of BlobStorageError if the JsonReader was pointing to an "
+                + "instance of it, or null if it was pointing to JSON null.")
+            .addBlockTag("throws", "IOException", "If an error occurs while reading the BlobStorageError."));
+    }
+
+    /**
+     * Adds {@code readBlobStorageError}, which reads each field by name and skips anything else.
+     *
+     * @param clazz The BlobStorageError class.
+     * @param fields The instance fields of BlobStorageError.
+     */
+    private static void addReadBlobStorageError(ClassOrInterfaceDeclaration clazz, List<VariableDeclarator> fields) {
+        BlockStmt readObject = StaticJavaParser.parseBlock(String.join("\n",
+            "{",
+            "    BlobStorageError deserialized = new BlobStorageError();",
+            "    while (reader.nextToken() != JsonToken.END_OBJECT) {",
+            "        String fieldName = reader.getFieldName();",
+            "        reader.nextToken();",
+            "    }",
+            "    return deserialized;",
+            "}"));
+        readObject.findFirst(WhileStmt.class).get().getBody().asBlockStmt().addStatement(readFieldStatement(fields));
+
+        MethodDeclaration readBlobStorageError = clazz.addMethod("readBlobStorageError", Modifier.Keyword.PRIVATE,
+            Modifier.Keyword.STATIC);
+        readBlobStorageError.setType("BlobStorageError");
+        readBlobStorageError.addParameter("JsonReader", "jsonReader");
+        readBlobStorageError.addThrownException(StaticJavaParser.parseClassOrInterfaceType("IOException"));
+        readBlobStorageError.setBody(new BlockStmt().addStatement(new ReturnStmt(new MethodCallExpr(
+            new NameExpr("jsonReader"), "readObject",
+            new NodeList<>(new LambdaExpr(new Parameter(new UnknownType(), "reader"), readObject))))));
+    }
+
+    /**
+     * Builds the if/else-if chain that reads the current JSON field into the matching BlobStorageError field, and
+     * skips the value of any other field.
+     *
+     * @param fields The instance fields of BlobStorageError.
+     * @return The statement reading one JSON field.
+     */
+    private static Statement readFieldStatement(List<VariableDeclarator> fields) {
+        Statement readField = StaticJavaParser.parseBlock("{ reader.skipChildren(); }");
+        for (int i = fields.size() - 1; i >= 0; i--) {
+            String name = fields.get(i).getNameAsString();
+            readField = new IfStmt(StaticJavaParser.parseExpression("\"" + name + "\".equals(fieldName)"),
+                new BlockStmt().addStatement("deserialized." + name + " = " + jsonReadExpression(fields.get(i)) + ";"),
+                readField);
+        }
+        return readField;
     }
 
     // Writes a BlobStorageError field: strings and numbers directly, and expandable string enums by their value.
@@ -750,16 +752,11 @@ public class BlobStorageCustomizations extends Customization {
     }
 
     /**
-     * Customizes the implementation classes that will perform calls to the service. The following logic is used:
-     * <p>
-     * - Check for the return of the method not equaling to PagedFlux, PagedIterable, PollerFlux, or SyncPoller. Those
-     * types wrap other APIs and those APIs being update is the correct change.
-     * - For asynchronous methods, add a call to
-     * {@code .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException)} to handle
-     * mapping BlobStorageErrorException to BlobStorageException.
-     * - For synchronous methods, wrap the return statement in a try-catch block that catches
-     * BlobStorageErrorException and rethrows {@code ModelHelper.mapToBlobStorageException(e)}. Or, for void
-     * methods wrap the last statement.
+     * Maps the generated {@code BlobStorageErrorException} to the public {@code BlobStorageException} in each
+     * implementation class that calls the service. Methods returning {@code Mono} get
+     * {@code .onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException)}; the others have
+     * their body wrapped in a try-catch that rethrows {@code ModelHelper.mapToBlobStorageException(e)}.
+     * {@code getServiceVersion()} is skipped, as it only returns a field.
      *
      * @param implPackage The implementation package.
      */
@@ -767,30 +764,14 @@ public class BlobStorageCustomizations extends Customization {
         for (String implToUpdate : OPERATION_GROUP_CLASSES) {
             implPackage.getClass(implToUpdate).customizeAst(ast -> {
                 ast.addImport("com.azure.storage.blob.implementation.util.ModelHelper");
-                ast.addImport("com.azure.storage.blob.models.BlobStorageException");
                 ast.addImport("com.azure.storage.blob.implementation.models.BlobStorageErrorException");
                 ast.getClassByName(implToUpdate).ifPresent(clazz -> {
                     clazz.getMethods().forEach(methodDeclaration -> {
-                        // getService() is a plain accessor for the RestProxy service instance; it never does I/O.
-                        if (methodDeclaration.getNameAsString().equals("getService")) {
+                        if (methodDeclaration.getNameAsString().equals("getServiceVersion")) {
                             return;
                         }
 
-                        Type returnType = methodDeclaration.getType();
-                        // The way code generation works we only need to update the methods that have a class return type.
-                        // As non-class return types, such as "void", call into the Response<Void> methods.
-                        if (!returnType.isClassOrInterfaceType()) {
-                            return;
-                        }
-
-                        ClassOrInterfaceType returnTypeClass = returnType.asClassOrInterfaceType();
-                        String returnTypeName = returnTypeClass.getNameAsString();
-                        if (returnTypeName.equals("PagedFlux") || returnTypeName.equals("PagedIterable")
-                            || returnTypeName.equals("PollerFlux") || returnTypeName.equals("SyncPoller")) {
-                            return;
-                        }
-
-                        if (returnTypeName.equals("Mono") || returnTypeName.equals("Flux")) {
+                        if (methodDeclaration.getType().asString().startsWith("Mono<")) {
                             addErrorMappingToAsyncMethod(methodDeclaration);
                         } else {
                             addErrorMappingToSyncMethod(methodDeclaration);
@@ -804,28 +785,15 @@ public class BlobStorageCustomizations extends Customization {
     private static void addErrorMappingToAsyncMethod(MethodDeclaration method) {
         BlockStmt body = method.getBody().get();
         ReturnStmt returnStmt = body.getStatement(body.getStatements().size() - 1).asReturnStmt();
-        // Map errors on the service call itself, ahead of any .map(...): onErrorMap returns the publisher's own type,
-        // so placing it after a map that builds, say, a PagedResponseBase breaks the generic inference.
-        Expression serviceCall = returnStmt.getExpression().get();
-        while (serviceCall.isMethodCallExpr() && serviceCall.asMethodCallExpr().getScope()
-            .filter(Expression::isMethodCallExpr)
-            .isPresent()) {
-            serviceCall = serviceCall.asMethodCallExpr().getScope().get();
-        }
         MethodCallExpr onErrorMap = StaticJavaParser
             .parseExpression("x.onErrorMap(BlobStorageErrorException.class, ModelHelper::mapToBlobStorageException)")
             .asMethodCallExpr();
-        if (serviceCall == returnStmt.getExpression().get()) {
-            onErrorMap.setScope(serviceCall);
-            returnStmt.setExpression(onErrorMap);
-        } else {
-            serviceCall.replace(onErrorMap);
-            onErrorMap.setScope(serviceCall);
-        }
+        onErrorMap.setScope(returnStmt.getExpression().get());
+        returnStmt.setExpression(onErrorMap);
     }
 
     private static void addErrorMappingToSyncMethod(MethodDeclaration method) {
-        // Turn the entire method into a BlockStmt that will be used as the try block.
+        // The whole method body becomes the try block.
         BlockStmt tryBlock = method.getBody().get();
         BlockStmt catchBlock = new BlockStmt(new NodeList<>(StaticJavaParser.parseStatement(
             "throw ModelHelper.mapToBlobStorageException(internalException);")));
@@ -834,7 +802,6 @@ public class BlobStorageCustomizations extends Customization {
         CatchClause catchClause = new CatchClause(catchParameter, catchBlock);
         TryStmt tryCatchMap = new TryStmt(tryBlock, new NodeList<>(catchClause), null);
 
-        // Replace the last statement with the try-catch block.
         method.setBody(new BlockStmt(new NodeList<>(tryCatchMap)));
     }
 }

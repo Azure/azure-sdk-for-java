@@ -58,11 +58,7 @@ public final class ServicesImpl {
      * @return the serviceVersion value.
      */
     public BlobServiceVersion getServiceVersion() {
-        try {
-            return client.getServiceVersion();
-        } catch (BlobStorageErrorException internalException) {
-            throw ModelHelper.mapToBlobStorageException(internalException);
-        }
+        return client.getServiceVersion();
     }
 
     /**
