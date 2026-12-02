@@ -10,7 +10,7 @@
 
 #### Other Changes
 
-* Added an opt-in Scala notebook demonstrating invalid item ID repair and Spark deletion with disposable synthetic data; validation is offline only.
+* Added an opt-in, live-validated Scala notebook demonstrating invalid item ID repair and Spark deletion with disposable synthetic data.
 * Upgraded Micrometer from `1.15.1` to `1.15.12`.
 * Upgraded Jackson from `2.18.9` to `2.18.12`.
 

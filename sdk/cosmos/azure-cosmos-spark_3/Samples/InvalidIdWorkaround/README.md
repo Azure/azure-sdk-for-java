@@ -5,9 +5,10 @@ query an item, Base64-encode its ID, replace the **existing item by RID**, then 
 the encoded ID normally using the Cosmos DB Spark connector. It is not a connector
 fix, a production migration, or a create-copy/delete workaround.
 
-**Validation status: offline checks only. RID-addressed replacement and the complete
-Spark workflow have not been live validated.** Expected observations in the notebook
-are not recorded results. Service rejection of a fixture is not a reproduction.
+**Live-validated on 2026-12-02 using disposable synthetic data.** See the
+[observed results](#observed-live-validation-2026-12-02) for the tested runtime and
+scope. Live execution remains disabled by default; the notebook contains no saved
+outputs. Service rejection of a fixture is not a reproduction.
 
 ## Requirements
 
@@ -78,7 +79,10 @@ Only Cosmos HTTP **400/0 or 404/0** exceptions from an invalid-ID Spark attempt 
 proceed to discovery. Unexpected failures, REST 409/412, timeouts, or failed
 invariants stop the workflow; there is no overwrite/upsert fallback or
 application-level write retry. Spark and the connector can apply their own internal
-retries. HTTP calls have a 45-second timeout; each Spark write has a 180-second
+retries. When Spark drops a non-serializable executor exception's cause, the sample
+recognizes only connector 4.47.0's serialized bulk `DELETE` exception with matching
+HTTP status and substatus 0. Unrecognized or inconsistent descriptions abort repair;
+this is not a general-purpose exception parser. HTTP calls have a 45-second timeout; each Spark write has a 180-second
 wait bound. A Spark timeout aborts repair because cancellation does not guarantee
 that server work has stopped.
 
@@ -118,6 +122,37 @@ special server-managed user schemas need separate review. It supports string IDs
 and string `/pk` fixtures only, does not truncate/hash IDs, and does not change the
 partition key. The detection query is limited to the public guide's four invalid
 characters, not all possible malformed identifiers.
+
+## Observed live validation (2026-12-02)
+
+The Scala implementation was compiled and executed end-to-end against a live
+provisioned-throughput account using Spark **3.5.3** in `local[1]` mode, Scala
+**2.12.18**, JDK **17.0.20.1**, and the unchanged shaded connector **4.47.0** in
+Gateway mode. After a successful signed read-only probe, the run used only a new
+UUID-named database and a manual 400 RU/s `/pk` container.
+
+| Synthetic ID | Original Spark delete | Fresh query afterward | RID repair | Encoded-ID Spark delete and fresh query |
+|---|---|---|---|---|
+| `uri-reference` | Completed | Absent | Not needed | Not needed |
+| `/uri-reference` | Completed | Same RID survived | HTTP 200; same RID and payload | Completed; absent |
+| `uri/reference` | Failed with HTTP 400/substatus 0 | Same RID survived | HTTP 200; same RID and payload | Completed; absent |
+| `uri-reference/` | Completed | Same RID survived | HTTP 200; same RID and payload | Completed; absent |
+
+All four fixtures were created with HTTP 201. For each repaired item, exact queries
+confirmed that the old ID was absent, the new ID retained the original RID and user
+payload with an unchanged partition key, and the final delete left zero matching
+items. Completed original Spark writes are **not** reported as HTTP 404 responses:
+the observed result is successful Spark completion with an item still present.
+
+Cleanup returned HTTP 204 after the database RID check; an independent signed read
+of that exact disposable database then returned HTTP 404. No pre-existing data or
+account configuration was changed. Credentials, account identifiers, raw logs, and
+executed notebook output are intentionally not included here.
+
+This validates the sample's Scala implementation and the four fixtures in that
+environment, not all account configurations or a production migration. Import and
+execution in Databricks/Jupyter UI, other runtimes/connectors, and interruption or
+concurrent-writer scenarios were not tested.
 
 ## Offline validation and regeneration
 

@@ -2,7 +2,7 @@
 // MAGIC %md
 // MAGIC # Repair invalid Cosmos DB IDs, then delete normally
 // MAGIC This is a **synthetic, disposable-data demonstration**, not a production migration.
-// MAGIC **Validation: offline checks only. RID-addressed repair has not been live validated.**
+// MAGIC **Live-validated with disposable synthetic data on 2026-12-02.** See the README for results and runtime scope.
 // MAGIC Based on https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
 // MAGIC The documented repair is **RID-addressed replacement with a new ID**, not URL-encoding a delete request.
 // MAGIC Requires Spark 3.5 / Scala 2.12, JDK 11+, and Maven library
@@ -24,6 +24,8 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import com.fasterxml.jackson.databind.{JsonNode, ObjectMapper}
 import com.fasterxml.jackson.databind.node.ObjectNode
+import com.fasterxml.jackson.core.JsonProcessingException
+import org.apache.spark.SparkException
 import org.apache.spark.sql.{Row, SparkSession}
 import org.apache.spark.sql.types.{StringType, StructField, StructType}
 import scala.collection.JavaConverters._
@@ -67,10 +69,35 @@ object CosmosInvalidIdWorkaround {
   final case class Reply(status: Int, json: JsonNode, activity: String, substatus: String,
                          continuation: Option[String] = None)
   final class RestFailure(val status: Int) extends RuntimeException(s"Cosmos REST HTTP $status; see safe request evidence")
-  def expectedDeleteRejection(error: Throwable): Option[CosmosException] =
-    Iterator.iterate(error)(_.getCause).take(32).takeWhile(_ != null).collectFirst {
-      case cosmos: CosmosException => cosmos
-    }.filter(e => Set(400, 404).contains(e.getStatusCode) && e.getSubStatusCode == 0)
+  def expectedDeleteRejection(error: Throwable): Option[(Int, Int)] = {
+    val causes = Iterator.iterate(error)(_.getCause).take(32).takeWhile(_ != null).toVector
+    val status = causes.collectFirst {
+      case cosmos: CosmosException => (cosmos.getStatusCode, cosmos.getSubStatusCode)
+    }.orElse {
+      // Spark can drop a non-serializable executor exception's cause, retaining only its description.
+      // Accept only the pinned connector's bulk DELETE failure format; all other descriptions fail closed.
+      causes.collectFirst { case spark: SparkException => spark }.flatMap { spark =>
+        val marker = """{"ClassName":"BulkOperationFailedException","""
+        val message = Option(spark.getMessage).getOrElse("")
+        val offset = message.indexOf(marker)
+        if (offset < 0) None
+        else {
+          val description = message.substring(offset).takeWhile(c => c != '\n' && c != '\r')
+          try {
+            val json = mapper.readTree(description)
+            val statusPattern = "^All retries exhausted for 'DELETE' bulk operation - statusCode=\\[(400|404):0\\] ".r
+            Option(json).filter(node => node.path("ClassName").asText() == "BulkOperationFailedException" &&
+              node.path("statusCode").isInt).flatMap { node =>
+              statusPattern.findFirstMatchIn(node.path("innerErrorMessage").asText())
+                .filter(matched => matched.group(1).toInt == node.path("statusCode").asInt())
+                .map(matched => (matched.group(1).toInt, 0))
+            }
+          } catch { case _: JsonProcessingException => None }
+        }
+      }
+    }
+    status.filter { case (http, substatus) => Set(400, 404).contains(http) && substatus == 0 }
+  }
   private final class Rest(endpoint: String, key: String) {
     private val base = URI.create(endpoint)
     require(base.getScheme == "https" && base.getRawQuery == null &&
@@ -179,10 +206,13 @@ object CosmosInvalidIdWorkaround {
       case error: java.util.concurrent.ExecutionException =>
         val expected = if (invalid(id)) expectedDeleteRejection(error) else None
         expected match {
-          case Some(rejection) =>
-            println(s"Spark invalid-ID rejection: HTTP ${rejection.getStatusCode}/${rejection.getSubStatusCode}")
+          case Some((http, substatus)) =>
+            println(s"Spark invalid-ID rejection: HTTP $http/$substatus")
             "failed"
           case None =>
+            val classes = Iterator.iterate(error: Throwable)(_.getCause).take(32).takeWhile(_ != null)
+              .map(_.getClass.getName).mkString(" -> ")
+            println("Spark failure classes: " + classes)
             // Do not expose an exception chain that may contain connection options or credentials.
             throw new RuntimeException("Spark delete failed unexpectedly; repair aborted. Review redacted platform diagnostics.")
         }
@@ -229,6 +259,23 @@ object CosmosInvalidIdWorkaround {
       override def getSubStatusCode(): Int = 1002
     }).isEmpty)
     assert(expectedDeleteRejection(new java.io.IOException("synthetic network failure")).isEmpty)
+    def serializedFailure(status: String, operation: String = "DELETE"): SparkException = {
+      val body = mapper.createObjectNode().put("ClassName", "BulkOperationFailedException")
+        .put("statusCode", status.takeWhile(_ != ':').toInt).put("innerErrorMessage",
+        s"All retries exhausted for '$operation' bulk operation - statusCode=[$status] itemId=[synthetic]")
+      new SparkException("Job aborted: " + body.toString)
+    }
+    Seq("400:0", "404:0").foreach { status =>
+      assert(expectedDeleteRejection(serializedFailure(status)).nonEmpty)
+    }
+    Seq("503:0", "404:1002", "400", "400:01").foreach { status =>
+      assert(expectedDeleteRejection(serializedFailure(status)).isEmpty)
+    }
+    assert(expectedDeleteRejection(serializedFailure("400:0", "UPSERT")).isEmpty)
+    assert(expectedDeleteRejection(new SparkException("""{"ClassName":"BulkOperationFailedException",not JSON""")).isEmpty)
+    assert(expectedDeleteRejection(new SparkException(
+      """{"ClassName":"BulkOperationFailedException","statusCode":503,"innerErrorMessage":"All retries exhausted for 'DELETE' bulk operation - statusCode=[400:0] itemId=[synthetic]"}""")).isEmpty)
+    assert(expectedDeleteRejection(new SparkException("""Other failure: {"statusCode":400,"subStatusCode":0}""")).isEmpty)
     println("OFFLINE CHECKS PASSED: HTTP date, encoding, payload preservation, RID-path and size guards, repair and failure guards")
   }
   def run(spark: SparkSession): Unit = {
@@ -294,7 +341,8 @@ object CosmosInvalidIdWorkaround {
             row.put("beforeRid", oldRid)
             row.put("originalSparkOutcome", sparkDelete(spark, endpoint, key, db, "items", id, pk))
             val after = rest.query("after-original-" + index, collection, pk, Some(id))
-            row.put("existsAfterOriginal", after.nonEmpty)
+            row.put("existsAfterOriginal", after.nonEmpty).put("afterOriginalCount", after.size)
+            after.headOption.foreach(item => row.put("afterOriginalRid", item.path("_rid").asText()))
             if (after.isEmpty) row.put("verdict", "original delete removed item; no repair needed")
             else {
               require(after.size == 1 && after.head.path("_rid").asText() == oldRid, "Fixture identity changed")
@@ -326,6 +374,7 @@ object CosmosInvalidIdWorkaround {
               require(rest.query("verify-old-absent-" + index, collection, pk, Some(id)).isEmpty,
                 "Original invalid ID still exists")
               row.put("repairStatus", replaced.status).put("ridPreserved", true).put("payloadPreserved", true)
+                .put("repairedRid", repaired.head.path("_rid").asText()).put("oldIdAbsent", true)
               val outcome = sparkDelete(spark, endpoint, key, db, "items", newId, pk)
               row.put("repairedSparkOutcome", outcome)
               var survivors = rest.query("after-repaired-delete-" + index, collection, pk, Some(newId))
@@ -338,7 +387,8 @@ object CosmosInvalidIdWorkaround {
               // Spark doesn't expose the delete session token here. Presence after the bounded polls is inconclusive.
               require(outcome == "completed" && survivors.isEmpty,
                 "Repaired delete not confirmed; do not infer deletion from Spark completion")
-              row.put("existsAfterRepairedDelete", false).put("verdict", "RID repair and normal Spark delete confirmed")
+              row.put("existsAfterRepairedDelete", false).put("afterRepairedDeleteCount", survivors.size)
+                .put("verdict", "RID repair and normal Spark delete confirmed")
             }
           }
           println("CASE " + row.toString)
