@@ -6,6 +6,7 @@ package com.azure.cosmos.kafka.connect;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosAsyncContainer;
 import com.azure.cosmos.CosmosClientBuilder;
+import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.implementation.CosmosClientMetadataCachesSnapshot;
 import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
@@ -22,6 +23,7 @@ import com.azure.cosmos.implementation.feedranges.FeedRangeContinuation;
 import com.azure.cosmos.implementation.feedranges.FeedRangeEpkImpl;
 import com.azure.cosmos.implementation.query.CompositeContinuationToken;
 import com.azure.cosmos.kafka.connect.implementation.CosmosAadAuthConfig;
+import com.azure.cosmos.kafka.connect.implementation.CosmosAccessTokenProviderAuthConfig;
 import com.azure.cosmos.kafka.connect.implementation.CosmosAuthType;
 import com.azure.cosmos.kafka.connect.implementation.CosmosClientCache;
 import com.azure.cosmos.kafka.connect.implementation.CosmosClientCacheItem;
@@ -53,11 +55,14 @@ import org.apache.kafka.common.config.Config;
 import org.apache.kafka.common.config.ConfigDef;
 import org.apache.kafka.common.config.ConfigValue;
 import org.apache.kafka.common.config.types.Password;
+import org.apache.kafka.connect.errors.ConnectException;
 import org.apache.kafka.connect.source.SourceConnectorContext;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
 
+import java.nio.charset.StandardCharsets;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -69,6 +74,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.testng.Assert.assertEquals;
 
 @Test
@@ -749,6 +755,176 @@ public class CosmosSourceConnectorTest extends KafkaCosmosTestSuiteBase {
         assertThat(errorMessages.get("azure.cosmos.throughputControl.account.tenantId").size()).isGreaterThan(0);
     }
 
+    @Test(groups = "unit")
+    public void metadataContainerIsOnlyAutoCreatedForMasterKeyAuth() {
+        Map<String, String> masterKey = this.getValidSourceConfig();
+        masterKey.put("azure.cosmos.source.metadata.storage.type", CosmosMetadataStorageType.COSMOS.getName());
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(masterKey))).isTrue();
+
+        Map<String, String> kafkaStorage = this.getValidSourceConfig();
+        kafkaStorage.put("azure.cosmos.source.metadata.storage.type", CosmosMetadataStorageType.KAFKA.getName());
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(kafkaStorage))).isFalse();
+
+        Map<String, String> servicePrincipal = new HashMap<>(masterKey);
+        servicePrincipal.remove("azure.cosmos.account.key");
+        servicePrincipal.put("azure.cosmos.auth.type", CosmosAuthType.SERVICE_PRINCIPAL.getName());
+        servicePrincipal.put("azure.cosmos.account.tenantId", "tenant");
+        servicePrincipal.put("azure.cosmos.auth.aad.clientId", "clientId");
+        servicePrincipal.put("azure.cosmos.auth.aad.clientSecret", "clientSecret");
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(servicePrincipal))).isFalse();
+
+        Map<String, String> accessTokenProvider = new HashMap<>(masterKey);
+        accessTokenProvider.remove("azure.cosmos.account.key");
+        accessTokenProvider.put("azure.cosmos.auth.type", CosmosAuthType.ACCESS_TOKEN_PROVIDER.getName());
+        accessTokenProvider.put("azure.cosmos.auth.accessTokenProvider.class", "com.example.Provider");
+        assertThat(CosmosSourceConnector.shouldCreateMetadataContainerIfNotExists(new CosmosSourceConfig(accessTokenProvider))).isFalse();
+    }
+
+    @Test(groups = "kafka-emulator", timeOut = TIMEOUT)
+    public void accessTokenProvider_startAndTaskConfigs_withMetadataCosmosStorage() throws JsonProcessingException {
+        String connectorName = "kafka-test-accessTokenProvider-metadataCosmos";
+        String metadataStorageName = "_cosmos.metadata.topic-" + UUID.randomUUID();
+        CosmosSourceConnector sourceConnector = new CosmosSourceConnector();
+        CosmosAsyncClient keyClient = new CosmosClientBuilder()
+            .key(KafkaCosmosTestConfigurations.MASTER_KEY)
+            .endpoint(KafkaCosmosTestConfigurations.HOST)
+            .buildAsyncClient();
+        try {
+            // Entra identities can not create containers, so the metadata container is created ahead of time.
+            keyClient.getDatabase(databaseName).createContainerIfNotExists(metadataStorageName, "/id").block();
+            int tokenRequestsBefore = EmulatorAccessTokenProvider.TOKEN_REQUESTS.get();
+
+            Map<String, String> sourceConfigMap = getAccessTokenProviderSourceConfig(connectorName, metadataStorageName);
+            sourceConnector.initialize(sourceConnectorContext());
+            sourceConnector.start(sourceConfigMap);
+
+            int maxTask = 2;
+            List<Map<String, String>> taskConfigs = sourceConnector.taskConfigs(maxTask);
+            assertThat(taskConfigs.size()).isEqualTo(maxTask);
+            validateTaskConfigsTaskId(taskConfigs, connectorName);
+            assertThat(EmulatorAccessTokenProvider.TOKEN_REQUESTS.get()).isGreaterThan(tokenRequestsBefore);
+
+            // Provider auth and the provider's own settings are propagated to every task.
+            for (Map<String, String> taskConfig : taskConfigs) {
+                assertThat(taskConfig.get("azure.cosmos.auth.type")).isEqualTo(CosmosAuthType.ACCESS_TOKEN_PROVIDER.getName());
+                assertThat(taskConfig.get("azure.cosmos.auth.accessTokenProvider.class"))
+                    .isEqualTo(EmulatorAccessTokenProvider.class.getName());
+                assertThat(taskConfig.get(EmulatorAccessTokenProvider.EMULATOR_KEY_CONFIG))
+                    .isEqualTo(KafkaCosmosTestConfigurations.MASTER_KEY);
+                assertThat(new CosmosSourceTaskConfig(taskConfig).getAccountConfig().getCosmosAuthConfig())
+                    .isInstanceOf(CosmosAccessTokenProviderAuthConfig.class);
+            }
+
+            // The connector wrote the metadata items through the provider-authenticated client.
+            CosmosContainerProperties singlePartitionContainer = getSinglePartitionContainer(keyClient);
+            CosmosContainerProperties multiPartitionContainer = getMultiPartitionContainer(keyClient);
+            MetadataTaskUnit expectedMetadataTaskUnit =
+                getMetadataTaskUnit(
+                    connectorName,
+                    keyClient,
+                    databaseName,
+                    Arrays.asList(singlePartitionContainer, multiPartitionContainer));
+            validateMetadataItems(
+                expectedMetadataTaskUnit,
+                keyClient.getDatabase(databaseName).getContainer(metadataStorageName),
+                connectorName);
+        } finally {
+            sourceConnector.stop();
+            keyClient.getDatabase(databaseName).getContainer(metadataStorageName).delete().onErrorResume(e -> Mono.empty()).block();
+            keyClient.close();
+        }
+    }
+
+    @Test(groups = "kafka-emulator", timeOut = TIMEOUT)
+    public void accessTokenProvider_missingMetadataContainer_failsWithoutCreatingIt() {
+        String connectorName = "kafka-test-accessTokenProvider-missingMetadata";
+        String metadataStorageName = "_cosmos.metadata.topic-" + UUID.randomUUID();
+        CosmosSourceConnector sourceConnector = new CosmosSourceConnector();
+        CosmosAsyncClient keyClient = new CosmosClientBuilder()
+            .key(KafkaCosmosTestConfigurations.MASTER_KEY)
+            .endpoint(KafkaCosmosTestConfigurations.HOST)
+            .buildAsyncClient();
+        try {
+            sourceConnector.initialize(sourceConnectorContext());
+
+            assertThatThrownBy(() -> sourceConnector.start(getAccessTokenProviderSourceConfig(connectorName, metadataStorageName)))
+                .isInstanceOf(ConnectException.class);
+
+            CosmosException notFound = catchThrowableOfType(
+                () -> keyClient.getDatabase(databaseName).getContainer(metadataStorageName).read().block(),
+                CosmosException.class);
+            assertThat(notFound).isNotNull();
+            assertThat(notFound.getStatusCode()).isEqualTo(404);
+        } finally {
+            sourceConnector.stop();
+            keyClient.close();
+        }
+    }
+
+    private Map<String, String> getAccessTokenProviderSourceConfig(String connectorName, String metadataStorageName) {
+        Map<String, String> sourceConfigMap = new HashMap<>();
+        sourceConfigMap.put("name", connectorName);
+        sourceConfigMap.put("azure.cosmos.account.endpoint", KafkaCosmosTestConfigurations.HOST);
+        sourceConfigMap.put("azure.cosmos.auth.type", CosmosAuthType.ACCESS_TOKEN_PROVIDER.getName());
+        sourceConfigMap.put("azure.cosmos.auth.accessTokenProvider.class", EmulatorAccessTokenProvider.class.getName());
+        sourceConfigMap.put(EmulatorAccessTokenProvider.EMULATOR_KEY_CONFIG, KafkaCosmosTestConfigurations.MASTER_KEY);
+        sourceConfigMap.put("azure.cosmos.source.database.name", databaseName);
+        sourceConfigMap.put(
+            "azure.cosmos.source.containers.includedList",
+            Arrays.asList(singlePartitionContainerName, multiPartitionContainerName).toString());
+        sourceConfigMap.put(
+            "azure.cosmos.source.containers.topicMap",
+            Arrays.asList(singlePartitionContainerName + "topic#" + singlePartitionContainerName).toString());
+        sourceConfigMap.put("azure.cosmos.source.metadata.storage.name", metadataStorageName);
+        sourceConfigMap.put("azure.cosmos.source.metadata.storage.type", CosmosMetadataStorageType.COSMOS.getName());
+        return sourceConfigMap;
+    }
+
+    private static SourceConnectorContext sourceConnectorContext() {
+        SourceConnectorContext connectorContext = Mockito.mock(SourceConnectorContext.class);
+        Mockito.when(connectorContext.offsetStorageReader()).thenReturn(new InMemoryStorageReader());
+        return connectorContext;
+    }
+
+    /**
+     * Supplies Microsoft Entra ID style tokens accepted by the Cosmos DB emulator. The emulator validates the token
+     * signature against its key, the same way {@code AadAuthorizationTests} authenticate against it.
+     */
+    public static class EmulatorAccessTokenProvider implements CosmosAccessTokenProvider {
+        static final String EMULATOR_KEY_CONFIG = "test.emulator.key";
+        static final AtomicInteger TOKEN_REQUESTS = new AtomicInteger();
+        private static final String HEADER =
+            "{\"typ\":\"JWT\",\"alg\":\"RS256\",\"x5t\":\"CosmosEmulatorPrimaryMaster\",\"kid\":\"CosmosEmulatorPrimaryMaster\"}";
+        private static final String CLAIMS_FORMAT =
+            "{\"aud\":\"https://localhost.localhost\",\"iss\":\"https://sts.fake-issuer.net/7b1999a1-dfd7-440e-8204-00170979b984\","
+                + "\"iat\":%d,\"nbf\":%d,\"exp\":%d,\"aio\":\"\",\"appid\":\"localhost\",\"appidacr\":\"1\","
+                + "\"idp\":\"https://localhost:8081/\",\"oid\":\"96313034-4739-43cb-93cd-74193adbe5b6\",\"rh\":\"\","
+                + "\"sub\":\"localhost\",\"tid\":\"EmulatorFederation\",\"uti\":\"\",\"ver\":\"1.0\",\"scp\":\"user_impersonation\","
+                + "\"groups\":[\"7ce1d003-4cb3-4879-b7c5-74062a35c66e\",\"e99ff30c-c229-4c67-ab29-30a6aebc3e58\","
+                + "\"5549bb62-c77b-4305-bda9-9ec66b85d9e4\",\"c44fd685-5c58-452c-aaf7-13ce75184f65\","
+                + "\"be895215-eab5-43b7-9536-9ef8fe130330\"]}";
+
+        private String encodedKey;
+
+        @Override
+        public void configure(Map<String, ?> configs) {
+            String key = (String) configs.get(EMULATOR_KEY_CONFIG);
+            this.encodedKey = Utils.encodeUrlBase64String(key.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @Override
+        public CosmosAccessToken getAccessToken(List<String> scopes) {
+            TOKEN_REQUESTS.incrementAndGet();
+            ZonedDateTime now = ZonedDateTime.now();
+            ZonedDateTime expiresAt = now.plusHours(2);
+            String claims = String.format(CLAIMS_FORMAT, now.toEpochSecond(), now.toEpochSecond(), expiresAt.toEpochSecond());
+            String token = Utils.encodeUrlBase64String(HEADER.getBytes(StandardCharsets.UTF_8))
+                + "." + Utils.encodeUrlBase64String(claims.getBytes(StandardCharsets.UTF_8))
+                + "." + encodedKey;
+            return new CosmosAccessToken(token, expiresAt.toOffsetDateTime());
+        }
+    }
+
     private Map<String, String> getValidSourceConfig() {
         Map<String, String> sourceConfigMap = new HashMap<>();
         sourceConfigMap.put("azure.cosmos.account.endpoint", KafkaCosmosTestConfigurations.HOST);
@@ -1046,6 +1222,7 @@ public class CosmosSourceConnectorTest extends KafkaCosmosTestSuiteBase {
             new KafkaCosmosConfigEntry<String>("azure.cosmos.auth.aad.clientId", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.auth.aad.clientSecret", Strings.Emtpy, true, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.auth.aad.authEndpointOverride", Strings.Emtpy, true),
+            new KafkaCosmosConfigEntry<String>("azure.cosmos.auth.accessTokenProvider.class", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<Boolean>("azure.cosmos.mode.gateway", false, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.preferredRegionList", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.application.name", Strings.Emtpy, true),
@@ -1056,6 +1233,7 @@ public class CosmosSourceConnectorTest extends KafkaCosmosTestSuiteBase {
             new KafkaCosmosConfigEntry<>("azure.cosmos.throughputControl.account.key", Strings.Emtpy, true, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.throughputControl.auth.aad.clientId", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<String>("azure.cosmos.throughputControl.auth.aad.clientSecret", Strings.Emtpy, true, true),
+            new KafkaCosmosConfigEntry<String>("azure.cosmos.throughputControl.auth.accessTokenProvider.class", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<>("azure.cosmos.throughputControl.preferredRegionList", Strings.Emtpy, true),
             new KafkaCosmosConfigEntry<>("azure.cosmos.throughputControl.mode.gateway", false, true),
             new KafkaCosmosConfigEntry<>("azure.cosmos.throughputControl.group.name", Strings.Emtpy, true),
