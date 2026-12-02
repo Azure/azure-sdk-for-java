@@ -32,7 +32,7 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure.resourcemanager</groupId>
     <artifactId>azure-resourcemanager-batch</artifactId>
-    <version>3.1.0</version>
+    <version>4.0.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -92,7 +92,7 @@ pool = batchManager.pools()
         .withFixedScale(new FixedScaleSettings().withResizeTimeout(Duration.parse("PT8M"))
             .withTargetDedicatedNodes(1)
             .withTargetLowPriorityNodes(1)
-            .withNodeDeallocationOption(ComputeNodeDeallocationOption.TASK_COMPLETION)))
+            .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TASK_COMPLETION)))
     .withVmSize("Standard_D1")
     .create();
 ```

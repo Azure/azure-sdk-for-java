@@ -1,6 +1,6 @@
 # Release History
 
-## 3.1.0 (2026-11-19)
+## 4.0.0 (2026-11-19)
 
 - Azure Resource Manager Batch client library for Java. This package contains Microsoft Azure SDK for Batch Management SDK.  Package api-version 2026-10-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
@@ -96,6 +96,10 @@
 #### `models.Pool$Update` was modified
 
 * `withProperties(models.PoolPatchProperties)` was added
+
+### Other Changes
+
+* Updated the pool example and live test to use `RequestedComputeNodeDeallocationOption`.
 
 ## 3.0.0 (2026-02-11)
 
