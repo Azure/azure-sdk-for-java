@@ -128,6 +128,11 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
      */
     private NetworkBypassMode networkBypassMode;
 
+    /*
+     * The service-managed failover configuration for the cluster.
+     */
+    private ServiceManagedFailoverProperties serviceManagedFailover;
+
     /**
      * Creates an instance of MongoClusterProperties class.
      */
@@ -515,6 +520,26 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
     }
 
     /**
+     * Get the serviceManagedFailover property: The service-managed failover configuration for the cluster.
+     * 
+     * @return the serviceManagedFailover value.
+     */
+    public ServiceManagedFailoverProperties serviceManagedFailover() {
+        return this.serviceManagedFailover;
+    }
+
+    /**
+     * Set the serviceManagedFailover property: The service-managed failover configuration for the cluster.
+     * 
+     * @param serviceManagedFailover the serviceManagedFailover value to set.
+     * @return the MongoClusterProperties object itself.
+     */
+    public MongoClusterProperties withServiceManagedFailover(ServiceManagedFailoverProperties serviceManagedFailover) {
+        this.serviceManagedFailover = serviceManagedFailover;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -539,6 +564,7 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
         jsonWriter.writeJsonField("encryption", this.encryption);
         jsonWriter.writeStringField("networkBypassMode",
             this.networkBypassMode == null ? null : this.networkBypassMode.toString());
+        jsonWriter.writeJsonField("serviceManagedFailover", this.serviceManagedFailover);
         return jsonWriter.writeEndObject();
     }
 
@@ -611,6 +637,9 @@ public final class MongoClusterProperties implements JsonSerializable<MongoClust
                 } else if ("networkBypassMode".equals(fieldName)) {
                     deserializedMongoClusterProperties.networkBypassMode
                         = NetworkBypassMode.fromString(reader.getString());
+                } else if ("serviceManagedFailover".equals(fieldName)) {
+                    deserializedMongoClusterProperties.serviceManagedFailover
+                        = ServiceManagedFailoverProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

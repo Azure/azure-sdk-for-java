@@ -3,7 +3,7 @@
 package com.azure.spring.cloud.appconfiguration.config.web.implementation.pushrefresh;
 
 import static com.azure.spring.cloud.appconfiguration.config.web.implementation.AppConfigurationWebConstants.APPCONFIGURATION_REFRESH;
-import static com.azure.spring.cloud.appconfiguration.config.web.implementation.AppConfigurationWebConstants.VALIDATION_CODE_FORMAT_START;
+import static com.azure.spring.cloud.appconfiguration.config.web.implementation.AppConfigurationWebConstants.VALIDATION_RESPONSE;
 
 import java.io.IOException;
 import java.util.Map;
@@ -16,6 +16,7 @@ import org.springframework.cloud.context.refresh.ContextRefresher;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -26,6 +27,7 @@ import com.azure.spring.cloud.appconfiguration.config.web.implementation.AppConf
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * Endpoint for requesting new configurations to be loaded.
@@ -59,7 +61,7 @@ public class AppConfigurationRefreshEndpoint implements ApplicationEventPublishe
      * validation request returns validation code.
      *
      * @param request Request checked for refresh.
-     * @param response Response for request.
+     * @param response Response whose content type is set to JSON for webhook validation.
      * @param allRequestParams request parameters needs to contain validation token.
      * @return 200 if refresh event triggered. 500 if invalid for any reason. Validation response if requested.
      * @throws IOException Unable to parse request info for validation.
@@ -83,7 +85,8 @@ public class AppConfigurationRefreshEndpoint implements ApplicationEventPublishe
         JsonNode validationResponse = endpoint.getValidationResponse();
         if (validationResponse != null) {
             // Validating Web Hook
-            return String.format("%s%s\"}", VALIDATION_CODE_FORMAT_START, validationResponse.asString());
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            return JsonNodeFactory.instance.objectNode().put(VALIDATION_RESPONSE, validationResponse.asString()).toString();
         } else {
             if (!endpoint.authenticate()) {
                 return HttpStatus.UNAUTHORIZED.getReasonPhrase();

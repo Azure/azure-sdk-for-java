@@ -10,6 +10,12 @@
 
 ### Other Changes
 
+## 7.5.1 (2026-11-30)
+
+### Bugs Fixed
+
+- Fixed push-refresh webhook validation responses to use JSON serialization and an explicit JSON content type.
+
 ## 7.5.0 (2026-11-24)
 
 Please refer to [spring/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/spring/CHANGELOG.md#750-2026-11-24) for more details.
