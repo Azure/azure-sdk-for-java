@@ -26,6 +26,9 @@ import com.microsoft.aad.msal4j.MtlsBindingStrength;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -67,6 +70,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Execution(ExecutionMode.SAME_THREAD)
+@Isolated("Waits on the 1-second IMDS probe, which can time out while other test classes run")
 public class IdentityClientMtlsPopTests {
     private static final String SCOPE = "https://vault.azure.net/.default";
     private static final TokenRequestContext BEARER_REQUEST = new TokenRequestContext().addScopes(SCOPE);
