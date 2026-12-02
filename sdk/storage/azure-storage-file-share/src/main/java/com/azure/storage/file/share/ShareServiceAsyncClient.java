@@ -87,6 +87,7 @@ public final class ShareServiceAsyncClient {
     private final ShareServiceVersion serviceVersion;
     private final AzureSasCredential sasToken;
     private final ShareServiceAsyncClientInternal serviceClientInternal;
+    private final ShareAsyncClientInternal shareClientInternal;
 
     /**
      * Creates a ShareServiceClient from the passed {@link AzureFileStorageImpl implementation client}.
@@ -100,6 +101,7 @@ public final class ShareServiceAsyncClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.serviceClientInternal = new ShareServiceAsyncClientInternal(azureFileStorage.getServices());
+        this.shareClientInternal = new ShareAsyncClientInternal(azureFileStorage.getShares());
     }
 
     /**
@@ -669,7 +671,7 @@ public final class ShareServiceAsyncClient {
             deleteSnapshots = DeleteSnapshotsOptionType.INCLUDE;
         }
         context = context == null ? Context.NONE : context;
-        return new ShareAsyncClientInternal(azureFileStorageClient.getShares())
+        return shareClientInternal
             .deleteWithResponse(snapshot, null, deleteSnapshots, null,
                 RequestOptionsHelper.shareRequestOptions(context, azureFileStorageClient.getUrl(), shareName))
             .map(response -> (Response<Void>) response);
@@ -867,7 +869,7 @@ public final class ShareServiceAsyncClient {
 
     Mono<Response<ShareAsyncClient>> undeleteShareWithResponse(String deletedShareName, String deletedShareVersion,
         Context context) {
-        return new ShareAsyncClientInternal(azureFileStorageClient.getShares())
+        return shareClientInternal
             .restoreWithResponse(null, deletedShareName, deletedShareVersion,
                 RequestOptionsHelper.shareRequestOptions(context, azureFileStorageClient.getUrl(), deletedShareName))
             .map(response -> new SimpleResponse<>(response, getShareAsyncClient(deletedShareName)));

@@ -18,8 +18,8 @@ import javax.xml.stream.XMLStreamException;
 /**
  * An Azure Storage file range.
  *
- * @deprecated Use {@link ShareFileRange} instead. This type is retained only for backward compatibility and is not
- * referenced by any client method.
+ * @deprecated Use {@link ShareFileRange} instead. This type is retained only for backward compatibility; no client
+ * method accepts or returns it.
  */
 @Deprecated
 @Fluent

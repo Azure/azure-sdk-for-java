@@ -53,7 +53,9 @@ public final class ShareFileRange {
      * Creates an instance of the range of a file from the passed {@link Range}.
      *
      * @param range Range object containing start and end of the file.
+     * @deprecated {@link Range} is deprecated. Use {@link #ShareFileRange(long, Long)} instead.
      */
+    @Deprecated
     public ShareFileRange(final Range range) {
         this.start = range.getStart();
         this.end = range.getEnd();

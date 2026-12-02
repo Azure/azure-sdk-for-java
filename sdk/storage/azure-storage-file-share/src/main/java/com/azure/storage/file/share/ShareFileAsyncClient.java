@@ -49,16 +49,13 @@ import com.azure.storage.file.share.implementation.models.ShareFileRangeWriteTyp
 import com.azure.storage.file.share.implementation.util.ModelHelper;
 import com.azure.storage.file.share.implementation.util.ShareSasImplUtil;
 import com.azure.storage.file.share.models.CloseHandlesInfo;
-import com.azure.storage.file.share.models.CopyableFileSmbPropertiesList;
 import com.azure.storage.file.share.models.CopyStatusType;
 import com.azure.storage.file.share.models.DownloadRetryOptions;
 import com.azure.storage.file.share.models.FilePermissionFormat;
 import com.azure.storage.file.share.models.FilePosixProperties;
 import com.azure.storage.file.share.models.FilePropertySemantics;
 import com.azure.storage.file.share.models.HandleItem;
-import com.azure.storage.file.share.models.NtfsFileAttributes;
 import com.azure.storage.file.share.models.PermissionCopyModeType;
-import com.azure.storage.file.share.models.Range;
 import com.azure.storage.file.share.models.ShareFileCopyInfo;
 import com.azure.storage.file.share.models.ShareFileDownloadAsyncResponse;
 import com.azure.storage.file.share.models.ShareFileDownloadHeaders;
@@ -118,7 +115,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static com.azure.core.util.FluxUtil.monoError;
 import static com.azure.core.util.FluxUtil.pagedFluxError;
@@ -549,6 +545,7 @@ public class ShareFileAsyncClient {
         final FileSmbProperties smbPropertiesLocal = smbProperties == null ? new FileSmbProperties() : smbProperties;
         final FilePosixProperties filePosixPropertiesLocal
             = filePosixProperties == null ? new FilePosixProperties() : filePosixProperties;
+        final ShareFileHttpHeaders httpHeadersLocal = httpHeaders == null ? new ShareFileHttpHeaders() : httpHeaders;
 
         // Checks that file permission and file permission key are valid
         ModelHelper.validateFilePermissionAndKey(filePermission, smbPropertiesLocal.getFilePermissionKey());
@@ -565,22 +562,17 @@ public class ShareFileAsyncClient {
 
         return contentMD5Mono.flatMap(fluxMD5wrapper -> {
             RequestOptions requestOptions = scopedRequestOptions(contextLocal);
-            Function<BinaryData, Mono<Response<ShareFileInfo>>> create
-                = body -> fileClientInternal
-                    .createWithResponse(maxSize, null, httpHeaders == null ? null : httpHeaders.getContentType(),
-                        httpHeaders == null ? null : httpHeaders.getContentEncoding(),
-                        httpHeaders == null ? null : httpHeaders.getContentLanguage(),
-                        httpHeaders == null ? null : httpHeaders.getCacheControl(),
-                        httpHeaders == null ? null : httpHeaders.getContentMd5(),
-                        httpHeaders == null ? null : httpHeaders.getContentDisposition(), metadata, filePermission,
-                        smbPropertiesLocal.getFilePermissionKey(), smbPropertiesLocal.getNtfsFileAttributesString(),
-                        smbPropertiesLocal.getFileCreationTimeString(), smbPropertiesLocal.getFileLastWriteTimeString(),
-                        smbPropertiesLocal.getFileChangeTimeString(), filePermissionFormat,
-                        requestConditionsLocal.getLeaseId(), filePosixPropertiesLocal.getOwner(),
-                        filePosixPropertiesLocal.getGroup(), filePosixPropertiesLocal.getFileMode(),
-                        filePosixPropertiesLocal.getFileType(), fluxMD5wrapper.getMd5(), filePropertySemantics,
-                        contentLength, null, null, body, requestOptions)
-                    .map(ModelHelper::createFileInfoResponse);
+            Function<BinaryData, Mono<Response<ShareFileInfo>>> create = body -> fileClientInternal.createWithResponse(
+                maxSize, null, httpHeadersLocal.getContentType(), httpHeadersLocal.getContentEncoding(),
+                httpHeadersLocal.getContentLanguage(), httpHeadersLocal.getCacheControl(),
+                httpHeadersLocal.getContentMd5(), httpHeadersLocal.getContentDisposition(), metadata, filePermission,
+                smbPropertiesLocal.getFilePermissionKey(), smbPropertiesLocal.getNtfsFileAttributesString(),
+                smbPropertiesLocal.getFileCreationTimeString(), smbPropertiesLocal.getFileLastWriteTimeString(),
+                smbPropertiesLocal.getFileChangeTimeString(), filePermissionFormat, requestConditionsLocal.getLeaseId(),
+                filePosixPropertiesLocal.getOwner(), filePosixPropertiesLocal.getGroup(),
+                filePosixPropertiesLocal.getFileMode(), filePosixPropertiesLocal.getFileType(), fluxMD5wrapper.getMd5(),
+                filePropertySemantics, contentLength, null, null, body, requestOptions)
+                .map(ModelHelper::createFileInfoResponse);
             return contentLength == null
                 ? create.apply(null)
                 : BinaryData.fromFlux(fluxMD5wrapper.getData(), contentLength, false).flatMap(create);
@@ -766,18 +758,12 @@ public class ShareFileAsyncClient {
             = options.getSmbProperties() == null ? new FileSmbProperties() : options.getSmbProperties();
 
         ModelHelper.validateCopyOptions(options, tempSmbProperties);
-        CopyableFileSmbPropertiesList list = options.getSmbPropertiesToCopy() == null
-            ? new CopyableFileSmbPropertiesList()
-            : options.getSmbPropertiesToCopy();
-        String fileAttributes
-            = list.isFileAttributes() ? null : NtfsFileAttributes.toString(tempSmbProperties.getNtfsFileAttributes());
-        String fileCreationTime
-            = list.isCreatedOn() ? null : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileCreationTime());
-        String fileLastWriteTime = list.isLastWrittenOn()
-            ? null
-            : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileLastWriteTime());
-        String fileChangedOnTime
-            = list.isChangedOn() ? null : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileChangeTime());
+        // validateCopyOptions rejects an SMB property set together with its copy flag, so a property the copy flags
+        // select is null here and its header is omitted, letting the service copy it from the source.
+        String fileAttributes = tempSmbProperties.getNtfsFileAttributesString();
+        String fileCreationTime = tempSmbProperties.getFileCreationTimeString();
+        String fileLastWriteTime = tempSmbProperties.getFileLastWriteTimeString();
+        String fileChangedOnTime = tempSmbProperties.getFileChangeTimeString();
 
         final String copySource = Utility.encodeUrlPath(sourceUrl);
 
@@ -1856,17 +1842,15 @@ public class ShareFileAsyncClient {
         requestConditions = requestConditions == null ? new ShareRequestConditions() : requestConditions;
         smbProperties = smbProperties == null ? new FileSmbProperties() : smbProperties;
         fileposixProperties = fileposixProperties == null ? new FilePosixProperties() : fileposixProperties;
+        httpHeaders = httpHeaders == null ? new ShareFileHttpHeaders() : httpHeaders;
 
         // Checks that file permission and file permission key are valid
         ModelHelper.validateFilePermissionAndKey(filePermission, smbProperties.getFilePermissionKey());
 
         return fileClientInternal
-            .setHttpHeadersWithResponse(null, newFileSize, httpHeaders == null ? null : httpHeaders.getContentType(),
-                httpHeaders == null ? null : httpHeaders.getContentEncoding(),
-                httpHeaders == null ? null : httpHeaders.getContentLanguage(),
-                httpHeaders == null ? null : httpHeaders.getCacheControl(),
-                httpHeaders == null ? null : httpHeaders.getContentMd5(),
-                httpHeaders == null ? null : httpHeaders.getContentDisposition(), filePermission,
+            .setHttpHeadersWithResponse(null, newFileSize, httpHeaders.getContentType(),
+                httpHeaders.getContentEncoding(), httpHeaders.getContentLanguage(), httpHeaders.getCacheControl(),
+                httpHeaders.getContentMd5(), httpHeaders.getContentDisposition(), filePermission,
                 smbProperties.getFilePermissionKey(), smbProperties.getNtfsFileAttributesString(),
                 smbProperties.getFileCreationTimeString(), smbProperties.getFileLastWriteTimeString(),
                 smbProperties.getFileChangeTimeString(), filePermissionFormat, requestConditions.getLeaseId(),
@@ -3015,16 +2999,8 @@ public class ShareFileAsyncClient {
             .applyOptionalTimeout(
                 this.listRangesWithResponse(range, requestConditions, null, null, "listRanges", Context.NONE), timeout)
             .map(response -> new PagedResponseBase<>(response.getRequest(), response.getStatusCode(),
-                response.getHeaders(),
-                response.getValue().getRanges() == null
-                    ? Collections.<ShareFileRange>emptyList()
-                    : response.getValue()
-                        .getRanges()
-                        .stream()
-                        .map(r -> new Range().setStart(r.getStart()).setEnd(r.getEnd()))
-                        .map(ShareFileRange::new)
-                        .collect(Collectors.toList()),
-                null, response.getHeaders()));
+                response.getHeaders(), ModelHelper.toShareFileRanges(response.getValue()), null,
+                response.getHeaders()));
 
         return new PagedFlux<>(() -> retriever.apply(null), retriever);
     }

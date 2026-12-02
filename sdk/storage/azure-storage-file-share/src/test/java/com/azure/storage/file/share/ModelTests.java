@@ -12,23 +12,42 @@ import com.azure.core.util.DateTimeRfc1123;
 import com.azure.storage.file.share.implementation.models.FilesDownloadHeaders;
 import com.azure.storage.file.share.implementation.models.FilesGetHardLinksHeaders;
 import com.azure.storage.file.share.implementation.models.HardLinkList;
+import com.azure.storage.file.share.implementation.models.ShareItemInternal;
 import com.azure.storage.file.share.implementation.models.SharePropertiesInternal;
 import com.azure.storage.file.share.implementation.models.SharesGetPropertiesHeaders;
 import com.azure.storage.file.share.implementation.util.ModelHelper;
 import com.azure.storage.file.share.models.NtfsFileAttributes;
+import com.azure.storage.file.share.models.ShareAccessPolicy;
+import com.azure.storage.file.share.models.ShareCorsRule;
 import com.azure.storage.file.share.models.ShareFileDownloadHeaders;
+import com.azure.storage.file.share.models.ShareFileRange;
+import com.azure.storage.file.share.models.ShareFileRangeList;
 import com.azure.storage.file.share.models.ShareFileUploadRangeOptions;
+import com.azure.storage.file.share.models.ShareItem;
+import com.azure.storage.file.share.models.ShareMetrics;
 import com.azure.storage.file.share.models.ShareProperties;
+import com.azure.storage.file.share.models.ShareProtocolSettings;
+import com.azure.storage.file.share.models.ShareRetentionPolicy;
+import com.azure.storage.file.share.models.ShareServiceProperties;
+import com.azure.storage.file.share.models.ShareSmbSettings;
+import com.azure.storage.file.share.models.SmbMultichannel;
 import com.azure.xml.XmlReader;
+import com.azure.xml.XmlSerializable;
+import com.azure.xml.XmlWriter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.xml.stream.XMLStreamException;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -216,5 +235,98 @@ public class ModelTests {
         }
         assertEquals("text/plain", headers.getContentType());
         assertEquals("ConditionNotMet", headers.getErrorCode());
+    }
+
+    @Test
+    void xmlRootNamesDefaultToServiceElementNames() throws XMLStreamException {
+        assertEquals("<AccessPolicy><Permission>r</Permission></AccessPolicy>",
+            toXml(new ShareAccessPolicy().setPermissions("r")));
+        assertEquals("<RetentionPolicy><Enabled>true</Enabled><Days>1</Days></RetentionPolicy>",
+            toXml(new ShareRetentionPolicy().setEnabled(true).setDays(1)));
+        assertEquals("<Metrics><Version>1.0</Version><Enabled>false</Enabled></Metrics>",
+            toXml(new ShareMetrics().setVersion("1.0").setEnabled(false)));
+
+        try (XmlReader xmlReader = XmlReader.fromString("<AccessPolicy><Permission>r</Permission></AccessPolicy>")) {
+            assertEquals("r", ShareAccessPolicy.fromXml(xmlReader).getPermissions());
+        }
+        try (XmlReader xmlReader
+            = XmlReader.fromString("<RetentionPolicy><Enabled>true</Enabled><Days>1</Days></RetentionPolicy>")) {
+            assertEquals(1, ShareRetentionPolicy.fromXml(xmlReader).getDays());
+        }
+        try (XmlReader xmlReader
+            = XmlReader.fromString("<Metrics><Version>1.0</Version><Enabled>false</Enabled></Metrics>")) {
+            assertEquals("1.0", ShareMetrics.fromXml(xmlReader).getVersion());
+        }
+    }
+
+    @Test
+    void servicePropertiesWriteCorsBeforeProtocolSettings() throws XMLStreamException {
+        ShareServiceProperties properties = new ShareServiceProperties()
+            .setCors(Collections.singletonList(new ShareCorsRule().setAllowedOrigins("*").setAllowedMethods("GET")))
+            .setProtocol(new ShareProtocolSettings()
+                .setSmb(new ShareSmbSettings().setMultichannel(new SmbMultichannel().setEnabled(true))));
+
+        String xml = toXml(properties);
+
+        int cors = xml.indexOf("<Cors>");
+        int protocolSettings = xml.indexOf("<ProtocolSettings>");
+        assertTrue(cors >= 0 && protocolSettings > cors, xml);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void shareFileRangeListNextMarkerRoundTrips() throws XMLStreamException {
+        String rangesXml = "<Ranges><Range><Start>0</Start><End>511</End></Range>"
+            + "<ClearRange><Start>512</Start><End>1023</End></ClearRange><NextMarker>marker</NextMarker></Ranges>";
+        ShareFileRangeList rangeList;
+        try (XmlReader xmlReader = XmlReader.fromString(rangesXml)) {
+            rangeList = ShareFileRangeList.fromXml(xmlReader);
+        }
+
+        assertEquals("marker", rangeList.getNextMarker());
+        assertEquals(1, rangeList.getRanges().size());
+        assertEquals(1, rangeList.getClearRanges().size());
+        assertEquals(rangesXml, toXml(rangeList));
+    }
+
+    @Test
+    void shareFileRangesAreMappedFromRangeList() throws XMLStreamException {
+        try (XmlReader xmlReader
+            = XmlReader.fromString("<Ranges><Range><Start>0</Start><End>511</End></Range></Ranges>")) {
+            List<ShareFileRange> ranges = ModelHelper.toShareFileRanges(ShareFileRangeList.fromXml(xmlReader));
+
+            assertEquals(1, ranges.size());
+            assertEquals(0, ranges.get(0).getStart());
+            assertEquals(511L, ranges.get(0).getEnd());
+        }
+        try (XmlReader xmlReader = XmlReader.fromString("<Ranges></Ranges>")) {
+            assertTrue(ModelHelper.toShareFileRanges(ShareFileRangeList.fromXml(xmlReader)).isEmpty());
+        }
+        assertTrue(ModelHelper.toShareFileRanges(null).isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void listedShareMetadataIsMappedOntoProperties(boolean includeMetadata) throws XMLStreamException {
+        String lastModified = new DateTimeRfc1123(OffsetDateTime.parse("2026-10-01T12:00:00Z")).toString();
+        String shareXml = "<Share><Name>share</Name><Properties><Last-Modified>" + lastModified
+            + "</Last-Modified><Etag>etag</Etag><Quota>1</Quota></Properties>"
+            + (includeMetadata ? "<Metadata><key>value</key></Metadata>" : "") + "</Share>";
+        ShareItem item;
+        try (XmlReader xmlReader = XmlReader.fromString(shareXml)) {
+            item = ModelHelper.populateShareItem(ShareItemInternal.fromXml(xmlReader));
+        }
+
+        Map<String, String> expected = includeMetadata ? Collections.singletonMap("key", "value") : null;
+        assertEquals(expected, item.getMetadata());
+        assertEquals(expected, item.getProperties().getMetadata());
+    }
+
+    private static String toXml(XmlSerializable<?> value) throws XMLStreamException {
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        try (XmlWriter xmlWriter = XmlWriter.toStream(stream)) {
+            xmlWriter.writeXml(value).flush();
+        }
+        return new String(stream.toByteArray(), StandardCharsets.UTF_8);
     }
 }

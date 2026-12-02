@@ -124,6 +124,8 @@ public class ShareStorageCustomization extends Customization {
 
         restoreShareStorageErrorJson(customization, logger);
 
+        writeCorsBeforeProtocolSettings(customization, logger);
+
         sendRangesInXMsRangeHeader(customization);
 
         updateImplToMapInternalException(customization.getPackage(IMPL_PACKAGE));
@@ -352,6 +354,33 @@ public class ShareStorageCustomization extends Customization {
     }
 
     /**
+     * Writes {@code Cors} ahead of {@code ProtocolSettings} when serializing {@code ShareServiceProperties}, the order
+     * the shipped client sent and the Set File Service Properties REST documentation lists. The spec declares
+     * {@code protocol} before {@code cors}, so the generated {@code toXml} would otherwise reorder the request body.
+     *
+     * @param customization The library customization.
+     * @param logger The logger.
+     */
+    private static void writeCorsBeforeProtocolSettings(LibraryCustomization customization, Logger logger) {
+        customization.getClass(MODELS_PACKAGE, "ShareServiceProperties").customizeAst(ast -> ast
+            .getClassByName("ShareServiceProperties")
+            .ifPresent(clazz -> clazz.getMethodsBySignature("toXml", "XmlWriter", "String").forEach(toXml -> {
+                NodeList<Statement> statements = toXml.getBody().get().getStatements();
+                Statement protocolSettings = statements.stream()
+                    .filter(statement -> statement.toString().contains("\"ProtocolSettings\""))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("toXml writes no ProtocolSettings"));
+                Statement cors = statements.stream()
+                    .filter(statement -> statement.isIfStmt() && statement.toString().contains("\"Cors\""))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("toXml writes no Cors"));
+                protocolSettings.remove();
+                statements.addAfter(protocolSettings, cors);
+                logger.info("Moved ProtocolSettings after Cors in ShareServiceProperties.toXml");
+            })));
+    }
+
+    /**
      * Restores the "fluent" shape of models that shipped as {@code @Fluent} (public no-arg constructor + setters)
      * before the TypeSpec migration. With {@code required-fields-as-ctor-args: true} (which must stay true so new
      * models keep required parameters on their constructor) these regenerate as {@code @Immutable} with a
@@ -473,8 +502,9 @@ public class ShareStorageCustomization extends Customization {
      * {@code implementation.models} (it is opened only to {@code com.azure.core}), so the error would surface as a
      * plain {@code HttpResponseException}/{@code RuntimeException} instead of {@code ShareStorageException}. The
      * pre-migration model implemented both interfaces; this restores that, accepting both the bare and the
-     * {@code {"error": {...}}}-wrapped forms. Each field is read and written under its own (camel case) name, as the
-     * pre-migration model did, so fields the spec adds are picked up automatically.
+     * {@code {"error": {...}}}-wrapped forms. Each field is read under its own camel-case name, as the pre-migration
+     * model read it, so fields the spec adds are picked up automatically. {@code toJson} writes the same names; it is
+     * required by {@code JsonSerializable} but the error model is never serialized to JSON.
      *
      * @param customization The library customization.
      * @param logger The logger.

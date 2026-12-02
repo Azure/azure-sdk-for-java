@@ -60,13 +60,10 @@ import com.azure.storage.file.share.implementation.models.ShareFileRangeWriteTyp
 import com.azure.storage.file.share.implementation.util.ModelHelper;
 import com.azure.storage.file.share.implementation.util.ShareSasImplUtil;
 import com.azure.storage.file.share.models.CloseHandlesInfo;
-import com.azure.storage.file.share.models.CopyableFileSmbPropertiesList;
 import com.azure.storage.file.share.models.CopyStatusType;
 import com.azure.storage.file.share.models.FilePosixProperties;
 import com.azure.storage.file.share.models.HandleItem;
-import com.azure.storage.file.share.models.NtfsFileAttributes;
 import com.azure.storage.file.share.models.PermissionCopyModeType;
-import com.azure.storage.file.share.models.Range;
 import com.azure.storage.file.share.models.ShareErrorCode;
 import com.azure.storage.file.share.models.ShareFileCopyInfo;
 import com.azure.storage.file.share.models.ShareFileDownloadResponse;
@@ -117,7 +114,6 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import static com.azure.storage.common.implementation.StorageImplUtils.sendRequest;
 import static com.azure.storage.file.share.implementation.util.ModelHelper.toShareFileRangeItems;
@@ -652,15 +648,13 @@ public class ShareFileClient {
             contentMD5 = null;
         }
 
-        ShareFileHttpHeaders createHeaders = options.getShareFileHttpHeaders();
+        ShareFileHttpHeaders createHeaders = options.getShareFileHttpHeaders() == null
+            ? new ShareFileHttpHeaders()
+            : options.getShareFileHttpHeaders();
         Callable<Response<FilesCreateHeaders>> operation
-            = () -> this.fileClientInternal.createWithResponse(options.getSize(), null,
-                createHeaders == null ? null : createHeaders.getContentType(),
-                createHeaders == null ? null : createHeaders.getContentEncoding(),
-                createHeaders == null ? null : createHeaders.getContentLanguage(),
-                createHeaders == null ? null : createHeaders.getCacheControl(),
-                createHeaders == null ? null : createHeaders.getContentMd5(),
-                createHeaders == null ? null : createHeaders.getContentDisposition(), options.getMetadata(),
+            = () -> this.fileClientInternal.createWithResponse(options.getSize(), null, createHeaders.getContentType(),
+                createHeaders.getContentEncoding(), createHeaders.getContentLanguage(), createHeaders.getCacheControl(),
+                createHeaders.getContentMd5(), createHeaders.getContentDisposition(), options.getMetadata(),
                 options.getFilePermission(), smbProperties.getFilePermissionKey(),
                 smbProperties.getNtfsFileAttributesString(), smbProperties.getFileCreationTimeString(),
                 smbProperties.getFileLastWriteTimeString(), smbProperties.getFileChangeTimeString(),
@@ -838,18 +832,12 @@ public class ShareFileClient {
             = options.getSmbProperties() == null ? new FileSmbProperties() : options.getSmbProperties();
 
         ModelHelper.validateCopyOptions(options, tempSmbProperties);
-        CopyableFileSmbPropertiesList list = options.getSmbPropertiesToCopy() == null
-            ? new CopyableFileSmbPropertiesList()
-            : options.getSmbPropertiesToCopy();
-        String fileAttributes
-            = list.isFileAttributes() ? null : NtfsFileAttributes.toString(tempSmbProperties.getNtfsFileAttributes());
-        String fileCreationTime
-            = list.isCreatedOn() ? null : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileCreationTime());
-        String fileLastWriteTime = list.isLastWrittenOn()
-            ? null
-            : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileLastWriteTime());
-        String fileChangedOnTime
-            = list.isChangedOn() ? null : FileSmbProperties.parseFileSMBDate(tempSmbProperties.getFileChangeTime());
+        // validateCopyOptions rejects an SMB property set together with its copy flag, so a property the copy flags
+        // select is null here and its header is omitted, letting the service copy it from the source.
+        String fileAttributes = tempSmbProperties.getNtfsFileAttributesString();
+        String fileCreationTime = tempSmbProperties.getFileCreationTimeString();
+        String fileLastWriteTime = tempSmbProperties.getFileLastWriteTimeString();
+        String fileChangedOnTime = tempSmbProperties.getFileChangeTimeString();
 
         final String copySource = Utility.encodeUrlPath(sourceUrl);
 
@@ -1810,20 +1798,18 @@ public class ShareFileClient {
         // Checks that file permission and file permission key are valid
         ModelHelper.validateFilePermissionAndKey(filePermission.getPermission(), smbProperties.getFilePermissionKey());
 
-        ShareFileHttpHeaders setHeaders = options.getHttpHeaders();
+        ShareFileHttpHeaders setHeaders
+            = options.getHttpHeaders() == null ? new ShareFileHttpHeaders() : options.getHttpHeaders();
         Callable<Response<FilesSetHttpHeadersHeaders>> operation
             = () -> this.fileClientInternal.setHttpHeadersWithResponse(null, options.getSizeInBytes(),
-                setHeaders == null ? null : setHeaders.getContentType(),
-                setHeaders == null ? null : setHeaders.getContentEncoding(),
-                setHeaders == null ? null : setHeaders.getContentLanguage(),
-                setHeaders == null ? null : setHeaders.getCacheControl(),
-                setHeaders == null ? null : setHeaders.getContentMd5(),
-                setHeaders == null ? null : setHeaders.getContentDisposition(), filePermission.getPermission(),
-                smbProperties.getFilePermissionKey(), smbProperties.getNtfsFileAttributesString(),
-                smbProperties.getFileCreationTimeString(), smbProperties.getFileLastWriteTimeString(),
-                smbProperties.getFileChangeTimeString(), filePermission.getPermissionFormat(),
-                finalRequestConditions.getLeaseId(), fileposixProperties.getOwner(), fileposixProperties.getGroup(),
-                fileposixProperties.getFileMode(), scopedRequestOptions(finalContext));
+                setHeaders.getContentType(), setHeaders.getContentEncoding(), setHeaders.getContentLanguage(),
+                setHeaders.getCacheControl(), setHeaders.getContentMd5(), setHeaders.getContentDisposition(),
+                filePermission.getPermission(), smbProperties.getFilePermissionKey(),
+                smbProperties.getNtfsFileAttributesString(), smbProperties.getFileCreationTimeString(),
+                smbProperties.getFileLastWriteTimeString(), smbProperties.getFileChangeTimeString(),
+                filePermission.getPermissionFormat(), finalRequestConditions.getLeaseId(),
+                fileposixProperties.getOwner(), fileposixProperties.getGroup(), fileposixProperties.getFileMode(),
+                scopedRequestOptions(finalContext));
 
         return ModelHelper.setPropertiesResponse(sendRequest(operation, timeout, ShareStorageException.class));
     }
@@ -2651,14 +2637,7 @@ public class ShareFileClient {
             ResponseBase<FilesGetRangeListHeaders, ShareFileRangeList> response
                 = sendRequest(operation, timeout, ShareStorageException.class);
 
-            List<ShareFileRange> shareFileRangeList = response.getValue().getRanges() == null
-                ? Collections.emptyList()
-                : response.getValue()
-                    .getRanges()
-                    .stream()
-                    .map(r -> new Range().setStart(r.getStart()).setEnd(r.getEnd()))
-                    .map(ShareFileRange::new)
-                    .collect(Collectors.toList());
+            List<ShareFileRange> shareFileRangeList = ModelHelper.toShareFileRanges(response.getValue());
 
             Supplier<PagedResponse<ShareFileRange>> finalResponse
                 = () -> new PagedResponseBase<>(response.getRequest(), response.getStatusCode(), response.getHeaders(),

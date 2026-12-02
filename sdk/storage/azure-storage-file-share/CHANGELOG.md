@@ -17,6 +17,8 @@
 ### Bugs Fixed
 - Fixed a bug where `ShareProperties.isSmbDirectoryLeaseEnabled()` always returned `null` because the value returned by
   the service was not mapped onto the public model.
+- Fixed `ShareItem.getProperties().getMetadata()` always returning `null` for shares listed with metadata included. It
+  now returns the share's metadata, the same as `ShareItem.getMetadata()`.
 - Fixed `ShareFileAsyncClient.rename`/`renameWithResponse` and `ShareDirectoryAsyncClient.rename`/`renameWithResponse`
   returning a client whose path was URL-encoded a second time, so paths containing `/` or characters that need
   encoding addressed the wrong resource.
@@ -39,7 +41,9 @@
 ### Other Changes
 - Migrated code generation from AutoRest (Swagger) to TypeSpec. The public API is unchanged apart from the items listed
   in this release.
-- Deprecated `Range`; use `ShareFileRange` instead.
+- Requests for operations that return no response body, such as delete, set metadata and lease operations, no longer
+  send an `Accept: application/xml` header, as the TypeSpec definition declares no response content type for them.
+- Deprecated `Range` and the `ShareFileRange(Range)` constructor; use `ShareFileRange(long, Long)` instead.
 - Deprecated `SourceModifiedAccessConditions`, which is unused and not referenced by any client method.
 - Deprecated `ShareFileRangeList.getNextMarker()` and `ShareFileRangeList.setNextMarker(String)`. Use
   `ShareFileClient.listAllRanges` or `ShareFileClient.listAllRangesDiff` (or their async equivalents), which page

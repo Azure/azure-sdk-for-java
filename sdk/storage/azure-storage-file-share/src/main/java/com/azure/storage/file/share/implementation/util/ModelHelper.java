@@ -80,6 +80,7 @@ import com.azure.storage.file.share.models.ShareFileLinks;
 import com.azure.storage.file.share.models.ShareFileMetadataInfo;
 import com.azure.storage.file.share.models.ShareFileProperties;
 import com.azure.storage.file.share.models.ShareFileRange;
+import com.azure.storage.file.share.models.ShareFileRangeList;
 import com.azure.storage.file.share.models.ShareFileRangeItem;
 import com.azure.storage.file.share.models.ShareFileSymbolicLinkInfo;
 import com.azure.storage.file.share.models.ShareFileUploadInfo;
@@ -805,6 +806,23 @@ public class ModelHelper {
         String headerName = error == null ? null : error.getHeaderName();
         return new ShareStorageException(StorageImplUtils.convertStorageExceptionMessage(internal.getMessage(),
             internal.getResponse(), code, headerName), internal.getResponse(), internal.getValue());
+    }
+
+    /**
+     * Converts the ranges of a {@link ShareFileRangeList} into {@link ShareFileRange}s.
+     *
+     * @param rangeList The range list returned by the service.
+     * @return The ranges, or an empty list if the service returned none.
+     */
+    public static List<ShareFileRange> toShareFileRanges(ShareFileRangeList rangeList) {
+        if (rangeList == null || rangeList.getRanges() == null) {
+            return Collections.emptyList();
+        }
+        List<ShareFileRange> ranges = new ArrayList<>(rangeList.getRanges().size());
+        for (FileRange r : rangeList.getRanges()) {
+            ranges.add(new ShareFileRange(r.getStart(), r.getEnd()));
+        }
+        return ranges;
     }
 
     /**

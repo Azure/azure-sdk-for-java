@@ -88,6 +88,7 @@ public final class ShareServiceClient {
     private final ShareServiceVersion serviceVersion;
     private final AzureSasCredential sasToken;
     private final ShareServiceClientInternal serviceClientInternal;
+    private final ShareClientInternal shareClientInternal;
 
     /**
      * Creates a ShareServiceClient.
@@ -103,6 +104,7 @@ public final class ShareServiceClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.serviceClientInternal = new ShareServiceClientInternal(azureFileStorage.getServices());
+        this.shareClientInternal = new ShareClientInternal(azureFileStorage.getShares());
     }
 
     /**
@@ -614,8 +616,7 @@ public final class ShareServiceClient {
         DeleteSnapshotsOptionType deleteSnapshots
             = CoreUtils.isNullOrEmpty(snapshot) ? DeleteSnapshotsOptionType.INCLUDE : null;
         Callable<Response<Void>> operation
-            = () -> new ShareClientInternal(azureFileStorageClient.getShares()).deleteWithResponse(snapshot, null,
-                deleteSnapshots, null,
+            = () -> shareClientInternal.deleteWithResponse(snapshot, null, deleteSnapshots, null,
                 RequestOptionsHelper.shareRequestOptions(finalContext, azureFileStorageClient.getUrl(), shareName));
 
         return sendRequest(operation, timeout, ShareStorageException.class);
@@ -807,9 +808,9 @@ public final class ShareServiceClient {
     public Response<ShareClient> undeleteShareWithResponse(String deletedShareName, String deletedShareVersion,
         Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Callable<Response<Void>> operation = () -> new ShareClientInternal(azureFileStorageClient.getShares())
-            .restoreWithResponse(null, deletedShareName, deletedShareVersion, RequestOptionsHelper
-                .shareRequestOptions(finalContext, azureFileStorageClient.getUrl(), deletedShareName));
+        Callable<Response<Void>> operation = () -> shareClientInternal.restoreWithResponse(null, deletedShareName,
+            deletedShareVersion,
+            RequestOptionsHelper.shareRequestOptions(finalContext, azureFileStorageClient.getUrl(), deletedShareName));
 
         return new SimpleResponse<>(sendRequest(operation, timeout, ShareStorageException.class),
             getShareClient(deletedShareName));
