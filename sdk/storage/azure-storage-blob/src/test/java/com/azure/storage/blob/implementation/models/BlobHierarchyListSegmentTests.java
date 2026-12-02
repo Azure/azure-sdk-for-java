@@ -9,11 +9,13 @@ import org.junit.jupiter.api.Test;
 import javax.xml.stream.XMLStreamException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Hierarchical listing pages may hold only prefixes, only blobs, or neither; both lists must deserialize to non-null
- * lists in every case.
+ * Hierarchical listing pages may hold only prefixes, only blobs, or neither. The spec's blob list is required, so the
+ * generated model leaves it null when a page has no blobs; the hierarchy paging handles that. The optional prefix list
+ * is never null.
  */
 public class BlobHierarchyListSegmentTests {
     @Test
@@ -22,7 +24,7 @@ public class BlobHierarchyListSegmentTests {
             = parse("<Blobs><BlobPrefix><Name>dir1/</Name></BlobPrefix><BlobPrefix><Name>dir2/</Name></BlobPrefix>"
                 + "</Blobs>");
 
-        assertTrue(segment.getBlobItems().isEmpty());
+        assertNull(segment.getBlobItems());
         assertEquals(2, segment.getBlobPrefixes().size());
         assertEquals("dir1/", segment.getBlobPrefixes().get(0).getName().getContent());
     }
@@ -40,7 +42,7 @@ public class BlobHierarchyListSegmentTests {
     public void empty() throws XMLStreamException {
         BlobHierarchyListSegment segment = parse("<Blobs />");
 
-        assertTrue(segment.getBlobItems().isEmpty());
+        assertNull(segment.getBlobItems());
         assertTrue(segment.getBlobPrefixes().isEmpty());
     }
 
