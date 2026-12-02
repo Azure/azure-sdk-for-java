@@ -1197,25 +1197,24 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     void recognizeCustomEntitiesActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
         List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_PROJECT_NAME,
             AZURE_TEXT_ANALYTICS_CUSTOM_ENTITIES_DEPLOYMENT_NAME, RECORDED_CUSTOM_ENTITIES_NAME);
-        testRunner.accept(CUSTOM_ENTITIES_INPUT,
-            new TextAnalyticsActions()
-                .setRecognizeCustomEntitiesActions(new RecognizeCustomEntitiesAction(names.get(0), names.get(1))));
+        testRunner.accept(CUSTOM_ENTITIES_INPUT, new TextAnalyticsActions()
+            .setRecognizeCustomEntitiesActions(new RecognizeCustomEntitiesAction(names.get(0), names.get(1))));
     }
 
     void classifyCustomSingleCategoryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
-        List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
-            AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_SINGLE_CLASSIFICATION_NAME);
-        testRunner.accept(CUSTOM_SINGLE_CLASSIFICATION,
-            new TextAnalyticsActions()
-                .setSingleLabelClassifyActions(new SingleLabelClassifyAction(names.get(0), names.get(1))));
+        List<String> names
+            = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
+                AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_SINGLE_CLASSIFICATION_NAME);
+        testRunner.accept(CUSTOM_SINGLE_CLASSIFICATION, new TextAnalyticsActions()
+            .setSingleLabelClassifyActions(new SingleLabelClassifyAction(names.get(0), names.get(1))));
     }
 
     void classifyCustomMultiCategoryActionRunner(BiConsumer<List<String>, TextAnalyticsActions> testRunner) {
-        List<String> names = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
-            AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_MULTI_CLASSIFICATION_NAME);
-        testRunner.accept(CUSTOM_MULTI_CLASSIFICATION,
-            new TextAnalyticsActions()
-                .setMultiLabelClassifyActions(new MultiLabelClassifyAction(names.get(0), names.get(1))));
+        List<String> names
+            = getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_PROJECT_NAME,
+                AZURE_TEXT_ANALYTICS_CUSTOM_MULTI_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_MULTI_CLASSIFICATION_NAME);
+        testRunner.accept(CUSTOM_MULTI_CLASSIFICATION, new TextAnalyticsActions()
+            .setMultiLabelClassifyActions(new MultiLabelClassifyAction(names.get(0), names.get(1))));
     }
 
     void recognizeCustomEntitiesRunner(BiConsumer<List<String>, List<String>> testRunner) {
@@ -1227,7 +1226,8 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
     void classifyCustomSingleLabelRunner(BiConsumer<List<String>, List<String>> testRunner) {
         testRunner.accept(CUSTOM_SINGLE_CLASSIFICATION,
             getCustomProjectAndDeployment(AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_PROJECT_NAME,
-                AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME, RECORDED_SINGLE_CLASSIFICATION_NAME));
+                AZURE_TEXT_ANALYTICS_CUSTOM_SINGLE_CLASSIFICATION_DEPLOYMENT_NAME,
+                RECORDED_SINGLE_CLASSIFICATION_NAME));
     }
 
     void classifyCustomMultiLabelRunner(BiConsumer<List<String>, List<String>> testRunner) {
@@ -1240,8 +1240,10 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         if (interceptorManager.isPlaybackMode()) {
             return asList(recordedName, recordedName);
         }
-        if (projectName == null || projectName.trim().isEmpty()
-            || deploymentName == null || deploymentName.trim().isEmpty()) {
+        if (projectName == null
+            || projectName.trim().isEmpty()
+            || deploymentName == null
+            || deploymentName.trim().isEmpty()) {
             throw new IllegalStateException("Custom text project and deployment names must be configured.");
         }
         if (interceptorManager.isRecordMode()) {
@@ -1298,9 +1300,9 @@ public abstract class TextAnalyticsClientTestBase extends TestProxyTestBase {
         }
         if (!interceptorManager.isLiveMode()) {
             // Older recordings use API keys, while live clients now authenticate with Microsoft Entra ID.
-            interceptorManager.addMatchers(new CustomMatcher()
-                .setExcludedHeaders(asList("Authorization", "Ocp-Apim-Subscription-Key"))
-                .setComparingBodies(true));
+            interceptorManager.addMatchers(
+                new CustomMatcher().setExcludedHeaders(asList("Authorization", "Ocp-Apim-Subscription-Key"))
+                    .setComparingBodies(true));
             // Remove `operation-location, `id` and `name` sanitizers from the list of common sanitizers.
             interceptorManager.removeSanitizers("AZSDK3430", "AZSDK3493", "AZSDK2030");
         }

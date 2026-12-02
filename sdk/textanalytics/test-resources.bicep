@@ -27,6 +27,7 @@ var cognitiveServiceUserRoleId = subscriptionResourceId('Microsoft.Authorization
 var languageOwnerRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'f07febfe-79bc-46b1-8b37-790e26e6e498')
 var storageBlobDataContributorRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')
 var storagePrincipals = union([testApplicationOid], [provisionerApplicationOid])
+// cspell:ignore stta
 var storageAccountName = 'stta${uniqueString(resourceGroup().id)}'
 var storageContainerName = 'textanalytics'
 
