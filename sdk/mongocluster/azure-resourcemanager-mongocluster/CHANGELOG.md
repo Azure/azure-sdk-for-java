@@ -1,6 +1,6 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
+## 1.4.0-beta.2 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,26 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 1.4.0-beta.1 (2026-11-30)
+
+- Azure Resource Manager Mongo Cluster client library for Java. This package contains Microsoft Azure SDK for Mongo Cluster Management SDK. The Microsoft Azure management API provides create, read, update, and delete functionality for Azure DocumentDB resources including clusters and firewall rules. Package api-version 2026-10-15-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
+
+### Features Added
+
+* `models.ServiceManagedFailoverProperties` was added
+
+* `models.ServiceManagedFailoverMode` was added
+
+#### `models.MongoClusterProperties` was modified
+
+* `withServiceManagedFailover(models.ServiceManagedFailoverProperties)` was added
+* `serviceManagedFailover()` was added
+
+#### `models.MongoClusterUpdateProperties` was modified
+
+* `withServiceManagedFailover(models.ServiceManagedFailoverProperties)` was added
+* `serviceManagedFailover()` was added
 
 ## 1.3.0 (2026-11-17)
 
