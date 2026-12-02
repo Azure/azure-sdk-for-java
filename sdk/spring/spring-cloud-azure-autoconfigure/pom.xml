@@ -38,6 +38,14 @@
     <spotless.skip>true</spotless.skip>
   </properties>
   <dependencies>
+    <!-- Declare the test transport first so its Netty versions win same-depth dependency conflicts. -->
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-core-http-netty</artifactId>
+      <version>1.17.0</version> <!-- {x-version-update;com.azure:azure-core-http-netty;dependency} -->
+      <scope>test</scope>
+    </dependency>
+
     <dependency>
       <groupId>com.azure.spring</groupId>
       <artifactId>spring-cloud-azure-service</artifactId>
@@ -423,13 +431,6 @@
     </dependency>
 
     <!-- TEST-->
-    <!-- Keep the test transport aligned with source builds instead of older transitive clients. -->
-    <dependency>
-      <groupId>com.azure</groupId>
-      <artifactId>azure-core-http-netty</artifactId>
-      <version>1.17.0</version> <!-- {x-version-update;com.azure:azure-core-http-netty;dependency} -->
-      <scope>test</scope>
-    </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
