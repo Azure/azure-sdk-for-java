@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
@@ -14,6 +15,10 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.bootstrap.BootstrapContext;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.cloud.endpoint.RefreshEndpoint;
 
 import com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationReplicaClientFactory;
 import com.azure.spring.cloud.appconfiguration.config.implementation.autofailover.ReplicaLookUp;
@@ -21,6 +26,10 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.properties.
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.ConfigStore;
 
 public class AppConfigurationWatchAutoConfigurationTest {
+
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+        .withConfiguration(AutoConfigurations.of(AppConfigurationWatchAutoConfiguration.class))
+        .withPropertyValues("spring.cloud.azure.appconfiguration.stores[0].endpoint=https://config.example");
 
     private AppConfigurationWatchAutoConfiguration autoConfiguration;
     private AppConfigurationProperties properties;
@@ -103,5 +112,34 @@ public class AppConfigurationWatchAutoConfigurationTest {
 
         // Assert
         assertNull(result, "AppConfigurationRefresh bean should not be created when both dependencies are missing");
+    }
+
+    @Test
+    public void disabledAppConfigurationDoesNotCreateRefreshInfrastructure() {
+        contextRunner.withPropertyValues("spring.cloud.azure.appconfiguration.enabled=false").run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(AppConfigurationWatchAutoConfiguration.class);
+            assertThat(context).doesNotHaveBean(AppConfigurationRefresh.class);
+        });
+    }
+
+    @Test
+    public void absentSpringRefreshClassesDoNotCreateRefreshInfrastructure() {
+        contextRunner.withClassLoader(new FilteredClassLoader(RefreshEndpoint.class)).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(AppConfigurationWatchAutoConfiguration.class);
+            assertThat(context).doesNotHaveBean(AppConfigurationRefresh.class);
+        });
+    }
+
+    @Test
+    public void userProvidedRefreshDoesNotRequireBootstrapCollaborators() {
+        AppConfigurationRefresh refresh = mock(AppConfigurationRefresh.class);
+
+        contextRunner.withBean(AppConfigurationRefresh.class, () -> refresh).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).hasSingleBean(AppConfigurationRefresh.class);
+            assertThat(context.getBean(AppConfigurationRefresh.class)).isSameAs(refresh);
+        });
     }
 }

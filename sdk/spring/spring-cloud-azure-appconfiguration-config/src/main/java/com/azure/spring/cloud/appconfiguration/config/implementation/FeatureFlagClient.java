@@ -44,6 +44,7 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -301,8 +302,9 @@ class FeatureFlagClient {
         if (variantsNode != null && variantsNode.isArray()) {
             variantsNode.forEach(variantNode -> {
                 if (variantNode.isObject()) {
-                    Map<String, Object> variantMap = new LinkedHashMap<>();
-                    variantNode.properties().iterator().forEachRemaining(entry -> variantMap.put(entry.getKey(), entry.getValue()));
+                    Map<String, Object> variantMap = CASE_INSENSITIVE_MAPPER.convertValue(variantNode,
+                        new TypeReference<Map<String, Object>>() {
+                        });
                     variantsValue.add(variantMap);
                 }
             });
