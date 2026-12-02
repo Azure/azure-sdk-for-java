@@ -14,6 +14,7 @@ https://github.com/Azure/azure-sdk-for-java/issues/new
 - [Getting started](https://aka.ms/azure-cosmos-spark-3-quickstart)
 - [Catalog API](https://aka.ms/azure-cosmos-spark-3-catalog-api)
 - [Configuration Parameter Reference](https://aka.ms/azure-cosmos-spark-3-config)
+- [Invalid item ID repair notebook (Scala, disposable synthetic data)](../azure-cosmos-spark_3/Samples/InvalidIdWorkaround/README.md)
 
 [//]: # (//TODO: add more sections)
 [//]: # (//TODO: Enable Client Logging)
