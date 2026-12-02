@@ -5,14 +5,19 @@
 package com.azure.compute.batch;
 
 import com.azure.compute.batch.models.AllocationState;
+import com.azure.compute.batch.models.BatchErrorException;
+import com.azure.compute.batch.models.BatchNode;
+import com.azure.compute.batch.models.BatchNodeState;
 import com.azure.compute.batch.models.BatchPool;
 import com.azure.compute.batch.models.BatchPoolCreateParameters;
+import com.azure.compute.batch.models.BatchPoolState;
 import com.azure.compute.batch.models.BatchTask;
 import com.azure.compute.batch.models.BatchTaskState;
 import com.azure.compute.batch.models.BatchTasksListOptions;
 import com.azure.compute.batch.models.BatchVmImageReference;
 import com.azure.compute.batch.models.ElevationLevel;
 import com.azure.compute.batch.models.NetworkConfiguration;
+import com.azure.compute.batch.models.SchedulingState;
 import com.azure.compute.batch.models.UserAccount;
 import com.azure.compute.batch.models.VirtualMachineConfiguration;
 import com.azure.core.credential.AzureNamedKeyCredential;
@@ -23,6 +28,7 @@ import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.test.InterceptorManager;
+import com.azure.core.test.SyncAsyncExtension;
 import com.azure.core.test.TestMode;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.models.CustomMatcher;
@@ -45,11 +51,13 @@ import org.junit.jupiter.api.Assertions;
 import reactor.core.publisher.Mono;
 
 import java.io.File;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 class BatchClientTestBase extends TestProxyTestBase {
     protected BatchClientBuilder batchClientBuilder;
@@ -75,9 +83,7 @@ class BatchClientTestBase extends TestProxyTestBase {
             .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
             .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
         if (getTestMode() == TestMode.PLAYBACK) {
-            batchClientBuilder.serviceVersion(BatchServiceVersion.V2025_06_01)
-                .httpClient(interceptorManager.getPlaybackClient())
-                .credential(new MockTokenCredential());
+            batchClientBuilder.httpClient(interceptorManager.getPlaybackClient()).credential(new MockTokenCredential());
 
             addTestRulesOnPlayback(interceptorManager);
         } else if (getTestMode() == TestMode.RECORD) {
@@ -155,8 +161,26 @@ class BatchClientTestBase extends TestProxyTestBase {
         // 10 minutes
         long poolSteadyTimeoutInSeconds = 10 * 60 * 1000;
 
-        // Check if pool exists
-        if (!poolExists(batchClient, poolId)) {
+        boolean exists = poolExists(batchClient, poolId);
+        if (exists && getTestMode() != TestMode.PLAYBACK) {
+            BatchPool existingPool = null;
+            try {
+                existingPool = batchClient.getPool(poolId);
+            } catch (BatchErrorException ex) {
+                if (ex.getResponse() == null
+                    || ex.getResponse().getStatusCode() != 404
+                    || ex.getValue() == null
+                    || !"PoolNotFound".equals(ex.getValue().getCode())) {
+                    throw ex;
+                }
+                exists = false;
+            }
+            if (existingPool != null && BatchPoolState.DELETING.equals(existingPool.getState())) {
+                batchClient.beginDeletePool(poolId).waitForCompletion(Duration.ofMinutes(10));
+                exists = false;
+            }
+        }
+        if (!exists) {
             // Use IaaS VM with Ubuntu
             BatchVmImageReference imgRef = new BatchVmImageReference().setPublisher("microsoftwindowsserver")
                 .setOffer("windowsserver")
@@ -206,7 +230,36 @@ class BatchClientTestBase extends TestProxyTestBase {
 
         Assertions.assertTrue(steady, "The pool did not reach a steady state in the allotted time");
 
+        if (getTestMode() != TestMode.PLAYBACK) {
+            waitForPoolNodeReady(poolId);
+        }
         return pool;
+    }
+
+    void waitForPoolNodeReady(String poolId) {
+        long deadline = System.nanoTime() + Duration.ofMinutes(10).toNanos();
+        List<String> nodeStates = new ArrayList<>();
+        while (System.nanoTime() < deadline) {
+            nodeStates.clear();
+            for (BatchNode node : batchClient.listNodes(poolId)) {
+                if (BatchNodeState.IDLE.equals(node.getState())
+                    && SchedulingState.ENABLED.equals(node.getSchedulingState())) {
+                    return;
+                }
+                String errors = node.getErrors() == null
+                    ? ""
+                    : node.getErrors().stream().map(error -> error.getCode()).collect(Collectors.joining(", "));
+                nodeStates.add(node.getId() + ": state=" + node.getState() + ", scheduling=" + node.getSchedulingState()
+                    + ", errors=[" + errors + "]");
+            }
+            sleepIfRunningAgainstService(10_000);
+        }
+        BatchPool pool = batchClient.getPool(poolId);
+        String resizeErrors = pool.getResizeErrors() == null
+            ? ""
+            : pool.getResizeErrors().stream().map(error -> error.getCode()).collect(Collectors.joining(", "));
+        Assertions.fail("Pool " + poolId + " has no idle, scheduling-enabled node after 10 minutes. Nodes: "
+            + nodeStates + "; resize errors: [" + resizeErrors + "]");
     }
 
     NetworkConfiguration createNetworkConfiguration() {
@@ -311,6 +364,24 @@ class BatchClientTestBase extends TestProxyTestBase {
         BlobServiceSasSignatureValues sasSignatureValues = new BlobServiceSasSignatureValues(expiryTime, permissions);
         String sas = container.generateSas(sasSignatureValues);
         return container.getBlobContainerUrl() + "?" + sas;
+    }
+
+    BatchTask waitForTaskRetryCount(String jobId, String taskId, int expectedRetryCount) {
+        long deadline = System.nanoTime() + Duration.ofMinutes(1).toNanos();
+        BatchTask task = null;
+        while (System.nanoTime() < deadline) {
+            task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
+                () -> batchAsyncClient.getTask(jobId, taskId));
+            if (task.getConstraints() != null
+                && Integer.valueOf(expectedRetryCount).equals(task.getConstraints().getMaxTaskRetryCount())) {
+                return task;
+            }
+            sleepIfRunningAgainstService(1_000);
+        }
+        Integer observedRetryCount
+            = task == null || task.getConstraints() == null ? null : task.getConstraints().getMaxTaskRetryCount();
+        return Assertions.fail("Task " + jobId + "/" + taskId + " did not report maxTaskRetryCount="
+            + expectedRetryCount + " within 60 seconds. Last observed value: " + observedRetryCount);
     }
 
     boolean waitForTasksToComplete(BatchClient batchClient, String jobId, int expiryTimeInSeconds) {

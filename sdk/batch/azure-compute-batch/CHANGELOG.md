@@ -36,6 +36,12 @@
 
 - Preserved deserialization of pool disk I/O counters returned as strings by earlier service API versions.
 - Fixed a race condition that could cause bulk task creation to return before retrying tasks with server errors.
+- Fixed pool deletion polling to handle pools that are already being deleted or absent, and to wait until the pool
+  no longer exists before reporting completion.
+- Fixed node startup polling to wait for an idle or running node instead of completing on a stale deallocated state,
+  and to report unusable nodes or failed start tasks as failures.
+- Fixed node reboot polling to wait until the node is idle or running, and to report unusable nodes or failed start
+  tasks as failures.
 
 ### Other Changes
 
