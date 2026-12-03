@@ -20,6 +20,7 @@ import com.azure.storage.blob.models.BlobDownloadHeaders;
 import com.azure.storage.blob.models.BlobDownloadResponse;
 import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper;
 import com.azure.storage.blob.models.BlobMetrics;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobQueryArrowField;
@@ -424,7 +425,9 @@ class Transforms {
             .setHasLegalHold(blobContainerItemProperties.isHasLegalHold())
             .setHasImmutabilityPolicy(blobContainerItemProperties.isHasImmutabilityPolicy())
             .setEncryptionScope(blobContainerItemProperties.getDefaultEncryptionScope())
-            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented());
+            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented())
+            .setBlobLevelImmutableStorageEnabled(
+                BlobContainerItemPropertiesHelper.isBlobLevelImmutableStorageEnabled(blobContainerItemProperties));
     }
 
     static PathItem toPathItem(Path path) {
