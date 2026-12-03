@@ -1,8 +1,10 @@
-# Azure DataPlane client library for Java
+# Azure Monitor Health Models data-plane client library for Java
 
-Azure DataPlane client library for Java.
+The Azure Monitor Health Models data-plane client library lets Java applications query health models,
+inspect entity health, and submit health reports.
 
-This package contains Microsoft Azure DataPlane client library.
+For control-plane operations, such as creating and managing health model resources, use the separate
+[`azure-resourcemanager-cloudhealth`](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/cloudhealth/azure-resourcemanager-cloudhealth) package.
 
 ## Documentation
 
@@ -17,6 +19,9 @@ Various documentation is available to help you get started
 
 - [Java Development Kit (JDK)][jdk] with version 8 or above
 - [Azure Subscription][azure_subscription]
+- A Cloud Health health model provisioned in Azure.
+- Your health model's data-plane URL and Microsoft Entra authorization to access its data plane.
+  Retrieve the URL as described in [Get the data-plane endpoint](#get-the-data-plane-endpoint).
 
 ### Adding the package to your product
 
@@ -29,6 +34,22 @@ Various documentation is available to help you get started
 </dependency>
 ```
 [//]: # ({x-version-update-end})
+
+### Get the data-plane endpoint
+
+Before using this SDK, call the Azure Monitor Health Models control-plane
+[Health Models - Get](https://learn.microsoft.com/rest/api/health-models/health-models/get?view=rest-health-models-2026-11-01)
+operation to retrieve your health model resource:
+
+```http
+GET https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CloudHealth/healthmodels/{healthModelName}?api-version=2026-11-01
+```
+
+Pass the data-plane URL returned in the health model response to `DataPlaneClientBuilder.endpoint(...)`.
+The `management.azure.com` URL above is the control-plane URL, not the endpoint to pass to this SDK.
+
+The SDK's `ModelClient.status()` and `ModelAsyncClient.status()` methods are data-plane status queries;
+they do not discover the data-plane URL.
 
 ### Authentication
 
@@ -48,16 +69,22 @@ To use `DefaultAzureCredential` in the example below, add the `azure-identity` p
 
 ## Key concepts
 
+The Cloud Health data plane provides health-model status, entity health and diagnosis queries, historical
+health data, and health-report ingestion. A health model and its entities are configured through the
+Cloud Health control plane before they can be queried with this library.
+
 ## Examples
 
-The following examples cover all nine service operations with synchronous and asynchronous clients.
+The following examples cover all nine data-plane service operations with synchronous and asynchronous clients.
 For imports and the complete snippet source, see [ReadmeSamples.java](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-cloudhealth/src/samples/java/com/azure/monitor/cloudhealth/ReadmeSamples.java).
 
 ### Create a client builder
 
-Create a `DataPlaneClientBuilder` with your Health Model's data-plane endpoint and an Azure credential.
-The remaining examples reuse this `builder`. Replace the endpoint, entity name, and signal name with values
-from your Health Model.
+Create a `DataPlaneClientBuilder` with the URL obtained in
+[Get the data-plane endpoint](#get-the-data-plane-endpoint) and an Azure credential.
+The URL below is illustrative; replace it with the data-plane URL returned for your health model.
+The remaining examples reuse this `builder`. Replace the entity name and signal name with values
+from your health model.
 
 ```java com.azure.monitor.cloudhealth.readme.createClientBuilder
 DataPlaneClientBuilder builder = new DataPlaneClientBuilder()

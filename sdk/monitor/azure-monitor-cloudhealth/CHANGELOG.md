@@ -13,6 +13,7 @@
 ### Other Changes
 
 - Expanded the README examples to cover all Cloud Health service operations with synchronous and asynchronous clients.
+- Documented data-plane scope and how to obtain a health model's data-plane endpoint from the control plane.
 
 ### Features Added
 
