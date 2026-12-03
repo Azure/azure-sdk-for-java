@@ -42,6 +42,7 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
@@ -119,15 +120,8 @@ class ResourceRetrieverTests {
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
         server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
 
-        contextRunner.withBean(BeanPostProcessor.class, () -> new BeanPostProcessor() {
-            @Override
-            public Object postProcessAfterInitialization(Object bean, String beanName) {
-                if (bean instanceof RestTemplateBuilder legacyBuilder) {
-                    return legacyBuilder.requestFactory(() -> factory);
-                }
-                return bean;
-            }
-        }).run(context -> {
+        contextRunner.withBean(BeanPostProcessor.class,
+            () -> customizeLegacyBuilder(legacyBuilder -> legacyBuilder.requestFactory(() -> factory))).run(context -> {
             ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
             assertThat(retriever).as("transport for the post-processed Boot builder")
                 .isInstanceOf(RestOperationsResourceRetriever.class);
@@ -136,6 +130,79 @@ class ResourceRetrieverTests {
                 Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
             server.verify();
         });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void postProcessedBootBuilderKeepsItsLegacyInterceptors() {
+        URI uri = URI.create("https://example.test/keys");
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andExpect(header("X-Legacy-Interceptor", "applied"))
+            .andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> factory;
+
+        contextRunner.withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(BeanPostProcessor.class, () -> customizeLegacyBuilder(legacyBuilder ->
+                legacyBuilder.additionalInterceptors((request, body, execution) -> {
+                    request.getHeaders().set("X-Legacy-Interceptor", "applied");
+                    return execution.execute(request, body);
+                })))
+            .run(context -> {
+                ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+                assertThat(retriever).isInstanceOf(RestOperationsResourceRetriever.class);
+                assertThat(AadRestClientBuilderResolver.resolveWithTimeouts(context, context.getBean(RestTemplateBuilder.class),
+                    Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
+                server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void postProcessedBootBuilderKeepsItsLegacySslBundle() {
+        URI uri = URI.create("https://example.test/keys");
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+        SslBundle globalBundle = mock(SslBundle.class);
+        SslBundle legacyBundle = mock(SslBundle.class);
+        AtomicInteger factoryBuilds = new AtomicInteger();
+        AtomicReference<SslBundle> requestBundle = new AtomicReference<>();
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> {
+            factoryBuilds.incrementAndGet();
+            return (requestUri, method) -> {
+                requestBundle.set(settings.sslBundle());
+                return factory.createRequest(requestUri, method);
+            };
+        };
+
+        contextRunner.withBean(HttpClientSettings.class, () -> HttpClientSettings.defaults().withSslBundle(globalBundle))
+            .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(BeanPostProcessor.class, () -> customizeLegacyBuilder(legacyBuilder ->
+                legacyBuilder.sslBundle(legacyBundle)))
+            .run(context -> {
+                ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+                assertThat(requestBundle.get()).as("SSL bundle of the JWKS request").isSameAs(legacyBundle);
+                int builds = factoryBuilds.get();
+                assertThat(AadRestClientBuilderResolver.resolveWithTimeouts(context, context.getBean(RestTemplateBuilder.class),
+                    Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
+                assertThat(factoryBuilds.get()).as("factory builds during transport selection").isEqualTo(builds);
+                server.verify();
+            });
+    }
+
+    @SuppressWarnings("removal")
+    private static BeanPostProcessor customizeLegacyBuilder(UnaryOperator<RestTemplateBuilder> customize) {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String beanName) {
+                return bean instanceof RestTemplateBuilder legacyBuilder ? customize.apply(legacyBuilder) : bean;
+            }
+        };
     }
 
     @Test

@@ -27,11 +27,15 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ResolvableType;
 import org.springframework.core.type.MethodMetadata;
 import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.web.client.ResponseErrorHandler;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriTemplateHandler;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -108,18 +112,38 @@ public final class AadRestClientBuilderResolver {
             || (builderOwner != beanFactory && findBootTemplateBeanOwner(beanFactory, RestTemplateBuilderConfigurer.class) == null)
             || hasLegacyTemplateCustomization(beanFactory, beanFactory)
             || (configurerOwner != beanFactory && hasLegacyTemplateCustomization(configurerOwner, beanFactory))
-            || hasCustomLegacyRequestFactory(templateBuilder, configurerOwner)) {
+            || hasCustomLegacyBuilderSettings(templateBuilder, configurerOwner)) {
             return Optional.empty();
         }
         return Optional.ofNullable(context.getBeanProvider(RestClientBuilderConfigurer.class).getIfAvailable());
     }
 
     @SuppressWarnings("removal")
-    private static boolean hasCustomLegacyRequestFactory(RestTemplateBuilder templateBuilder,
+    private static boolean hasCustomLegacyBuilderSettings(RestTemplateBuilder templateBuilder,
         BeanFactory configurerOwner) {
         // Disable detection on a copy so only an explicitly configured factory builder is compared.
-        return templateBuilder.detectRequestFactory(false).requestFactoryBuilder()
-            != requestFactoryBuilders(configurerOwner).getIfAvailable();
+        if (templateBuilder.getClass() != RestTemplateBuilder.class
+            || templateBuilder.detectRequestFactory(false).requestFactoryBuilder()
+                != requestFactoryBuilders(configurerOwner).getIfAvailable()) {
+            return true;
+        }
+
+        HttpClientSettings expectedSettings = getHttpClientSettings(configurerOwner);
+        RestTemplate probe = new RestTemplate();
+        ClientHttpRequestFactory probeFactory = probe.getRequestFactory();
+        UriTemplateHandler defaultUriHandler = probe.getUriTemplateHandler();
+        ResponseErrorHandler defaultErrorHandler = probe.getErrorHandler();
+        AtomicBoolean customSettings = new AtomicBoolean();
+        // Inspect a copy without invoking the application's factory builder or template customizers.
+        templateBuilder.requestFactoryBuilder(settings -> {
+            customSettings.set(!expectedSettings.equals(settings));
+            return probeFactory;
+        }).customizers().configure(probe);
+        return customSettings.get()
+            || !probe.getInterceptors().isEmpty()
+            || !probe.getClientHttpRequestInitializers().isEmpty()
+            || probe.getUriTemplateHandler() != defaultUriHandler
+            || probe.getErrorHandler() != defaultErrorHandler;
     }
 
     private static RestClient.Builder configureBuilder(ApplicationContext context, RestClientBuilderConfigurer configurer,
@@ -152,9 +176,11 @@ public final class AadRestClientBuilderResolver {
         UnaryOperator<HttpClientSettings> customizeSettings) {
         ClientHttpRequestFactoryBuilder<?> factoryBuilder = requestFactoryBuilders(context)
             .getIfAvailable(() -> ClientHttpRequestFactoryBuilder.detect(context.getClassLoader()));
-        HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
-            .getIfAvailable(HttpClientSettings::defaults);
-        return factoryBuilder.build(customizeSettings.apply(clientSettings));
+        return factoryBuilder.build(customizeSettings.apply(getHttpClientSettings(context)));
+    }
+
+    private static HttpClientSettings getHttpClientSettings(BeanFactory beanFactory) {
+        return beanFactory.getBeanProvider(HttpClientSettings.class).getIfAvailable(HttpClientSettings::defaults);
     }
 
     private static ObjectProvider<ClientHttpRequestFactoryBuilder<?>> requestFactoryBuilders(BeanFactory beanFactory) {
