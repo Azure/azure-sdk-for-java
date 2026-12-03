@@ -22,11 +22,13 @@ import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.AsyncPollResponse;
 import com.azure.core.util.polling.LongRunningOperationStatus;
+import com.azure.core.util.polling.PollResponse;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.netapp.fluent.AccountsClient;
+import com.azure.resourcemanager.netapp.fluent.ActiveDirectoryConfigsClient;
 import com.azure.resourcemanager.netapp.fluent.BackupPoliciesClient;
 import com.azure.resourcemanager.netapp.fluent.BackupVaultsClient;
 import com.azure.resourcemanager.netapp.fluent.BackupsClient;
@@ -35,6 +37,19 @@ import com.azure.resourcemanager.netapp.fluent.BackupsUnderBackupVaultsClient;
 import com.azure.resourcemanager.netapp.fluent.BackupsUnderVolumesClient;
 import com.azure.resourcemanager.netapp.fluent.BucketsClient;
 import com.azure.resourcemanager.netapp.fluent.CachesClient;
+import com.azure.resourcemanager.netapp.fluent.ClusterPeersClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticAccountsClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticBackupPoliciesClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticBackupVaultsClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticBackupsClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticCapacityPoolsClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticSnapshotPoliciesClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticSnapshotsClient;
+import com.azure.resourcemanager.netapp.fluent.ElasticVolumesClient;
+import com.azure.resourcemanager.netapp.fluent.ExternalCacheConnectionsClient;
+import com.azure.resourcemanager.netapp.fluent.ExternalCachesClient;
+import com.azure.resourcemanager.netapp.fluent.ExternalClustersClient;
+import com.azure.resourcemanager.netapp.fluent.ExternalSvmsClient;
 import com.azure.resourcemanager.netapp.fluent.NetAppManagementClient;
 import com.azure.resourcemanager.netapp.fluent.NetAppResourceQuotaLimitsAccountsClient;
 import com.azure.resourcemanager.netapp.fluent.NetAppResourceQuotaLimitsClient;
@@ -46,6 +61,7 @@ import com.azure.resourcemanager.netapp.fluent.PoolsClient;
 import com.azure.resourcemanager.netapp.fluent.RansomwareReportsClient;
 import com.azure.resourcemanager.netapp.fluent.SnapshotPoliciesClient;
 import com.azure.resourcemanager.netapp.fluent.SnapshotsClient;
+import com.azure.resourcemanager.netapp.fluent.SvmPeersClient;
 import com.azure.resourcemanager.netapp.fluent.VolumeGroupsClient;
 import com.azure.resourcemanager.netapp.fluent.VolumeQuotaRulesClient;
 import com.azure.resourcemanager.netapp.fluent.VolumesClient;
@@ -330,6 +346,216 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
     }
 
     /**
+     * The ElasticAccountsClient object to access its operations.
+     */
+    private final ElasticAccountsClient elasticAccounts;
+
+    /**
+     * Gets the ElasticAccountsClient object to access its operations.
+     * 
+     * @return the ElasticAccountsClient object.
+     */
+    public ElasticAccountsClient getElasticAccounts() {
+        return this.elasticAccounts;
+    }
+
+    /**
+     * The ElasticCapacityPoolsClient object to access its operations.
+     */
+    private final ElasticCapacityPoolsClient elasticCapacityPools;
+
+    /**
+     * Gets the ElasticCapacityPoolsClient object to access its operations.
+     * 
+     * @return the ElasticCapacityPoolsClient object.
+     */
+    public ElasticCapacityPoolsClient getElasticCapacityPools() {
+        return this.elasticCapacityPools;
+    }
+
+    /**
+     * The ElasticVolumesClient object to access its operations.
+     */
+    private final ElasticVolumesClient elasticVolumes;
+
+    /**
+     * Gets the ElasticVolumesClient object to access its operations.
+     * 
+     * @return the ElasticVolumesClient object.
+     */
+    public ElasticVolumesClient getElasticVolumes() {
+        return this.elasticVolumes;
+    }
+
+    /**
+     * The ElasticSnapshotsClient object to access its operations.
+     */
+    private final ElasticSnapshotsClient elasticSnapshots;
+
+    /**
+     * Gets the ElasticSnapshotsClient object to access its operations.
+     * 
+     * @return the ElasticSnapshotsClient object.
+     */
+    public ElasticSnapshotsClient getElasticSnapshots() {
+        return this.elasticSnapshots;
+    }
+
+    /**
+     * The ElasticSnapshotPoliciesClient object to access its operations.
+     */
+    private final ElasticSnapshotPoliciesClient elasticSnapshotPolicies;
+
+    /**
+     * Gets the ElasticSnapshotPoliciesClient object to access its operations.
+     * 
+     * @return the ElasticSnapshotPoliciesClient object.
+     */
+    public ElasticSnapshotPoliciesClient getElasticSnapshotPolicies() {
+        return this.elasticSnapshotPolicies;
+    }
+
+    /**
+     * The ElasticBackupVaultsClient object to access its operations.
+     */
+    private final ElasticBackupVaultsClient elasticBackupVaults;
+
+    /**
+     * Gets the ElasticBackupVaultsClient object to access its operations.
+     * 
+     * @return the ElasticBackupVaultsClient object.
+     */
+    public ElasticBackupVaultsClient getElasticBackupVaults() {
+        return this.elasticBackupVaults;
+    }
+
+    /**
+     * The ElasticBackupPoliciesClient object to access its operations.
+     */
+    private final ElasticBackupPoliciesClient elasticBackupPolicies;
+
+    /**
+     * Gets the ElasticBackupPoliciesClient object to access its operations.
+     * 
+     * @return the ElasticBackupPoliciesClient object.
+     */
+    public ElasticBackupPoliciesClient getElasticBackupPolicies() {
+        return this.elasticBackupPolicies;
+    }
+
+    /**
+     * The ElasticBackupsClient object to access its operations.
+     */
+    private final ElasticBackupsClient elasticBackups;
+
+    /**
+     * Gets the ElasticBackupsClient object to access its operations.
+     * 
+     * @return the ElasticBackupsClient object.
+     */
+    public ElasticBackupsClient getElasticBackups() {
+        return this.elasticBackups;
+    }
+
+    /**
+     * The ActiveDirectoryConfigsClient object to access its operations.
+     */
+    private final ActiveDirectoryConfigsClient activeDirectoryConfigs;
+
+    /**
+     * Gets the ActiveDirectoryConfigsClient object to access its operations.
+     * 
+     * @return the ActiveDirectoryConfigsClient object.
+     */
+    public ActiveDirectoryConfigsClient getActiveDirectoryConfigs() {
+        return this.activeDirectoryConfigs;
+    }
+
+    /**
+     * The ExternalClustersClient object to access its operations.
+     */
+    private final ExternalClustersClient externalClusters;
+
+    /**
+     * Gets the ExternalClustersClient object to access its operations.
+     * 
+     * @return the ExternalClustersClient object.
+     */
+    public ExternalClustersClient getExternalClusters() {
+        return this.externalClusters;
+    }
+
+    /**
+     * The ClusterPeersClient object to access its operations.
+     */
+    private final ClusterPeersClient clusterPeers;
+
+    /**
+     * Gets the ClusterPeersClient object to access its operations.
+     * 
+     * @return the ClusterPeersClient object.
+     */
+    public ClusterPeersClient getClusterPeers() {
+        return this.clusterPeers;
+    }
+
+    /**
+     * The ExternalSvmsClient object to access its operations.
+     */
+    private final ExternalSvmsClient externalSvms;
+
+    /**
+     * Gets the ExternalSvmsClient object to access its operations.
+     * 
+     * @return the ExternalSvmsClient object.
+     */
+    public ExternalSvmsClient getExternalSvms() {
+        return this.externalSvms;
+    }
+
+    /**
+     * The SvmPeersClient object to access its operations.
+     */
+    private final SvmPeersClient svmPeers;
+
+    /**
+     * Gets the SvmPeersClient object to access its operations.
+     * 
+     * @return the SvmPeersClient object.
+     */
+    public SvmPeersClient getSvmPeers() {
+        return this.svmPeers;
+    }
+
+    /**
+     * The ExternalCachesClient object to access its operations.
+     */
+    private final ExternalCachesClient externalCaches;
+
+    /**
+     * Gets the ExternalCachesClient object to access its operations.
+     * 
+     * @return the ExternalCachesClient object.
+     */
+    public ExternalCachesClient getExternalCaches() {
+        return this.externalCaches;
+    }
+
+    /**
+     * The ExternalCacheConnectionsClient object to access its operations.
+     */
+    private final ExternalCacheConnectionsClient externalCacheConnections;
+
+    /**
+     * Gets the ExternalCacheConnectionsClient object to access its operations.
+     * 
+     * @return the ExternalCacheConnectionsClient object.
+     */
+    public ExternalCacheConnectionsClient getExternalCacheConnections() {
+        return this.externalCacheConnections;
+    }
+
+    /**
      * The NetAppResourceQuotaLimitsClient object to access its operations.
      */
     private final NetAppResourceQuotaLimitsClient netAppResourceQuotaLimits;
@@ -472,7 +698,7 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-09-01";
+        this.apiVersion = "2026-09-15-preview";
         this.operations = new OperationsClientImpl(this);
         this.netAppResourceQuotaLimitsAccounts = new NetAppResourceQuotaLimitsAccountsClientImpl(this);
         this.volumeGroups = new VolumeGroupsClientImpl(this);
@@ -486,6 +712,21 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
         this.backupVaults = new BackupVaultsClientImpl(this);
         this.buckets = new BucketsClientImpl(this);
         this.caches = new CachesClientImpl(this);
+        this.elasticAccounts = new ElasticAccountsClientImpl(this);
+        this.elasticCapacityPools = new ElasticCapacityPoolsClientImpl(this);
+        this.elasticVolumes = new ElasticVolumesClientImpl(this);
+        this.elasticSnapshots = new ElasticSnapshotsClientImpl(this);
+        this.elasticSnapshotPolicies = new ElasticSnapshotPoliciesClientImpl(this);
+        this.elasticBackupVaults = new ElasticBackupVaultsClientImpl(this);
+        this.elasticBackupPolicies = new ElasticBackupPoliciesClientImpl(this);
+        this.elasticBackups = new ElasticBackupsClientImpl(this);
+        this.activeDirectoryConfigs = new ActiveDirectoryConfigsClientImpl(this);
+        this.externalClusters = new ExternalClustersClientImpl(this);
+        this.clusterPeers = new ClusterPeersClientImpl(this);
+        this.externalSvms = new ExternalSvmsClientImpl(this);
+        this.svmPeers = new SvmPeersClientImpl(this);
+        this.externalCaches = new ExternalCachesClientImpl(this);
+        this.externalCacheConnections = new ExternalCacheConnectionsClientImpl(this);
         this.netAppResourceQuotaLimits = new NetAppResourceQuotaLimitsClientImpl(this);
         this.netAppResourceRegionInfos = new NetAppResourceRegionInfosClientImpl(this);
         this.accounts = new AccountsClientImpl(this);
@@ -552,6 +793,24 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
     }
 
     /**
+     * Waits for completion and gets the final result, or throws an error.
+     * 
+     * @param poller the synchronous poller.
+     * @param <T> type of poll result.
+     * @param <U> type of final result.
+     * @return the final result.
+     * @throws ManagementException if the long running operation fails.
+     */
+    public <T, U> U getLroFinalResultOrError(SyncPoller<PollResult<T>, U> poller) {
+        PollResponse<PollResult<T>> response = poller.waitForCompletion();
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            throw exception;
+        }
+        return poller.getFinalResult();
+    }
+
+    /**
      * Gets the final result, or an error, based on last async poll response.
      * 
      * @param response the last async poll response.
@@ -560,17 +819,25 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
      * @return the final result, or an error.
      */
     public <T, U> Mono<U> getLroFinalResultOrError(AsyncPollResponse<PollResult<T>, U> response) {
-        if (response.getStatus() != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED) {
+        ManagementException exception = getLroException(response.getStatus(), response.getValue());
+        if (exception != null) {
+            return Mono.error(exception);
+        }
+        return response.getFinalResult();
+    }
+
+    private ManagementException getLroException(LongRunningOperationStatus status, PollResult<?> result) {
+        PollResult.Error lroError = result == null ? null : result.getError();
+        if (status != LongRunningOperationStatus.SUCCESSFULLY_COMPLETED || lroError != null) {
             String errorMessage;
             ManagementError managementError = null;
             HttpResponse errorResponse = null;
-            PollResult.Error lroError = response.getValue().getError();
             if (lroError != null) {
                 errorResponse = new HttpResponseImpl(lroError.getResponseStatusCode(), lroError.getResponseHeaders(),
                     lroError.getResponseBody());
 
-                errorMessage = response.getValue().getError().getMessage();
-                String errorBody = response.getValue().getError().getResponseBody();
+                errorMessage = lroError.getMessage();
+                String errorBody = lroError.getResponseBody();
                 if (errorBody != null) {
                     // try to deserialize error body to ManagementError
                     try {
@@ -589,12 +856,11 @@ public final class NetAppManagementClientImpl implements NetAppManagementClient 
             }
             if (managementError == null) {
                 // fallback to default ManagementError
-                managementError = new ManagementError(response.getStatus().toString(), errorMessage);
+                managementError = new ManagementError(status.toString(), errorMessage);
             }
-            return Mono.error(new ManagementException(errorMessage, errorResponse, managementError));
-        } else {
-            return response.getFinalResult();
+            return new ManagementException(errorMessage, errorResponse, managementError);
         }
+        return null;
     }
 
     private static final class HttpResponseImpl extends HttpResponse {
