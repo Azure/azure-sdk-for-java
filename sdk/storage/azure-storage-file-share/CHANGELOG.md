@@ -6,12 +6,19 @@
 
 ### Breaking Changes
 
+- When no root element name is passed, `toXml`/`fromXml` on `ShareAccessPolicy`, `ShareRetentionPolicy` and
+  `ShareMetrics` now default to the service's element names (`AccessPolicy`, `RetentionPolicy` and `Metrics`) instead
+  of the class names. Requests and responses sent through the clients are unaffected.
 - File and directory rename operations now treat percent-encoded-looking source paths literally instead of decoding
   them. For example, a client path of `a%20b` now renames the literal `a%20b` resource, not `a b`.
   Applications that supplied pre-encoded source paths, including through `ShareFileClientBuilder.endpoint`, must
   instead supply the raw path using `resourcePath("a b")`, `getFileClient("a b")`, or `getDirectoryClient("a b")`.
 
 ### Bugs Fixed
+- Fixed a bug where `ShareProperties.isSmbDirectoryLeaseEnabled()` always returned `null` because the value returned by
+  the service was not mapped onto the public model.
+- Fixed `ShareItem.getProperties().getMetadata()` always returning `null` for shares listed with metadata included. It
+  now returns the share's metadata, the same as `ShareItem.getMetadata()`.
 - Fixed `ShareFileAsyncClient.rename`/`renameWithResponse` and `ShareDirectoryAsyncClient.rename`/`renameWithResponse`
   returning a client whose path was URL-encoded a second time, so paths containing `/` or characters that need
   encoding addressed the wrong resource.
@@ -32,6 +39,18 @@
   `ShareStorageException` for other conflicts, such as `ShareBeingDeleted` or `ResourceTypeMismatch`.
 
 ### Other Changes
+- Migrated code generation from AutoRest (Swagger) to TypeSpec. The public API is unchanged apart from the items listed
+  in this release.
+- Requests for operations that return no response body, such as delete, set metadata and lease operations, no longer
+  send an `Accept: application/xml` header, as the TypeSpec definition declares no response content type for them.
+- Deprecated `Range` and the `ShareFileRange(Range)` constructor; use `ShareFileRange(long, Long)` instead.
+- Deprecated `SourceModifiedAccessConditions`, which is unused and not referenced by any client method.
+- Deprecated `ShareFileRangeList.getNextMarker()` and `ShareFileRangeList.setNextMarker(String)`. Use
+  `ShareFileClient.listAllRanges` or `ShareFileClient.listAllRangesDiff` (or their async equivalents), which page
+  through ranges.
+- Deprecated the `toXml`/`fromXml` methods on `ShareItem` and `ShareProperties`. These are read-only public projections
+  of the wire model and are never serialized to or from the service directly; the methods are retained only for backward
+  compatibility.
 
 ## 12.34.0-beta.1 (2026-11-05)
 
