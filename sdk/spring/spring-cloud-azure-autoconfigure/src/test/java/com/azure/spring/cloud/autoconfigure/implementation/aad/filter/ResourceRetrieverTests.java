@@ -120,16 +120,18 @@ class ResourceRetrieverTests {
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
         server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
 
-        contextRunner.withBean(BeanPostProcessor.class,
-            () -> customizeLegacyBuilder(legacyBuilder -> legacyBuilder.requestFactory(() -> factory))).run(context -> {
-            ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
-            assertThat(retriever).as("transport for the post-processed Boot builder")
-                .isInstanceOf(RestOperationsResourceRetriever.class);
-            assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
-            assertThat(AadRestClientBuilderResolver.resolveWithTimeouts(context, context.getBean(RestTemplateBuilder.class),
-                Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
-            server.verify();
-        });
+        contextRunner
+            .withBean(BeanPostProcessor.class,
+                () -> customizeLegacyBuilder(legacyBuilder -> legacyBuilder.requestFactory(() -> factory)))
+            .run(context -> {
+                ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                assertThat(retriever).as("transport for the post-processed Boot builder")
+                    .isInstanceOf(RestOperationsResourceRetriever.class);
+                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+                assertThat(AadRestClientBuilderResolver.resolveWithTimeouts(context, context.getBean(RestTemplateBuilder.class),
+                    Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
+                server.verify();
+            });
     }
 
     @Test
