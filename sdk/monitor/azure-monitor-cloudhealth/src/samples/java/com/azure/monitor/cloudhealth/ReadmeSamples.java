@@ -4,17 +4,244 @@
 
 package com.azure.monitor.cloudhealth;
 
+import com.azure.core.http.rest.PagedIterable;
 import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.monitor.cloudhealth.models.DataAnnotation;
+import com.azure.monitor.cloudhealth.models.EntityDiagnosisFragment;
+import com.azure.monitor.cloudhealth.models.EntityDiagnosticSnapshot;
+import com.azure.monitor.cloudhealth.models.EntityHealthAnalysisQueryResult;
+import com.azure.monitor.cloudhealth.models.EntityHealthAnalysisResult;
+import com.azure.monitor.cloudhealth.models.EntityHealthStatePeriod;
+import com.azure.monitor.cloudhealth.models.HealthReportEvaluationRule;
+import com.azure.monitor.cloudhealth.models.HealthReportPayload;
+import com.azure.monitor.cloudhealth.models.HealthState;
+import com.azure.monitor.cloudhealth.models.HealthStateTransition;
+import com.azure.monitor.cloudhealth.models.IngestHealthReportResult;
 import com.azure.monitor.cloudhealth.models.QueryEchoResult;
+import com.azure.monitor.cloudhealth.models.SignalHistoryDataPoint;
+import com.azure.monitor.cloudhealth.models.SignalOperator;
+import com.azure.monitor.cloudhealth.models.ThresholdRule;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Arrays;
 
 public final class ReadmeSamples {
     public void readmeSamples() {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.createClientBuilder
+        DataPlaneClientBuilder builder = new DataPlaneClientBuilder()
+            .endpoint("https://contoso-1f33ba.eastus.data.cloudhealth.azure.com")
+            .credential(new DefaultAzureCredentialBuilder().build());
+        // END: com.azure.monitor.cloudhealth.readme.createClientBuilder
+
         // BEGIN: com.azure.monitor.cloudhealth.readme
+        ModelClient modelClient = builder.buildModelClient();
+        QueryEchoResult response = modelClient.status();
+        System.out.printf("Model exists: %s, root entity: %s, state: %s%n",
+            response.isHealthModelExists(), response.getRootEntityName(), response.getHealthModelState());
+        // END: com.azure.monitor.cloudhealth.readme
+    }
+
+    public void modelStatusAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.statusAsync
+        ModelAsyncClient modelAsyncClient = builder.buildModelAsyncClient();
+        modelAsyncClient.status().subscribe(
+            response -> System.out.printf("Model exists: %s, root entity: %s, state: %s%n",
+                response.isHealthModelExists(), response.getRootEntityName(), response.getHealthModelState()),
+            error -> System.err.println("Failed to get model status: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.statusAsync
+    }
+
+    public void getEntity(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.getEntity
+        EntityClient entityClient = builder.buildEntityClient();
+        EntityDiagnosticSnapshot snapshot = entityClient.get("frontend-web-app");
+        System.out.printf("Entity: %s, state: %s%n", snapshot.getEntityName(), snapshot.getHealthState());
+        // END: com.azure.monitor.cloudhealth.readme.getEntity
+    }
+
+    public void getEntityAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.getEntityAsync
+        EntityAsyncClient entityAsyncClient = builder.buildEntityAsyncClient();
+        entityAsyncClient.get("frontend-web-app").subscribe(
+            snapshot -> System.out.printf("Entity: %s, state: %s%n", snapshot.getEntityName(), snapshot.getHealthState()),
+            error -> System.err.println("Failed to get entity snapshot: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.getEntityAsync
+    }
+
+    public void listDiagnosis(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listDiagnosis
+        EntityClient entityClient = builder.buildEntityClient();
+        PagedIterable<EntityDiagnosisFragment> diagnosis
+            = entityClient.listDiagnosis("frontend-web-app", 1, null, null);
+        for (EntityDiagnosisFragment fragment : diagnosis) {
+            System.out.printf("Entity: %s, contributed state: %s%n",
+                fragment.getEntityName(), fragment.getContributedHealthState());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.listDiagnosis
+    }
+
+    public void listDiagnosisAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listDiagnosisAsync
+        EntityAsyncClient entityAsyncClient = builder.buildEntityAsyncClient();
+        entityAsyncClient.listDiagnosis("frontend-web-app", 1, null, null).subscribe(
+            fragment -> System.out.printf("Entity: %s, contributed state: %s%n",
+                fragment.getEntityName(), fragment.getContributedHealthState()),
+            error -> System.err.println("Failed to list entity diagnosis: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.listDiagnosisAsync
+    }
+
+    public void getHealthAnalysis(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.getHealthAnalysis
+        EntityHealthAnalysisClient analysisClient = builder.buildEntityHealthAnalysisClient();
+        EntityHealthAnalysisQueryResult analysis
+            = analysisClient.getHealthAnalysis("frontend-web-app", Arrays.asList("PT24H", "P7D"));
+        for (EntityHealthAnalysisResult result : analysis.getValue()) {
+            System.out.printf("Lookback: %s, healthy duration: %s, objective status: %s%n",
+                result.getLookback(), result.getStateDurations().getHealthy(),
+                result.getObjective().getEvaluationStatus());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.getHealthAnalysis
+    }
+
+    public void getHealthAnalysisAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.getHealthAnalysisAsync
+        EntityHealthAnalysisAsyncClient analysisAsyncClient = builder.buildEntityHealthAnalysisAsyncClient();
+        analysisAsyncClient.getHealthAnalysis("frontend-web-app", Arrays.asList("PT24H", "P7D")).subscribe(
+            analysis -> {
+                for (EntityHealthAnalysisResult result : analysis.getValue()) {
+                    System.out.printf("Lookback: %s, healthy duration: %s, objective status: %s%n",
+                        result.getLookback(), result.getStateDurations().getHealthy(),
+                        result.getObjective().getEvaluationStatus());
+                }
+            },
+            error -> System.err.println("Failed to analyze entity health: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.getHealthAnalysisAsync
+    }
+
+    public void listHealthStateHistory(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listHealthStateHistory
+        EntityHealthStateHistoryClient historyClient = builder.buildEntityHealthStateHistoryClient();
+        OffsetDateTime endAt = OffsetDateTime.now(ZoneOffset.UTC);
+        PagedIterable<EntityHealthStatePeriod> history
+            = historyClient.list("frontend-web-app", endAt.minusDays(1), endAt, null);
+        for (EntityHealthStatePeriod period : history) {
+            System.out.printf("State: %s, start: %s, end: %s%n",
+                period.getHealthState(), period.getStartAt(), period.getEndAt());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.listHealthStateHistory
+    }
+
+    public void listHealthStateHistoryAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listHealthStateHistoryAsync
+        EntityHealthStateHistoryAsyncClient historyAsyncClient = builder.buildEntityHealthStateHistoryAsyncClient();
+        historyAsyncClient.list("frontend-web-app").subscribe(
+            period -> System.out.printf("State: %s, start: %s, end: %s%n",
+                period.getHealthState(), period.getStartAt(), period.getEndAt()),
+            error -> System.err.println("Failed to list health-state history: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.listHealthStateHistoryAsync
+    }
+
+    public void listTransitionHistory(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listTransitionHistory
+        EntityTransitionHistoryClient transitionClient = builder.buildEntityTransitionHistoryClient();
+        OffsetDateTime endAt = OffsetDateTime.now(ZoneOffset.UTC);
+        PagedIterable<HealthStateTransition> transitions
+            = transitionClient.list("frontend-web-app", endAt.minusDays(1), endAt, null);
+        for (HealthStateTransition transition : transitions) {
+            System.out.printf("At: %s, previous state: %s, new state: %s, reason: %s%n",
+                transition.getOccurredAt(), transition.getPreviousState(), transition.getNewState(),
+                transition.getReason());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.listTransitionHistory
+    }
+
+    public void listTransitionHistoryAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listTransitionHistoryAsync
+        EntityTransitionHistoryAsyncClient transitionAsyncClient = builder.buildEntityTransitionHistoryAsyncClient();
+        transitionAsyncClient.list("frontend-web-app").subscribe(
+            transition -> System.out.printf("At: %s, previous state: %s, new state: %s%n",
+                transition.getOccurredAt(), transition.getPreviousState(), transition.getNewState()),
+            error -> System.err.println("Failed to list health-state transitions: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.listTransitionHistoryAsync
+    }
+
+    public void listSignalHistory(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listSignalHistory
+        SignalHistoryClient signalClient = builder.buildSignalHistoryClient();
+        OffsetDateTime endAt = OffsetDateTime.now(ZoneOffset.UTC);
+        PagedIterable<SignalHistoryDataPoint> dataPoints
+            = signalClient.list("frontend-web-app", "request-latency-p95", endAt.minusDays(1), endAt, null);
+        for (SignalHistoryDataPoint dataPoint : dataPoints) {
+            System.out.printf("At: %s, value: %s, state: %s%n",
+                dataPoint.getOccurredAt(), dataPoint.getValue(), dataPoint.getHealthState());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.listSignalHistory
+    }
+
+    public void listSignalHistoryAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listSignalHistoryAsync
+        SignalHistoryAsyncClient signalAsyncClient = builder.buildSignalHistoryAsyncClient();
+        signalAsyncClient.list("frontend-web-app", "request-latency-p95").subscribe(
+            dataPoint -> System.out.printf("At: %s, value: %s, state: %s%n",
+                dataPoint.getOccurredAt(), dataPoint.getValue(), dataPoint.getHealthState()),
+            error -> System.err.println("Failed to list signal history: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.listSignalHistoryAsync
+    }
+
+    public void listDataAnnotations(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listDataAnnotations
+        DataAnnotationsClient annotationsClient = builder.buildDataAnnotationsClient();
+        OffsetDateTime endAt = OffsetDateTime.now(ZoneOffset.UTC);
+        PagedIterable<DataAnnotation> annotations
+            = annotationsClient.list("frontend-web-app", endAt.minusDays(1), endAt, null);
+        for (DataAnnotation annotation : annotations) {
+            System.out.printf("At: %s, description: %s%n", annotation.getCreatedAt(), annotation.getDescription());
+        }
+        // END: com.azure.monitor.cloudhealth.readme.listDataAnnotations
+    }
+
+    public void listDataAnnotationsAsync(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.listDataAnnotationsAsync
+        DataAnnotationsAsyncClient annotationsAsyncClient = builder.buildDataAnnotationsAsyncClient();
+        annotationsAsyncClient.list("frontend-web-app").subscribe(
+            annotation -> System.out.printf("At: %s, description: %s%n",
+                annotation.getCreatedAt(), annotation.getDescription()),
+            error -> System.err.println("Failed to list data annotations: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.listDataAnnotationsAsync
+    }
+
+    public void ingestHealthReport(DataPlaneClientBuilder builder) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.ingestHealthReport
+        HealthReportIngestionClient ingestionClient = builder.buildHealthReportIngestionClient();
+        HealthReportPayload report = new HealthReportPayload("request-latency-p95", HealthState.DEGRADED)
+            .setDisplayName("Request latency (95th percentile)")
+            .setValue(240.0D)
+            .setEvaluationRules(new HealthReportEvaluationRule(
+                new ThresholdRule(SignalOperator.GREATER_THAN_OR_EQUAL).setThreshold(500.0D))
+                    .setDegradedRule(new ThresholdRule(SignalOperator.GREATER_THAN).setThreshold(200.0D)))
+            .setExpiresInMinutes(60)
+            .setAdditionalContext("p95 latency exceeded the degraded threshold.");
+        IngestHealthReportResult result = ingestionClient.ingestHealthReport("frontend-web-app", report);
+        System.out.println("Accepted: " + result.isAccepted());
+        // END: com.azure.monitor.cloudhealth.readme.ingestHealthReport
+    }
+
+    public void ingestHealthReportAsync(DataPlaneClientBuilder builder, HealthReportPayload report) {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.ingestHealthReportAsync
+        HealthReportIngestionAsyncClient ingestionAsyncClient = builder.buildHealthReportIngestionAsyncClient();
+        ingestionAsyncClient.ingestHealthReport("frontend-web-app", report).subscribe(
+            result -> System.out.println("Accepted: " + result.isAccepted()),
+            error -> System.err.println("Failed to ingest health report: " + error.getMessage()));
+        // END: com.azure.monitor.cloudhealth.readme.ingestHealthReportAsync
+    }
+
+    public void selectServiceVersion() {
+        // BEGIN: com.azure.monitor.cloudhealth.readme.serviceVersion
         ModelClient modelClient = new DataPlaneClientBuilder()
             .endpoint("https://contoso-1f33ba.eastus.data.cloudhealth.azure.com")
             .credential(new DefaultAzureCredentialBuilder().build())
+            .serviceVersion(DataPlaneServiceVersion.V2026_10_01_PREVIEW)
             .buildModelClient();
-        QueryEchoResult response = modelClient.status();
-        // END: com.azure.monitor.cloudhealth.readme
+        // END: com.azure.monitor.cloudhealth.readme.serviceVersion
     }
 }

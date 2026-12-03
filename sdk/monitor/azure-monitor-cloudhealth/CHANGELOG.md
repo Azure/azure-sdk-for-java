@@ -11,6 +11,9 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+- Expanded the README examples to cover all Cloud Health service operations with synchronous and asynchronous clients.
+
 ### Features Added
 
 - Initial release for the azure-monitor-cloudhealth Java SDK.
