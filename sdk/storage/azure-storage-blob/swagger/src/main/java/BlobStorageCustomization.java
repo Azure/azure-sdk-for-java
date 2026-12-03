@@ -92,9 +92,7 @@ public class BlobStorageCustomization extends Customization {
                 // it to DataLake through BlobContainerItemPropertiesHelper.
                 clazz.getMethodsByName("isBlobLevelImmutableStorageEnabled")
                     .forEach(method -> method.setModifiers(Modifier.Keyword.PRIVATE));
-                clazz.getMethodsByName("setIsBlobLevelImmutableStorageEnabled").forEach(method -> method
-                    .setName("setBlobLevelImmutableStorageEnabled")
-                    .setModifiers(Modifier.Keyword.PRIVATE));
+                clazz.getMethodsByName("setIsBlobLevelImmutableStorageEnabled").forEach(MethodDeclaration::remove);
 
                 ast.addImport("com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper");
                 clazz.getMembers().addFirst(StaticJavaParser.parseBodyDeclaration("static {"
@@ -103,11 +101,6 @@ public class BlobStorageCustomization extends Customization {
                     + "    @Override"
                     + "    public Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {"
                     + "        return properties.isBlobLevelImmutableStorageEnabled();"
-                    + "    }"
-                    + "    @Override"
-                    + "    public BlobContainerItemProperties setBlobLevelImmutableStorageEnabled("
-                    + "        BlobContainerItemProperties properties, Boolean blobLevelImmutableStorageEnabled) {"
-                    + "        return properties.setBlobLevelImmutableStorageEnabled(blobLevelImmutableStorageEnabled);"
                     + "    }"
                     + "}); }"));
             }));

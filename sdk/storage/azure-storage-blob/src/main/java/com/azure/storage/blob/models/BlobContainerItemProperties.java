@@ -30,12 +30,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
                 public Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {
                     return properties.isBlobLevelImmutableStorageEnabled();
                 }
-
-                @Override
-                public BlobContainerItemProperties setBlobLevelImmutableStorageEnabled(
-                    BlobContainerItemProperties properties, Boolean blobLevelImmutableStorageEnabled) {
-                    return properties.setBlobLevelImmutableStorageEnabled(blobLevelImmutableStorageEnabled);
-                }
             });
     }
 
@@ -443,20 +437,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
     @Generated
     private Boolean isBlobLevelImmutableStorageEnabled() {
         return this.isBlobLevelImmutableStorageEnabled;
-    }
-
-    /**
-     * Set the isBlobLevelImmutableStorageEnabled property: Indicates whether blob level immutable storage is enabled on
-     * this container. Only returned for hierarchical namespace enabled accounts.
-     *
-     * @param isBlobLevelImmutableStorageEnabled the isBlobLevelImmutableStorageEnabled value to set.
-     * @return the BlobContainerItemProperties object itself.
-     */
-    @Generated
-    private BlobContainerItemProperties
-        setBlobLevelImmutableStorageEnabled(Boolean isBlobLevelImmutableStorageEnabled) {
-        this.isBlobLevelImmutableStorageEnabled = isBlobLevelImmutableStorageEnabled;
-        return this;
     }
 
     @Generated
