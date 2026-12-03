@@ -26,16 +26,6 @@ public final class BlobContainerItemPropertiesHelper {
          * @return Whether blob level immutable storage is enabled on the container.
          */
         Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties);
-
-        /**
-         * Sets whether blob level immutable storage is enabled on the container.
-         *
-         * @param properties The {@link BlobContainerItemProperties}.
-         * @param blobLevelImmutableStorageEnabled Whether blob level immutable storage is enabled on the container.
-         * @return The updated {@link BlobContainerItemProperties}.
-         */
-        BlobContainerItemProperties setBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties,
-            Boolean blobLevelImmutableStorageEnabled);
     }
 
     /**
@@ -55,18 +45,6 @@ public final class BlobContainerItemPropertiesHelper {
      */
     public static Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {
         return getAccessor().isBlobLevelImmutableStorageEnabled(properties);
-    }
-
-    /**
-     * Sets whether blob level immutable storage is enabled on the container.
-     *
-     * @param properties The {@link BlobContainerItemProperties}.
-     * @param blobLevelImmutableStorageEnabled Whether blob level immutable storage is enabled on the container.
-     * @return The updated {@link BlobContainerItemProperties}.
-     */
-    public static BlobContainerItemProperties setBlobLevelImmutableStorageEnabled(
-        BlobContainerItemProperties properties, Boolean blobLevelImmutableStorageEnabled) {
-        return getAccessor().setBlobLevelImmutableStorageEnabled(properties, blobLevelImmutableStorageEnabled);
     }
 
     private static BlobContainerItemPropertiesAccessor getAccessor() {
