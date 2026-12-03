@@ -172,7 +172,12 @@ public enum QueueServiceVersion implements ServiceVersion {
     /**
      * Service version {@code 2027-03-07}.
      */
-    V2027_03_07("2027-03-07");
+    V2027_03_07("2027-03-07"),
+
+    /**
+     * Service version {@code 2027-05-07}.
+     */
+    V2027_05_07("2027-05-07");
 
     private final String version;
 
@@ -194,6 +199,6 @@ public enum QueueServiceVersion implements ServiceVersion {
      * @return the latest {@link QueueServiceVersion}
      */
     public static QueueServiceVersion getLatest() {
-        return V2027_03_07;
+        return V2027_05_07;
     }
 }
