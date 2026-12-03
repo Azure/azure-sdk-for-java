@@ -1,7 +1,7 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure.resourcemanager:azure-resourcemanager-dataprotection:1.6.0
+    properties : com.azure.resourcemanager:azure-resourcemanager-dataprotection:1.7.0
     configuration {
         jacoco {
             min-line-coverage : 0.0
@@ -9,11 +9,11 @@ maven {
         }
     }
     name : Microsoft Azure SDK for Data Protection Management
-    description : This package contains Microsoft Azure SDK for Data Protection Management SDK. For documentation on how to use this package, please see https://aka.ms/azsdk/java/mgmt. Open API 2.0 Specs for Azure Data Protection service. Package api-version 2026-06-01.
+    description : This package contains Microsoft Azure SDK for Data Protection Management SDK. For documentation on how to use this package, please see https://aka.ms/azsdk/java/mgmt. Open API 2.0 Specs for Azure Data Protection service. Package api-version 2026-07-01.
     dependencies {
         // compile scope
-        com.azure:azure-core 1.59.1
-        com.azure:azure-core-management 1.19.7
+        com.azure:azure-core 1.61.0
+        com.azure:azure-core-management 1.20.0
         com.azure:azure-json 1.5.1
     }
 }
@@ -626,6 +626,7 @@ package com.azure.resourcemanager.dataprotection.models {
         public OffsetDateTime expiryTime()
         public String friendlyName()
         public static AzureBackupDiscreteRecoveryPoint fromJson(JsonReader jsonReader) throws IOException
+        public RecoveryPointImmutabilityProperties immutabilityProperties()
         @Override public String objectType()
         public String policyName()
         public String policyVersion()
@@ -1021,6 +1022,13 @@ package com.azure.resourcemanager.dataprotection.models {
         public String timeZone()
         public BackupSchedule withRepeatingTimeIntervals(List<String> repeatingTimeIntervals)
         public BackupSchedule withTimeZone(String timeZone)
+    }
+    public final class BackupSolutionType extends ExpandableStringEnum<BackupSolutionType> {
+        public static final BackupSolutionType LOGICAL_BACKUP = fromString("LogicalBackup");
+        public static final BackupSolutionType PHYSICAL_BACKUP = fromString("PhysicalBackup");
+        @Deprecated public BackupSolutionType()
+        public static BackupSolutionType fromString(String name)
+        public static Collection<BackupSolutionType> values()
     }
     @Fluent
     public final class BackupVault implements JsonSerializable<BackupVault> {
@@ -1796,9 +1804,19 @@ package com.azure.resourcemanager.dataprotection.models {
         @Override public JsonWriter toJson(JsonWriter jsonWriter) throws IOException
     }
     @Fluent
+    public final class ImmutabilityConfiguration implements JsonSerializable<ImmutabilityConfiguration> {
+        public ImmutabilityConfiguration()
+        public Integer durationInDays()
+        public ImmutabilityType type()
+        public ImmutabilityConfiguration withDurationInDays(Integer durationInDays)
+        public ImmutabilityConfiguration withType(ImmutabilityType type)
+    }
+    @Fluent
     public final class ImmutabilitySettings implements JsonSerializable<ImmutabilitySettings> {
         public ImmutabilitySettings()
+        public ImmutabilityConfiguration configuration()
         public ImmutabilityState state()
+        public ImmutabilitySettings withConfiguration(ImmutabilityConfiguration configuration)
         public ImmutabilitySettings withState(ImmutabilityState state)
     }
     public final class ImmutabilityState extends ExpandableStringEnum<ImmutabilityState> {
@@ -1808,6 +1826,13 @@ package com.azure.resourcemanager.dataprotection.models {
         @Deprecated public ImmutabilityState()
         public static ImmutabilityState fromString(String name)
         public static Collection<ImmutabilityState> values()
+    }
+    public final class ImmutabilityType extends ExpandableStringEnum<ImmutabilityType> {
+        public static final ImmutabilityType AS_PER_POLICY = fromString("AsPerPolicy");
+        public static final ImmutabilityType TIME_BASED = fromString("TimeBased");
+        @Deprecated public ImmutabilityType()
+        public static ImmutabilityType fromString(String name)
+        public static Collection<ImmutabilityType> values()
     }
     public final class InfrastructureEncryptionState extends ExpandableStringEnum<InfrastructureEncryptionState> {
         public static final InfrastructureEncryptionState ENABLED = fromString("Enabled");
@@ -2152,6 +2177,15 @@ package com.azure.resourcemanager.dataprotection.models {
         public PolicyParameters withBackupDatasourceParametersList(List<BackupDatasourceParameters> backupDatasourceParametersList)
         public PolicyParameters withDataStoreParametersList(List<DataStoreParameters> dataStoreParametersList)
     }
+    @Fluent
+    public final class PostgreSqlFlexibleServerBackupDatasourceParameters extends BackupDatasourceParameters {
+        public PostgreSqlFlexibleServerBackupDatasourceParameters()
+        public BackupSolutionType backupSolutionType()
+        public static PostgreSqlFlexibleServerBackupDatasourceParameters fromJson(JsonReader jsonReader) throws IOException
+        @Override public String objectType()
+        @Override public JsonWriter toJson(JsonWriter jsonWriter) throws IOException
+        public PostgreSqlFlexibleServerBackupDatasourceParameters withBackupSolutionType(BackupSolutionType backupSolutionType)
+    }
     @Immutable
     public final class ProtectionStatusDetails implements JsonSerializable<ProtectionStatusDetails> {
         // This class does not have any public constructors, and is not able to be instantiated using 'new'.
@@ -2204,6 +2238,12 @@ package com.azure.resourcemanager.dataprotection.models {
         public String state()
         public String type()
         public Boolean visible()
+    }
+    @Immutable
+    public final class RecoveryPointImmutabilityProperties implements JsonSerializable<RecoveryPointImmutabilityProperties> {
+        // This class does not have any public constructors, and is not able to be instantiated using 'new'.
+        public OffsetDateTime expiryTime()
+        public boolean isImmutable()
     }
     public interface RecoveryPoints {
         AzureBackupRecoveryPointResource get(String resourceGroupName, String vaultName, String backupInstanceName, String recoveryPointId)
