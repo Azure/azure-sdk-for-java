@@ -21,7 +21,19 @@ This starter packages the `spring-cloud-azure-appconfiguration-config-web` and `
 <dependency>
     <groupId>com.azure.spring</groupId>
     <artifactId>spring-cloud-azure-starter-appconfiguration-config</artifactId>
-    <version>7.5.0</version>
+    <version>7.5.1</version>
+</dependency>
+```
+[//]: # ({x-version-update-end})
+
+When importing `spring-cloud-azure-dependencies:7.5.0`, also declare the following dependency to use the patched web module. Upgrading only the starter does not override the BOM-managed transitive dependency on web module version `7.5.0`.
+
+[//]: # ({x-version-update-start;com.azure.spring:spring-cloud-azure-appconfiguration-config-web;current})
+```xml
+<dependency>
+    <groupId>com.azure.spring</groupId>
+    <artifactId>spring-cloud-azure-appconfiguration-config-web</artifactId>
+    <version>7.5.1</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})

@@ -1,17 +1,17 @@
 # Release History
 
-## 1.15.0-beta.1 (Unreleased)
+## 1.15.0 (2026-12-02)
 
 ### Features Added
 
 - Added `maximumHttpVersion` to select HTTP/1.1 or HTTP/2 with HTTP/1.1 fallback while preserving existing defaults.
 - Added support for `HttpClientOptions.setMaximumHttpVersion` through the HTTP client provider.
 
-### Breaking Changes
-
-### Bugs Fixed
-
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
 
 ## 1.14.0 (2026-10-27)
 
