@@ -33,6 +33,7 @@ extends:
         - job: 'Build'
 
           variables:
+            - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
             - name: ArtifactsJson
               value: '${{ convertToJson(parameters.Artifacts) }}'
             - name: ArtifactsJsonEscaped
@@ -196,6 +197,13 @@ extends:
               parameters:
                 ArtifactPath: $(Build.ArtifactStagingDirectory)
                 ArtifactName: 'packages'
+
+            - ${{ if gt(length(parameters.Artifacts), 0) }}:
+              - template: /eng/common/pipelines/templates/steps/create-apiview-revision.yml
+                parameters:
+                  PackageInfoFiles:
+                    - ${{ each artifact in parameters.Artifacts }}:
+                      - $(Build.ArtifactStagingDirectory)/PackageInfo/${{ artifact.name }}.json
 
             - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
               parameters:

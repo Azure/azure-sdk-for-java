@@ -39,6 +39,7 @@ stages:
     variables:
       - template: /eng/pipelines/templates/variables/globals.yml
       - template: /eng/pipelines/templates/variables/image.yml
+      - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
       - name: AutoReleaseArtifactsJson
         value: $[ stageDependencies.AutoReleasePrepare.ResolveAutoReleasePackages.outputs['resolve.AutoReleaseArtifactsJson'] ]
       # The SDK PR that triggered this auto-release, so completion updates the release plan linked to it.
@@ -92,6 +93,11 @@ stages:
             parameters:
               ArtifactPath: '$(Pipeline.Workspace)/packages-esrp-flattened-auto-release'
               ArtifactName: 'packages-esrp-flattened-auto-release'
+
+      - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+        parameters:
+          Operation: CheckPackageApproval
+          AutoRelease: true
 
       - job: VerifyReleaseVersion
         displayName: Verify auto-release versions
@@ -196,7 +202,9 @@ stages:
       - job: TagRepository
         displayName: Create auto-release tags
         condition: and(succeeded(), ne(variables['Skip.TagRepository'], 'true'))
-        dependsOn: VerifyReleaseVersion
+        dependsOn:
+          - VerifyReleaseVersion
+          - CheckPackageApproval
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
@@ -238,11 +246,13 @@ stages:
       - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
         - deployment: PublishESRPPackage
           displayName: Publish auto-release packages to Maven Central via ESRP
-          condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+          condition: and(succeeded(), eq(dependencies.CheckPackageApproval.result, 'Succeeded'), ne(variables['Skip.PublishPackage'], 'true'))
           timeoutInMinutes: 120
           # Auto-release is post-merge automation, so use an environment with no approval checks.
           environment: none
-          dependsOn: TagRepository
+          dependsOn:
+            - TagRepository
+            - CheckPackageApproval
           templateContext:
             type: releaseJob
             isProduction: true
@@ -264,12 +274,20 @@ stages:
 
       - job: PublishDevFeedPackage
         displayName: Publish auto-release packages to Java Dev feed
-        condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+        condition: >-
+          and(
+            succeeded(),
+            eq(dependencies.CheckPackageApproval.result, 'Succeeded'),
+            or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
+            ne(variables['Skip.PublishPackage'], 'true')
+          )
         timeoutInMinutes: 120
-        ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-          dependsOn: PublishESRPPackage
-        ${{ else }}:
-          dependsOn: TagRepository
+        dependsOn:
+          - CheckPackageApproval
+          - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+            - PublishESRPPackage
+          - ${{ else }}:
+            - TagRepository
         pool:
           name: $(WINDOWSPOOL)
           image: $(WINDOWSVMIMAGE)
@@ -312,51 +330,6 @@ stages:
               ArtifactName: packages-javadevfeed-auto-release-$(System.JobAttempt)
               ArtifactPath: $(Pipeline.Workspace)/packages-signed-auto-release
 
-          - template: /eng/common/pipelines/templates/steps/set-default-branch.yml
-            parameters:
-              WorkingDirectory: $(Pipeline.Workspace)/azure-sdk-for-java
-
-          - task: AzureCLI@2
-            displayName: Create and validate API reviews
-            condition: >-
-              and(
-                succeededOrFailed(),
-                not(
-                  and(
-                    eq(variables['Skip.CreateApiReview'], 'true'),
-                    in(
-                      lower(variables['Build.RequestedForEmail']),
-                      'bebroder@microsoft.com',
-                      'mharder@microsoft.com',
-                      'djurek@microsoft.com',
-                      'chononiw@microsoft.com',
-                      'raychen@microsoft.com',
-                      'trpresco@microsoft.com',
-                      'prmarott@microsoft.com'
-                    )
-                  )
-                )
-              )
-            inputs:
-              azureSubscription: 'APIView prod deployment'
-              scriptType: pscore
-              scriptLocation: inlineScript
-              inlineScript: |
-                $artifacts = '$(AutoReleaseArtifactsJson)' | ConvertFrom-Json
-                $artifactList = @($artifacts | Select-Object Name)
-                $packageInfoFiles = @($artifacts | ForEach-Object { "$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo/$($_.name).json" })
-                $(Pipeline.Workspace)/azure-sdk-for-java/eng/common/scripts/Create-APIReview.ps1 `
-                  -PackageInfoFiles $packageInfoFiles `
-                  -ArtifactList $artifactList `
-                  -ArtifactPath '$(Pipeline.Workspace)/packages-signed-auto-release' `
-                  -ArtifactName packages-signed-auto-release `
-                  -SourceBranch '$(Build.SourceBranchName)' `
-                  -DefaultBranch '$(DefaultBranch)' `
-                  -ConfigFileDir '$(Pipeline.Workspace)/packages-signed-auto-release/PackageInfo' `
-                  -BuildId '$(Build.BuildId)' `
-                  -RepoName '$(Build.Repository.Name)' `
-                  -MarkPackageAsShipped $true
-
           - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
             parameters:
               SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
@@ -392,6 +365,11 @@ stages:
               workingDirectory: $(Pipeline.Workspace)
             env:
               AZSDK_RELEASE_PLAN_ID: ${{ parameters.ReleasePlanId }}
+
+      - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+        parameters:
+          Operation: MarkPackagesReleased
+          AutoRelease: true
 
       - job: UpdatePackageVersion
         displayName: Update auto-release package versions
