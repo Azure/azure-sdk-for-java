@@ -1,33 +1,7 @@
 # NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
 
-trigger:
-  branches:
-    include:
-      - main
-      - hotfix/*
-      - release/*
-  paths:
-    include:
-      - sdk/servicefabricmanagedclusters/ci.yml
-      - sdk/servicefabricmanagedclusters/azure-resourcemanager-servicefabricmanagedclusters/
-    exclude:
-      - sdk/servicefabricmanagedclusters/pom.xml
-      - sdk/servicefabricmanagedclusters/azure-resourcemanager-servicefabricmanagedclusters/pom.xml
-
-pr:
-  branches:
-    include:
-      - main
-      - feature/*
-      - hotfix/*
-      - release/*
-  paths:
-    include:
-      - sdk/servicefabricmanagedclusters/ci.yml
-      - sdk/servicefabricmanagedclusters/azure-resourcemanager-servicefabricmanagedclusters/
-    exclude:
-      - sdk/servicefabricmanagedclusters/pom.xml
-      - sdk/servicefabricmanagedclusters/azure-resourcemanager-servicefabricmanagedclusters/pom.xml
+trigger: none
+pr: none
 
 parameters:
   - name: release_azureresourcemanagerservicefabricmanagedclusters
@@ -39,6 +13,7 @@ extends:
   template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
   parameters:
     ServiceDirectory: servicefabricmanagedclusters
+    ApprovalSmokeTestOnly: true
     Artifacts:
       - name: azure-resourcemanager-servicefabricmanagedclusters
         groupId: com.azure.resourcemanager

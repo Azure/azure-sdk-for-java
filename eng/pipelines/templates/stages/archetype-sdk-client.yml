@@ -1,4 +1,7 @@
 parameters:
+  - name: ApprovalSmokeTestOnly
+    type: boolean
+    default: false
   - name: ReleasePlanId
     type: string
     default: '0'
@@ -122,6 +125,7 @@ extends:
           - template: /eng/pipelines/templates/jobs/ci.yml
             parameters:
               ServiceDirectory: ${{ parameters.ServiceDirectory }}
+              ApprovalSmokeTestOnly: ${{ parameters.ApprovalSmokeTestOnly }}
               TestPipeline: ${{ parameters.TestPipeline }}
               SDKType: ${{ parameters.SDKType }}
               IsLatestNonLtsJdk: ${{ parameters.IsLatestNonLtsJdk }}
@@ -176,6 +180,7 @@ extends:
       - ${{if and(not(and(eq(parameters.SkipPrValidation, true), eq(variables['Build.Reason'], 'Manual'))), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['System.TeamProject'], 'internal'), not(contains(variables['Build.DefinitionName'], 'tests-weekly'))) }}:
           - template: archetype-java-release-batch.yml
             parameters:
+              ApprovalSmokeTestOnly: ${{ parameters.ApprovalSmokeTestOnly }}
               ReleasePlanId: ${{ parameters.ReleasePlanId }}
               DependsOn:
                 - Build
@@ -199,7 +204,7 @@ extends:
               PublicFeedUrl: ${{ parameters.PublicFeedUrl }}
               PublicPublishEnvironment: ${{ parameters.PublicPublishEnvironment }}
 
-      - ${{ if and(eq(variables['System.TeamProject'], 'internal'), eq(variables['Build.Reason'], 'IndividualCI'), eq(variables['Build.SourceBranch'], 'refs/heads/main'), not(contains(variables['Build.DefinitionName'], 'tests-weekly'))) }}:
+      - ${{ if and(not(parameters.ApprovalSmokeTestOnly), eq(variables['System.TeamProject'], 'internal'), eq(variables['Build.Reason'], 'IndividualCI'), eq(variables['Build.SourceBranch'], 'refs/heads/main'), not(contains(variables['Build.DefinitionName'], 'tests-weekly'))) }}:
           - template: /eng/common/pipelines/templates/stages/archetype-auto-release-prepare.yml
             parameters:
               DependsOn:

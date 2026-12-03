@@ -1,4 +1,7 @@
 parameters:
+  - name: ApprovalSmokeTestOnly
+    type: boolean
+    default: false
   - name: SDKType
     type: string
     default: client
@@ -303,7 +306,7 @@ jobs:
           SbomEnabled: false
           CustomCondition: or(eq(variables['CaptureRepositoryOnFailure'], 'true'), and(failed(), eq(variables['Build.Reason'],'Schedule')))
 
-      - ${{ if gt(length(parameters.ReleaseArtifacts), 0) }}:
+      - ${{ if and(not(parameters.ApprovalSmokeTestOnly), gt(length(parameters.ReleaseArtifacts), 0)) }}:
         - template: /eng/common/pipelines/templates/steps/create-apiview-revision.yml
           parameters:
             PackageInfoFiles:
@@ -312,11 +315,12 @@ jobs:
 
       - template: /eng/common/pipelines/templates/steps/detect-api-changes.yml
 
-      - template: /eng/common/pipelines/templates/steps/validate-all-packages.yml
-        parameters:
-          PackageInfoFiles:
-            - ${{ each artifact in parameters.ReleaseArtifacts }}:
-              - $(Build.ArtifactStagingDirectory)/PackageInfo/${{artifact.name}}.json
+      - ${{ if not(parameters.ApprovalSmokeTestOnly) }}:
+        - template: /eng/common/pipelines/templates/steps/validate-all-packages.yml
+          parameters:
+            PackageInfoFiles:
+              - ${{ each artifact in parameters.ReleaseArtifacts }}:
+                - $(Build.ArtifactStagingDirectory)/PackageInfo/${{artifact.name}}.json
 
       - template: /eng/pipelines/templates/steps/post-job-cleanup.yml
 
