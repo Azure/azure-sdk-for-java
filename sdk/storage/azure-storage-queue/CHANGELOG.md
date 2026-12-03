@@ -12,6 +12,9 @@
   unaffected.
 
 ### Bugs Fixed
+- Fixed a bug where `deleteMessage` (and its `WithResponse` and async variants) with a message ID of `".."` deleted the
+  entire queue. `deleteMessage` and `updateMessage` (and their `WithResponse` and async variants) now reject null,
+  empty, `"."` and `".."` message IDs before a request is sent.
 
 - Fixed `QueueServiceClient.getStatistics` failing to deserialize the service response, because
   `QueueServiceStatistics` expected a `<QueueServiceStatistics>` root element instead of `<StorageServiceStats>`.
