@@ -154,3 +154,22 @@ Used to influence the json serialization/deserialization behavior
 | `spark.cosmos.throughputControl.globalControl.renewIntervalInMS`         | `5s`     | How often the client is going to update the throughput usage of itself                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `spark.cosmos.throughputControl.globalControl.expireIntervalInMS`        | `11s`    | How quickly an offline client will be detected                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `spark.cosmos.throughputControl.globalControl.useDedicatedContainer`     | `true`   | Flag to indicate when configured with throughput control, whether dedicated throughput control container will be provided.                                                                                                                                                                                                                                                                                                                                                                     |
+
+## Catalog View Credentials
+
+Catalog views created with `isCosmosView=true` use `spark.cosmos.views.repositoryPath` to store view definitions. Only recognized options explicitly marked safe to persist are stored; credentials and arbitrary unrecognized options are excluded.
+
+Unknown `spark.cosmos.*` option names are rejected before filtering. Other Spark options are not persisted in the view.
+
+Provide required credentials through catalog configuration (`spark.sql.catalog.<catalog-name>.<option-name>`) or Spark application configuration before creating or loading a view. This applies to:
+
+- `spark.cosmos.accountKey`
+- `spark.cosmos.auth.aad.clientSecret` or `spark.cosmos.auth.aad.clientCertPemBase64`
+- `spark.cosmos.throughputControl.accountKey`
+- `spark.cosmos.diagnostics.azureMonitor.connectionString` and `spark.cosmos.metrics.azureMonitor.connectionString`
+
+The primary account endpoint is also omitted from newly created view definitions, as before. Additional-header options are not persisted.
+
+Creation and reload of newly persisted views use the same filtered view options combined with external configuration. Missing required authentication settings fail view creation before metadata is written. A view configured for `ServicePrincipal` authentication still requires a matching externally supplied client secret or certificate; a catalog account key does not replace service-principal credentials.
+
+The same external credential requirements apply when an older view definition is rewritten by another view's creation or deletion. After upgrading, delete and recreate affected views with the required credentials configured externally and consider rotating the secrets.
