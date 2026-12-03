@@ -72,6 +72,7 @@ import com.azure.storage.common.test.shared.StorageCommonTestUtils;
 import com.azure.storage.common.test.shared.TestAccount;
 import com.azure.storage.common.test.shared.TestDataFactory;
 import com.azure.storage.common.test.shared.TestEnvironment;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.PerCallVersionPolicy;
 import com.azure.xml.XmlWriter;
 import org.junit.jupiter.params.provider.Arguments;
@@ -1629,6 +1630,59 @@ public class BlobTestBase extends TestProxyTestBase {
                 });
             }
         };
+    }
+
+    /**
+     * Creates a wire tap that records each GET of {@code blobName} sent on the wire, keyed by download range, as
+     * {@code <Session|Bearer>[+StructuredMessage]}. A session rejected with 401 is resent with a bearer token, so a
+     * fallback appears as an additional Bearer attempt for the same range.
+     *
+     * @param blobName The name of the blob whose downloads are recorded.
+     * @param attemptsByRange The map that receives the recorded attempts.
+     * @return The recording HTTP client.
+     */
+    protected WireTapHttpClient getBlobDownloadAttemptRecorder(String blobName,
+        Map<String, List<String>> attemptsByRange) {
+        return new WireTapHttpClient(getHttpClient(), request -> {
+            String auth = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+            String path = request.getUrl().getPath();
+            String query = request.getUrl().getQuery();
+            if (auth == null
+                || request.getHttpMethod() != HttpMethod.GET
+                || path == null
+                || !path.endsWith("/" + blobName)
+                || (query != null && query.contains("comp="))) {
+                return;
+            }
+            String range = request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
+            if (range == null) {
+                range = request.getHeaders().getValue(HttpHeaderName.RANGE);
+            }
+            String attempt = (auth.startsWith("Session ") ? "Session" : "Bearer")
+                + (request.getHeaders().getValue(Constants.HeaderConstants.STRUCTURED_BODY_TYPE_HEADER_NAME) == null
+                    ? ""
+                    : "+StructuredMessage");
+            synchronized (attemptsByRange) {
+                attemptsByRange.computeIfAbsent(range == null ? "<no range>" : range, ignored -> new ArrayList<>())
+                    .add(attempt);
+            }
+        });
+    }
+
+    /**
+     * Asserts that the download was split into multiple ranges and that every recorded attempt matches
+     * {@code expectedAttempt}, so a rejected session that fell back to bearer auth fails the check.
+     *
+     * @param attemptsByRange Attempts recorded by {@link #getBlobDownloadAttemptRecorder(String, Map)}.
+     * @param expectedAttempt The attempt every request must match, such as {@code Session+StructuredMessage}.
+     */
+    protected static void assertEveryDownloadAttempt(Map<String, List<String>> attemptsByRange,
+        String expectedAttempt) {
+        synchronized (attemptsByRange) {
+            assertTrue(attemptsByRange.size() > 1, "Expected multiple chunked download ranges; saw " + attemptsByRange);
+            assertTrue(attemptsByRange.values().stream().flatMap(List::stream).allMatch(expectedAttempt::equals),
+                "Expected every download attempt to be " + expectedAttempt + "; saw " + attemptsByRange);
+        }
     }
 
     protected static boolean hasStructuredMessageDownloadRequestHeaders(List<HttpHeaders> recordedRequestHeaders,

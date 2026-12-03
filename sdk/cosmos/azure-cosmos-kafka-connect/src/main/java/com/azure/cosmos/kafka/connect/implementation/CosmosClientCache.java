@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.azure.cosmos.implementation.guava25.base.Preconditions.checkNotNull;
@@ -39,8 +40,15 @@ public class CosmosClientCache implements AutoCloseable {
     private final Map<CosmosClientCacheConfig, CosmosClientCacheMetadata> clientCache;
     private final Map<CosmosClientCacheConfig, CosmosClientCacheMetadata> toBeCleanedMap;
     private final ScheduledExecutorService cleanupExecutor;
+    private final Function<CosmosClientBuilder, CosmosAsyncClient> clientFactory;
 
     public CosmosClientCache() {
+        this(CosmosClientBuilder::buildAsyncClient);
+    }
+
+    // Visible for testing: lets unit tests supply clients without a Cosmos account.
+    CosmosClientCache(Function<CosmosClientBuilder, CosmosAsyncClient> clientFactory) {
+        this.clientFactory = checkNotNull(clientFactory, "Argument 'clientFactory' must not be null");
         this.clientCache = new ConcurrentHashMap<>();
         this.toBeCleanedMap = new ConcurrentHashMap<>();
         this.cleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -110,17 +118,16 @@ public class CosmosClientCache implements AutoCloseable {
             return new CosmosClientCacheItem(cacheConfig, metadata);
         }
 
-        CosmosAsyncClient newClient = createCosmosClient(accountConfig, context, snapshot);
-        metadata = new CosmosClientCacheMetadata(newClient, Instant.now());
-        clientCache.put(cacheConfig, metadata);
+        CosmosClientCacheMetadata newMetadata = createCosmosClient(accountConfig, context, snapshot);
+        clientCache.put(cacheConfig, newMetadata);
 
-        return new CosmosClientCacheItem(cacheConfig, metadata);
+        return new CosmosClientCacheItem(cacheConfig, newMetadata);
     }
 
     /**
      * Creates a new Cosmos client with the given configuration.
      */
-    private CosmosAsyncClient createCosmosClient(
+    private CosmosClientCacheMetadata createCosmosClient(
         CosmosAccountConfig accountConfig,
         String sourceName,
         CosmosClientMetadataCachesSnapshot snapshot) {
@@ -140,6 +147,7 @@ public class CosmosClientCache implements AutoCloseable {
             cosmosClientBuilder.gatewayMode(new GatewayConnectionConfig().setMaxConnectionPoolSize(10000));
         }
 
+        AutoCloseable credentialResource = null;
         if (accountConfig.getCosmosAuthConfig() instanceof CosmosMasterKeyAuthConfig) {
             cosmosClientBuilder.key(((CosmosMasterKeyAuthConfig) accountConfig.getCosmosAuthConfig()).getMasterKey());
         } else if (accountConfig.getCosmosAuthConfig() instanceof CosmosAadAuthConfig) {
@@ -151,6 +159,11 @@ public class CosmosClientCache implements AutoCloseable {
                 .clientSecret(aadAuthConfig.getClientSecret())
                 .build();
             cosmosClientBuilder.credential(tokenCredential);
+        } else if (accountConfig.getCosmosAuthConfig() instanceof CosmosAccessTokenProviderAuthConfig) {
+            CosmosAccessTokenProviderCredential tokenCredential = new CosmosAccessTokenProviderCredential(
+                ((CosmosAccessTokenProviderAuthConfig) accountConfig.getCosmosAuthConfig()).createProvider());
+            cosmosClientBuilder.credential(tokenCredential);
+            credentialResource = tokenCredential;
         } else {
             throw new IllegalArgumentException("Authorization type " + accountConfig.getCosmosAuthConfig().getClass() + " is not supported");
         }
@@ -161,7 +174,12 @@ public class CosmosClientCache implements AutoCloseable {
                 .setCosmosClientMetadataCachesSnapshot(cosmosClientBuilder, snapshot);
         }
 
-        return cosmosClientBuilder.buildAsyncClient();
+        try {
+            return new CosmosClientCacheMetadata(clientFactory.apply(cosmosClientBuilder), Instant.now(), credentialResource);
+        } catch (RuntimeException e) {
+            CosmosClientCacheMetadata.closeQuietly(credentialResource);
+            throw e;
+        }
     }
 
     private String getUserAgentSuffix(CosmosAccountConfig accountConfig, String sourceName) {
@@ -204,7 +222,7 @@ public class CosmosClientCache implements AutoCloseable {
         getInstance().releaseClient(cacheConfig);
     }
 
-    private void cleanup() {
+    void cleanup() {
         try {
             LOGGER.debug("Starting cleanup of unused clients");
 

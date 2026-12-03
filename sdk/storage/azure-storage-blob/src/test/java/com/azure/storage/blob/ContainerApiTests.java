@@ -2633,29 +2633,10 @@ public class ContainerApiTests extends BlobTestBase {
 
         cc.getBlobClient(blobName).getBlockBlobClient().upload(new ByteArrayInputStream(data), data.length);
 
-        Map<String, List<String>> downloadAuthSchemesByRange = Collections.synchronizedMap(new HashMap<>());
-        WireTapHttpClient inspect = new WireTapHttpClient(getHttpClient(), req -> {
-            String auth = req.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
-            String path = req.getUrl().getPath();
-            String query = req.getUrl().getQuery();
-            if (auth != null
-                && req.getHttpMethod() == HttpMethod.GET
-                && path != null
-                && path.endsWith("/" + blobName)
-                && (query == null || !query.contains("comp="))) {
-                String range = req.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
-                if (range == null) {
-                    range = req.getHeaders().getValue(HttpHeaderName.fromString("Range"));
-                }
-                String rangeKey = range == null ? "<no range>" : range;
-                synchronized (downloadAuthSchemesByRange) {
-                    downloadAuthSchemesByRange.computeIfAbsent(rangeKey, ignored -> new ArrayList<>())
-                        .add(auth.startsWith("Session ") ? "Session" : "Bearer");
-                }
-            }
-        });
-
-        BlobClient sessionBlob = sessionEnabledContainerClient(inspect).getBlobClient(blobName);
+        Map<String, List<String>> downloadAttemptsByRange = Collections.synchronizedMap(new HashMap<>());
+        BlobClient sessionBlob
+            = sessionEnabledContainerClient(getBlobDownloadAttemptRecorder(blobName, downloadAttemptsByRange))
+                .getBlobClient(blobName);
         File outFile = File.createTempFile(prefix, ".tmp");
         outFile.deleteOnExit();
         Files.deleteIfExists(outFile.toPath());
@@ -2666,11 +2647,7 @@ public class ContainerApiTests extends BlobTestBase {
                 null, false, null, null);
 
             assertArrayEquals(data, Files.readAllBytes(outFile.toPath()));
-            assertTrue(downloadAuthSchemesByRange.size() > 1,
-                "Expected multiple chunked download ranges; saw " + downloadAuthSchemesByRange);
-            assertTrue(downloadAuthSchemesByRange.values().stream().allMatch(schemes -> schemes.contains("Session")),
-                "Expected every chunked blob download range to attempt Session auth; saw "
-                    + downloadAuthSchemesByRange);
+            assertEveryDownloadAttempt(downloadAttemptsByRange, "Session");
         } finally {
             Files.deleteIfExists(outFile.toPath());
         }
