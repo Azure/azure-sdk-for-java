@@ -41,14 +41,15 @@ public final class RestClientResourceRetriever implements ResourceRetriever {
         } catch (RestClientException | URISyntaxException | IllegalArgumentException ex) {
             throw new IOException(ex);
         }
-        if (response.getStatusCode().isError()) {
-            throw new IOException("JWK set request failed with HTTP status " + response.getStatusCode());
-        }
         return new Resource(response.getBody(), "UTF-8");
     }
 
-    static ResponseEntity<String> getJwkSet(RestClient client, URI uri) {
-        return client.get().uri(uri).accept(MediaType.APPLICATION_JSON, APPLICATION_JWK_SET_JSON)
+    static ResponseEntity<String> getJwkSet(RestClient client, URI uri) throws IOException {
+        ResponseEntity<String> response = client.get().uri(uri).accept(MediaType.APPLICATION_JSON, APPLICATION_JWK_SET_JSON)
             .retrieve().toEntity(String.class);
+        if (response.getStatusCode().isError()) {
+            throw new IOException("JWK set request failed with HTTP status " + response.getStatusCode());
+        }
+        return response;
     }
 }

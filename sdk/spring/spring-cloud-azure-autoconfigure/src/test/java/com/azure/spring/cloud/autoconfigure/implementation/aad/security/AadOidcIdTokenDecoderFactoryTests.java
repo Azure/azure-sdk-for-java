@@ -17,7 +17,10 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -25,6 +28,7 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidationException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -39,6 +43,7 @@ import static com.azure.spring.cloud.core.implementation.util.ReflectionUtils.ge
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadOidcIdTokenDecoderFactoryTests {
@@ -132,6 +137,30 @@ class AadOidcIdTokenDecoderFactoryTests {
         assertThat(decoder.decode(signIdToken(rotated, issuer)).getSubject()).isEqualTo("subject");
         String wrongIssuerToken = signIdToken(rotated, "https://wrong.example.test/issuer");
         assertThrows(JwtValidationException.class, () -> decoder.decode(wrongIssuerToken));
+        server.verify();
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = { "NOT_FOUND", "SERVICE_UNAVAILABLE" })
+    void doesNotAcceptOrCacheJwkSetsFromHttpErrors(HttpStatus errorStatus) throws JOSEException {
+        RestClient.Builder builder = RestClient.builder().defaultStatusHandler(HttpStatusCode::isError,
+            (request, response) -> { });
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        AadAuthenticationProperties properties = new AadAuthenticationProperties();
+        properties.getProfile().setTenantId(TENANT_ID);
+        JwtDecoder decoder = AadOidcIdTokenDecoderFactory.withRestClient(JWK_SET_URI, builder.build(), properties)
+            .createDecoder(clientRegistration());
+
+        RSAKey key = TestJwks.DEFAULT_RSA_JWK;
+        String jwks = new JWKSet(key.toPublicJWK()).toString();
+        String token = signIdToken(key, "https://login.microsoftonline.com/" + TENANT_ID + "/v2.0");
+        server.expect(requestTo(JWK_SET_URI))
+            .andRespond(withStatus(errorStatus).contentType(MediaType.APPLICATION_JSON).body(jwks));
+        server.expect(requestTo(JWK_SET_URI)).andRespond(withSuccess(jwks, MediaType.APPLICATION_JSON));
+
+        JwtException error = assertThrows(JwtException.class, () -> decoder.decode(token));
+        assertThat(error).hasMessageContaining("JWK set request failed with HTTP status " + errorStatus.value());
+        assertThat(decoder.decode(token).getSubject()).isEqualTo("subject");
         server.verify();
     }
 

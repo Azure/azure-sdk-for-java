@@ -16,6 +16,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 
+import java.io.IOException;
 import java.net.URI;
 import java.text.ParseException;
 import java.util.function.Function;
@@ -68,7 +69,7 @@ public final class OidcJwkSetDecoderFactory {
                 String jwks = RestClientResourceRetriever.getJwkSet(restClient, URI.create(uri)).getBody();
                 Assert.notNull(jwks, "JWK Set response body must not be null");
                 return JWKSet.parse(jwks);
-            } catch (RestClientException | IllegalArgumentException | ParseException ex) {
+            } catch (RestClientException | IllegalArgumentException | IOException | ParseException ex) {
                 throw new RemoteKeySourceException(ex.getMessage(), ex);
             }
         }
