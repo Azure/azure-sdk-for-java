@@ -12,8 +12,8 @@ public final class SupportedSkusResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportedSkusResult model = BinaryData.fromString(
-            "{\"value\":[{\"name\":\"qjctzenkeif\",\"familyName\":\"hmkdasvfl\",\"capabilities\":[{\"name\":\"cu\",\"value\":\"hxgsrboldfor\"},{\"name\":\"wjlvizbfhfov\",\"value\":\"cqpbtuo\"}],\"batchSupportEndOfLife\":\"2021-01-13T00:41:11Z\"}],\"nextLink\":\"zab\"}")
+            "{\"value\":[{\"name\":\"hudypohyuemsl\",\"familyName\":\"sqy\",\"capabilities\":[{\"name\":\"obrltt\",\"value\":\"sjnygqdnfwqzdzgt\"},{\"name\":\"axhnfh\",\"value\":\"yvi\"},{\"name\":\"uwivkxoy\",\"value\":\"nbixxrti\"}],\"batchSupportEndOfLife\":\"2021-07-09T17:32:45Z\"},{\"name\":\"wpgclrcivt\",\"familyName\":\"xfrk\",\"capabilities\":[{\"name\":\"m\",\"value\":\"efrp\"},{\"name\":\"dnqqskawaoqvmmb\",\"value\":\"qfr\"},{\"name\":\"lkzmegnitgvkxl\",\"value\":\"qdrfegcealzxwhc\"},{\"name\":\"symoyq\",\"value\":\"wigdi\"}],\"batchSupportEndOfLife\":\"2021-10-20T14:30:39Z\"}],\"nextLink\":\"xgomfajuwa\"}")
             .toObject(SupportedSkusResult.class);
-        Assertions.assertEquals("zab", model.nextLink());
+        Assertions.assertEquals("xgomfajuwa", model.nextLink());
     }
 }

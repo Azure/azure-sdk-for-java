@@ -22,7 +22,7 @@ public final class PrivateLinkResourcesListByBatchAccountMockTests {
     @Test
     public void testListByBatchAccount() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"groupId\":\"cpzgpxtiv\",\"requiredMembers\":[\"nidibgqjxg\",\"n\"],\"requiredZoneNames\":[\"ov\",\"gpikqmh\",\"ao\",\"jrmzvupor\"]},\"etag\":\"dfuyd\",\"tags\":{\"mvkhlggd\":\"fvxcnqmxqpswo\",\"tglxx\":\"bemzqkzszuwi\"},\"id\":\"jfpgpicrmn\",\"name\":\"hr\",\"type\":\"mqgjsxvpq\"}]}";
+            = "{\"value\":[{\"properties\":{\"groupId\":\"ylptrsqqwztcm\",\"requiredMembers\":[\"chcxwaxfewzj\",\"jexfdeqvhp\"],\"requiredZoneNames\":[\"kkshkbffm\",\"mxzjrgywwpgjx\",\"nptfujgi\",\"gaao\"]},\"etag\":\"ttaqutdew\",\"tags\":{\"unzzjgehk\":\"swvr\",\"xokffqyin\":\"kimrt\"},\"id\":\"qepqwhixmon\",\"name\":\"tshi\",\"type\":\"xgvelfclduccbird\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,8 +32,8 @@ public final class PrivateLinkResourcesListByBatchAccountMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrivateLinkResource> response = manager.privateLinkResources()
-            .listByBatchAccount("ivbgkcv", "hpzvuqdflvoniyp", 1712367838, com.azure.core.util.Context.NONE);
+            .listByBatchAccount("fwyfwlwxjwet", "psihcla", 1004847883, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fvxcnqmxqpswo", response.iterator().next().tags().get("mvkhlggd"));
+        Assertions.assertEquals("swvr", response.iterator().next().tags().get("unzzjgehk"));
     }
 }

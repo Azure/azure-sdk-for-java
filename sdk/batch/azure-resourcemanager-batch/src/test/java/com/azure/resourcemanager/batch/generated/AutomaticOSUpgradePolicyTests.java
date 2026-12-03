@@ -12,9 +12,9 @@ public final class AutomaticOSUpgradePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AutomaticOSUpgradePolicy model = BinaryData.fromString(
-            "{\"disableAutomaticRollback\":false,\"enableAutomaticOSUpgrade\":true,\"useRollingUpgradePolicy\":false,\"osRollingUpgradeDeferral\":false}")
+            "{\"disableAutomaticRollback\":true,\"enableAutomaticOSUpgrade\":true,\"useRollingUpgradePolicy\":false,\"osRollingUpgradeDeferral\":false}")
             .toObject(AutomaticOSUpgradePolicy.class);
-        Assertions.assertFalse(model.disableAutomaticRollback());
+        Assertions.assertTrue(model.disableAutomaticRollback());
         Assertions.assertTrue(model.enableAutomaticOSUpgrade());
         Assertions.assertFalse(model.useRollingUpgradePolicy());
         Assertions.assertFalse(model.osRollingUpgradeDeferral());
@@ -22,12 +22,12 @@ public final class AutomaticOSUpgradePolicyTests {
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AutomaticOSUpgradePolicy model = new AutomaticOSUpgradePolicy().withDisableAutomaticRollback(false)
+        AutomaticOSUpgradePolicy model = new AutomaticOSUpgradePolicy().withDisableAutomaticRollback(true)
             .withEnableAutomaticOSUpgrade(true)
             .withUseRollingUpgradePolicy(false)
             .withOsRollingUpgradeDeferral(false);
         model = BinaryData.fromObject(model).toObject(AutomaticOSUpgradePolicy.class);
-        Assertions.assertFalse(model.disableAutomaticRollback());
+        Assertions.assertTrue(model.disableAutomaticRollback());
         Assertions.assertTrue(model.enableAutomaticOSUpgrade());
         Assertions.assertFalse(model.useRollingUpgradePolicy());
         Assertions.assertFalse(model.osRollingUpgradeDeferral());

@@ -12,33 +12,33 @@ public final class ImageReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImageReference model = BinaryData.fromString(
-            "{\"publisher\":\"vhelxprglyatdd\",\"offer\":\"cbcuejrjxgciqi\",\"sku\":\"hos\",\"version\":\"dqrhzoymib\",\"id\":\"qyib\",\"sharedGalleryImageId\":\"wfluszdt\",\"communityGalleryImageId\":\"rkwofyyvoqa\"}")
+            "{\"publisher\":\"m\",\"offer\":\"ikvmkqzeqqk\",\"sku\":\"tfz\",\"version\":\"hhvh\",\"id\":\"r\",\"sharedGalleryImageId\":\"dkwobdagx\",\"communityGalleryImageId\":\"bqdxbx\"}")
             .toObject(ImageReference.class);
-        Assertions.assertEquals("vhelxprglyatdd", model.publisher());
-        Assertions.assertEquals("cbcuejrjxgciqi", model.offer());
-        Assertions.assertEquals("hos", model.sku());
-        Assertions.assertEquals("dqrhzoymib", model.version());
-        Assertions.assertEquals("qyib", model.id());
-        Assertions.assertEquals("wfluszdt", model.sharedGalleryImageId());
-        Assertions.assertEquals("rkwofyyvoqa", model.communityGalleryImageId());
+        Assertions.assertEquals("m", model.publisher());
+        Assertions.assertEquals("ikvmkqzeqqk", model.offer());
+        Assertions.assertEquals("tfz", model.sku());
+        Assertions.assertEquals("hhvh", model.version());
+        Assertions.assertEquals("r", model.id());
+        Assertions.assertEquals("dkwobdagx", model.sharedGalleryImageId());
+        Assertions.assertEquals("bqdxbx", model.communityGalleryImageId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ImageReference model = new ImageReference().withPublisher("vhelxprglyatdd")
-            .withOffer("cbcuejrjxgciqi")
-            .withSku("hos")
-            .withVersion("dqrhzoymib")
-            .withId("qyib")
-            .withSharedGalleryImageId("wfluszdt")
-            .withCommunityGalleryImageId("rkwofyyvoqa");
+        ImageReference model = new ImageReference().withPublisher("m")
+            .withOffer("ikvmkqzeqqk")
+            .withSku("tfz")
+            .withVersion("hhvh")
+            .withId("r")
+            .withSharedGalleryImageId("dkwobdagx")
+            .withCommunityGalleryImageId("bqdxbx");
         model = BinaryData.fromObject(model).toObject(ImageReference.class);
-        Assertions.assertEquals("vhelxprglyatdd", model.publisher());
-        Assertions.assertEquals("cbcuejrjxgciqi", model.offer());
-        Assertions.assertEquals("hos", model.sku());
-        Assertions.assertEquals("dqrhzoymib", model.version());
-        Assertions.assertEquals("qyib", model.id());
-        Assertions.assertEquals("wfluszdt", model.sharedGalleryImageId());
-        Assertions.assertEquals("rkwofyyvoqa", model.communityGalleryImageId());
+        Assertions.assertEquals("m", model.publisher());
+        Assertions.assertEquals("ikvmkqzeqqk", model.offer());
+        Assertions.assertEquals("tfz", model.sku());
+        Assertions.assertEquals("hhvh", model.version());
+        Assertions.assertEquals("r", model.id());
+        Assertions.assertEquals("dkwobdagx", model.sharedGalleryImageId());
+        Assertions.assertEquals("bqdxbx", model.communityGalleryImageId());
     }
 }

@@ -23,7 +23,7 @@ public final class PrivateEndpointConnectionsListByBatchAccountMockTests {
     @Test
     public void testListByBatchAccount() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"privateEndpoint\":{\"id\":\"hxuicbuewmrs\"},\"groupIds\":[\"lx\",\"zrhwp\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"baqehgpdoh\",\"actionsRequired\":\"qatucoigebxnc\"}},\"etag\":\"fepbnwgfmxjgc\",\"tags\":{\"uflqbctq\":\"bgdlfgtdysna\",\"rwd\":\"amz\",\"antkwcegyamlbns\":\"qzeqyjleziunjxdf\",\"jjvpilguooqja\":\"qa\"},\"id\":\"d\",\"name\":\"tg\",\"type\":\"eiookjbsah\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Cancelled\",\"privateEndpoint\":{\"id\":\"knfsmfcttuxuuyil\"},\"groupIds\":[\"oiquvrehmrnjhvs\",\"jztczytqj\",\"w\",\"auunfprnjletlx\"],\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"ddoui\",\"actionsRequired\":\"mowaziynknlqwzdv\"}},\"etag\":\"w\",\"tags\":{\"xylrjvmtygjbmz\":\"szdtmaajquh\",\"yjpmspbpssdfppyo\":\"ospspshckf\",\"rxmunjdxvgln\":\"tieyujtvczkcny\",\"aglqivbgkcvkh\":\"vxlx\"},\"id\":\"vuqd\",\"name\":\"lvoniy\",\"type\":\"fpubcpzgpxti\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,11 @@ public final class PrivateEndpointConnectionsListByBatchAccountMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<PrivateEndpointConnection> response = manager.privateEndpointConnections()
-            .listByBatchAccount("kasizie", "fuughtuqfec", 587865714, com.azure.core.util.Context.NONE);
+            .listByBatchAccount("hkwfbkgozxwop", "bydpizqaclnapxb", 357864069, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bgdlfgtdysna", response.iterator().next().tags().get("uflqbctq"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.DISCONNECTED,
+        Assertions.assertEquals("szdtmaajquh", response.iterator().next().tags().get("xylrjvmtygjbmz"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
             response.iterator().next().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("baqehgpdoh",
-            response.iterator().next().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("ddoui", response.iterator().next().privateLinkServiceConnectionState().description());
     }
 }

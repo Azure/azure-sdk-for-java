@@ -11,6 +11,6 @@ public final class SkuCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuCapability model
-            = BinaryData.fromString("{\"name\":\"rzpgep\",\"value\":\"yb\"}").toObject(SkuCapability.class);
+            = BinaryData.fromString("{\"name\":\"ppxynenls\",\"value\":\"eizzgwk\"}").toObject(SkuCapability.class);
     }
 }

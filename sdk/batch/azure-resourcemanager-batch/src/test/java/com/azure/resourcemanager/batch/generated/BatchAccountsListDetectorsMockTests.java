@@ -22,7 +22,7 @@ public final class BatchAccountsListDetectorsMockTests {
     @Test
     public void testListDetectors() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"value\":\"okbzef\"},\"etag\":\"rx\",\"tags\":{\"wvz\":\"urtleipqxb\",\"noda\":\"nzvdfbzdixzmq\",\"sbostzel\":\"opqhewjptmc\",\"tmzlbiojlv\":\"dlat\"},\"id\":\"rbbpneqvcwwyy\",\"name\":\"r\",\"type\":\"ochpprpr\"}]}";
+            = "{\"value\":[{\"properties\":{\"value\":\"bu\"},\"etag\":\"wyxebeybpmzz\",\"tags\":{\"aqi\":\"ff\",\"ioqaqhvs\":\"mhh\"},\"id\":\"fuqyrxpdlcgqlsi\",\"name\":\"mjqfrddgamquhio\",\"type\":\"rsjuivfcdisyir\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class BatchAccountsListDetectorsMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<DetectorResponse> response
-            = manager.batchAccounts().listDetectors("owxeqocljmy", "vkzqk", com.azure.core.util.Context.NONE);
+        PagedIterable<DetectorResponse> response = manager.batchAccounts()
+            .listDetectors("jaeukmrsieekpn", "zaapmudqmeqwi", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("urtleipqxb", response.iterator().next().tags().get("wvz"));
-        Assertions.assertEquals("okbzef", response.iterator().next().value());
+        Assertions.assertEquals("ff", response.iterator().next().tags().get("aqi"));
+        Assertions.assertEquals("bu", response.iterator().next().value());
     }
 }

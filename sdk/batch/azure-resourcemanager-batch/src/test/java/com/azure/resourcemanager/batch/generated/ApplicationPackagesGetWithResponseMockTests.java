@@ -21,7 +21,7 @@ public final class ApplicationPackagesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"state\":\"Active\",\"format\":\"rqryxynqn\",\"storageUrl\":\"dpsovwxznptgo\",\"storageUrlExpiry\":\"2021-01-27T13:39:56Z\",\"lastActivationTime\":\"2021-04-09T17:39:15Z\"},\"etag\":\"bp\",\"tags\":{\"lkvn\":\"f\"},\"id\":\"lrigjkskyri\",\"name\":\"ovzidsx\",\"type\":\"aabzmif\"}";
+            = "{\"properties\":{\"state\":\"Active\",\"format\":\"zab\",\"storageUrl\":\"l\",\"storageUrlExpiry\":\"2021-06-04T10:52:18Z\",\"lastActivationTime\":\"2020-12-26T02:35:36Z\"},\"etag\":\"slzkwrrwoycqu\",\"tags\":{\"fuurutlwexx\":\"hahnomdrkywuhps\",\"srzpgepqtybbww\":\"lalniex\",\"vl\":\"gdakchz\"},\"id\":\"q\",\"name\":\"rkcxkj\",\"type\":\"bn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,9 @@ public final class ApplicationPackagesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApplicationPackage response = manager.applicationPackages()
-            .getWithResponse("ijjumfq", "azlnqnmcjngzqdqx", "bjwgnyfus", "zsvtuikzhajqgl",
-                com.azure.core.util.Context.NONE)
+            .getWithResponse("xcudchxgsr", "oldforobw", "lvizb", "hfovvacqpbtu", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("f", response.tags().get("lkvn"));
+        Assertions.assertEquals("hahnomdrkywuhps", response.tags().get("fuurutlwexx"));
     }
 }

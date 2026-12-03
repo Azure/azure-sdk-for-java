@@ -12,18 +12,16 @@ public final class ApplicationPackageReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationPackageReference model
-            = BinaryData.fromString("{\"id\":\"ghfkvtvsexs\",\"version\":\"ueluqhhahhxvrhmz\"}")
-                .toObject(ApplicationPackageReference.class);
-        Assertions.assertEquals("ghfkvtvsexs", model.id());
-        Assertions.assertEquals("ueluqhhahhxvrhmz", model.version());
+            = BinaryData.fromString("{\"id\":\"n\",\"version\":\"rudsg\"}").toObject(ApplicationPackageReference.class);
+        Assertions.assertEquals("n", model.id());
+        Assertions.assertEquals("rudsg", model.version());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationPackageReference model
-            = new ApplicationPackageReference().withId("ghfkvtvsexs").withVersion("ueluqhhahhxvrhmz");
+        ApplicationPackageReference model = new ApplicationPackageReference().withId("n").withVersion("rudsg");
         model = BinaryData.fromObject(model).toObject(ApplicationPackageReference.class);
-        Assertions.assertEquals("ghfkvtvsexs", model.id());
-        Assertions.assertEquals("ueluqhhahhxvrhmz", model.version());
+        Assertions.assertEquals("n", model.id());
+        Assertions.assertEquals("rudsg", model.version());
     }
 }

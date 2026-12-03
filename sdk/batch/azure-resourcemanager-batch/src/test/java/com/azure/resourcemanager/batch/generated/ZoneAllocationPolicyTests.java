@@ -13,21 +13,21 @@ public final class ZoneAllocationPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ZoneAllocationPolicy model = BinaryData.fromString(
-            "{\"maxZoneCount\":2127430069,\"maxInstancePercentPerZonePolicy\":{\"enabled\":true,\"value\":1429248323}}")
+            "{\"maxZoneCount\":1663002651,\"maxInstancePercentPerZonePolicy\":{\"enabled\":false,\"value\":1689859600}}")
             .toObject(ZoneAllocationPolicy.class);
-        Assertions.assertEquals(2127430069, model.maxZoneCount());
-        Assertions.assertTrue(model.maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(1429248323, model.maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(1663002651, model.maxZoneCount());
+        Assertions.assertFalse(model.maxInstancePercentPerZonePolicy().enabled());
+        Assertions.assertEquals(1689859600, model.maxInstancePercentPerZonePolicy().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ZoneAllocationPolicy model = new ZoneAllocationPolicy().withMaxZoneCount(2127430069)
+        ZoneAllocationPolicy model = new ZoneAllocationPolicy().withMaxZoneCount(1663002651)
             .withMaxInstancePercentPerZonePolicy(
-                new MaxInstancePercentPerZonePolicy().withEnabled(true).withValue(1429248323));
+                new MaxInstancePercentPerZonePolicy().withEnabled(false).withValue(1689859600));
         model = BinaryData.fromObject(model).toObject(ZoneAllocationPolicy.class);
-        Assertions.assertEquals(2127430069, model.maxZoneCount());
-        Assertions.assertTrue(model.maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(1429248323, model.maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(1663002651, model.maxZoneCount());
+        Assertions.assertFalse(model.maxInstancePercentPerZonePolicy().enabled());
+        Assertions.assertEquals(1689859600, model.maxInstancePercentPerZonePolicy().value());
     }
 }

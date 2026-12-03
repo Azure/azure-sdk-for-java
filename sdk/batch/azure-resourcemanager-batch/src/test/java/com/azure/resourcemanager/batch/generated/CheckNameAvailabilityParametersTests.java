@@ -13,18 +13,18 @@ public final class CheckNameAvailabilityParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CheckNameAvailabilityParameters model
-            = BinaryData.fromString("{\"name\":\"wwpgdakchzyvlixq\",\"type\":\"Microsoft.Batch/batchAccounts\"}")
+            = BinaryData.fromString("{\"name\":\"nsrmffeycx\",\"type\":\"Microsoft.Batch/batchAccounts\"}")
                 .toObject(CheckNameAvailabilityParameters.class);
-        Assertions.assertEquals("wwpgdakchzyvlixq", model.name());
+        Assertions.assertEquals("nsrmffeycx", model.name());
         Assertions.assertEquals(ResourceType.MICROSOFT_BATCH_BATCH_ACCOUNTS, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CheckNameAvailabilityParameters model = new CheckNameAvailabilityParameters().withName("wwpgdakchzyvlixq")
+        CheckNameAvailabilityParameters model = new CheckNameAvailabilityParameters().withName("nsrmffeycx")
             .withType(ResourceType.MICROSOFT_BATCH_BATCH_ACCOUNTS);
         model = BinaryData.fromObject(model).toObject(CheckNameAvailabilityParameters.class);
-        Assertions.assertEquals("wwpgdakchzyvlixq", model.name());
+        Assertions.assertEquals("nsrmffeycx", model.name());
         Assertions.assertEquals(ResourceType.MICROSOFT_BATCH_BATCH_ACCOUNTS, model.type());
     }
 }

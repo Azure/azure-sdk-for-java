@@ -14,27 +14,27 @@ public final class ProxyAgentSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProxyAgentSettings model = BinaryData.fromString(
-            "{\"enabled\":false,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"queziky\"},\"wireServer\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"allatmelwuipic\"}}")
+            "{\"enabled\":true,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"tmnubexkpzksmon\"},\"wireServer\":{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"xvy\"}}")
             .toObject(ProxyAgentSettings.class);
-        Assertions.assertFalse(model.enabled());
+        Assertions.assertTrue(model.enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.imds().mode());
-        Assertions.assertEquals("queziky", model.imds().inVMAccessControlProfileReferenceId());
-        Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.wireServer().mode());
-        Assertions.assertEquals("allatmelwuipic", model.wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("tmnubexkpzksmon", model.imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.wireServer().mode());
+        Assertions.assertEquals("xvy", model.wireServer().inVMAccessControlProfileReferenceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ProxyAgentSettings model = new ProxyAgentSettings().withEnabled(false)
+        ProxyAgentSettings model = new ProxyAgentSettings().withEnabled(true)
             .withImds(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.AUDIT)
-                .withInVMAccessControlProfileReferenceId("queziky"))
-            .withWireServer(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.AUDIT)
-                .withInVMAccessControlProfileReferenceId("allatmelwuipic"));
+                .withInVMAccessControlProfileReferenceId("tmnubexkpzksmon"))
+            .withWireServer(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.ENFORCE)
+                .withInVMAccessControlProfileReferenceId("xvy"));
         model = BinaryData.fromObject(model).toObject(ProxyAgentSettings.class);
-        Assertions.assertFalse(model.enabled());
+        Assertions.assertTrue(model.enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.imds().mode());
-        Assertions.assertEquals("queziky", model.imds().inVMAccessControlProfileReferenceId());
-        Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.wireServer().mode());
-        Assertions.assertEquals("allatmelwuipic", model.wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("tmnubexkpzksmon", model.imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.wireServer().mode());
+        Assertions.assertEquals("xvy", model.wireServer().inVMAccessControlProfileReferenceId());
     }
 }

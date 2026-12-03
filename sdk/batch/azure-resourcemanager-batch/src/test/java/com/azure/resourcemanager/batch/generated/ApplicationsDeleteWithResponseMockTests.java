@@ -27,7 +27,7 @@ public final class ApplicationsDeleteWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.applications().deleteWithResponse("ftgz", "npbs", "vefloccsrmozihmi", com.azure.core.util.Context.NONE);
+        manager.applications().deleteWithResponse("zh", "jqg", "cfhmlrqryxyn", com.azure.core.util.Context.NONE);
 
     }
 }

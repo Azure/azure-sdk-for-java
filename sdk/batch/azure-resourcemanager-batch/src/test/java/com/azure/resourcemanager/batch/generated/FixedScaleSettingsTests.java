@@ -14,24 +14,24 @@ public final class FixedScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FixedScaleSettings model = BinaryData.fromString(
-            "{\"resizeTimeout\":\"PT30H53M10S\",\"targetDedicatedNodes\":114567922,\"targetLowPriorityNodes\":11348761,\"nodeDeallocationOption\":\"TaskCompletion\"}")
+            "{\"resizeTimeout\":\"PT84H21M20S\",\"targetDedicatedNodes\":992326017,\"targetLowPriorityNodes\":1803064162,\"nodeDeallocationOption\":\"Terminate\"}")
             .toObject(FixedScaleSettings.class);
-        Assertions.assertEquals(Duration.parse("PT30H53M10S"), model.resizeTimeout());
-        Assertions.assertEquals(114567922, model.targetDedicatedNodes());
-        Assertions.assertEquals(11348761, model.targetLowPriorityNodes());
-        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TASK_COMPLETION, model.nodeDeallocationOption());
+        Assertions.assertEquals(Duration.parse("PT84H21M20S"), model.resizeTimeout());
+        Assertions.assertEquals(992326017, model.targetDedicatedNodes());
+        Assertions.assertEquals(1803064162, model.targetLowPriorityNodes());
+        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TERMINATE, model.nodeDeallocationOption());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FixedScaleSettings model = new FixedScaleSettings().withResizeTimeout(Duration.parse("PT30H53M10S"))
-            .withTargetDedicatedNodes(114567922)
-            .withTargetLowPriorityNodes(11348761)
-            .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TASK_COMPLETION);
+        FixedScaleSettings model = new FixedScaleSettings().withResizeTimeout(Duration.parse("PT84H21M20S"))
+            .withTargetDedicatedNodes(992326017)
+            .withTargetLowPriorityNodes(1803064162)
+            .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TERMINATE);
         model = BinaryData.fromObject(model).toObject(FixedScaleSettings.class);
-        Assertions.assertEquals(Duration.parse("PT30H53M10S"), model.resizeTimeout());
-        Assertions.assertEquals(114567922, model.targetDedicatedNodes());
-        Assertions.assertEquals(11348761, model.targetLowPriorityNodes());
-        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TASK_COMPLETION, model.nodeDeallocationOption());
+        Assertions.assertEquals(Duration.parse("PT84H21M20S"), model.resizeTimeout());
+        Assertions.assertEquals(992326017, model.targetDedicatedNodes());
+        Assertions.assertEquals(1803064162, model.targetLowPriorityNodes());
+        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TERMINATE, model.nodeDeallocationOption());
     }
 }

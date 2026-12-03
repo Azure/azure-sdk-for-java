@@ -13,21 +13,21 @@ public final class ZoneAllocationPolicyPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ZoneAllocationPolicyPatch model = BinaryData.fromString(
-            "{\"maxZoneCount\":1525836381,\"maxInstancePercentPerZonePolicy\":{\"enabled\":false,\"value\":1001386440}}")
+            "{\"maxZoneCount\":313573135,\"maxInstancePercentPerZonePolicy\":{\"enabled\":false,\"value\":1174017685}}")
             .toObject(ZoneAllocationPolicyPatch.class);
-        Assertions.assertEquals(1525836381, model.maxZoneCount());
+        Assertions.assertEquals(313573135, model.maxZoneCount());
         Assertions.assertFalse(model.maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(1001386440, model.maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(1174017685, model.maxInstancePercentPerZonePolicy().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ZoneAllocationPolicyPatch model = new ZoneAllocationPolicyPatch().withMaxZoneCount(1525836381)
+        ZoneAllocationPolicyPatch model = new ZoneAllocationPolicyPatch().withMaxZoneCount(313573135)
             .withMaxInstancePercentPerZonePolicy(
-                new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(1001386440));
+                new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(1174017685));
         model = BinaryData.fromObject(model).toObject(ZoneAllocationPolicyPatch.class);
-        Assertions.assertEquals(1525836381, model.maxZoneCount());
+        Assertions.assertEquals(313573135, model.maxZoneCount());
         Assertions.assertFalse(model.maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(1001386440, model.maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(1174017685, model.maxInstancePercentPerZonePolicy().value());
     }
 }

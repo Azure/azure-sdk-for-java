@@ -16,33 +16,33 @@ public final class ScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScaleSettings model = BinaryData.fromString(
-            "{\"fixedScale\":{\"resizeTimeout\":\"PT43H49M2S\",\"targetDedicatedNodes\":2053203757,\"targetLowPriorityNodes\":472289460,\"nodeDeallocationOption\":\"Terminate\"},\"autoScale\":{\"formula\":\"mfmtdaaygdvw\",\"evaluationInterval\":\"PT160H21M8S\"}}")
+            "{\"fixedScale\":{\"resizeTimeout\":\"PT136H27M8S\",\"targetDedicatedNodes\":2028979165,\"targetLowPriorityNodes\":1827810592,\"nodeDeallocationOption\":\"TaskCompletion\"},\"autoScale\":{\"formula\":\"gciqibrh\",\"evaluationInterval\":\"PT233H34M16S\"}}")
             .toObject(ScaleSettings.class);
-        Assertions.assertEquals(Duration.parse("PT43H49M2S"), model.fixedScale().resizeTimeout());
-        Assertions.assertEquals(2053203757, model.fixedScale().targetDedicatedNodes());
-        Assertions.assertEquals(472289460, model.fixedScale().targetLowPriorityNodes());
-        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TERMINATE,
+        Assertions.assertEquals(Duration.parse("PT136H27M8S"), model.fixedScale().resizeTimeout());
+        Assertions.assertEquals(2028979165, model.fixedScale().targetDedicatedNodes());
+        Assertions.assertEquals(1827810592, model.fixedScale().targetLowPriorityNodes());
+        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TASK_COMPLETION,
             model.fixedScale().nodeDeallocationOption());
-        Assertions.assertEquals("mfmtdaaygdvw", model.autoScale().formula());
-        Assertions.assertEquals(Duration.parse("PT160H21M8S"), model.autoScale().evaluationInterval());
+        Assertions.assertEquals("gciqibrh", model.autoScale().formula());
+        Assertions.assertEquals(Duration.parse("PT233H34M16S"), model.autoScale().evaluationInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ScaleSettings model = new ScaleSettings()
-            .withFixedScale(new FixedScaleSettings().withResizeTimeout(Duration.parse("PT43H49M2S"))
-                .withTargetDedicatedNodes(2053203757)
-                .withTargetLowPriorityNodes(472289460)
-                .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TERMINATE))
-            .withAutoScale(new AutoScaleSettings().withFormula("mfmtdaaygdvw")
-                .withEvaluationInterval(Duration.parse("PT160H21M8S")));
+            .withFixedScale(new FixedScaleSettings().withResizeTimeout(Duration.parse("PT136H27M8S"))
+                .withTargetDedicatedNodes(2028979165)
+                .withTargetLowPriorityNodes(1827810592)
+                .withNodeDeallocationOption(RequestedComputeNodeDeallocationOption.TASK_COMPLETION))
+            .withAutoScale(
+                new AutoScaleSettings().withFormula("gciqibrh").withEvaluationInterval(Duration.parse("PT233H34M16S")));
         model = BinaryData.fromObject(model).toObject(ScaleSettings.class);
-        Assertions.assertEquals(Duration.parse("PT43H49M2S"), model.fixedScale().resizeTimeout());
-        Assertions.assertEquals(2053203757, model.fixedScale().targetDedicatedNodes());
-        Assertions.assertEquals(472289460, model.fixedScale().targetLowPriorityNodes());
-        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TERMINATE,
+        Assertions.assertEquals(Duration.parse("PT136H27M8S"), model.fixedScale().resizeTimeout());
+        Assertions.assertEquals(2028979165, model.fixedScale().targetDedicatedNodes());
+        Assertions.assertEquals(1827810592, model.fixedScale().targetLowPriorityNodes());
+        Assertions.assertEquals(RequestedComputeNodeDeallocationOption.TASK_COMPLETION,
             model.fixedScale().nodeDeallocationOption());
-        Assertions.assertEquals("mfmtdaaygdvw", model.autoScale().formula());
-        Assertions.assertEquals(Duration.parse("PT160H21M8S"), model.autoScale().evaluationInterval());
+        Assertions.assertEquals("gciqibrh", model.autoScale().formula());
+        Assertions.assertEquals(Duration.parse("PT233H34M16S"), model.autoScale().evaluationInterval());
     }
 }

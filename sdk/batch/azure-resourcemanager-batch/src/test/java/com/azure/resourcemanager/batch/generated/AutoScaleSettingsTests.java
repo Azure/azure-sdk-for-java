@@ -12,19 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class AutoScaleSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AutoScaleSettings model
-            = BinaryData.fromString("{\"formula\":\"fudxepxgyqagvrv\",\"evaluationInterval\":\"PT91H54M21S\"}")
-                .toObject(AutoScaleSettings.class);
-        Assertions.assertEquals("fudxepxgyqagvrv", model.formula());
-        Assertions.assertEquals(Duration.parse("PT91H54M21S"), model.evaluationInterval());
+        AutoScaleSettings model = BinaryData.fromString("{\"formula\":\"m\",\"evaluationInterval\":\"PT195H59M23S\"}")
+            .toObject(AutoScaleSettings.class);
+        Assertions.assertEquals("m", model.formula());
+        Assertions.assertEquals(Duration.parse("PT195H59M23S"), model.evaluationInterval());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AutoScaleSettings model = new AutoScaleSettings().withFormula("fudxepxgyqagvrv")
-            .withEvaluationInterval(Duration.parse("PT91H54M21S"));
+        AutoScaleSettings model
+            = new AutoScaleSettings().withFormula("m").withEvaluationInterval(Duration.parse("PT195H59M23S"));
         model = BinaryData.fromObject(model).toObject(AutoScaleSettings.class);
-        Assertions.assertEquals("fudxepxgyqagvrv", model.formula());
-        Assertions.assertEquals(Duration.parse("PT91H54M21S"), model.evaluationInterval());
+        Assertions.assertEquals("m", model.formula());
+        Assertions.assertEquals(Duration.parse("PT195H59M23S"), model.evaluationInterval());
     }
 }

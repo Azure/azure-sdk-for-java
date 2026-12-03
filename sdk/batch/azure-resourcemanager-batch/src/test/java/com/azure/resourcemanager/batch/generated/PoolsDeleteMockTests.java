@@ -27,7 +27,7 @@ public final class PoolsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.pools().delete("cftbyrpl", "ohkpigqfu", "u", com.azure.core.util.Context.NONE);
+        manager.pools().delete("k", "gfabuiyjibuzphdu", "neiknpg", com.azure.core.util.Context.NONE);
 
     }
 }

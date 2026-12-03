@@ -23,7 +23,7 @@ public final class ApplicationsCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"displayName\":\"eyirdhlisngw\",\"allowUpdates\":true,\"defaultVersion\":\"mpizru\"},\"etag\":\"pqxpx\",\"tags\":{\"saasiixtmkzj\":\"cng\",\"irhgfgrwsdp\":\"kv\"},\"id\":\"atzv\",\"name\":\"bglbyvict\",\"type\":\"tbrxkjz\"}";
+            = "{\"properties\":{\"displayName\":\"upeujlzqnhcvsq\",\"allowUpdates\":true,\"defaultVersion\":\"oibgsxg\"},\"etag\":\"fyq\",\"tags\":{\"ox\":\"p\",\"iiqbi\":\"dofdbxiqx\"},\"id\":\"tmwwi\",\"name\":\"h\",\"type\":\"hfqpofv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,19 @@ public final class ApplicationsCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Application response = manager.applications()
-            .define("lgouwtlmjj")
-            .withExistingBatchAccount("nbmhyree", "dzqavbpdqmjxlyyz")
-            .withTags(mapOf("njqhdenxa", "qbhsyrq"))
-            .withDisplayName("j")
+            .define("ujeickp")
+            .withExistingBatchAccount("orq", "bttzhraglkafhonq")
+            .withTags(mapOf("tzxpuamwabzxrv", "cazuaw", "phai", "cush", "wakoihkn", "mxyasflvgsgzw", "zotqyryuzcb",
+                "mjblmljhlny"))
+            .withDisplayName("p")
             .withAllowUpdates(true)
-            .withDefaultVersion("axkjeytunlbfjk")
+            .withDefaultVersion("elnwclt")
             .create();
 
-        Assertions.assertEquals("cng", response.tags().get("saasiixtmkzj"));
-        Assertions.assertEquals("eyirdhlisngw", response.displayName());
+        Assertions.assertEquals("p", response.tags().get("ox"));
+        Assertions.assertEquals("upeujlzqnhcvsq", response.displayName());
         Assertions.assertTrue(response.allowUpdates());
-        Assertions.assertEquals("mpizru", response.defaultVersion());
+        Assertions.assertEquals("oibgsxg", response.defaultVersion());
     }
 
     // Use "Map.of" if available

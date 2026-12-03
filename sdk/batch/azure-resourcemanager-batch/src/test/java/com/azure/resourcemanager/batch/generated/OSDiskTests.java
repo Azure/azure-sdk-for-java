@@ -20,16 +20,16 @@ public final class OSDiskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OSDisk model = BinaryData.fromString(
-            "{\"ephemeralOSDiskSettings\":{\"placement\":\"CacheDisk\"},\"caching\":\"ReadOnly\",\"managedDisk\":{\"storageAccountType\":\"Standard_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"NonPersistedTPM\",\"diskEncryptionSet\":{\"id\":\"nzgmwznmabik\"}},\"diskEncryptionSet\":{\"id\":\"orgjhxbldt\"}},\"diskSizeGB\":1971592368,\"writeAcceleratorEnabled\":true}")
+            "{\"ephemeralOSDiskSettings\":{\"placement\":\"CacheDisk\"},\"caching\":\"ReadWrite\",\"managedDisk\":{\"storageAccountType\":\"StandardSSD_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"utwu\"}},\"diskEncryptionSet\":{\"id\":\"grpkhjwniyqs\"}},\"diskSizeGB\":258381541,\"writeAcceleratorEnabled\":true}")
             .toObject(OSDisk.class);
         Assertions.assertEquals(DiffDiskPlacement.CACHE_DISK, model.ephemeralOSDiskSettings().placement());
-        Assertions.assertEquals(CachingType.READ_ONLY, model.caching());
-        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
-        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.managedDisk().storageAccountType());
+        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("nzgmwznmabik", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("orgjhxbldt", model.managedDisk().diskEncryptionSet().id());
-        Assertions.assertEquals(1971592368, model.diskSizeGB());
+        Assertions.assertEquals("utwu", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("grpkhjwniyqs", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals(258381541, model.diskSizeGB());
         Assertions.assertTrue(model.writeAcceleratorEnabled());
     }
 
@@ -38,23 +38,23 @@ public final class OSDiskTests {
         OSDisk model
             = new OSDisk()
                 .withEphemeralOSDiskSettings(new DiffDiskSettings().withPlacement(DiffDiskPlacement.CACHE_DISK))
-                .withCaching(CachingType.READ_ONLY)
-                .withManagedDisk(new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_LRS)
+                .withCaching(CachingType.READ_WRITE)
+                .withManagedDisk(new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_SSD_LRS)
                     .withSecurityProfile(new VMDiskSecurityProfile()
-                        .withSecurityEncryptionType(SecurityEncryptionTypes.NON_PERSISTED_TPM)
-                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("nzgmwznmabik")))
-                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("orgjhxbldt")))
-                .withDiskSizeGB(1971592368)
+                        .withSecurityEncryptionType(SecurityEncryptionTypes.VMGUEST_STATE_ONLY)
+                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("utwu")))
+                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("grpkhjwniyqs")))
+                .withDiskSizeGB(258381541)
                 .withWriteAcceleratorEnabled(true);
         model = BinaryData.fromObject(model).toObject(OSDisk.class);
         Assertions.assertEquals(DiffDiskPlacement.CACHE_DISK, model.ephemeralOSDiskSettings().placement());
-        Assertions.assertEquals(CachingType.READ_ONLY, model.caching());
-        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
-        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.managedDisk().storageAccountType());
+        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("nzgmwznmabik", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("orgjhxbldt", model.managedDisk().diskEncryptionSet().id());
-        Assertions.assertEquals(1971592368, model.diskSizeGB());
+        Assertions.assertEquals("utwu", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("grpkhjwniyqs", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals(258381541, model.diskSizeGB());
         Assertions.assertTrue(model.writeAcceleratorEnabled());
     }
 }

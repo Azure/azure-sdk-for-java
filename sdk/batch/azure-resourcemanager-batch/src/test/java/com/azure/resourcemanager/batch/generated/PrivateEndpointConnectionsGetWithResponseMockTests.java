@@ -22,7 +22,7 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Failed\",\"privateEndpoint\":{\"id\":\"mwohqfzizvuxmmkj\"},\"groupIds\":[\"hnwpzt\",\"kovmribiatt\"],\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"cfotangcfhnykzcu\",\"actionsRequired\":\"wvxwlmzqwmvt\"}},\"etag\":\"jmxmcuqud\",\"tags\":{\"dkvgfabuiyjibuzp\":\"clxyn\"},\"id\":\"ugneikn\",\"name\":\"gox\",\"type\":\"jiuqhibtozi\"}";
+            = "{\"properties\":{\"provisioningState\":\"Updating\",\"privateEndpoint\":{\"id\":\"vnersbycucrw\"},\"groupIds\":[\"ikzebr\",\"bsmswziqgf\"],\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"zruswh\",\"actionsRequired\":\"czznvfbycjsxj\"}},\"etag\":\"i\",\"tags\":{\"noamldsehaohdj\":\"umwmxqhnd\",\"pelnjetag\":\"hflzokxco\"},\"id\":\"sxoa\",\"name\":\"ftgz\",\"type\":\"npbs\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,12 +32,12 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrivateEndpointConnection response = manager.privateEndpointConnections()
-            .getWithResponse("bfrmbodthsqqgvri", "bakclacjfrnxous", "au", com.azure.core.util.Context.NONE)
+            .getWithResponse("vuwcobiegstmnin", "jizcilnghgs", "ejjtbxqmul", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("clxyn", response.tags().get("dkvgfabuiyjibuzp"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.APPROVED,
+        Assertions.assertEquals("umwmxqhnd", response.tags().get("noamldsehaohdj"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.PENDING,
             response.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("cfotangcfhnykzcu", response.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("zruswh", response.privateLinkServiceConnectionState().description());
     }
 }

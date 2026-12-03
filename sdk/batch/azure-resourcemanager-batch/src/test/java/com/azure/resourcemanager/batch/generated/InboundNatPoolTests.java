@@ -16,54 +16,39 @@ public final class InboundNatPoolTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InboundNatPool model = BinaryData.fromString(
-            "{\"name\":\"kif\",\"protocol\":\"UDP\",\"backendPort\":2086656667,\"frontendPortRangeStart\":1599154818,\"frontendPortRangeEnd\":32059747,\"networkSecurityGroupRules\":[{\"priority\":2034144205,\"access\":\"Allow\",\"sourceAddressPrefix\":\"qlgkfbtn\",\"sourcePortRanges\":[\"ongbjcnt\",\"jitcjedftwwaez\"]},{\"priority\":565058049,\"access\":\"Deny\",\"sourceAddressPrefix\":\"v\",\"sourcePortRanges\":[\"zfoqouicybxar\",\"gszufoxciqopid\"]},{\"priority\":1109207713,\"access\":\"Deny\",\"sourceAddressPrefix\":\"ciodhkhaz\",\"sourcePortRanges\":[\"nz\",\"onlwntoeg\"]},{\"priority\":510651029,\"access\":\"Deny\",\"sourceAddressPrefix\":\"wbw\",\"sourcePortRanges\":[\"z\",\"cmrvexzt\",\"bt\"]}]}")
+            "{\"name\":\"fcktqumiekke\",\"protocol\":\"TCP\",\"backendPort\":697538658,\"frontendPortRangeStart\":885439585,\"frontendPortRangeEnd\":782582629,\"networkSecurityGroupRules\":[{\"priority\":1307171109,\"access\":\"Deny\",\"sourceAddressPrefix\":\"hdgqggeb\",\"sourcePortRanges\":[\"ygaeqidbqfatpxl\"]}]}")
             .toObject(InboundNatPool.class);
-        Assertions.assertEquals("kif", model.name());
-        Assertions.assertEquals(InboundEndpointProtocol.UDP, model.protocol());
-        Assertions.assertEquals(2086656667, model.backendPort());
-        Assertions.assertEquals(1599154818, model.frontendPortRangeStart());
-        Assertions.assertEquals(32059747, model.frontendPortRangeEnd());
-        Assertions.assertEquals(2034144205, model.networkSecurityGroupRules().get(0).priority());
-        Assertions.assertEquals(NetworkSecurityGroupRuleAccess.ALLOW,
-            model.networkSecurityGroupRules().get(0).access());
-        Assertions.assertEquals("qlgkfbtn", model.networkSecurityGroupRules().get(0).sourceAddressPrefix());
-        Assertions.assertEquals("ongbjcnt", model.networkSecurityGroupRules().get(0).sourcePortRanges().get(0));
+        Assertions.assertEquals("fcktqumiekke", model.name());
+        Assertions.assertEquals(InboundEndpointProtocol.TCP, model.protocol());
+        Assertions.assertEquals(697538658, model.backendPort());
+        Assertions.assertEquals(885439585, model.frontendPortRangeStart());
+        Assertions.assertEquals(782582629, model.frontendPortRangeEnd());
+        Assertions.assertEquals(1307171109, model.networkSecurityGroupRules().get(0).priority());
+        Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY, model.networkSecurityGroupRules().get(0).access());
+        Assertions.assertEquals("hdgqggeb", model.networkSecurityGroupRules().get(0).sourceAddressPrefix());
+        Assertions.assertEquals("ygaeqidbqfatpxl", model.networkSecurityGroupRules().get(0).sourcePortRanges().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InboundNatPool model = new InboundNatPool().withName("kif")
-            .withProtocol(InboundEndpointProtocol.UDP)
-            .withBackendPort(2086656667)
-            .withFrontendPortRangeStart(1599154818)
-            .withFrontendPortRangeEnd(32059747)
-            .withNetworkSecurityGroupRules(Arrays.asList(
-                new NetworkSecurityGroupRule().withPriority(2034144205)
-                    .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
-                    .withSourceAddressPrefix("qlgkfbtn")
-                    .withSourcePortRanges(Arrays.asList("ongbjcnt", "jitcjedftwwaez")),
-                new NetworkSecurityGroupRule().withPriority(565058049)
-                    .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                    .withSourceAddressPrefix("v")
-                    .withSourcePortRanges(Arrays.asList("zfoqouicybxar", "gszufoxciqopid")),
-                new NetworkSecurityGroupRule().withPriority(1109207713)
-                    .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                    .withSourceAddressPrefix("ciodhkhaz")
-                    .withSourcePortRanges(Arrays.asList("nz", "onlwntoeg")),
-                new NetworkSecurityGroupRule().withPriority(510651029)
-                    .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                    .withSourceAddressPrefix("wbw")
-                    .withSourcePortRanges(Arrays.asList("z", "cmrvexzt", "bt"))));
+        InboundNatPool model = new InboundNatPool().withName("fcktqumiekke")
+            .withProtocol(InboundEndpointProtocol.TCP)
+            .withBackendPort(697538658)
+            .withFrontendPortRangeStart(885439585)
+            .withFrontendPortRangeEnd(782582629)
+            .withNetworkSecurityGroupRules(Arrays.asList(new NetworkSecurityGroupRule().withPriority(1307171109)
+                .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                .withSourceAddressPrefix("hdgqggeb")
+                .withSourcePortRanges(Arrays.asList("ygaeqidbqfatpxl"))));
         model = BinaryData.fromObject(model).toObject(InboundNatPool.class);
-        Assertions.assertEquals("kif", model.name());
-        Assertions.assertEquals(InboundEndpointProtocol.UDP, model.protocol());
-        Assertions.assertEquals(2086656667, model.backendPort());
-        Assertions.assertEquals(1599154818, model.frontendPortRangeStart());
-        Assertions.assertEquals(32059747, model.frontendPortRangeEnd());
-        Assertions.assertEquals(2034144205, model.networkSecurityGroupRules().get(0).priority());
-        Assertions.assertEquals(NetworkSecurityGroupRuleAccess.ALLOW,
-            model.networkSecurityGroupRules().get(0).access());
-        Assertions.assertEquals("qlgkfbtn", model.networkSecurityGroupRules().get(0).sourceAddressPrefix());
-        Assertions.assertEquals("ongbjcnt", model.networkSecurityGroupRules().get(0).sourcePortRanges().get(0));
+        Assertions.assertEquals("fcktqumiekke", model.name());
+        Assertions.assertEquals(InboundEndpointProtocol.TCP, model.protocol());
+        Assertions.assertEquals(697538658, model.backendPort());
+        Assertions.assertEquals(885439585, model.frontendPortRangeStart());
+        Assertions.assertEquals(782582629, model.frontendPortRangeEnd());
+        Assertions.assertEquals(1307171109, model.networkSecurityGroupRules().get(0).priority());
+        Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY, model.networkSecurityGroupRules().get(0).access());
+        Assertions.assertEquals("hdgqggeb", model.networkSecurityGroupRules().get(0).sourceAddressPrefix());
+        Assertions.assertEquals("ygaeqidbqfatpxl", model.networkSecurityGroupRules().get(0).sourcePortRanges().get(0));
     }
 }

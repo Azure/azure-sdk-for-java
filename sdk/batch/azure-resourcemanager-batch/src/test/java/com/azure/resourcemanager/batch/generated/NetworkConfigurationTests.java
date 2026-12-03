@@ -23,30 +23,30 @@ public final class NetworkConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkConfiguration model = BinaryData.fromString(
-            "{\"subnetId\":\"qreyfkzi\",\"dynamicVnetAssignmentScope\":\"none\",\"endpointConfiguration\":{\"inboundNatPools\":[{\"name\":\"n\",\"protocol\":\"TCP\",\"backendPort\":693357808,\"frontendPortRangeStart\":841259449,\"frontendPortRangeEnd\":641008490,\"networkSecurityGroupRules\":[{\"priority\":552523145,\"access\":\"Deny\",\"sourceAddressPrefix\":\"lpcirelsf\",\"sourcePortRanges\":[\"nwabfatkldd\",\"bjhwuaan\",\"zjosp\"]},{\"priority\":1082355314,\"access\":\"Allow\",\"sourceAddressPrefix\":\"ulpjr\",\"sourcePortRanges\":[\"glrvimjwosytxi\"]},{\"priority\":1413257471,\"access\":\"Allow\",\"sourceAddressPrefix\":\"kfcktqum\",\"sourcePortRanges\":[\"ke\",\"zikhl\",\"fjhdg\",\"gge\"]}]},{\"name\":\"dunyg\",\"protocol\":\"UDP\",\"backendPort\":2021053825,\"frontendPortRangeStart\":624778524,\"frontendPortRangeEnd\":277220596,\"networkSecurityGroupRules\":[{\"priority\":1644880180,\"access\":\"Allow\",\"sourceAddressPrefix\":\"t\",\"sourcePortRanges\":[\"lr\",\"cyjmoadsuvarmy\",\"dmjsjqb\"]},{\"priority\":1756269391,\"access\":\"Deny\",\"sourceAddressPrefix\":\"yxxrwlycoduh\",\"sourcePortRanges\":[\"kgymareqnajxqug\",\"hky\",\"ubeddg\",\"sofwqmzqalkrmnji\"]},{\"priority\":438205503,\"access\":\"Deny\",\"sourceAddressPrefix\":\"acqqudfnbyxbaaab\",\"sourcePortRanges\":[\"ayffim\",\"zrtuzq\",\"gsexne\"]},{\"priority\":850324011,\"access\":\"Allow\",\"sourceAddressPrefix\":\"nwnwme\",\"sourcePortRanges\":[\"yyceuzsoi\",\"judpfrxt\",\"thzvaytdwkqbrqu\",\"paxh\"]}]}]},\"publicIPAddressConfiguration\":{\"provision\":\"NoPublicIPAddresses\",\"ipAddressIds\":[\"vpdtiirqtdqoa\",\"oruzfgsquyfxrxx\"],\"ipFamilies\":[\"IPv4\",\"IPv6\"],\"ipTags\":[{\"ipTagType\":\"jezwlwnw\",\"tag\":\"qlcvydy\"},{\"ipTagType\":\"tdooaoj\",\"tag\":\"iodkooebwnujhem\"}]},\"enableAcceleratedNetworking\":true}")
+            "{\"subnetId\":\"iexpbtgiwbwo\",\"dynamicVnetAssignmentScope\":\"none\",\"endpointConfiguration\":{\"inboundNatPools\":[{\"name\":\"hrtdtk\",\"protocol\":\"TCP\",\"backendPort\":822004718,\"frontendPortRangeStart\":984158144,\"frontendPortRangeEnd\":1989622567,\"networkSecurityGroupRules\":[{\"priority\":471574486,\"access\":\"Deny\",\"sourceAddressPrefix\":\"ulpiuj\",\"sourcePortRanges\":[\"sipqii\",\"byuqerpqlp\"]}]},{\"name\":\"wcciuqgbdbu\",\"protocol\":\"UDP\",\"backendPort\":204480929,\"frontendPortRangeStart\":2060302961,\"frontendPortRangeEnd\":1020158274,\"networkSecurityGroupRules\":[{\"priority\":1152975758,\"access\":\"Deny\",\"sourceAddressPrefix\":\"whhmhykojo\",\"sourcePortRanges\":[\"nn\",\"lpichk\"]},{\"priority\":1904357705,\"access\":\"Deny\",\"sourceAddressPrefix\":\"kcdyhbpk\",\"sourcePortRanges\":[\"dreqnovvqf\",\"vljxywsu\",\"syrsndsytgadgvra\",\"aeneqnzarrwl\"]},{\"priority\":333965716,\"access\":\"Allow\",\"sourceAddressPrefix\":\"ijfqkacewiipfp\",\"sourcePortRanges\":[\"ibwwiftohqkv\"]},{\"priority\":2128432962,\"access\":\"Deny\",\"sourceAddressPrefix\":\"ksgplsa\",\"sourcePortRanges\":[\"n\"]}]},{\"name\":\"synljphuopxodl\",\"protocol\":\"UDP\",\"backendPort\":546578204,\"frontendPortRangeStart\":1937582061,\"frontendPortRangeEnd\":1587464346,\"networkSecurityGroupRules\":[{\"priority\":863114887,\"access\":\"Allow\",\"sourceAddressPrefix\":\"hleosjsw\",\"sourcePortRanges\":[\"slyzrpzbchckqq\",\"qioxi\",\"suiizynkedyat\",\"wyhqmibzyhwits\"]}]},{\"name\":\"ypyynpcdpumnzg\",\"protocol\":\"TCP\",\"backendPort\":83591449,\"frontendPortRangeStart\":1547081847,\"frontendPortRangeEnd\":1443914942,\"networkSecurityGroupRules\":[{\"priority\":130212191,\"access\":\"Allow\",\"sourceAddressPrefix\":\"nsorgjhxbldt\",\"sourcePortRanges\":[\"rlkdmtncvokotl\",\"xdy\"]},{\"priority\":2005759666,\"access\":\"Deny\",\"sourceAddressPrefix\":\"y\",\"sourcePortRanges\":[\"gjltdtbnnhado\",\"crkvcikhnv\",\"amqgxqquezikyw\",\"gxk\"]},{\"priority\":798268380,\"access\":\"Allow\",\"sourceAddressPrefix\":\"atmelwui\",\"sourcePortRanges\":[\"cjzkzivgvvcna\",\"rhyrnxxmueed\",\"drd\"]},{\"priority\":233559890,\"access\":\"Deny\",\"sourceAddressPrefix\":\"kwqqtchealmf\",\"sourcePortRanges\":[\"aayg\"]}]}]},\"publicIPAddressConfiguration\":{\"provision\":\"UserManaged\",\"ipAddressIds\":[\"iohgwxrtfud\",\"epxgyqagvr\",\"mnpkukghimdblxg\"],\"ipFamilies\":[\"IPv6\",\"IPv4\"],\"ipTags\":[{\"ipTagType\":\"j\",\"tag\":\"mszkkfo\"}]},\"enableAcceleratedNetworking\":true}")
             .toObject(NetworkConfiguration.class);
-        Assertions.assertEquals("qreyfkzi", model.subnetId());
+        Assertions.assertEquals("iexpbtgiwbwo", model.subnetId());
         Assertions.assertEquals(DynamicVNetAssignmentScope.NONE, model.dynamicVnetAssignmentScope());
-        Assertions.assertEquals("n", model.endpointConfiguration().inboundNatPools().get(0).name());
+        Assertions.assertEquals("hrtdtk", model.endpointConfiguration().inboundNatPools().get(0).name());
         Assertions.assertEquals(InboundEndpointProtocol.TCP,
             model.endpointConfiguration().inboundNatPools().get(0).protocol());
-        Assertions.assertEquals(693357808, model.endpointConfiguration().inboundNatPools().get(0).backendPort());
-        Assertions.assertEquals(841259449,
+        Assertions.assertEquals(822004718, model.endpointConfiguration().inboundNatPools().get(0).backendPort());
+        Assertions.assertEquals(984158144,
             model.endpointConfiguration().inboundNatPools().get(0).frontendPortRangeStart());
-        Assertions.assertEquals(641008490,
+        Assertions.assertEquals(1989622567,
             model.endpointConfiguration().inboundNatPools().get(0).frontendPortRangeEnd());
-        Assertions.assertEquals(552523145,
+        Assertions.assertEquals(471574486,
             model.endpointConfiguration().inboundNatPools().get(0).networkSecurityGroupRules().get(0).priority());
         Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY,
             model.endpointConfiguration().inboundNatPools().get(0).networkSecurityGroupRules().get(0).access());
-        Assertions.assertEquals("lpcirelsf",
+        Assertions.assertEquals("ulpiuj",
             model.endpointConfiguration()
                 .inboundNatPools()
                 .get(0)
                 .networkSecurityGroupRules()
                 .get(0)
                 .sourceAddressPrefix());
-        Assertions.assertEquals("nwabfatkldd",
+        Assertions.assertEquals("sipqii",
             model.endpointConfiguration()
                 .inboundNatPools()
                 .get(0)
@@ -54,97 +54,115 @@ public final class NetworkConfigurationTests {
                 .get(0)
                 .sourcePortRanges()
                 .get(0));
-        Assertions.assertEquals(IpAddressProvisioningType.NO_PUBLIC_IPADDRESSES,
+        Assertions.assertEquals(IpAddressProvisioningType.USER_MANAGED,
             model.publicIpAddressConfiguration().provision());
-        Assertions.assertEquals("vpdtiirqtdqoa", model.publicIpAddressConfiguration().ipAddressIds().get(0));
-        Assertions.assertEquals(IPFamily.IPV4, model.publicIpAddressConfiguration().ipFamilies().get(0));
-        Assertions.assertEquals("jezwlwnw", model.publicIpAddressConfiguration().ipTags().get(0).ipTagType());
-        Assertions.assertEquals("qlcvydy", model.publicIpAddressConfiguration().ipTags().get(0).tag());
+        Assertions.assertEquals("iohgwxrtfud", model.publicIpAddressConfiguration().ipAddressIds().get(0));
+        Assertions.assertEquals(IPFamily.IPV6, model.publicIpAddressConfiguration().ipFamilies().get(0));
+        Assertions.assertEquals("j", model.publicIpAddressConfiguration().ipTags().get(0).ipTagType());
+        Assertions.assertEquals("mszkkfo", model.publicIpAddressConfiguration().ipTags().get(0).tag());
         Assertions.assertTrue(model.enableAcceleratedNetworking());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkConfiguration model
-            = new NetworkConfiguration().withSubnetId("qreyfkzi")
-                .withDynamicVnetAssignmentScope(DynamicVNetAssignmentScope.NONE)
-                .withEndpointConfiguration(
-                    new PoolEndpointConfiguration()
-                        .withInboundNatPools(
-                            Arrays.asList(
-                                new InboundNatPool().withName("n")
-                                    .withProtocol(InboundEndpointProtocol.TCP)
-                                    .withBackendPort(693357808)
-                                    .withFrontendPortRangeStart(841259449)
-                                    .withFrontendPortRangeEnd(641008490)
-                                    .withNetworkSecurityGroupRules(Arrays.asList(
-                                        new NetworkSecurityGroupRule().withPriority(552523145)
-                                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                                            .withSourceAddressPrefix("lpcirelsf")
-                                            .withSourcePortRanges(Arrays.asList("nwabfatkldd", "bjhwuaan", "zjosp")),
-                                        new NetworkSecurityGroupRule().withPriority(1082355314)
-                                            .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
-                                            .withSourceAddressPrefix("ulpjr")
-                                            .withSourcePortRanges(Arrays.asList("glrvimjwosytxi")),
-                                        new NetworkSecurityGroupRule().withPriority(1413257471)
-                                            .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
-                                            .withSourceAddressPrefix("kfcktqum")
-                                            .withSourcePortRanges(Arrays.asList("ke", "zikhl", "fjhdg", "gge")))),
-                                new InboundNatPool().withName("dunyg")
-                                    .withProtocol(InboundEndpointProtocol.UDP)
-                                    .withBackendPort(2021053825)
-                                    .withFrontendPortRangeStart(624778524)
-                                    .withFrontendPortRangeEnd(277220596)
-                                    .withNetworkSecurityGroupRules(
-                                        Arrays.asList(
-                                            new NetworkSecurityGroupRule().withPriority(1644880180)
-                                                .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
-                                                .withSourceAddressPrefix("t")
-                                                .withSourcePortRanges(Arrays.asList("lr", "cyjmoadsuvarmy", "dmjsjqb")),
-                                            new NetworkSecurityGroupRule().withPriority(1756269391)
-                                                .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                                                .withSourceAddressPrefix("yxxrwlycoduh")
-                                                .withSourcePortRanges(Arrays.asList("kgymareqnajxqug", "hky", "ubeddg",
-                                                    "sofwqmzqalkrmnji")),
-                                            new NetworkSecurityGroupRule().withPriority(438205503)
-                                                .withAccess(NetworkSecurityGroupRuleAccess.DENY)
-                                                .withSourceAddressPrefix("acqqudfnbyxbaaab")
-                                                .withSourcePortRanges(Arrays.asList("ayffim", "zrtuzq", "gsexne")),
-                                            new NetworkSecurityGroupRule().withPriority(850324011)
-                                                .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
-                                                .withSourceAddressPrefix("nwnwme")
-                                                .withSourcePortRanges(Arrays.asList("yyceuzsoi", "judpfrxt",
-                                                    "thzvaytdwkqbrqu", "paxh")))))))
-                .withPublicIpAddressConfiguration(
-                    new PublicIpAddressConfiguration().withProvision(IpAddressProvisioningType.NO_PUBLIC_IPADDRESSES)
-                        .withIpAddressIds(Arrays.asList("vpdtiirqtdqoa", "oruzfgsquyfxrxx"))
-                        .withIpFamilies(Arrays.asList(IPFamily.IPV4, IPFamily.IPV6))
-                        .withIpTags(Arrays.asList(new IPTag().withIpTagType("jezwlwnw").withTag("qlcvydy"),
-                            new IPTag().withIpTagType("tdooaoj").withTag("iodkooebwnujhem"))))
-                .withEnableAcceleratedNetworking(true);
+        NetworkConfiguration model = new NetworkConfiguration().withSubnetId("iexpbtgiwbwo")
+            .withDynamicVnetAssignmentScope(DynamicVNetAssignmentScope.NONE)
+            .withEndpointConfiguration(new PoolEndpointConfiguration().withInboundNatPools(Arrays.asList(
+                new InboundNatPool().withName("hrtdtk")
+                    .withProtocol(InboundEndpointProtocol.TCP)
+                    .withBackendPort(822004718)
+                    .withFrontendPortRangeStart(984158144)
+                    .withFrontendPortRangeEnd(1989622567)
+                    .withNetworkSecurityGroupRules(
+                        Arrays.asList(new NetworkSecurityGroupRule().withPriority(471574486)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("ulpiuj")
+                            .withSourcePortRanges(Arrays.asList("sipqii", "byuqerpqlp")))),
+                new InboundNatPool().withName("wcciuqgbdbu")
+                    .withProtocol(InboundEndpointProtocol.UDP)
+                    .withBackendPort(204480929)
+                    .withFrontendPortRangeStart(2060302961)
+                    .withFrontendPortRangeEnd(1020158274)
+                    .withNetworkSecurityGroupRules(Arrays.asList(
+                        new NetworkSecurityGroupRule().withPriority(1152975758)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("whhmhykojo")
+                            .withSourcePortRanges(Arrays.asList("nn", "lpichk")),
+                        new NetworkSecurityGroupRule().withPriority(1904357705)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("kcdyhbpk")
+                            .withSourcePortRanges(
+                                Arrays.asList("dreqnovvqf", "vljxywsu", "syrsndsytgadgvra", "aeneqnzarrwl")),
+                        new NetworkSecurityGroupRule().withPriority(333965716)
+                            .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
+                            .withSourceAddressPrefix("ijfqkacewiipfp")
+                            .withSourcePortRanges(Arrays.asList("ibwwiftohqkv")),
+                        new NetworkSecurityGroupRule().withPriority(2128432962)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("ksgplsa")
+                            .withSourcePortRanges(Arrays.asList("n")))),
+                new InboundNatPool().withName("synljphuopxodl")
+                    .withProtocol(InboundEndpointProtocol.UDP)
+                    .withBackendPort(546578204)
+                    .withFrontendPortRangeStart(1937582061)
+                    .withFrontendPortRangeEnd(1587464346)
+                    .withNetworkSecurityGroupRules(Arrays.asList(new NetworkSecurityGroupRule().withPriority(863114887)
+                        .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
+                        .withSourceAddressPrefix("hleosjsw")
+                        .withSourcePortRanges(
+                            Arrays.asList("slyzrpzbchckqq", "qioxi", "suiizynkedyat", "wyhqmibzyhwits")))),
+                new InboundNatPool().withName("ypyynpcdpumnzg")
+                    .withProtocol(InboundEndpointProtocol.TCP)
+                    .withBackendPort(83591449)
+                    .withFrontendPortRangeStart(1547081847)
+                    .withFrontendPortRangeEnd(1443914942)
+                    .withNetworkSecurityGroupRules(Arrays.asList(
+                        new NetworkSecurityGroupRule().withPriority(130212191)
+                            .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
+                            .withSourceAddressPrefix("nsorgjhxbldt")
+                            .withSourcePortRanges(Arrays.asList("rlkdmtncvokotl", "xdy")),
+                        new NetworkSecurityGroupRule().withPriority(2005759666)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("y")
+                            .withSourcePortRanges(
+                                Arrays.asList("gjltdtbnnhado", "crkvcikhnv", "amqgxqquezikyw", "gxk")),
+                        new NetworkSecurityGroupRule().withPriority(798268380)
+                            .withAccess(NetworkSecurityGroupRuleAccess.ALLOW)
+                            .withSourceAddressPrefix("atmelwui")
+                            .withSourcePortRanges(Arrays.asList("cjzkzivgvvcna", "rhyrnxxmueed", "drd")),
+                        new NetworkSecurityGroupRule().withPriority(233559890)
+                            .withAccess(NetworkSecurityGroupRuleAccess.DENY)
+                            .withSourceAddressPrefix("kwqqtchealmf")
+                            .withSourcePortRanges(Arrays.asList("aayg")))))))
+            .withPublicIpAddressConfiguration(
+                new PublicIpAddressConfiguration().withProvision(IpAddressProvisioningType.USER_MANAGED)
+                    .withIpAddressIds(Arrays.asList("iohgwxrtfud", "epxgyqagvr", "mnpkukghimdblxg"))
+                    .withIpFamilies(Arrays.asList(IPFamily.IPV6, IPFamily.IPV4))
+                    .withIpTags(Arrays.asList(new IPTag().withIpTagType("j").withTag("mszkkfo"))))
+            .withEnableAcceleratedNetworking(true);
         model = BinaryData.fromObject(model).toObject(NetworkConfiguration.class);
-        Assertions.assertEquals("qreyfkzi", model.subnetId());
+        Assertions.assertEquals("iexpbtgiwbwo", model.subnetId());
         Assertions.assertEquals(DynamicVNetAssignmentScope.NONE, model.dynamicVnetAssignmentScope());
-        Assertions.assertEquals("n", model.endpointConfiguration().inboundNatPools().get(0).name());
+        Assertions.assertEquals("hrtdtk", model.endpointConfiguration().inboundNatPools().get(0).name());
         Assertions.assertEquals(InboundEndpointProtocol.TCP,
             model.endpointConfiguration().inboundNatPools().get(0).protocol());
-        Assertions.assertEquals(693357808, model.endpointConfiguration().inboundNatPools().get(0).backendPort());
-        Assertions.assertEquals(841259449,
+        Assertions.assertEquals(822004718, model.endpointConfiguration().inboundNatPools().get(0).backendPort());
+        Assertions.assertEquals(984158144,
             model.endpointConfiguration().inboundNatPools().get(0).frontendPortRangeStart());
-        Assertions.assertEquals(641008490,
+        Assertions.assertEquals(1989622567,
             model.endpointConfiguration().inboundNatPools().get(0).frontendPortRangeEnd());
-        Assertions.assertEquals(552523145,
+        Assertions.assertEquals(471574486,
             model.endpointConfiguration().inboundNatPools().get(0).networkSecurityGroupRules().get(0).priority());
         Assertions.assertEquals(NetworkSecurityGroupRuleAccess.DENY,
             model.endpointConfiguration().inboundNatPools().get(0).networkSecurityGroupRules().get(0).access());
-        Assertions.assertEquals("lpcirelsf",
+        Assertions.assertEquals("ulpiuj",
             model.endpointConfiguration()
                 .inboundNatPools()
                 .get(0)
                 .networkSecurityGroupRules()
                 .get(0)
                 .sourceAddressPrefix());
-        Assertions.assertEquals("nwabfatkldd",
+        Assertions.assertEquals("sipqii",
             model.endpointConfiguration()
                 .inboundNatPools()
                 .get(0)
@@ -152,12 +170,12 @@ public final class NetworkConfigurationTests {
                 .get(0)
                 .sourcePortRanges()
                 .get(0));
-        Assertions.assertEquals(IpAddressProvisioningType.NO_PUBLIC_IPADDRESSES,
+        Assertions.assertEquals(IpAddressProvisioningType.USER_MANAGED,
             model.publicIpAddressConfiguration().provision());
-        Assertions.assertEquals("vpdtiirqtdqoa", model.publicIpAddressConfiguration().ipAddressIds().get(0));
-        Assertions.assertEquals(IPFamily.IPV4, model.publicIpAddressConfiguration().ipFamilies().get(0));
-        Assertions.assertEquals("jezwlwnw", model.publicIpAddressConfiguration().ipTags().get(0).ipTagType());
-        Assertions.assertEquals("qlcvydy", model.publicIpAddressConfiguration().ipTags().get(0).tag());
+        Assertions.assertEquals("iohgwxrtfud", model.publicIpAddressConfiguration().ipAddressIds().get(0));
+        Assertions.assertEquals(IPFamily.IPV6, model.publicIpAddressConfiguration().ipFamilies().get(0));
+        Assertions.assertEquals("j", model.publicIpAddressConfiguration().ipTags().get(0).ipTagType());
+        Assertions.assertEquals("mszkkfo", model.publicIpAddressConfiguration().ipTags().get(0).tag());
         Assertions.assertTrue(model.enableAcceleratedNetworking());
     }
 }

@@ -11,18 +11,19 @@ import org.junit.jupiter.api.Assertions;
 public final class VirtualMachineSkuProfileVmSizeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualMachineSkuProfileVmSize model = BinaryData.fromString("{\"name\":\"zhedplvwiw\",\"rank\":1386333367}")
-            .toObject(VirtualMachineSkuProfileVmSize.class);
-        Assertions.assertEquals("zhedplvwiw", model.name());
-        Assertions.assertEquals(1386333367, model.rank());
+        VirtualMachineSkuProfileVmSize model
+            = BinaryData.fromString("{\"name\":\"idzyexznelixhnr\",\"rank\":644635434}")
+                .toObject(VirtualMachineSkuProfileVmSize.class);
+        Assertions.assertEquals("idzyexznelixhnr", model.name());
+        Assertions.assertEquals(644635434, model.rank());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualMachineSkuProfileVmSize model
-            = new VirtualMachineSkuProfileVmSize().withName("zhedplvwiw").withRank(1386333367);
+            = new VirtualMachineSkuProfileVmSize().withName("idzyexznelixhnr").withRank(644635434);
         model = BinaryData.fromObject(model).toObject(VirtualMachineSkuProfileVmSize.class);
-        Assertions.assertEquals("zhedplvwiw", model.name());
-        Assertions.assertEquals(1386333367, model.rank());
+        Assertions.assertEquals("idzyexznelixhnr", model.name());
+        Assertions.assertEquals(644635434, model.rank());
     }
 }

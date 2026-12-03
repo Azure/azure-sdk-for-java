@@ -22,7 +22,7 @@ public final class OperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"ysux\",\"isDataAction\":false,\"display\":{\"provider\":\"tvlwijpsttexoq\",\"operation\":\"wcyyufmhruncu\",\"resource\":\"qspkcdqzhlctd\",\"description\":\"nqndyfpchrqbn\"},\"origin\":\"rcgegydcwboxjum\",\"properties\":\"\\\"dataqoli\\\"\"}]}";
+            = "{\"value\":[{\"name\":\"ddrtkgdojb\",\"isDataAction\":true,\"display\":{\"provider\":\"refdee\",\"operation\":\"ecuijpxtxs\",\"resource\":\"prtujwsawdd\",\"description\":\"babxvitit\"},\"origin\":\"zeexavoxtfgle\",\"properties\":\"\\\"datam\\\"\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class OperationsListMockTests {
 
         PagedIterable<Operation> response = manager.operations().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ysux", response.iterator().next().name());
-        Assertions.assertFalse(response.iterator().next().isDataAction());
-        Assertions.assertEquals("tvlwijpsttexoq", response.iterator().next().display().provider());
-        Assertions.assertEquals("wcyyufmhruncu", response.iterator().next().display().operation());
-        Assertions.assertEquals("qspkcdqzhlctd", response.iterator().next().display().resource());
-        Assertions.assertEquals("nqndyfpchrqbn", response.iterator().next().display().description());
-        Assertions.assertEquals("rcgegydcwboxjum", response.iterator().next().origin());
+        Assertions.assertEquals("ddrtkgdojb", response.iterator().next().name());
+        Assertions.assertTrue(response.iterator().next().isDataAction());
+        Assertions.assertEquals("refdee", response.iterator().next().display().provider());
+        Assertions.assertEquals("ecuijpxtxs", response.iterator().next().display().operation());
+        Assertions.assertEquals("prtujwsawdd", response.iterator().next().display().resource());
+        Assertions.assertEquals("babxvitit", response.iterator().next().display().description());
+        Assertions.assertEquals("zeexavoxtfgle", response.iterator().next().origin());
     }
 }

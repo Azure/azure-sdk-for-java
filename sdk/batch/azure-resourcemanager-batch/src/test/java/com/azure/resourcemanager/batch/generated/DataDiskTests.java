@@ -18,37 +18,37 @@ public final class DataDiskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataDisk model = BinaryData.fromString(
-            "{\"lun\":1486476697,\"caching\":\"ReadOnly\",\"diskSizeGB\":1247877079,\"managedDisk\":{\"storageAccountType\":\"Standard_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"enwash\"}},\"diskEncryptionSet\":{\"id\":\"dtkcnqxwbpokulp\"}}}")
+            "{\"lun\":1383778705,\"caching\":\"ReadWrite\",\"diskSizeGB\":620924213,\"managedDisk\":{\"storageAccountType\":\"Standard_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"xhuri\"}},\"diskEncryptionSet\":{\"id\":\"bpodxunkbebxm\"}}}")
             .toObject(DataDisk.class);
-        Assertions.assertEquals(1486476697, model.lun());
-        Assertions.assertEquals(CachingType.READ_ONLY, model.caching());
-        Assertions.assertEquals(1247877079, model.diskSizeGB());
+        Assertions.assertEquals(1383778705, model.lun());
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(620924213, model.diskSizeGB());
         Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
         Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("enwash", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("dtkcnqxwbpokulp", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals("xhuri", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("bpodxunkbebxm", model.managedDisk().diskEncryptionSet().id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataDisk model
-            = new DataDisk().withLun(1486476697)
-                .withCaching(CachingType.READ_ONLY)
-                .withDiskSizeGB(1247877079)
+            = new DataDisk().withLun(1383778705)
+                .withCaching(CachingType.READ_WRITE)
+                .withDiskSizeGB(620924213)
                 .withManagedDisk(new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_LRS)
                     .withSecurityProfile(new VMDiskSecurityProfile()
                         .withSecurityEncryptionType(SecurityEncryptionTypes.VMGUEST_STATE_ONLY)
-                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("enwash")))
-                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("dtkcnqxwbpokulp")));
+                        .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("xhuri")))
+                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("bpodxunkbebxm")));
         model = BinaryData.fromObject(model).toObject(DataDisk.class);
-        Assertions.assertEquals(1486476697, model.lun());
-        Assertions.assertEquals(CachingType.READ_ONLY, model.caching());
-        Assertions.assertEquals(1247877079, model.diskSizeGB());
+        Assertions.assertEquals(1383778705, model.lun());
+        Assertions.assertEquals(CachingType.READ_WRITE, model.caching());
+        Assertions.assertEquals(620924213, model.diskSizeGB());
         Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.managedDisk().storageAccountType());
         Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.managedDisk().securityProfile().securityEncryptionType());
-        Assertions.assertEquals("enwash", model.managedDisk().securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("dtkcnqxwbpokulp", model.managedDisk().diskEncryptionSet().id());
+        Assertions.assertEquals("xhuri", model.managedDisk().securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("bpodxunkbebxm", model.managedDisk().diskEncryptionSet().id());
     }
 }

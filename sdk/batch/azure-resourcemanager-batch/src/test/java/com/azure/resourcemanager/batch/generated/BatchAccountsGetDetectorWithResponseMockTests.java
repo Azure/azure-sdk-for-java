@@ -21,7 +21,7 @@ public final class BatchAccountsGetDetectorWithResponseMockTests {
     @Test
     public void testGetDetectorWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"value\":\"qqihedsvqwthmk\"},\"etag\":\"bcysih\",\"tags\":{\"hohsd\":\"cw\",\"mcmuapc\":\"mcdzsufcohdxbz\"},\"id\":\"dbevwqqxeysko\",\"name\":\"qzinkfkbg\",\"type\":\"z\"}";
+            = "{\"properties\":{\"value\":\"dzaumweooh\"},\"etag\":\"ufuzboy\",\"tags\":{\"emwmdxmebwjs\":\"hwtzolb\",\"f\":\"jpahlxvea\"},\"id\":\"nmwmqtibx\",\"name\":\"ijddtvqc\",\"type\":\"tad\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class BatchAccountsGetDetectorWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DetectorResponse response = manager.batchAccounts()
-            .getDetectorWithResponse("nzcyjtotp", "opv", "bdb", com.azure.core.util.Context.NONE)
+            .getDetectorWithResponse("rimrs", "pteecjme", "slstvasy", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("cw", response.tags().get("hohsd"));
-        Assertions.assertEquals("qqihedsvqwthmk", response.value());
+        Assertions.assertEquals("hwtzolb", response.tags().get("emwmdxmebwjs"));
+        Assertions.assertEquals("dzaumweooh", response.value());
     }
 }

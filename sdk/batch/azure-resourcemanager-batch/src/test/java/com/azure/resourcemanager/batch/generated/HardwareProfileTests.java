@@ -13,18 +13,18 @@ public final class HardwareProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HardwareProfile model
-            = BinaryData.fromString("{\"vmSizeProperties\":{\"vCPUsAvailable\":105922794,\"vCPUsPerCore\":2028866606}}")
+            = BinaryData.fromString("{\"vmSizeProperties\":{\"vCPUsAvailable\":484454898,\"vCPUsPerCore\":1023043004}}")
                 .toObject(HardwareProfile.class);
-        Assertions.assertEquals(105922794, model.vmSizeProperties().vCPUsAvailable());
-        Assertions.assertEquals(2028866606, model.vmSizeProperties().vCPUsPerCore());
+        Assertions.assertEquals(484454898, model.vmSizeProperties().vCPUsAvailable());
+        Assertions.assertEquals(1023043004, model.vmSizeProperties().vCPUsPerCore());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         HardwareProfile model = new HardwareProfile()
-            .withVmSizeProperties(new VmSizeProperties().withVCPUsAvailable(105922794).withVCPUsPerCore(2028866606));
+            .withVmSizeProperties(new VmSizeProperties().withVCPUsAvailable(484454898).withVCPUsPerCore(1023043004));
         model = BinaryData.fromObject(model).toObject(HardwareProfile.class);
-        Assertions.assertEquals(105922794, model.vmSizeProperties().vCPUsAvailable());
-        Assertions.assertEquals(2028866606, model.vmSizeProperties().vCPUsPerCore());
+        Assertions.assertEquals(484454898, model.vmSizeProperties().vCPUsAvailable());
+        Assertions.assertEquals(1023043004, model.vmSizeProperties().vCPUsPerCore());
     }
 }

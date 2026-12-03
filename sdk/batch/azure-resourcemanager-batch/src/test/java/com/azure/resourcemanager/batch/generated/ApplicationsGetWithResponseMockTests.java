@@ -21,7 +21,7 @@ public final class ApplicationsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"displayName\":\"stmninwjizcilng\",\"allowUpdates\":true,\"defaultVersion\":\"ejjtbxqmul\"},\"etag\":\"lxqzvn\",\"tags\":{\"brqbsmswzi\":\"bycucrwnamikz\",\"vhczznvfby\":\"gfuhokzrusw\",\"vumwmxqh\":\"jsxjwwix\",\"hflzokxco\":\"dvnoamldsehaohdj\"},\"id\":\"e\",\"name\":\"nje\",\"type\":\"agltsxoa\"}";
+            = "{\"properties\":{\"displayName\":\"wjwiuub\",\"allowUpdates\":false,\"defaultVersion\":\"sfapaqtferrq\"},\"etag\":\"x\",\"tags\":{\"cdabtqwpwya\":\"fxapjwogqqnobpu\",\"guyaip\":\"bzasqbucljgkyexa\",\"waz\":\"dsdaultxijjumf\",\"jng\":\"nqnm\"},\"id\":\"dqxtbjwgnyf\",\"name\":\"sf\",\"type\":\"svtui\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,12 +30,13 @@ public final class ApplicationsGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        Application response
-            = manager.applications().getWithResponse("ds", "uwc", "b", com.azure.core.util.Context.NONE).getValue();
+        Application response = manager.applications()
+            .getWithResponse("nmokayzejnhlbk", "bzpcpiljhahzvec", "ndbnwieh", com.azure.core.util.Context.NONE)
+            .getValue();
 
-        Assertions.assertEquals("bycucrwnamikz", response.tags().get("brqbsmswzi"));
-        Assertions.assertEquals("stmninwjizcilng", response.displayName());
-        Assertions.assertTrue(response.allowUpdates());
-        Assertions.assertEquals("ejjtbxqmul", response.defaultVersion());
+        Assertions.assertEquals("fxapjwogqqnobpu", response.tags().get("cdabtqwpwya"));
+        Assertions.assertEquals("wjwiuub", response.displayName());
+        Assertions.assertFalse(response.allowUpdates());
+        Assertions.assertEquals("sfapaqtferrq", response.defaultVersion());
     }
 }

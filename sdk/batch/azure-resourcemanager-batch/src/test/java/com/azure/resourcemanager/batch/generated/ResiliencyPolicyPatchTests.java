@@ -14,22 +14,22 @@ public final class ResiliencyPolicyPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResiliencyPolicyPatch model = BinaryData.fromString(
-            "{\"zoneAllocationPolicy\":{\"maxZoneCount\":95762486,\"maxInstancePercentPerZonePolicy\":{\"enabled\":false,\"value\":955392211}}}")
+            "{\"zoneAllocationPolicy\":{\"maxZoneCount\":562718876,\"maxInstancePercentPerZonePolicy\":{\"enabled\":false,\"value\":547890191}}}")
             .toObject(ResiliencyPolicyPatch.class);
-        Assertions.assertEquals(95762486, model.zoneAllocationPolicy().maxZoneCount());
+        Assertions.assertEquals(562718876, model.zoneAllocationPolicy().maxZoneCount());
         Assertions.assertFalse(model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(955392211, model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(547890191, model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResiliencyPolicyPatch model = new ResiliencyPolicyPatch()
-            .withZoneAllocationPolicy(new ZoneAllocationPolicyPatch().withMaxZoneCount(95762486)
+            .withZoneAllocationPolicy(new ZoneAllocationPolicyPatch().withMaxZoneCount(562718876)
                 .withMaxInstancePercentPerZonePolicy(
-                    new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(955392211)));
+                    new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(547890191)));
         model = BinaryData.fromObject(model).toObject(ResiliencyPolicyPatch.class);
-        Assertions.assertEquals(95762486, model.zoneAllocationPolicy().maxZoneCount());
+        Assertions.assertEquals(562718876, model.zoneAllocationPolicy().maxZoneCount());
         Assertions.assertFalse(model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().enabled());
-        Assertions.assertEquals(955392211, model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().value());
+        Assertions.assertEquals(547890191, model.zoneAllocationPolicy().maxInstancePercentPerZonePolicy().value());
     }
 }

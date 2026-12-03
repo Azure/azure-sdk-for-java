@@ -12,22 +12,21 @@ public final class NfsMountConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NfsMountConfiguration model = BinaryData
-            .fromString(
-                "{\"source\":\"atkzwpcnpw\",\"relativeMountPath\":\"cjaesgvvs\",\"mountOptions\":\"yajguqfhwygzlv\"}")
+            .fromString("{\"source\":\"oaongbjc\",\"relativeMountPath\":\"tujitcjedft\",\"mountOptions\":\"ae\"}")
             .toObject(NfsMountConfiguration.class);
-        Assertions.assertEquals("atkzwpcnpw", model.source());
-        Assertions.assertEquals("cjaesgvvs", model.relativeMountPath());
-        Assertions.assertEquals("yajguqfhwygzlv", model.mountOptions());
+        Assertions.assertEquals("oaongbjc", model.source());
+        Assertions.assertEquals("tujitcjedft", model.relativeMountPath());
+        Assertions.assertEquals("ae", model.mountOptions());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NfsMountConfiguration model = new NfsMountConfiguration().withSource("atkzwpcnpw")
-            .withRelativeMountPath("cjaesgvvs")
-            .withMountOptions("yajguqfhwygzlv");
+        NfsMountConfiguration model = new NfsMountConfiguration().withSource("oaongbjc")
+            .withRelativeMountPath("tujitcjedft")
+            .withMountOptions("ae");
         model = BinaryData.fromObject(model).toObject(NfsMountConfiguration.class);
-        Assertions.assertEquals("atkzwpcnpw", model.source());
-        Assertions.assertEquals("cjaesgvvs", model.relativeMountPath());
-        Assertions.assertEquals("yajguqfhwygzlv", model.mountOptions());
+        Assertions.assertEquals("oaongbjc", model.source());
+        Assertions.assertEquals("tujitcjedft", model.relativeMountPath());
+        Assertions.assertEquals("ae", model.mountOptions());
     }
 }

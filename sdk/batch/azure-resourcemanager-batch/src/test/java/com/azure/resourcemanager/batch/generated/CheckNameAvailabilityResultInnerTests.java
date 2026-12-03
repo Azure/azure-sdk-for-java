@@ -10,8 +10,8 @@ import com.azure.resourcemanager.batch.fluent.models.CheckNameAvailabilityResult
 public final class CheckNameAvailabilityResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CheckNameAvailabilityResultInner model
-            = BinaryData.fromString("{\"nameAvailable\":true,\"reason\":\"AlreadyExists\",\"message\":\"ibn\"}")
-                .toObject(CheckNameAvailabilityResultInner.class);
+        CheckNameAvailabilityResultInner model = BinaryData
+            .fromString("{\"nameAvailable\":true,\"reason\":\"AlreadyExists\",\"message\":\"erteeammxqiekk\"}")
+            .toObject(CheckNameAvailabilityResultInner.class);
     }
 }

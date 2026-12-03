@@ -28,8 +28,7 @@ public final class ApplicationPackagesDeleteWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.applicationPackages()
-            .deleteWithResponse("ygznmmaxrizk", "obgop", "lhslnelxieixyn", "lxecwcrojphslh",
-                com.azure.core.util.Context.NONE);
+            .deleteWithResponse("mysu", "swqrntvlwijp", "ttexoqqpwcyyufmh", "uncuw", com.azure.core.util.Context.NONE);
 
     }
 }

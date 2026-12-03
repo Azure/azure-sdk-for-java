@@ -12,33 +12,33 @@ public final class RollingUpgradePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RollingUpgradePolicy model = BinaryData.fromString(
-            "{\"enableCrossZoneUpgrade\":false,\"maxBatchInstancePercent\":754615325,\"maxUnhealthyInstancePercent\":881453963,\"maxUnhealthyUpgradedInstancePercent\":942135651,\"pauseTimeBetweenBatches\":\"tmdvypgikdgs\",\"prioritizeUnhealthyInstances\":false,\"rollbackFailedInstancesOnPolicyBreach\":true}")
+            "{\"enableCrossZoneUpgrade\":false,\"maxBatchInstancePercent\":1183252215,\"maxUnhealthyInstancePercent\":1465227251,\"maxUnhealthyUpgradedInstancePercent\":951051183,\"pauseTimeBetweenBatches\":\"gmhrskdsnfdsdoak\",\"prioritizeUnhealthyInstances\":true,\"rollbackFailedInstancesOnPolicyBreach\":true}")
             .toObject(RollingUpgradePolicy.class);
         Assertions.assertFalse(model.enableCrossZoneUpgrade());
-        Assertions.assertEquals(754615325, model.maxBatchInstancePercent());
-        Assertions.assertEquals(881453963, model.maxUnhealthyInstancePercent());
-        Assertions.assertEquals(942135651, model.maxUnhealthyUpgradedInstancePercent());
-        Assertions.assertEquals("tmdvypgikdgs", model.pauseTimeBetweenBatches());
-        Assertions.assertFalse(model.prioritizeUnhealthyInstances());
+        Assertions.assertEquals(1183252215, model.maxBatchInstancePercent());
+        Assertions.assertEquals(1465227251, model.maxUnhealthyInstancePercent());
+        Assertions.assertEquals(951051183, model.maxUnhealthyUpgradedInstancePercent());
+        Assertions.assertEquals("gmhrskdsnfdsdoak", model.pauseTimeBetweenBatches());
+        Assertions.assertTrue(model.prioritizeUnhealthyInstances());
         Assertions.assertTrue(model.rollbackFailedInstancesOnPolicyBreach());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RollingUpgradePolicy model = new RollingUpgradePolicy().withEnableCrossZoneUpgrade(false)
-            .withMaxBatchInstancePercent(754615325)
-            .withMaxUnhealthyInstancePercent(881453963)
-            .withMaxUnhealthyUpgradedInstancePercent(942135651)
-            .withPauseTimeBetweenBatches("tmdvypgikdgs")
-            .withPrioritizeUnhealthyInstances(false)
+            .withMaxBatchInstancePercent(1183252215)
+            .withMaxUnhealthyInstancePercent(1465227251)
+            .withMaxUnhealthyUpgradedInstancePercent(951051183)
+            .withPauseTimeBetweenBatches("gmhrskdsnfdsdoak")
+            .withPrioritizeUnhealthyInstances(true)
             .withRollbackFailedInstancesOnPolicyBreach(true);
         model = BinaryData.fromObject(model).toObject(RollingUpgradePolicy.class);
         Assertions.assertFalse(model.enableCrossZoneUpgrade());
-        Assertions.assertEquals(754615325, model.maxBatchInstancePercent());
-        Assertions.assertEquals(881453963, model.maxUnhealthyInstancePercent());
-        Assertions.assertEquals(942135651, model.maxUnhealthyUpgradedInstancePercent());
-        Assertions.assertEquals("tmdvypgikdgs", model.pauseTimeBetweenBatches());
-        Assertions.assertFalse(model.prioritizeUnhealthyInstances());
+        Assertions.assertEquals(1183252215, model.maxBatchInstancePercent());
+        Assertions.assertEquals(1465227251, model.maxUnhealthyInstancePercent());
+        Assertions.assertEquals(951051183, model.maxUnhealthyUpgradedInstancePercent());
+        Assertions.assertEquals("gmhrskdsnfdsdoak", model.pauseTimeBetweenBatches());
+        Assertions.assertTrue(model.prioritizeUnhealthyInstances());
         Assertions.assertTrue(model.rollbackFailedInstancesOnPolicyBreach());
     }
 }

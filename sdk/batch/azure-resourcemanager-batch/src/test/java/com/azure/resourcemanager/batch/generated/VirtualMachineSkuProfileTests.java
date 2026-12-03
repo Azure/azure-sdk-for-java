@@ -15,23 +15,24 @@ public final class VirtualMachineSkuProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineSkuProfile model = BinaryData.fromString(
-            "{\"vmSizes\":[{\"name\":\"wjmy\",\"rank\":1774412887},{\"name\":\"sslswtmweriof\",\"rank\":1861097710},{\"name\":\"qsemwabne\",\"rank\":1235215837}],\"allocationStrategy\":\"CapacityOptimized\"}")
+            "{\"vmSizes\":[{\"name\":\"touwaboekqv\",\"rank\":628545796},{\"name\":\"nsmvbxwyj\",\"rank\":534713047},{\"name\":\"hhcaal\",\"rank\":737439295},{\"name\":\"xisxyawjoyaqcsl\",\"rank\":1050162327}],\"allocationStrategy\":\"LowestPrice\"}")
             .toObject(VirtualMachineSkuProfile.class);
-        Assertions.assertEquals("wjmy", model.vmSizes().get(0).name());
-        Assertions.assertEquals(1774412887, model.vmSizes().get(0).rank());
-        Assertions.assertEquals(VirtualMachineSkuAllocationStrategy.CAPACITY_OPTIMIZED, model.allocationStrategy());
+        Assertions.assertEquals("touwaboekqv", model.vmSizes().get(0).name());
+        Assertions.assertEquals(628545796, model.vmSizes().get(0).rank());
+        Assertions.assertEquals(VirtualMachineSkuAllocationStrategy.LOWEST_PRICE, model.allocationStrategy());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualMachineSkuProfile model = new VirtualMachineSkuProfile()
-            .withVmSizes(Arrays.asList(new VirtualMachineSkuProfileVmSize().withName("wjmy").withRank(1774412887),
-                new VirtualMachineSkuProfileVmSize().withName("sslswtmweriof").withRank(1861097710),
-                new VirtualMachineSkuProfileVmSize().withName("qsemwabne").withRank(1235215837)))
-            .withAllocationStrategy(VirtualMachineSkuAllocationStrategy.CAPACITY_OPTIMIZED);
+            .withVmSizes(Arrays.asList(new VirtualMachineSkuProfileVmSize().withName("touwaboekqv").withRank(628545796),
+                new VirtualMachineSkuProfileVmSize().withName("nsmvbxwyj").withRank(534713047),
+                new VirtualMachineSkuProfileVmSize().withName("hhcaal").withRank(737439295),
+                new VirtualMachineSkuProfileVmSize().withName("xisxyawjoyaqcsl").withRank(1050162327)))
+            .withAllocationStrategy(VirtualMachineSkuAllocationStrategy.LOWEST_PRICE);
         model = BinaryData.fromObject(model).toObject(VirtualMachineSkuProfile.class);
-        Assertions.assertEquals("wjmy", model.vmSizes().get(0).name());
-        Assertions.assertEquals(1774412887, model.vmSizes().get(0).rank());
-        Assertions.assertEquals(VirtualMachineSkuAllocationStrategy.CAPACITY_OPTIMIZED, model.allocationStrategy());
+        Assertions.assertEquals("touwaboekqv", model.vmSizes().get(0).name());
+        Assertions.assertEquals(628545796, model.vmSizes().get(0).rank());
+        Assertions.assertEquals(VirtualMachineSkuAllocationStrategy.LOWEST_PRICE, model.allocationStrategy());
     }
 }

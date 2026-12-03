@@ -23,7 +23,7 @@ public final class ApplicationPackagesCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"state\":\"Pending\",\"format\":\"jgicgaao\",\"storageUrl\":\"ttaqutdew\",\"storageUrlExpiry\":\"2021-07-03T15:55:20Z\",\"lastActivationTime\":\"2021-07-24T12:22:08Z\"},\"etag\":\"ruunzzjgehkf\",\"tags\":{\"yinljqe\":\"rtixokff\"},\"id\":\"whixmonstsh\",\"name\":\"yxgvelfcld\",\"type\":\"ccbi\"}";
+            = "{\"properties\":{\"state\":\"Pending\",\"format\":\"qocl\",\"storageUrl\":\"ygvkzqkjj\",\"storageUrlExpiry\":\"2021-09-05T08:47Z\",\"lastActivationTime\":\"2021-08-21T19:47:29Z\"},\"etag\":\"fezrx\",\"tags\":{\"wvz\":\"urtleipqxb\",\"noda\":\"nzvdfbzdixzmq\",\"sbostzel\":\"opqhewjptmc\",\"tmzlbiojlv\":\"dlat\"},\"id\":\"rbbpneqvcwwyy\",\"name\":\"r\",\"type\":\"ochpprpr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class ApplicationPackagesCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApplicationPackage response = manager.applicationPackages()
-            .define("bmikost")
-            .withExistingApplication("st", "vnlvxbcuiiznktwf", "nsnvpd")
-            .withTags(mapOf("fzvaylptr", "etnpsihcl", "mwqkchcxwaxf", "qqwzt", "jkjexf", "w"))
+            .define("xhugcm")
+            .withExistingApplication("xhcmavmqfoudo", "hcgyyprotwyp", "ndm")
+            .withTags(mapOf("sihsgqcwdhohsd", "svqwthmkyibc", "mcmuapc", "mcdzsufcohdxbz"))
             .create();
 
-        Assertions.assertEquals("rtixokff", response.tags().get("yinljqe"));
+        Assertions.assertEquals("urtleipqxb", response.tags().get("wvz"));
     }
 
     // Use "Map.of" if available

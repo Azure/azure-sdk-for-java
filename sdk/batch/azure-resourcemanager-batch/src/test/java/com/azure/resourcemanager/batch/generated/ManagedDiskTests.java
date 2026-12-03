@@ -16,27 +16,27 @@ public final class ManagedDiskTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedDisk model = BinaryData.fromString(
-            "{\"storageAccountType\":\"Standard_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"ipqiiobyuqerpq\"}},\"diskEncryptionSet\":{\"id\":\"qwcciuqg\"}}")
+            "{\"storageAccountType\":\"StandardSSD_LRS\",\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"lrb\"}},\"diskEncryptionSet\":{\"id\":\"koievseo\"}}")
             .toObject(ManagedDisk.class);
-        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.storageAccountType());
+        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.storageAccountType());
         Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.securityProfile().securityEncryptionType());
-        Assertions.assertEquals("ipqiiobyuqerpq", model.securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("qwcciuqg", model.diskEncryptionSet().id());
+        Assertions.assertEquals("lrb", model.securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("koievseo", model.diskEncryptionSet().id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedDisk model = new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_LRS)
+        ManagedDisk model = new ManagedDisk().withStorageAccountType(StorageAccountType.STANDARD_SSD_LRS)
             .withSecurityProfile(
                 new VMDiskSecurityProfile().withSecurityEncryptionType(SecurityEncryptionTypes.VMGUEST_STATE_ONLY)
-                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("ipqiiobyuqerpq")))
-            .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("qwcciuqg"));
+                    .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("lrb")))
+            .withDiskEncryptionSet(new DiskEncryptionSetParameters().withId("koievseo"));
         model = BinaryData.fromObject(model).toObject(ManagedDisk.class);
-        Assertions.assertEquals(StorageAccountType.STANDARD_LRS, model.storageAccountType());
+        Assertions.assertEquals(StorageAccountType.STANDARD_SSD_LRS, model.storageAccountType());
         Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
             model.securityProfile().securityEncryptionType());
-        Assertions.assertEquals("ipqiiobyuqerpq", model.securityProfile().diskEncryptionSet().id());
-        Assertions.assertEquals("qwcciuqg", model.diskEncryptionSet().id());
+        Assertions.assertEquals("lrb", model.securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("koievseo", model.diskEncryptionSet().id());
     }
 }

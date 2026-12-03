@@ -23,7 +23,7 @@ public final class NetworkSecurityPerimetersListConfigurationsMockTests {
     @Test
     public void testListConfigurations() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\",\"provisioningIssues\":[{\"name\":\"urlpshh\",\"properties\":{\"issueType\":\"MissingPerimeterConfiguration\",\"severity\":\"Error\",\"description\":\"slsrhmpq\",\"suggestedResourceIds\":[\"skondcbrwimu\",\"qejo\",\"ovyrrleaesinu\",\"tljqobbpih\"],\"suggestedAccessRules\":[{},{},{},{}]}},{\"name\":\"cy\",\"properties\":{\"issueType\":\"Unknown\",\"severity\":\"Warning\",\"description\":\"bbmpxdlvykfre\",\"suggestedResourceIds\":[\"s\",\"qwjksghudgz\",\"xog\",\"ggsvoujkxibdaf\"],\"suggestedAccessRules\":[{},{},{},{}]}},{\"name\":\"dyomkxfbv\",\"properties\":{\"issueType\":\"Unknown\",\"severity\":\"Warning\",\"description\":\"hpwpgddeimawzovg\",\"suggestedResourceIds\":[\"muikjcjcaztbws\"],\"suggestedAccessRules\":[{},{}]}},{\"name\":\"wxwcomli\",\"properties\":{\"issueType\":\"MissingPerimeterConfiguration\",\"severity\":\"Warning\",\"description\":\"cswkacvejy\",\"suggestedResourceIds\":[\"lvhbwrnf\",\"tgddpqthehnmnaoy\",\"nkcoeqswankltyt\",\"hdroznnh\"],\"suggestedAccessRules\":[{},{}]}}],\"networkSecurityPerimeter\":{\"id\":\"gjc\",\"perimeterGuid\":\"guxhem\",\"location\":\"ywaeeczgf\"},\"resourceAssociation\":{\"name\":\"klelssxb\",\"accessMode\":\"Audit\"},\"profile\":{\"name\":\"zujksrlsmdes\",\"accessRulesVersion\":1385495234,\"accessRules\":[{\"name\":\"jcdoewb\",\"properties\":{}},{\"name\":\"vteo\",\"properties\":{}},{\"name\":\"gpiudeug\",\"properties\":{}}],\"diagnosticSettingsVersion\":716783231,\"enabledLogCategories\":[\"paxwkufyk\"]}},\"id\":\"uhxep\",\"name\":\"rutznabaobnsluj\",\"type\":\"jltymkmvguihy\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"provisioningIssues\":[{\"name\":\"vwgf\",\"properties\":{\"issueType\":\"MissingPerimeterConfiguration\",\"severity\":\"Error\",\"description\":\"izmdksa\",\"suggestedResourceIds\":[\"cluqvo\",\"mycjimryvwgcwwp\"],\"suggestedAccessRules\":[{}]}},{\"name\":\"w\",\"properties\":{\"issueType\":\"ConfigurationPropagationFailure\",\"severity\":\"Error\",\"description\":\"efoh\",\"suggestedResourceIds\":[\"vopwndyqleallk\",\"mtkhlowkxxpvbr\",\"fjmzsyzfho\"],\"suggestedAccessRules\":[{}]}}],\"networkSecurityPerimeter\":{\"id\":\"cyychunsjlp\",\"perimeterGuid\":\"twszhvvuic\",\"location\":\"vtrrmhwrbfdpyflu\"},\"resourceAssociation\":{\"name\":\"jgl\",\"accessMode\":\"Learning\"},\"profile\":{\"name\":\"zlwhhmemhooclu\",\"accessRulesVersion\":1149950699,\"accessRules\":[{\"name\":\"mczjkm\",\"properties\":{}},{\"name\":\"yujxsglhsrrry\",\"properties\":{}},{\"name\":\"lmbkzu\",\"properties\":{}}],\"diagnosticSettingsVersion\":868112537,\"enabledLogCategories\":[\"ihotjewlpxuzzjg\",\"refqy\"]}},\"id\":\"otoihiqa\",\"name\":\"ydiw\",\"type\":\"brkwpzdqt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,23 +33,23 @@ public final class NetworkSecurityPerimetersListConfigurationsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkSecurityPerimeterConfiguration> response = manager.networkSecurityPerimeters()
-            .listConfigurations("mdgycxn", "skw", com.azure.core.util.Context.NONE);
+            .listConfigurations("uqibsxtkcu", "fbsfarfsiow", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("gjc", response.iterator().next().properties().networkSecurityPerimeter().id());
-        Assertions.assertEquals("guxhem",
+        Assertions.assertEquals("cyychunsjlp", response.iterator().next().properties().networkSecurityPerimeter().id());
+        Assertions.assertEquals("twszhvvuic",
             response.iterator().next().properties().networkSecurityPerimeter().perimeterGuid());
-        Assertions.assertEquals("ywaeeczgf",
+        Assertions.assertEquals("vtrrmhwrbfdpyflu",
             response.iterator().next().properties().networkSecurityPerimeter().location());
-        Assertions.assertEquals("klelssxb", response.iterator().next().properties().resourceAssociation().name());
-        Assertions.assertEquals(ResourceAssociationAccessMode.AUDIT,
+        Assertions.assertEquals("jgl", response.iterator().next().properties().resourceAssociation().name());
+        Assertions.assertEquals(ResourceAssociationAccessMode.LEARNING,
             response.iterator().next().properties().resourceAssociation().accessMode());
-        Assertions.assertEquals("zujksrlsmdes", response.iterator().next().properties().profile().name());
-        Assertions.assertEquals(1385495234, response.iterator().next().properties().profile().accessRulesVersion());
-        Assertions.assertEquals("jcdoewb",
+        Assertions.assertEquals("zlwhhmemhooclu", response.iterator().next().properties().profile().name());
+        Assertions.assertEquals(1149950699, response.iterator().next().properties().profile().accessRulesVersion());
+        Assertions.assertEquals("mczjkm",
             response.iterator().next().properties().profile().accessRules().get(0).name());
-        Assertions.assertEquals(716783231,
+        Assertions.assertEquals(868112537,
             response.iterator().next().properties().profile().diagnosticSettingsVersion());
-        Assertions.assertEquals("paxwkufyk",
+        Assertions.assertEquals("ihotjewlpxuzzjg",
             response.iterator().next().properties().profile().enabledLogCategories().get(0));
     }
 }

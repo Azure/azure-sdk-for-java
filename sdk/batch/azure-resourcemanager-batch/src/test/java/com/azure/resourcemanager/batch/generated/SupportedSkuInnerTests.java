@@ -11,7 +11,7 @@ public final class SupportedSkuInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportedSkuInner model = BinaryData.fromString(
-            "{\"name\":\"l\",\"familyName\":\"umuaslzkwrrwoycq\",\"capabilities\":[{\"name\":\"hahnomdrkywuhps\",\"value\":\"uurutlwexxwlalni\"}],\"batchSupportEndOfLife\":\"2021-09-30T09:10:25Z\"}")
+            "{\"name\":\"vdaeyyguxakjsq\",\"familyName\":\"zbezkgimsidxasic\",\"capabilities\":[{\"name\":\"vjskgfmoc\",\"value\":\"hpqgatjeaahhvj\"},{\"name\":\"na\",\"value\":\"ybbjjidjksyx\"},{\"name\":\"xvxevblbjednljla\",\"value\":\"uaulxunsm\"}],\"batchSupportEndOfLife\":\"2021-09-27T06:19:05Z\"}")
             .toObject(SupportedSkuInner.class);
     }
 }

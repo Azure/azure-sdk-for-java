@@ -26,7 +26,7 @@ public final class PrivateEndpointConnectionsUpdateMockTests {
     @Test
     public void testUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"privateEndpoint\":{\"id\":\"sh\"},\"groupIds\":[\"wpnulaiywzejyw\",\"slwkojpl\",\"ndnpdwrpqafgfug\",\"nnfhyetefypo\"],\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"fjgtixrjvzuy\",\"actionsRequired\":\"rmlmuowo\"}},\"etag\":\"au\",\"tags\":{\"ons\":\"p\",\"innixjawrtmjfj\":\"onwpnga\",\"vnekhenlusfnrdtj\":\"yccxlzhcox\"},\"id\":\"xrdcqtj\",\"name\":\"idttgepus\",\"type\":\"vyjtcvu\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"privateEndpoint\":{\"id\":\"lbfjkwr\"},\"groupIds\":[\"kqbh\",\"y\",\"qunjqh\"],\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"aulk\",\"actionsRequired\":\"kdk\"}},\"etag\":\"mjnnawtq\",\"tags\":{\"hlisngw\":\"xuckpggqoweyir\",\"uwnpqxpxiwfcng\":\"lqqmpiz\",\"kv\":\"saasiixtmkzj\"},\"id\":\"rhgfgrwsdpgrat\",\"name\":\"vzbglbyvi\",\"type\":\"tctbrxkjzwrgxffm\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,18 +36,18 @@ public final class PrivateEndpointConnectionsUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrivateEndpointConnection response = manager.privateEndpointConnections()
-            .update("qw", "edmurrxxge", "pkt", new PrivateEndpointConnectionInner()
-                .withTags(mapOf("jqirwrw", "kyefchnmnahmnxhk", "i", "ooxf", "rsnewmozqvbubqma", "hx", "taboidvmf",
-                    "hsycxhxzgaz"))
-                .withPrivateLinkServiceConnectionState(
-                    new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.DISCONNECTED)
-                        .withDescription("jwpfilkm")),
-                "kqtob", com.azure.core.util.Context.NONE);
+            .update("vefloccsrmozihmi", "g", "wtxxpkyjcx",
+                new PrivateEndpointConnectionInner()
+                    .withTags(mapOf("ala", "tbhjmznnbsoqe", "tgfebwln", "vlagun", "av", "mhyreeudz"))
+                    .withPrivateLinkServiceConnectionState(new PrivateLinkServiceConnectionState()
+                        .withStatus(PrivateLinkServiceConnectionStatus.DISCONNECTED)
+                        .withDescription("voamktcqiosmg")),
+                "yuojqtobaxk", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("p", response.tags().get("ons"));
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals("xuckpggqoweyir", response.tags().get("hlisngw"));
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.PENDING,
             response.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("fjgtixrjvzuy", response.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("aulk", response.privateLinkServiceConnectionState().description());
     }
 
     // Use "Map.of" if available

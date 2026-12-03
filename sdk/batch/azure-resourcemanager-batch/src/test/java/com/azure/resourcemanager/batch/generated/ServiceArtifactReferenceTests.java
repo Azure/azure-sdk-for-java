@@ -12,14 +12,14 @@ public final class ServiceArtifactReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceArtifactReference model
-            = BinaryData.fromString("{\"id\":\"v\"}").toObject(ServiceArtifactReference.class);
-        Assertions.assertEquals("v", model.id());
+            = BinaryData.fromString("{\"id\":\"smocmbq\"}").toObject(ServiceArtifactReference.class);
+        Assertions.assertEquals("smocmbq", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ServiceArtifactReference model = new ServiceArtifactReference().withId("v");
+        ServiceArtifactReference model = new ServiceArtifactReference().withId("smocmbq");
         model = BinaryData.fromObject(model).toObject(ServiceArtifactReference.class);
-        Assertions.assertEquals("v", model.id());
+        Assertions.assertEquals("smocmbq", model.id());
     }
 }

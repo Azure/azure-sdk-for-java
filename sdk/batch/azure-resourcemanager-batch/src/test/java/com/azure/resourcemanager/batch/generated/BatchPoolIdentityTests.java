@@ -16,18 +16,17 @@ public final class BatchPoolIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BatchPoolIdentity model = BinaryData.fromString(
-            "{\"type\":\"None\",\"userAssignedIdentities\":{\"bfggjioolvr\":{\"principalId\":\"uzhlhkjoqrv\",\"clientId\":\"aatjinrvgoupmfi\"},\"vblm\":{\"principalId\":\"kvtkkg\",\"clientId\":\"qwjygvja\"}}}")
+            "{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"qmoa\":{\"principalId\":\"vdlhewpusdsttwv\",\"clientId\":\"vbbejdcng\"}}}")
             .toObject(BatchPoolIdentity.class);
-        Assertions.assertEquals(PoolIdentityType.NONE, model.type());
+        Assertions.assertEquals(PoolIdentityType.USER_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BatchPoolIdentity model = new BatchPoolIdentity().withType(PoolIdentityType.NONE)
-            .withUserAssignedIdentities(
-                mapOf("bfggjioolvr", new UserAssignedIdentities(), "vblm", new UserAssignedIdentities()));
+        BatchPoolIdentity model = new BatchPoolIdentity().withType(PoolIdentityType.USER_ASSIGNED)
+            .withUserAssignedIdentities(mapOf("qmoa", new UserAssignedIdentities()));
         model = BinaryData.fromObject(model).toObject(BatchPoolIdentity.class);
-        Assertions.assertEquals(PoolIdentityType.NONE, model.type());
+        Assertions.assertEquals(PoolIdentityType.USER_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

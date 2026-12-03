@@ -22,7 +22,7 @@ public final class ApplicationPackagesActivateWithResponseMockTests {
     @Test
     public void testActivateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"state\":\"Active\",\"format\":\"sxgnx\",\"storageUrl\":\"qonmpqoxwdof\",\"storageUrlExpiry\":\"2021-04-15T20:45:57Z\",\"lastActivationTime\":\"2020-12-26T13:10:46Z\"},\"etag\":\"eiiqbim\",\"tags\":{\"pofvwb\":\"wwinhehf\",\"vqihebwtswbzuwf\":\"blembnkbwvqvxkd\",\"felisdjub\":\"duragegizvc\",\"kxkbsazgakgacyr\":\"gbqi\"},\"id\":\"jdmspofapvuhryln\",\"name\":\"ofrzgb\",\"type\":\"jed\"}";
+            = "{\"properties\":{\"state\":\"Active\",\"format\":\"afgaoqlt\",\"storageUrl\":\"eyl\",\"storageUrlExpiry\":\"2021-07-29T21:35:31Z\",\"lastActivationTime\":\"2021-09-17T20:58:25Z\"},\"etag\":\"xirpghriy\",\"tags\":{\"yznuciqd\":\"eyhlqhykprl\"},\"id\":\"ex\",\"name\":\"itdfuxtyasiib\",\"type\":\"iybnnustgnljhnmg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,10 @@ public final class ApplicationPackagesActivateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApplicationPackage response = manager.applicationPackages()
-            .activateWithResponse("ljhlnymzotq", "ryuzcbmqqv", "mv", "fgtayxonsup",
-                new ActivateApplicationPackageParameters().withFormat("ujlzqnhcvsqltn"),
-                com.azure.core.util.Context.NONE)
+            .activateWithResponse("qgleohibetnluank", "rfxeeebtij", "acvbmqz", "qqxlajr",
+                new ActivateApplicationPackageParameters().withFormat("wxacevehj"), com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wwinhehf", response.tags().get("pofvwb"));
+        Assertions.assertEquals("eyhlqhykprl", response.tags().get("yznuciqd"));
     }
 }

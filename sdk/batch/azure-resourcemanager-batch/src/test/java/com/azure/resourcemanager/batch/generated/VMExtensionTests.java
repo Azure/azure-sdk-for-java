@@ -13,35 +13,35 @@ public final class VMExtensionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VMExtension model = BinaryData.fromString(
-            "{\"name\":\"kvpuvksgplsaknyn\",\"publisher\":\"synljphuopxodl\",\"type\":\"iyntorzihle\",\"typeHandlerVersion\":\"jswsrmslyz\",\"autoUpgradeMinorVersion\":true,\"enableAutomaticUpgrade\":false,\"settings\":\"\\\"datackqqzqioxiysui\\\"\",\"protectedSettings\":\"\\\"dataynkedyatrwyhqmib\\\"\",\"provisionAfterExtensions\":[\"wit\"]}")
+            "{\"name\":\"zzewkfvhqcrai\",\"publisher\":\"vpnpp\",\"type\":\"uflrwd\",\"typeHandlerVersion\":\"dlxyjrxs\",\"autoUpgradeMinorVersion\":false,\"enableAutomaticUpgrade\":true,\"settings\":\"\\\"dataihgwqapnedgfbcv\\\"\",\"protectedSettings\":\"\\\"datavq\\\"\",\"provisionAfterExtensions\":[\"eqdcv\",\"rhvoods\",\"tbobz\",\"opcjwvnhd\"]}")
             .toObject(VMExtension.class);
-        Assertions.assertEquals("kvpuvksgplsaknyn", model.name());
-        Assertions.assertEquals("synljphuopxodl", model.publisher());
-        Assertions.assertEquals("iyntorzihle", model.type());
-        Assertions.assertEquals("jswsrmslyz", model.typeHandlerVersion());
-        Assertions.assertTrue(model.autoUpgradeMinorVersion());
-        Assertions.assertFalse(model.enableAutomaticUpgrade());
-        Assertions.assertEquals("wit", model.provisionAfterExtensions().get(0));
+        Assertions.assertEquals("zzewkfvhqcrai", model.name());
+        Assertions.assertEquals("vpnpp", model.publisher());
+        Assertions.assertEquals("uflrwd", model.type());
+        Assertions.assertEquals("dlxyjrxs", model.typeHandlerVersion());
+        Assertions.assertFalse(model.autoUpgradeMinorVersion());
+        Assertions.assertTrue(model.enableAutomaticUpgrade());
+        Assertions.assertEquals("eqdcv", model.provisionAfterExtensions().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VMExtension model = new VMExtension().withName("kvpuvksgplsaknyn")
-            .withPublisher("synljphuopxodl")
-            .withType("iyntorzihle")
-            .withTypeHandlerVersion("jswsrmslyz")
-            .withAutoUpgradeMinorVersion(true)
-            .withEnableAutomaticUpgrade(false)
-            .withSettings("\"datackqqzqioxiysui\"")
-            .withProtectedSettings("\"dataynkedyatrwyhqmib\"")
-            .withProvisionAfterExtensions(Arrays.asList("wit"));
+        VMExtension model = new VMExtension().withName("zzewkfvhqcrai")
+            .withPublisher("vpnpp")
+            .withType("uflrwd")
+            .withTypeHandlerVersion("dlxyjrxs")
+            .withAutoUpgradeMinorVersion(false)
+            .withEnableAutomaticUpgrade(true)
+            .withSettings("\"dataihgwqapnedgfbcv\"")
+            .withProtectedSettings("\"datavq\"")
+            .withProvisionAfterExtensions(Arrays.asList("eqdcv", "rhvoods", "tbobz", "opcjwvnhd"));
         model = BinaryData.fromObject(model).toObject(VMExtension.class);
-        Assertions.assertEquals("kvpuvksgplsaknyn", model.name());
-        Assertions.assertEquals("synljphuopxodl", model.publisher());
-        Assertions.assertEquals("iyntorzihle", model.type());
-        Assertions.assertEquals("jswsrmslyz", model.typeHandlerVersion());
-        Assertions.assertTrue(model.autoUpgradeMinorVersion());
-        Assertions.assertFalse(model.enableAutomaticUpgrade());
-        Assertions.assertEquals("wit", model.provisionAfterExtensions().get(0));
+        Assertions.assertEquals("zzewkfvhqcrai", model.name());
+        Assertions.assertEquals("vpnpp", model.publisher());
+        Assertions.assertEquals("uflrwd", model.type());
+        Assertions.assertEquals("dlxyjrxs", model.typeHandlerVersion());
+        Assertions.assertFalse(model.autoUpgradeMinorVersion());
+        Assertions.assertTrue(model.enableAutomaticUpgrade());
+        Assertions.assertEquals("eqdcv", model.provisionAfterExtensions().get(0));
     }
 }

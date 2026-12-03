@@ -21,7 +21,7 @@ public final class LocationsListSupportedVirtualMachineSkusMockTests {
     @Test
     public void testListSupportedVirtualMachineSkus() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"qlhris\",\"familyName\":\"lmiiiovg\",\"capabilities\":[{\"name\":\"uugqk\",\"value\":\"otiowlxteqd\"},{\"name\":\"jgwdtgukranbl\",\"value\":\"hqlkccuzgygqwaho\"},{\"name\":\"lwgniiprglvawu\",\"value\":\"d\"},{\"name\":\"ypivlsbb\",\"value\":\"mcub\"}],\"batchSupportEndOfLife\":\"2021-07-10T21:52:44Z\"}]}";
+            = "{\"value\":[{\"name\":\"lpnfpubntnb\",\"familyName\":\"zviqsowsaae\",\"capabilities\":[{\"name\":\"tc\",\"value\":\"hplrvkmjcwmjvlg\"},{\"name\":\"gcvkyyli\",\"value\":\"zbj\"}],\"batchSupportEndOfLife\":\"2021-02-06T19:33:12Z\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,8 +31,7 @@ public final class LocationsListSupportedVirtualMachineSkusMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SupportedSku> response = manager.locations()
-            .listSupportedVirtualMachineSkus("kixkykxdssjpemm", 899835628, "fxhikkflrmymyi",
-                com.azure.core.util.Context.NONE);
+            .listSupportedVirtualMachineSkus("axsipietgb", 902975121, "jfulbmoic", com.azure.core.util.Context.NONE);
 
     }
 }

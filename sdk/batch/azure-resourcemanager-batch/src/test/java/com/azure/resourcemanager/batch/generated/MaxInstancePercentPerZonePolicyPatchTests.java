@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class MaxInstancePercentPerZonePolicyPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        MaxInstancePercentPerZonePolicyPatch model = BinaryData.fromString("{\"enabled\":false,\"value\":1245729434}")
+        MaxInstancePercentPerZonePolicyPatch model = BinaryData.fromString("{\"enabled\":false,\"value\":1947700175}")
             .toObject(MaxInstancePercentPerZonePolicyPatch.class);
         Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(1245729434, model.value());
+        Assertions.assertEquals(1947700175, model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MaxInstancePercentPerZonePolicyPatch model
-            = new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(1245729434);
+            = new MaxInstancePercentPerZonePolicyPatch().withEnabled(false).withValue(1947700175);
         model = BinaryData.fromObject(model).toObject(MaxInstancePercentPerZonePolicyPatch.class);
         Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(1245729434, model.value());
+        Assertions.assertEquals(1947700175, model.value());
     }
 }
