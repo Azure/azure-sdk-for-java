@@ -175,8 +175,9 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
 
     /**
      * Get the createMode property: Managed database create mode. PointInTimeRestore: Create a database by restoring a
-     * point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must
-     * be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
+     * point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a
+     * dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed
+     * instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
      * StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a
      * geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to
      * restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup
@@ -190,8 +191,9 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
 
     /**
      * Set the createMode property: Managed database create mode. PointInTimeRestore: Create a database by restoring a
-     * point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must
-     * be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
+     * point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a
+     * dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed
+     * instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
      * StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a
      * geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to
      * restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup
@@ -285,7 +287,7 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
 
     /**
      * Get the restorableDroppedDatabaseId property: The restorable dropped database resource id to restore when
-     * creating this database.
+     * creating this database. This may identify a database on a dropped managed instance.
      * 
      * @return the restorableDroppedDatabaseId value.
      */
@@ -295,7 +297,7 @@ public final class ManagedDatabaseUpdate implements JsonSerializable<ManagedData
 
     /**
      * Set the restorableDroppedDatabaseId property: The restorable dropped database resource id to restore when
-     * creating this database.
+     * creating this database. This may identify a database on a dropped managed instance.
      * 
      * @param restorableDroppedDatabaseId the restorableDroppedDatabaseId value to set.
      * @return the ManagedDatabaseUpdate object itself.

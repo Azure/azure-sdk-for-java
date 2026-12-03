@@ -135,6 +135,15 @@ public final class RestorableDroppedManagedDatabaseInner extends Resource {
     }
 
     /**
+     * Get the resourceGroupName property: The name of the resource group that contained the source managed instance.
+     * 
+     * @return the resourceGroupName value.
+     */
+    public String resourceGroupName() {
+        return this.innerProperties() == null ? null : this.innerProperties().resourceGroupName();
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.

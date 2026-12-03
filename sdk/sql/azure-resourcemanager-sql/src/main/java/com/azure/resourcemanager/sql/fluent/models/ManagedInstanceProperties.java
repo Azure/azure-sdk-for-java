@@ -56,7 +56,8 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     private String fullyQualifiedDomainName;
 
     /*
-     * Whether or not this is a GPv2 variant of General Purpose edition.
+     * Whether or not this is a GPv2 variant of General Purpose edition. Starting with API version 2026-11-01, this
+     * property cannot be used to create a GPv1 instance or change an existing instance to GPv1.
      */
     private Boolean isGeneralPurposeV2;
 
@@ -325,7 +326,9 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     }
 
     /**
-     * Get the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition.
+     * Get the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition. Starting
+     * with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing
+     * instance to GPv1.
      * 
      * @return the isGeneralPurposeV2 value.
      */
@@ -334,7 +337,9 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     }
 
     /**
-     * Set the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition.
+     * Set the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition. Starting
+     * with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing
+     * instance to GPv1.
      * 
      * @param isGeneralPurposeV2 the isGeneralPurposeV2 value to set.
      * @return the ManagedInstanceProperties object itself.
