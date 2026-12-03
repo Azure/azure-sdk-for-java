@@ -69,9 +69,10 @@ public final class AadRestClientBuilderResolver {
 
     /**
      * Resolves the HTTP client for JWT requests using the configured timeouts on the default request factory.
-     * An application configurer owns builder customization, as in {@link #resolve}.
-     * If an application configurer or a {@link RestClientCustomizer} installs a different request factory,
-     * that factory's settings take precedence over the default JWT timeouts.
+     * An application configurer owns builder customization, as in {@link #resolve}. If it delegates
+     * to Boot's configurer, the delegated factory can replace the JWT default.
+     * A request factory installed by a configurer or a {@link RestClientCustomizer} takes precedence
+     * over the default JWT timeouts.
      *
      * @param context the application context
      * @param templateBuilder the legacy builder, or {@code null} if none is configured

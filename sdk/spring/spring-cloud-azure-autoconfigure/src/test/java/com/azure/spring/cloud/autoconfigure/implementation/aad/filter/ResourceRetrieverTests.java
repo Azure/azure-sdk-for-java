@@ -13,15 +13,19 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateObservationAutoConfiguration;
+import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -37,10 +41,12 @@ import org.springframework.web.client.RestClient;
 import java.net.URI;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadModernHttpAutoConfigurations;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -229,45 +235,77 @@ class ResourceRetrieverTests {
             });
     }
 
-    @Test
+    @ParameterizedTest(name = "delegating configurer: {0}, explicit factory: {1}")
+    @CsvSource({ "false,false", "false,true", "true,false", "true,true" })
     @SuppressWarnings("removal")
-    void jwksRequestRunsTheInterceptorOnceWithADelegatingConfigurer() {
+    void jwtTimeoutsAreLocalDefaultsAndCustomizersRunOnce(boolean delegatingConfigurer, boolean explicitFactory) {
         URI uri = URI.create("https://example.test/keys");
+        Duration connectTimeout = Duration.ofSeconds(2);
+        Duration readTimeout = Duration.ofSeconds(3);
+        HttpClientSettings globalSettings = HttpClientSettings.defaults().withSslBundle(mock(SslBundle.class))
+            .withTimeouts(Duration.ofSeconds(11), Duration.ofSeconds(13));
         AtomicInteger interceptorInvocations = new AtomicInteger();
+        AtomicReference<HttpClientSettings> requestSettings = new AtomicReference<>();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
-        server.expect(requestTo(uri)).andExpect(header("X-Delegating-Configurer", "jwks"))
+        server.expect(ExpectedCount.twice(), requestTo(uri)).andExpect(header("X-App-Customizer", "applied"))
+            .andExpect(request -> assertThat(request.getHeaders().getFirst("X-Delegating-Configurer"))
+                .isEqualTo(delegatingConfigurer ? "applied" : null))
             .andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+        ClientHttpRequestFactoryBuilder<ClientHttpRequestFactory> factoryBuilder = settings -> (requestUri, method) -> {
+            requestSettings.set(settings);
+            return factory.createRequest(requestUri, method);
+        };
 
-        contextRunner
-            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(factory)
-                .requestInterceptor((request, body, execution) -> {
-                    interceptorInvocations.incrementAndGet();
-                    return execution.execute(request, body);
-                }))
-            .withBean(BeanPostProcessor.class, () -> new BeanPostProcessor() {
+        WebApplicationContextRunner runner = contextRunner
+            .withBean(HttpClientSettings.class, () -> globalSettings)
+            .withBean(ClientHttpRequestFactoryBuilder.class, () -> factoryBuilder)
+            .withBean(RestClientCustomizer.class, () -> client -> {
+                if (explicitFactory) {
+                    client.requestFactory(factory);
+                }
+                client.defaultHeader("X-App-Customizer", "applied")
+                    .requestInterceptor((request, body, execution) -> {
+                        interceptorInvocations.incrementAndGet();
+                        return execution.execute(request, body);
+                    });
+            });
+        if (delegatingConfigurer) {
+            runner = runner.withBean(BeanPostProcessor.class, () -> new BeanPostProcessor() {
                 @Override
                 public Object postProcessAfterInitialization(Object bean, String beanName) {
                     if (bean instanceof RestClientBuilderConfigurer delegate) {
                         return new RestClientBuilderConfigurer() {
                             @Override
                             public RestClient.Builder configure(RestClient.Builder client) {
-                                return delegate.configure(client).defaultHeader("X-Delegating-Configurer", "jwks");
+                                return delegate.configure(client).defaultHeader("X-Delegating-Configurer", "applied");
                             }
                         };
                     }
                     return bean;
                 }
-            })
-            .run(context -> {
-                RestClient client = AadRestClientBuilderResolver.resolveWithTimeouts(context,
-                    context.getBean(RestTemplateBuilder.class), Duration.ofSeconds(2), Duration.ofSeconds(3)).orElseThrow();
-                ResourceRetriever retriever = new RestClientResourceRetriever(client);
-                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
-                server.verify();
-                assertThat(interceptorInvocations.get()).as("interceptor executions per JWKS request").isEqualTo(1);
             });
+        }
+        runner.run(context -> {
+            RestTemplateBuilder legacyBuilder = context.getBean(RestTemplateBuilder.class);
+            RestClient client = AadRestClientBuilderResolver.resolveWithTimeouts(
+                context, legacyBuilder, connectTimeout, readTimeout).orElseThrow();
+            ResourceRetriever retriever = new RestClientResourceRetriever(client);
+            assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+            HttpClientSettings jwtSettings = delegatingConfigurer
+                ? globalSettings : globalSettings.withTimeouts(connectTimeout, readTimeout);
+            assertThat(requestSettings.getAndSet(null)).as("effective JWT request settings")
+                .isEqualTo(explicitFactory ? null : jwtSettings);
+            assertThat(interceptorInvocations.get()).as("interceptor executions per JWKS request").isEqualTo(1);
+
+            RestClient regularClient = context.getBean(RestClient.Builder.class).build();
+            assertThat(regularClient.get().uri(uri).retrieve().body(String.class)).isEqualTo("{\"keys\":[]}");
+            assertThat(requestSettings.get()).as("effective settings for an application client")
+                .isEqualTo(explicitFactory ? null : globalSettings);
+            assertThat(interceptorInvocations.get()).isEqualTo(2);
+            server.verify();
+        });
     }
 
     @Test
