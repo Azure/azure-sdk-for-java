@@ -155,6 +155,19 @@ directive:
     }
 ```
 
+### Remove BlobLevelImmutableStorageEnabled from public BlobContainerItemProperties
+``` yaml
+directive:
+- from: swagger-document
+  where: $.definitions
+  transform: >
+    for (const name of ["ContainerProperties", "BlobContainerItemProperties"]) {
+        if ($[name] && $[name].properties) {
+            delete $[name].properties.BlobLevelImmutableStorageEnabled;
+        }
+    }
+```
+
 ### BlobMetadata
 Deleting out Encryption until https://github.com/Azure/azure-sdk-for-java/issues/5000 is determined.
 ``` yaml

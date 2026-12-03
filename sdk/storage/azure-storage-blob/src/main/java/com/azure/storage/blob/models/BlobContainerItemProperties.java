@@ -99,13 +99,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
     @Generated
     private Boolean isImmutableStorageWithVersioningEnabled;
 
-    /*
-     * Indicates whether blob level immutable storage is enabled on this container. Only returned for hierarchical
-     * namespace enabled accounts.
-     */
-    @Generated
-    private Boolean isBlobLevelImmutableStorageEnabled;
-
     /**
      * Creates an instance of BlobContainerItemProperties class.
      */
@@ -416,31 +409,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
         return this;
     }
 
-    /**
-     * Get the isBlobLevelImmutableStorageEnabled property: Indicates whether blob level immutable storage is enabled on
-     * this container. Only returned for hierarchical namespace enabled accounts.
-     *
-     * @return the isBlobLevelImmutableStorageEnabled value.
-     */
-    @Generated
-    public Boolean isBlobLevelImmutableStorageEnabled() {
-        return this.isBlobLevelImmutableStorageEnabled;
-    }
-
-    /**
-     * Set the isBlobLevelImmutableStorageEnabled property: Indicates whether blob level immutable storage is enabled on
-     * this container. Only returned for hierarchical namespace enabled accounts.
-     *
-     * @param isBlobLevelImmutableStorageEnabled the isBlobLevelImmutableStorageEnabled value to set.
-     * @return the BlobContainerItemProperties object itself.
-     */
-    @Generated
-    public BlobContainerItemProperties
-        setIsBlobLevelImmutableStorageEnabled(Boolean isBlobLevelImmutableStorageEnabled) {
-        this.isBlobLevelImmutableStorageEnabled = isBlobLevelImmutableStorageEnabled;
-        return this;
-    }
-
     @Generated
     @Override
     public XmlWriter toXml(XmlWriter xmlWriter) throws XMLStreamException {
@@ -468,7 +436,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
         xmlWriter.writeNumberElement("RemainingRetentionDays", this.remainingRetentionDays);
         xmlWriter.writeBooleanElement("ImmutableStorageWithVersioningEnabled",
             this.isImmutableStorageWithVersioningEnabled);
-        xmlWriter.writeBooleanElement("BlobLevelImmutableStorageEnabled", this.isBlobLevelImmutableStorageEnabled);
         return xmlWriter.writeEndElement();
     }
 
@@ -540,9 +507,6 @@ public final class BlobContainerItemProperties implements XmlSerializable<BlobCo
                         = reader.getNullableElement(Integer::parseInt);
                 } else if ("ImmutableStorageWithVersioningEnabled".equals(elementName.getLocalPart())) {
                     deserializedBlobContainerItemProperties.isImmutableStorageWithVersioningEnabled
-                        = reader.getNullableElement(Boolean::parseBoolean);
-                } else if ("BlobLevelImmutableStorageEnabled".equals(elementName.getLocalPart())) {
-                    deserializedBlobContainerItemProperties.isBlobLevelImmutableStorageEnabled
                         = reader.getNullableElement(Boolean::parseBoolean);
                 } else {
                     reader.skipElement();
