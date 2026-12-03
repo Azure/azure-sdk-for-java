@@ -145,6 +145,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
 
             AtomicBoolean isFailoverPossible = new AtomicBoolean(true);
             AtomicBoolean isFailureThresholdBreached = new AtomicBoolean(false);
+            AtomicBoolean transitionedToFailedOver = new AtomicBoolean(false);
 
             this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.compute(partitionKeyRangeWrapper, (partitionKeyRangeWrapperAsKey, partitionLevelLocationUnavailabilityInfoAsVal) -> {
 
@@ -165,6 +166,10 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
 
                     isFailoverPossible.set(
                         partitionLevelLocationUnavailabilityInfoAsVal.areLocationsAvailableForPartitionKeyRange(applicableRegionalRoutingContexts));
+
+                    if (isFailoverPossible.get() && partitionLevelLocationUnavailabilityInfoAsVal.countedAsFailedOver.compareAndSet(false, true)) {
+                        transitionedToFailedOver.set(true);
+                    }
                 }
 
                 this.publishSnapshot(request, partitionLevelLocationUnavailabilityInfoAsVal);
@@ -175,6 +180,9 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             // and if failover is possible
             // a failover is only possible when there are available regions left to fail over to
             if (isFailoverPossible.get()) {
+                if (transitionedToFailedOver.get() && this.metrics != null) {
+                    this.metrics.increment(collectionResourceId);
+                }
                 return;
             }
 
@@ -189,7 +197,11 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                 request.getOperationType());
 
             // no regions to fail over to
-            this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.remove(partitionKeyRangeWrapper);
+            PartitionLevelLocationUnavailabilityInfo removed =
+                this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.remove(partitionKeyRangeWrapper);
+            if (removed != null && removed.countedAsFailedOver.compareAndSet(true, false) && this.metrics != null) {
+                this.metrics.decrement(collectionResourceId);
+            }
         } catch (Exception e) {
             throw wrapAsCosmosException(request, e);
         }
@@ -217,6 +229,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             PartitionKeyRangeWrapper partitionKeyRangeWrapper = new PartitionKeyRangeWrapper(resolvedPartitionKeyRangeForCircuitBreaker, resourceId);
             RegionalRoutingContext succeededRegionalRoutingContext = request.requestContext.regionalRoutingContextToRoute;
 
+            AtomicBoolean transitionedToRecovered = new AtomicBoolean(false);
             this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.compute(partitionKeyRangeWrapper, (partitionKeyRangeWrapperAsKey, partitionKeyRangeToFailoverInfoAsVal) -> {
 
                 if (partitionKeyRangeToFailoverInfoAsVal == null) {
@@ -228,9 +241,18 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     succeededRegionalRoutingContext,
                     request.isReadOnlyRequest());
 
+                if (partitionKeyRangeToFailoverInfoAsVal.countedAsFailedOver.get()
+                    && !partitionKeyRangeToFailoverInfoAsVal.hasUnavailableLocation()
+                    && partitionKeyRangeToFailoverInfoAsVal.countedAsFailedOver.compareAndSet(true, false)) {
+                    transitionedToRecovered.set(true);
+                }
+
                 this.publishSnapshot(request, partitionKeyRangeToFailoverInfoAsVal);
                 return partitionKeyRangeToFailoverInfoAsVal;
             });
+            if (transitionedToRecovered.get() && this.metrics != null) {
+                this.metrics.decrement(resourceId);
+            }
         } catch (Exception e) {
             throw wrapAsCosmosException(request, e);
         }
@@ -313,7 +335,52 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             .delayElement(Duration.ofSeconds(Configs.getStalePartitionUnavailabilityRefreshIntervalInSeconds()))
             .repeat(() -> !this.isClosed.get())
             .doOnNext(ignore -> this.clearLatestFailbackMessagesIfNoBacklog())
-            .flatMap(ignore -> this.scanUnavailableLocations(), 1, 1)
+            .flatMap(ignore -> Flux.fromIterable(this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.entrySet()), 1, 1)
+            .flatMap(partitionKeyRangeWrapperToPartitionKeyRangeWrapperPair -> {
+
+                logger.debug("Background updateStaleLocationInfo kicking in...");
+
+                try {
+                    PartitionKeyRangeWrapper partitionKeyRangeWrapper = partitionKeyRangeWrapperToPartitionKeyRangeWrapperPair.getKey();
+
+                    PartitionLevelLocationUnavailabilityInfo partitionLevelLocationUnavailabilityInfo = this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.get(partitionKeyRangeWrapper);
+
+                    if (partitionLevelLocationUnavailabilityInfo != null) {
+
+                        List<Pair<PartitionKeyRangeWrapper, Pair<RegionalRoutingContext, LocationSpecificHealthContext>>> locationToLocationSpecificHealthContextList = new ArrayList<>();
+
+                        for (Map.Entry<RegionalRoutingContext, LocationSpecificHealthContext> locationToLocationLevelMetrics : partitionLevelLocationUnavailabilityInfo.locationEndpointToLocationSpecificContextForPartition.entrySet()) {
+
+                            RegionalRoutingContext locationWithStaleUnavailabilityInfo = locationToLocationLevelMetrics.getKey();
+                            LocationSpecificHealthContext locationSpecificHealthContext = locationToLocationLevelMetrics.getValue();
+
+                            if (!locationSpecificHealthContext.isRegionAvailableToProcessRequests()) {
+                                locationToLocationSpecificHealthContextList.add(
+                                    Pair.of(
+                                        partitionKeyRangeWrapper,
+                                        Pair.of(
+                                            locationWithStaleUnavailabilityInfo,
+                                            locationSpecificHealthContext)));
+                            }
+                        }
+
+                        if (locationToLocationSpecificHealthContextList.isEmpty()) {
+                            return Flux.empty();
+                        } else {
+                            return Flux.fromIterable(locationToLocationSpecificHealthContextList);
+                        }
+                    } else {
+                        return Mono.empty();
+                    }
+                } catch (Exception e) {
+                    this.logFailbackFailure(
+                        partitionKeyRangeWrapperToPartitionKeyRangeWrapperPair.getKey(),
+                        null,
+                        "SCAN_UNAVAILABLE_PARTITIONS",
+                        e);
+                    return Flux.empty();
+                }
+            }, 1, 1)
             .flatMap(locationToLocationSpecificHealthContextPair -> {
 
                 PartitionKeyRangeWrapper partitionKeyRangeWrapper = locationToLocationSpecificHealthContextPair.getLeft();
@@ -419,46 +486,6 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                 this.logFailbackFailure(null, null, "RECOVERY_STREAM", throwable);
                 return Flux.empty();
             });
-    }
-
-    private synchronized PerPartitionCircuitBreakerMetrics.Sweep beginMetricsSweep(
-        PerPartitionCircuitBreakerMetrics publisher) {
-        return publisher.beginSweep(this.consecutiveExceptionBasedCircuitBreaker.isPartitionLevelCircuitBreakerEnabled());
-    }
-
-    private Flux<Pair<PartitionKeyRangeWrapper, Pair<RegionalRoutingContext, LocationSpecificHealthContext>>> scanUnavailableLocations() {
-        PerPartitionCircuitBreakerMetrics publisher = this.metrics;
-        PerPartitionCircuitBreakerMetrics.Sweep sweep = publisher == null ? null : beginMetricsSweep(publisher);
-        Flux<Pair<PartitionKeyRangeWrapper, Pair<RegionalRoutingContext, LocationSpecificHealthContext>>> locations =
-            Flux.fromIterable(this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.keySet()).flatMap(range -> {
-                try {
-                    PartitionLevelLocationUnavailabilityInfo info = this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.get(range);
-                    if (info == null) {
-                        return Flux.empty();
-                    }
-                    List<Pair<PartitionKeyRangeWrapper, Pair<RegionalRoutingContext, LocationSpecificHealthContext>>> unavailable = new ArrayList<>();
-                    for (Map.Entry<RegionalRoutingContext, LocationSpecificHealthContext> entry
-                        : info.locationEndpointToLocationSpecificContextForPartition.entrySet()) {
-                        if (!entry.getValue().isRegionAvailableToProcessRequests()) {
-                            unavailable.add(Pair.of(range, Pair.of(entry.getKey(), entry.getValue())));
-                        }
-                    }
-                    if (unavailable.isEmpty()) {
-                        return Flux.empty();
-                    }
-                    if (sweep != null) {
-                        sweep.count(range.getCollectionResourceId());
-                    }
-                    return Flux.fromIterable(unavailable);
-                } catch (Exception e) {
-                    if (sweep != null) {
-                        sweep.invalidate();
-                    }
-                    this.logFailbackFailure(range, null, "SCAN_UNAVAILABLE_PARTITIONS", e);
-                    return Flux.empty();
-                }
-            }, 1, 1);
-        return sweep == null ? locations : locations.doOnComplete(() -> publisher.complete(sweep));
     }
 
     private Duration getPartitionRecoveryAttemptTimeout() {
@@ -622,6 +649,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
         private final ConcurrentHashMap<RegionalRoutingContext, LocationSpecificHealthContext> locationEndpointToLocationSpecificContextForPartition;
         private final ConcurrentHashMap<String, LocationSpecificHealthContext> regionToLocationSpecificHealthContext;
         private final LocationSpecificHealthContextTransitionHandler locationSpecificHealthContextTransitionHandler;
+        private final AtomicBoolean countedAsFailedOver = new AtomicBoolean(false);
 
         private PartitionLevelLocationUnavailabilityInfo() {
             this.locationEndpointToLocationSpecificContextForPartition = new ConcurrentHashMap<>();
@@ -759,6 +787,12 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     this.updateRegionDiagnostics(routingContext, updatedContext);
                     return updatedContext;
                 });
+            if (this.countedAsFailedOver.get() && !this.hasUnavailableLocation()
+                && this.countedAsFailedOver.compareAndSet(true, false)
+                && GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics != null) {
+                GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics.decrement(
+                    partitionKeyRangeWrapper.getCollectionResourceId());
+            }
             GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
                 .clearLatestFailbackMessagesIfNoBacklog();
         }
@@ -804,6 +838,15 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             String region = GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
                 .regionalRoutingContextToRegion.getOrDefault(regionalRoutingContext, StringUtils.EMPTY);
             this.regionToLocationSpecificHealthContext.put(region, healthContext);
+        }
+
+        boolean hasUnavailableLocation() {
+            for (LocationSpecificHealthContext healthContext : this.locationEndpointToLocationSpecificContextForPartition.values()) {
+                if (!healthContext.isRegionAvailableToProcessRequests()) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public boolean areLocationsAvailableForPartitionKeyRange(List<RegionalRoutingContext> availableLocationsAtAccountLevel) {

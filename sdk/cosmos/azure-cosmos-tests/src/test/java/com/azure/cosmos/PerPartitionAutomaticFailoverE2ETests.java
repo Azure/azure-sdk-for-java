@@ -1796,12 +1796,12 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
                 Tags partitionTags = Tags.of(TagName.PartitionKeyRangeId.toString(), partitionKeyRangeId,
                     TagName.RequestOperationType.toString(), "Document/" + operationType);
                 metrics.assertRequestCountIncreased(connectionMode,
-                    partitionTags.and(FailoverMetricsTestHelper.regionTag(regionWithIssues))
+                    partitionTags.and(FailoverMetricsTestHelper.serviceEndpointTag(readableRegionNameToEndpoint.get(regionWithIssues)))
                         .and(TagName.RequestStatusCode.toString(), errorStatusCodeToMockFromPartitionInUnhealthyRegion
                             + "/" + errorSubStatusCodeToMockFromPartitionInUnhealthyRegion),
                     baseline);
                 metrics.assertRequestCountIncreased(connectionMode,
-                    partitionTags.and(FailoverMetricsTestHelper.regionTag(preferredRegions.get(1)))
+                    partitionTags.and(FailoverMetricsTestHelper.serviceEndpointTag(readableRegionNameToEndpoint.get(preferredRegions.get(1))))
                         .and(TagName.RequestStatusCode.toString(), successStatusCode + "/0"),
                     baseline);
 

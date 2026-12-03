@@ -25,25 +25,20 @@ public class PerPartitionCircuitBreakerMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void completedSweepsOwnSparseGaugesUntilClose() {
+    public void runningCountsOwnSparseGaugesUntilClose() {
         AtomicBoolean enabled = new AtomicBoolean(true);
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics first = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  rid -> "unknown".equals(rid) ? null : collection(rid), enabled::get);
              PerPartitionCircuitBreakerMetrics second = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "b"), "account",
                  PerPartitionCircuitBreakerMetricsTest::collection, () -> true)) {
-            assertThat(first.beginSweep(false)).isNull();
-            first.complete(first.beginSweep(true));
             assertThat(registry.getMeters()).isEmpty();
-            PerPartitionCircuitBreakerMetrics.Sweep sweep = first.beginSweep(true);
-            sweep.count("db");
-            sweep.count("db");
-            sweep.count("db2");
-            sweep.count("unknown");
-            first.complete(sweep);
-            PerPartitionCircuitBreakerMetrics.Sweep otherSweep = second.beginSweep(true);
-            otherSweep.count("db");
-            second.complete(otherSweep);
+
+            assertThat(first.increment("db")).isTrue();
+            assertThat(first.increment("db")).isTrue();
+            assertThat(first.increment("db2")).isTrue();
+            assertThat(first.increment("unknown")).isFalse();
+            assertThat(second.increment("db")).isTrue();
 
             Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
             assertThat(gauge.getId().getBaseUnit()).isEqualTo("count");
@@ -52,19 +47,22 @@ public class PerPartitionCircuitBreakerMetricsTest {
             assertThat(registry.get(NAME).tag("Container", "account/db2/orders").gauge().value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(3);
 
-            PerPartitionCircuitBreakerMetrics.Sweep partial = first.beginSweep(true);
-            partial.invalidate();
-            first.complete(partial);
-            assertThat(gauge.value()).isEqualTo(2);
-            first.complete(first.beginSweep(true));
-            first.complete(first.beginSweep(true));
-            assertThat(gauge.value()).isZero();
-            PerPartitionCircuitBreakerMetrics.Sweep recurrence = first.beginSweep(true);
-            recurrence.count("db");
-            first.complete(recurrence);
+            first.decrement("db");
             assertThat(gauge.value()).isEqualTo(1);
+            first.decrement("db");
+            first.decrement("db"); // clamped at 0
+            assertThat(gauge.value()).isZero();
+            assertThat(first.increment("db")).isTrue();
+            assertThat(gauge.value()).isEqualTo(1);
+
+            for (int i = 1; i < 100_000; i++) {
+                assertThat(first.increment("db")).isTrue();
+            }
+            assertThat(gauge.value()).isEqualTo(100_000);
+            assertThat(registry.getMeters()).hasSize(3);
+
             enabled.set(false);
-            assertThat(first.beginSweep(true)).isNull();
+            assertThat(first.increment("db")).isFalse();
             assertThat(registry.getMeters()).hasSize(1);
             assertThat(registry.get(NAME).tag("ClientCorrelationId", "b").gauge().value()).isEqualTo(1);
         } finally {
@@ -73,31 +71,25 @@ public class PerPartitionCircuitBreakerMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void unresolvedOrRecreatedContainerCannotReportFalseRecoveryOrAnOldCount() {
+    public void staleOrRecreatedContainerRidIsIgnored() {
         DocumentCollection old = collection("old");
         AtomicReference<DocumentCollection> binding = new AtomicReference<>(old);
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  rid -> binding.get(), () -> true)) {
-            PerPartitionCircuitBreakerMetrics.Sweep first = metrics.beginSweep(true);
-            first.count("old");
-            first.count("old");
-            metrics.complete(first);
+            assertThat(metrics.increment("old")).isTrue();
             Gauge gauge = registry.get(NAME).gauge();
-            binding.set(null);
-            PerPartitionCircuitBreakerMetrics.Sweep refreshing = metrics.beginSweep(true);
-            refreshing.count("old");
-            metrics.complete(refreshing);
-            assertThat(gauge.value()).isEqualTo(2);
+            assertThat(gauge.value()).isEqualTo(1);
+
             DocumentCollection replacement = collection("new");
             replacement.setAltLink(old.getAltLink());
             binding.set(replacement);
-            metrics.complete(refreshing);
+            assertThat(metrics.increment("old")).isFalse();
+            assertThat(gauge.value()).isEqualTo(1);
+
+            metrics.decrement("old");
             assertThat(gauge.value()).isZero();
-            PerPartitionCircuitBreakerMetrics.Sweep recreated = metrics.beginSweep(true);
-            recreated.count("old");
-            recreated.count("new");
-            metrics.complete(recreated);
+            assertThat(metrics.increment("new")).isTrue();
             assertThat(gauge.value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(1);
         } finally {
@@ -106,26 +98,28 @@ public class PerPartitionCircuitBreakerMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void inFlightSweepsCannotRecreateRetiredMeters() {
+    public void resetAndCloseUpdateOrRemoveMeters() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  PerPartitionCircuitBreakerMetricsTest::collection, () -> true)) {
-            PerPartitionCircuitBreakerMetrics.Sweep obsolete = metrics.beginSweep(true);
-            obsolete.count("rid");
+            assertThat(metrics.increment("rid")).isTrue();
+            Gauge gauge = registry.get(NAME).gauge();
+            assertThat(gauge.value()).isEqualTo(1);
+
             metrics.reset(true);
-            metrics.complete(obsolete);
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.get(NAME).gauge()).isSameAs(gauge);
+
+            assertThat(metrics.increment("rid")).isTrue();
+            assertThat(gauge.value()).isEqualTo(1);
+            metrics.reset(false);
             assertThat(registry.getMeters()).isEmpty();
-            PerPartitionCircuitBreakerMetrics.Sweep current = metrics.beginSweep(true);
-            current.count("rid");
-            metrics.complete(current);
+
+            assertThat(metrics.increment("rid")).isTrue();
             assertThat(registry.get(NAME).gauge().value()).isEqualTo(1);
-            metrics.reset(false);
-            metrics.reset(false);
-            assertThat(registry.getMeters()).isEmpty();
-            PerPartitionCircuitBreakerMetrics.Sweep beforeClose = metrics.beginSweep(true);
-            beforeClose.count("rid");
             metrics.close();
-            metrics.complete(beforeClose);
+            assertThat(registry.getMeters()).isEmpty();
+            assertThat(metrics.increment("rid")).isFalse();
             assertThat(registry.getMeters()).isEmpty();
         } finally {
             registry.close();

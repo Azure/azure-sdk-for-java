@@ -19,9 +19,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.Collection;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -81,9 +81,10 @@ final class FailoverMetricsTestHelper implements AutoCloseable {
     }
 
     private static Tags ppcbGaugeTags(CosmosAsyncClient client, CosmosAsyncContainer container) {
-        return Tags.of(client.getClientCorrelationTag(), Tag.of(TagName.Container.toString(),
-            ClientTelemetryMetrics.containerTagValue(client.getAccountTagValue(), container.getDatabase().getId(),
-                container.getId())));
+        String containerTag = ClientTelemetryMetrics.escape(client.getAccountTagValue())
+            + "/" + ClientTelemetryMetrics.escape(container.getDatabase().getId())
+            + "/" + ClientTelemetryMetrics.escape(container.getId());
+        return Tags.of(client.getClientCorrelationTag(), Tag.of(TagName.Container.toString(), containerTag));
     }
 
     void assertNoFailedOverPartitionsGauge() {
@@ -103,8 +104,10 @@ final class FailoverMetricsTestHelper implements AutoCloseable {
         LOGGER.info("Failover request metric {} with {} increased by {}", metricName, tags, delta);
     }
 
-    static Tag regionTag(String regionName) {
-        return Tag.of(TagName.RegionName.toString(), regionName.toLowerCase(Locale.ROOT));
+    static Tag serviceEndpointTag(String endpoint) {
+        URI uri = URI.create(endpoint);
+        int port = uri.getPort() == -1 ? 443 : uri.getPort();
+        return Tag.of(TagName.ServiceEndpoint.toString(), uri.getHost() + "_" + port);
     }
 
     @Override

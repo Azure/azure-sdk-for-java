@@ -338,11 +338,6 @@ public final class ClientTelemetryMetrics {
         return PERCENT_ESCAPER.escape(value);
     }
 
-    public static String containerTagValue(String account, String database, String container) {
-        return escape(account) + "/" + (database != null ? escape(database) : "NONE")
-            + "/" + (container != null ? escape(container) : "NONE");
-    }
-
     private static Tags createOperationTags(
         EnumSet<TagName> metricTagNames,
         int statusCode,
@@ -365,7 +360,14 @@ public final class ClientTelemetryMetrics {
         }
 
         if (metricTagNames.contains(TagName.Container)) {
-            effectiveTags.add(Tag.of(TagName.Container.toString(), containerTagValue(accountTagValue, databaseId, containerId)));
+            String containerTagValue =
+                escape(accountTagValue)
+                + "/"
+                + (databaseId != null ? escape(databaseId) : "NONE")
+                + "/"
+                + (containerId != null ? escape(containerId) : "NONE");
+
+            effectiveTags.add(Tag.of(TagName.Container.toString(), containerTagValue));
         }
 
         if (metricTagNames.contains(TagName.Operation)) {
@@ -1174,6 +1176,7 @@ public final class ClientTelemetryMetrics {
             }
 
             EnumSet<TagName> metricTagNamesForGateway = metricTagNames.clone();
+            metricTagNamesForGateway.remove(TagName.RegionName);
             metricTagNamesForGateway.remove(TagName.ServiceAddress);
             // Add the captured ServiceEndpoint tag below instead of rebuilding it in createRequestTags.
             metricTagNamesForGateway.remove(TagName.ServiceEndpoint);
@@ -1189,7 +1192,7 @@ public final class ClientTelemetryMetrics {
                         gatewayStats.getSubStatusCode(),
                         gatewayStats.getResourceType().toString(),
                         gatewayStats.getOperationType().toString(),
-                        gatewayStats.getRegionName(),
+                        null,
                         null,
                         null)
                 );
