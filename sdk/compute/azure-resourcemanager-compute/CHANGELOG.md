@@ -1,6 +1,6 @@
 # Release History
 
-## 2.64.0 (2026-12-02)
+## 2.63.2 (2026-12-02)
 
 ### Features Added
 
