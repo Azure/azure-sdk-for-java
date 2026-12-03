@@ -1,17 +1,19 @@
 # Release History
 
-## 1.18.0-beta.1 (Unreleased)
+## 1.18.0 (2026-12-02)
 
 ### Features Added
 
 - Added `maximumHttpVersion` to select HTTP/1.1 or HTTP/2 with HTTP/1.1 fallback while preserving existing defaults.
 - Added support for `HttpClientOptions.setMaximumHttpVersion` through the HTTP client provider.
 
-### Breaking Changes
-
-### Bugs Fixed
-
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+- Upgraded Netty dependencies from `4.2.19.Final` to `4.2.21.Final`.
+- Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9` and `netty-tcnative-boringssl-static` from `2.0.84.Final` to `2.0.86.Final`.
 
 ## 1.17.0 (2026-10-27)
 

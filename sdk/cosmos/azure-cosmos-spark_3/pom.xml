@@ -92,7 +92,7 @@
     <dependency>
       <groupId>io.netty</groupId>
       <artifactId>netty-transport-classes-epoll</artifactId>
-      <version>4.2.19.Final</version> <!-- {x-version-update;io.netty:netty-transport-classes-epoll;external_dependency} -->
+      <version>4.2.21.Final</version> <!-- {x-version-update;io.netty:netty-transport-classes-epoll;external_dependency} -->
     </dependency>
     <dependency>
       <groupId>io.projectreactor</groupId>
@@ -264,7 +264,7 @@
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-registry-azure-monitor</artifactId>
-      <version>1.15.1</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
+      <version>1.15.12</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
       <scope>compile</scope>
       <exclusions>
         <exclusion>
@@ -280,7 +280,7 @@
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-core</artifactId>
-      <version>1.15.1</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
+      <version>1.15.12</version> <!-- {x-version-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
       <scope>compile</scope>
     </dependency>
     <dependency>
@@ -322,7 +322,7 @@
             <bannedDependencies>
               <includes>
                 <include>org.apache.commons:commons-lang3:[3.18.0]</include> <!-- {x-include-update;org.apache.commons:commons-lang3;external_dependency} -->
-                <include>io.netty:netty-transport-classes-epoll:[4.2.19.Final]</include> <!-- {x-include-update;io.netty:netty-transport-classes-epoll;external_dependency} -->
+                <include>io.netty:netty-transport-classes-epoll:[4.2.21.Final]</include> <!-- {x-include-update;io.netty:netty-transport-classes-epoll;external_dependency} -->
                 <include>org.slf4j:slf4j-api:[1.7.36]</include> <!-- {x-include-update;org.slf4j:slf4j-api;external_dependency} -->
                 <include>org.apache.spark:spark-sql_2.12:[${spark33.version}]</include>
                 <include>org.apache.spark:spark-sql_2.12:[${spark34.version}]</include>
@@ -346,8 +346,8 @@
                 <include>com.fasterxml.jackson.dataformat:jackson-dataformat-xml:[2.18.12]</include> <!-- {x-include-update;com.fasterxml.jackson.dataformat:jackson-dataformat-xml;external_dependency} -->
                 <include>com.fasterxml.jackson.module:jackson-module-scala_2.12:[${scala-jackson.version}]</include>
                 <include>com.fasterxml.jackson.module:jackson-module-scala_2.13:[${scala-jackson.version}]</include>
-                <include>io.micrometer:micrometer-registry-azure-monitor:[1.15.1]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
-                <include>io.micrometer:micrometer-core:[1.15.1]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
+                <include>io.micrometer:micrometer-registry-azure-monitor:[1.15.12]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-registry-azure-monitor;external_dependency} -->
+                <include>io.micrometer:micrometer-core:[1.15.12]</include> <!-- {x-include-update;cosmos_io.micrometer:micrometer-core;external_dependency} -->
                 <include>com.microsoft.azure:applicationinsights-core:[2.6.4]</include> <!-- {x-include-update;cosmos_com.microsoft.azure:applicationinsights-core;external_dependency} -->
                 <include>com.globalmentor:hadoop-bare-naked-local-fs:[0.1.0]</include> <!-- {x-include-update;cosmos_com.globalmentor:hadoop-bare-naked-local-fs;external_dependency} -->
                 <include>io.opentelemetry:opentelemetry-api:[1.65.0]</include> <!-- {x-include-update;io.opentelemetry:opentelemetry-api;external_dependency} -->
