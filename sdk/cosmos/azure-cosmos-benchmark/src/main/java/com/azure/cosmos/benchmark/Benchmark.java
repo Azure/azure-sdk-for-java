@@ -19,6 +19,12 @@ public interface Benchmark {
 
     void shutdown();
 
+    /**
+     * Gets the workload container used to install SDK fault injection rules.
+     *
+     * @return the workload container
+     * @throws UnsupportedOperationException when the workload does not support fault injection
+     */
     default CosmosAsyncContainer faultInjectionContainer() {
         throw new UnsupportedOperationException("Fault injection is not supported by " + getClass().getSimpleName());
     }

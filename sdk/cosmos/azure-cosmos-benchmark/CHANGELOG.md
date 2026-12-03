@@ -4,6 +4,8 @@
 
 ### Features Added
 
+- Added opt-in per-tenant SDK fault injection with configurable timing, rates, conditions, and per-cycle hit counts.
+
 - Added `orchestrator.metrics.additionalTags` to merge configured SDK metric tags with existing tenant tags without changing sampling or threshold settings.
 
 - Made fault injection `operationType` optional, leaving the SDK condition unfiltered by operation type when omitted.
