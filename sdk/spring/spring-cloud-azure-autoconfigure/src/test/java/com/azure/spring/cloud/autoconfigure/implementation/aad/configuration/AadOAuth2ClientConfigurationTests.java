@@ -15,13 +15,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.oauth2.client.JwtBearerOAuth2AuthorizedClientProvider;
+import org.springframework.security.oauth2.client.OAuth2AuthorizationContext;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.RefreshTokenOAuth2AuthorizedClientProvider;
 import org.springframework.security.oauth2.client.endpoint.JwtBearerGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
@@ -30,7 +36,9 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.core.OAuth2RefreshToken;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationExchange;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
@@ -40,8 +48,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
@@ -302,6 +313,61 @@ class AadOAuth2ClientConfigurationTests {
                 OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
                     () -> client.getTokenResponse(grant));
                 assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
+                server.verify();
+            });
+    }
+
+    @Test
+    void refreshTokenClientPreservesOAuthErrorsWhenConfigurerReplacesBuilder() {
+        RestClient.Builder replacement = RestClient.builder()
+            .defaultStatusHandler(HttpStatusCode::is4xxClientError, (request, response) -> {
+                throw new HttpClientErrorException(response.getStatusCode());
+            })
+            .requestInterceptor((request, body, execution) -> {
+                request.getHeaders().add("X-Token-Transport", "replacement");
+                return execution.execute(request, body);
+            });
+        MockRestServiceServer server = MockRestServiceServer.bindTo(replacement).build();
+        String tokenUri = "https://example.test/token";
+        ClientRegistration registration = ClientRegistration.withRegistrationId("graph").clientId("test-client")
+            .clientSecret("test-secret").authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+            .authorizationUri("https://example.test/authorize").tokenUri(tokenUri)
+            .redirectUri("https://app.example.test/login/oauth2/code/graph").build();
+        Instant issuedAt = Instant.now().minusSeconds(120);
+        OAuth2AccessToken expiredToken
+            = new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, "expired", issuedAt, issuedAt.plusSeconds(60));
+        OAuth2AuthorizedClient expiredClient = new OAuth2AuthorizedClient(registration, "test-user", expiredToken,
+            new OAuth2RefreshToken("test-refresh-token", issuedAt));
+        OAuth2AuthorizationContext authorization = OAuth2AuthorizationContext.withAuthorizedClient(expiredClient)
+            .principal(new TestingAuthenticationToken("test-user", null)).build();
+        MockClientHttpResponse invalidGrant = spy(new MockClientHttpResponse(
+            "{\"error\":\"invalid_grant\"}".getBytes(StandardCharsets.UTF_8), HttpStatus.BAD_REQUEST));
+        invalidGrant.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+
+        server.expect(requestTo(tokenUri)).andExpect(header("X-Token-Transport", "replacement"))
+            .andExpect(content().formDataContains(Map.of("grant_type", "refresh_token", "refresh_token", "test-refresh-token")))
+            .andRespond(withSuccess("{\"access_token\":\"refreshed\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(tokenUri)).andExpect(header("X-Token-Transport", "replacement"))
+            .andRespond(request -> invalidGrant);
+        server.expect(requestTo(tokenUri)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
+            .contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"invalid_grant\"}"));
+
+        modernHttpWebApplicationContextRunner()
+            .withBean(RestClientBuilderConfigurer.class, () -> new RestClientBuilderConfigurer() {
+                @Override
+                public RestClient.Builder configure(RestClient.Builder builder) {
+                    return replacement;
+                }
+            })
+            .run(context -> {
+                var provider = context.getBean(RefreshTokenOAuth2AuthorizedClientProvider.class);
+                assertThat(provider.authorize(authorization).getAccessToken().getTokenValue()).isEqualTo("refreshed");
+                OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
+                    () -> provider.authorize(authorization));
+                assertThat(error.getError().getErrorCode()).isEqualTo("invalid_grant");
+                verify(invalidGrant).close();
+                assertThrows(HttpClientErrorException.class,
+                    () -> replacement.build().post().uri(tokenUri).retrieve().toBodilessEntity());
                 server.verify();
             });
     }

@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverters;
@@ -41,20 +42,37 @@ public final class AadOAuth2TokenRestClientFactory {
      */
     @SuppressWarnings("removal")
     public static RestClient create(@Nullable ApplicationContext context, @Nullable RestTemplateBuilder templateBuilder) {
-        return AadRestClientBuilderResolver.resolve(context, templateBuilder, AadOAuth2TokenRestClientFactory::createTokenBuilder)
-            .map(AadOAuth2TokenRestClientFactory::createTokenClient)
+        OAuth2ErrorResponseErrorHandler oauthErrors = new OAuth2ErrorResponseErrorHandler();
+        // Status handlers are tried in registration order, so register OAuth2 handling before application defaults.
+        RestClient.Builder initialBuilder = RestClient.builder().defaultStatusHandler(HttpStatusCode::isError,
+            (request, response) -> oauthErrors.handleError(request.getURI(), request.getMethod(), response));
+        return AadRestClientBuilderResolver.resolve(context, templateBuilder, () -> initialBuilder)
+            .map(builder -> createTokenClient(builder, builder == initialBuilder ? null : oauthErrors))
             .orElseGet(() -> RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(templateBuilder)));
     }
 
-    private static RestClient.Builder createTokenBuilder() {
-        OAuth2ErrorResponseErrorHandler oauthErrors = new OAuth2ErrorResponseErrorHandler();
-        // Status handlers are tried in registration order, so register OAuth2 handling before application defaults.
-        return RestClient.builder().defaultStatusHandler(HttpStatusCode::isError,
-            (request, response) -> oauthErrors.handleError(request.getURI(), request.getMethod(), response));
-    }
-
-    private static RestClient createTokenClient(RestClient.Builder builder) {
+    private static RestClient createTokenClient(RestClient.Builder builder,
+        @Nullable OAuth2ErrorResponseErrorHandler replacementErrorHandler) {
         RestClient.Builder tokenBuilder = builder.clone();
+        if (replacementErrorHandler != null) {
+            // A replacement may already have generic status handlers. Handle token errors before those handlers run.
+            tokenBuilder.requestInterceptors(interceptors -> interceptors.add(0, (request, body, execution) -> {
+                ClientHttpResponse response = execution.execute(request, body);
+                boolean handedOff = false;
+                try {
+                    if (response.getStatusCode().isError()) {
+                        replacementErrorHandler.handleError(request.getURI(), request.getMethod(), response);
+                    }
+                    handedOff = true;
+                    return response;
+                } finally {
+                    // RestClient cannot close a response that was not returned to it.
+                    if (!handedOff) {
+                        response.close();
+                    }
+                }
+            }));
+        }
         List<HttpMessageConverter<?>> tokenConverters = List.of(
             new FormHttpMessageConverter(), new OAuth2AccessTokenResponseHttpMessageConverter());
         if (CONVERTER_LIST_CUSTOMIZATION_AVAILABLE) {
