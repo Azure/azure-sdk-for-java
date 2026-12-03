@@ -8,3 +8,4 @@
 
 - Package API version: Microsoft.Windows365 to `2026-11-01-preview`.
 - Initial release for the azure-resourcemanager-windows365-serviceconnector Java SDK.
+
