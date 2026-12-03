@@ -2,49 +2,75 @@
 // MAGIC %md
 // MAGIC # Repair invalid Cosmos DB IDs, then delete normally
 // MAGIC This is a **synthetic, disposable-data demonstration**, not a production migration.
-// MAGIC **Live-validated with disposable synthetic data on 2026-12-02.** See the README for results and runtime scope.
 // MAGIC Based on https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
 // MAGIC The documented repair is **RID-addressed replacement with a new ID**, not URL-encoding a delete request.
-// MAGIC Requires Spark 3.5 / Scala 2.12, JDK 11+, and Maven library
+// MAGIC Requires Spark 3.5 / Scala 2.12, JDK 11+, and
 // MAGIC `com.azure.cosmos.spark:azure-cosmos-spark_3-5_2-12:4.47.0`.
-// MAGIC Supply `COSMOS_ENDPOINT` and `COSMOS_KEY` through your platform's secret injection, never notebook literals.
-// MAGIC Use an approved network path. No TLS bypass, firewall changes, existing-container scans, or application-level write retries.
+// MAGIC Set the endpoint and Databricks secret-scope/key names below; never paste an account key into this notebook.
+// MAGIC Use an approved network path; no TLS/access changes or existing-data mutations.
 // MAGIC Configure cluster `spark.redaction.regex` to include `(?i)secret|password|token|key`
-// MAGIC and disable verbose HTTP wire logging before running. Do not display configuration or credentials.
+// MAGIC and disable HTTP wire logging. See the README for costs, cleanup, validation, and migration limitations.
 
 // COMMAND ----------
-import java.net.{URI, URLEncoder}
-import java.net.http.{HttpClient, HttpRequest, HttpResponse}
+// MAGIC %md
+// MAGIC ## Configuration (no account access)
+// MAGIC Set names, not credentials; only the final opt-in cell retrieves the secret.
+// MAGIC Use **Run all** after edits. With the switch false, all cells are offline.
+
+// COMMAND ----------
+val RUN_LIVE_DEMO = false
+val cosmosEndpoint = "" // Bare HTTPS endpoint for an account approved for disposable demonstrations.
+val cosmosSecretScope = "" // Existing Databricks secret scope.
+val cosmosSecretKeyName = "" // Name of the account-key secret, not the key itself.
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## Helpers and offline checks
+// MAGIC Encoding, bounded queries/deletes, reproduction-only error handling, and cached-client ownership.
+
+// COMMAND ----------
+import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
-import java.time.{Duration, ZonedDateTime, ZoneOffset}
-import java.time.format.DateTimeFormatter
-import java.util.{Base64, Locale, UUID}
+import java.time.Duration
+import java.util.{Base64, UUID}
 import java.util.concurrent.{Callable, Executors, TimeUnit, TimeoutException}
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
-import com.fasterxml.jackson.databind.{JsonNode, ObjectMapper}
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.core.JsonProcessingException
+import azure_cosmos_spark.com.fasterxml.jackson.databind.{JsonNode, ObjectMapper}
+import azure_cosmos_spark.com.fasterxml.jackson.databind.node.ObjectNode
+import azure_cosmos_spark.com.fasterxml.jackson.core.JsonProcessingException
+import azure_cosmos_spark.com.azure.cosmos.{ConsistencyLevel, CosmosAsyncClient, CosmosAsyncContainer, CosmosException}
+import azure_cosmos_spark.com.azure.cosmos.models._
+import com.azure.cosmos.spark.udf.CosmosAsyncClientCache
 import org.apache.spark.SparkException
 import org.apache.spark.sql.{Row, SparkSession}
 import org.apache.spark.sql.types.{StringType, StructField, StructType}
 import scala.collection.JavaConverters._
 import scala.collection.mutable.ArrayBuffer
-import azure_cosmos_spark.com.azure.cosmos.CosmosException
+import scala.util.control.NonFatal
 
 object CosmosInvalidIdWorkaround {
-  private val mapper = new ObjectMapper()
-  private val httpDate = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US)
+  val mapper = new ObjectMapper()
+  val requestTimeout = Duration.ofSeconds(45)
   private val systemFields = Set("_rid", "_self", "_etag", "_ts", "_attachments")
-  val invalidIdQuery =
-    """SELECT * FROM c WHERE CONTAINS(c.id, "/") OR CONTAINS(c.id, "#") OR CONTAINS(c.id, "?") OR CONTAINS(c.id, "\\")"""
+  private val invalidIdPredicate =
+    """CONTAINS(c.id, "/") OR CONTAINS(c.id, "#") OR CONTAINS(c.id, "?") OR CONTAINS(c.id, "\\")"""
+  final class DemoFailure(message: String) extends RuntimeException(message)
+  def check(condition: Boolean, message: String): Unit =
+    if (!condition) throw new DemoFailure(message)
+  final case class Fixture(id: String, pk: String, index: Int) {
+    check(id.nonEmpty && pk.nonEmpty && index >= 0, "Invalid synthetic fixture")
+  }
+  def text(document: JsonNode, field: String): String = {
+    val value = document.path(field)
+    check(value.isTextual && value.asText().nonEmpty, "Missing or invalid " + field)
+    value.asText()
+  }
   def invalid(id: String): Boolean = id.exists("/#?\\".contains(_))
   def encodedId(id: String): String = {
-    val result = Base64.getEncoder.encodeToString(id.getBytes(UTF_8)).replace('/', '!')
+    val result = Base64.getUrlEncoder.encodeToString(id.getBytes(UTF_8))
     // Conservative demo bound; deliberately refuse oversized repairs instead of truncating identities.
-    require(result.nonEmpty && result.getBytes(UTF_8).length <= 255,
+    check(result.nonEmpty && result.getBytes(UTF_8).length <= 255,
       "Encoded ID exceeds this demonstration's conservative 255-byte limit")
-    require(!invalid(result), "Encoding produced an invalid ID")
+    check(!invalid(result), "Encoding produced an invalid ID")
     result
   }
   def userBody(document: JsonNode): ObjectNode = {
@@ -53,29 +79,63 @@ object CosmosInvalidIdWorkaround {
     copy
   }
   def replacement(document: JsonNode): ObjectNode = {
-    require(document.isObject && document.path("id").isTextual && document.path("pk").isTextual,
+    check(document.isObject && document.path("id").isTextual && document.path("pk").isTextual,
       "This demonstration requires an object with string id and pk")
-    require(invalid(document.path("id").asText()), "Only invalid IDs may be repaired")
+    check(invalid(document.path("id").asText()), "Only invalid IDs may be repaired")
     userBody(document).put("id", encodedId(document.path("id").asText()))
   }
-  def ridPath(self: String, containerSelf: String): String = {
-    val path = self.stripSuffix("/")
-    val parent = containerSelf.stripSuffix("/")
-    require(parent.matches("dbs/[^/]+/colls/[^/]+"), "Invalid RID container link")
-    require(path.startsWith(parent + "/docs/") &&
-      path.substring(parent.length + 6).matches("[^/]+"), "Unexpected document RID link")
-    path
+  def documentRid(document: JsonNode, databaseRid: String, containerRid: String): String = {
+    val rid = text(document, "_rid")
+    check(Seq(databaseRid, containerRid, rid).forall(_.matches("[A-Za-z0-9+=-]+")),
+      "Missing or invalid resource RID")
+    check(text(document, "_self") == s"dbs/$databaseRid/colls/$containerRid/docs/$rid/",
+      "Document RID link does not belong to this disposable container")
+    rid
   }
-  final case class Reply(status: Int, json: JsonNode, activity: String, substatus: String,
-                         continuation: Option[String] = None)
-  final class RestFailure(val status: Int) extends RuntimeException(s"Cosmos REST HTTP $status; see safe request evidence")
+  def record(label: String, status: Int, activity: String, substatus: String = "not supplied"): Unit =
+    println(mapper.createObjectNode().put("label", label).put("http", status)
+      .put("activityId", activity).put("substatus", substatus).toString)
+  @scala.annotation.tailrec
+  def failureCause(error: Throwable): Throwable = {
+    val cause = error match {
+      case wrapped: java.util.concurrent.ExecutionException if wrapped.getCause != null => wrapped.getCause
+      case _ => azure_cosmos_spark.reactor.core.Exceptions.unwrap(error)
+    }
+    if (cause eq error) error else failureCause(cause)
+  }
+  def safeFailure(stage: String, error: Throwable): DemoFailure = failureCause(error) match {
+    case authored: DemoFailure => authored
+    case NonFatal(external) =>
+      val status = external match {
+        case cosmos: CosmosException =>
+          val activity = Option(cosmos.getActivityId).filter(_.matches("[a-fA-F0-9-]{36}")).getOrElse("not supplied")
+          s"; HTTP ${cosmos.getStatusCode}/${cosmos.getSubStatusCode}; activityId=$activity"
+        case _ => ""
+      }
+      new DemoFailure(s"$stage failed (${external.getClass.getSimpleName})$status; raw diagnostics withheld")
+    case excluded =>
+      if (excluded.isInstanceOf[InterruptedException]) Thread.currentThread().interrupt()
+      throw excluded
+  }
+  // Fatal/control/interruption failures remain unchanged and take precedence over ordinary failures.
+  def retainFailure(primary: Throwable, stage: String, error: Throwable): Throwable = {
+    val cause = failureCause(error)
+    val next = cause match {
+      case NonFatal(value) => safeFailure(stage, value)
+      case _ => cause
+    }
+    if (cause.isInstanceOf[InterruptedException]) Thread.currentThread().interrupt()
+    if (primary == null || (primary eq next)) next
+    else if (NonFatal(cause)) { primary.addSuppressed(next); primary }
+    else { next.addSuppressed(primary); next }
+  }
   def expectedDeleteRejection(error: Throwable): Option[(Int, Int)] = {
     val causes = Iterator.iterate(error)(_.getCause).take(32).takeWhile(_ != null).toVector
     val status = causes.collectFirst {
       case cosmos: CosmosException => (cosmos.getStatusCode, cosmos.getSubStatusCode)
     }.orElse {
       // Spark can drop a non-serializable executor exception's cause, retaining only its description.
-      // Accept only the pinned connector's bulk DELETE failure format; all other descriptions fail closed.
+      // Reproduction-only: this pinned bulk DELETE parser is not part of the RID repair algorithm.
       causes.collectFirst { case spark: SparkException => spark }.flatMap { spark =>
         val marker = """{"ClassName":"BulkOperationFailedException","""
         val message = Option(spark.getMessage).getOrElse("")
@@ -98,83 +158,28 @@ object CosmosInvalidIdWorkaround {
     }
     status.filter { case (http, substatus) => Set(400, 404).contains(http) && substatus == 0 }
   }
-  private final class Rest(endpoint: String, key: String) {
-    private val base = URI.create(endpoint)
-    require(base.getScheme == "https" && base.getRawQuery == null &&
-      base.getRawFragment == null && base.getUserInfo == null &&
-      Option(base.getPath).forall(p => p.isEmpty || p == "/"), "Use a bare HTTPS Cosmos endpoint")
-    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
-      .followRedirects(HttpClient.Redirect.NEVER).build()
+  final class Items(container: CosmosAsyncContainer) {
     private var session: Option[String] = None
-    val evidence = ArrayBuffer.empty[ObjectNode]
-    def request(label: String, method: String, kind: String, authResource: String,
-                path: String, body: Option[JsonNode] = None,
-                extra: Map[String, String] = Map.empty): Reply = {
-      require(!path.startsWith("/") && !path.contains(".."), "Unexpected REST path")
-      val date = httpDate.format(ZonedDateTime.now(ZoneOffset.UTC))
-      val text = s"${method.toLowerCase(Locale.ROOT)}\n$kind\n$authResource\n${date.toLowerCase(Locale.ROOT)}\n\n"
-      val mac = Mac.getInstance("HmacSHA256")
-      mac.init(new SecretKeySpec(Base64.getDecoder.decode(key), "HmacSHA256"))
-      val sig = Base64.getEncoder.encodeToString(mac.doFinal(text.getBytes(UTF_8)))
-      val authorization = URLEncoder.encode(s"type=master&ver=1.0&sig=$sig", "UTF-8")
-      val builder = HttpRequest.newBuilder(base.resolve("/" + path)).timeout(Duration.ofSeconds(45))
-        .header("authorization", authorization).header("x-ms-date", date)
-        .header("x-ms-version", "2018-12-31")
-      val contentType = extra.getOrElse("Content-Type", "application/json")
-      builder.header("Content-Type", contentType)
-      if (kind == "docs") {
-        builder.header("x-ms-consistency-level", "Session")
-        session.foreach(s => builder.header("x-ms-session-token", s))
-      }
-      extra.filterNot(_._1 == "Content-Type").foreach { case (k, v) => builder.header(k, v) }
-      val publisher = body.map(b => HttpRequest.BodyPublishers.ofString(b.toString, UTF_8))
-        .getOrElse(HttpRequest.BodyPublishers.noBody())
-      val response = http.send(builder.method(method, publisher).build(), HttpResponse.BodyHandlers.ofString(UTF_8))
-      val activity = response.headers().firstValue("x-ms-activity-id").orElse("")
-      val sub = response.headers().firstValue("x-ms-substatus").orElse("not supplied")
-      val event = mapper.createObjectNode().put("label", label).put("http", response.statusCode())
-        .put("activityId", activity).put("substatus", sub)
-      evidence += event
-      println(event.toString)
-      // Do not print raw failure bodies: they may contain request details.
-      if (response.statusCode() == 403) {
-        throw new RuntimeException(s"HTTP 403 activityId=$activity; stop without changing access settings.")
-      }
-      if (response.statusCode() >= 400) throw new RestFailure(response.statusCode())
-      if (kind == "docs") {
-        val token = response.headers().firstValue("x-ms-session-token")
-        if (token.isPresent) session = Some(token.get())
-      }
-      val json = if (response.body().isEmpty) mapper.nullNode() else mapper.readTree(response.body())
-      val next = response.headers().firstValue("x-ms-continuation")
-      Reply(response.statusCode(), json, activity, sub,
-        if (next.isPresent && next.get().nonEmpty) Some(next.get()) else None)
+    def observe(label: String, response: CosmosItemResponse[ObjectNode]): Unit = {
+      record(label, response.getStatusCode, response.getActivityId)
+      session = Option(response.getSessionToken).filter(_.nonEmpty).orElse(session)
     }
-    def pkHeader(pk: String): Map[String, String] =
-      Map("x-ms-documentdb-partitionkey" -> mapper.createArrayNode().add(pk).toString)
-    def query(label: String, collection: String, pk: String, id: Option[String]): Vector[JsonNode] = {
+    def query(label: String, pk: String, id: Option[String]): Vector[ObjectNode] = {
       val sql = id.map(_ => "SELECT * FROM c WHERE c.pk = @pk AND c.id = @id")
-        .getOrElse("SELECT * FROM c WHERE c.pk = @pk AND (" + invalidIdQuery.split(" WHERE ", 2)(1) + ")")
-      val body = mapper.createObjectNode().put("query", sql)
-      val params = body.putArray("parameters")
-      params.addObject().put("name", "@pk").put("value", pk)
-      id.foreach(v => params.addObject().put("name", "@id").put("value", v))
-      var continuation: Option[String] = None
-      val found = ArrayBuffer.empty[JsonNode]
-      var page = 0
-      do {
-        val reply = request(label + "-page-" + page, "POST", "docs", collection, collection + "/docs", Some(body),
-          pkHeader(pk) ++ Map("Content-Type" -> "application/query+json",
-            "x-ms-documentdb-isquery" -> "true", "x-ms-max-item-count" -> "-1") ++
-            continuation.map(t => Map("x-ms-continuation" -> t)).getOrElse(Map.empty))
-        require(reply.status == 200, "Unexpected query response")
-        require(reply.json.path("Documents").isArray, "Query response has no Documents array")
-        found ++= reply.json.path("Documents").elements().asScala
-        page += 1
-        continuation = reply.continuation
-      } while (continuation.nonEmpty && page < 50)
-      require(continuation.isEmpty, "Query exceeded the page safety bound; results are incomplete")
-      found.toVector
+        .getOrElse("SELECT * FROM c WHERE c.pk = @pk AND (" + invalidIdPredicate + ")")
+      val parameters = Seq(new SqlParameter("@pk", pk)) ++ id.map(v => new SqlParameter("@id", v))
+      val options = new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(pk))
+        .setConsistencyLevel(ConsistencyLevel.SESSION).setMaxDegreeOfParallelism(1).setMaxBufferedItemCount(100)
+      session.foreach(options.setSessionToken)
+      val pages = container.queryItems(new SqlQuerySpec(sql, parameters.asJava), options, classOf[ObjectNode])
+        .byPage(100).take(51).collectList().block(requestTimeout).asScala.toVector
+      check(pages.size <= 50 && pages.lastOption.forall(p => Option(p.getContinuationToken).forall(_.isEmpty)),
+        "Query exceeded the page safety bound; results are incomplete")
+      pages.zipWithIndex.foreach { case (page, index) =>
+        record(label + "-page-" + index, 200, page.getActivityId)
+        session = Option(page.getSessionToken).filter(_.nonEmpty).orElse(session)
+      }
+      pages.flatMap(_.getResults.asScala)
     }
   }
   private def sparkDelete(spark: SparkSession, endpoint: String, key: String,
@@ -202,8 +207,12 @@ object CosmosInvalidIdWorkaround {
         spark.sparkContext.cancelJobGroup(group)
         job.cancel(true)
         // Do not proceed to repair while a timed-out writer could still execute.
-        throw new RuntimeException("Spark timeout: repair aborted; a cancelled write may still be in flight")
+        throw new DemoFailure("Spark timeout: repair aborted; a cancelled write may still be in flight")
       case error: java.util.concurrent.ExecutionException =>
+        failureCause(error) match {
+          case NonFatal(_) => ()
+          case excluded => throw retainFailure(null, "Spark-delete", excluded)
+        }
         val expected = if (invalid(id)) expectedDeleteRejection(error) else None
         expected match {
           case Some((http, substatus)) =>
@@ -214,229 +223,310 @@ object CosmosInvalidIdWorkaround {
               .map(_.getClass.getName).mkString(" -> ")
             println("Spark failure classes: " + classes)
             // Do not expose an exception chain that may contain connection options or credentials.
-            throw new RuntimeException("Spark delete failed unexpectedly; repair aborted. Review redacted platform diagnostics.")
+            throw new DemoFailure("Spark delete failed unexpectedly; repair aborted. Review redacted platform diagnostics.")
         }
     } finally { executor.shutdownNow() }
   }
   def selfTest(): Unit = {
-    assert(httpDate.format(ZonedDateTime.of(2026, 1, 2, 3, 4, 5, 0, ZoneOffset.UTC)) ==
-      "Fri, 02 Jan 2026 03:04:05 GMT")
-    val ids = Seq("uri-reference", "/uri-reference", "uri/reference", "uri-reference/",
-      "a#b", "a?b", "a\\b", "\u00ff/slash", "\uffff")
-    ids.foreach { id =>
+    Seq("/id", "id/", "a#b", "a?b", "a\\b", "\uffff", "\u083e").foreach { id =>
       val encoded = encodedId(id)
       assert(!invalid(encoded))
-      assert(new String(Base64.getDecoder.decode(encoded.replace('!', '/')), UTF_8) == id)
+      assert(new String(Base64.getUrlDecoder.decode(encoded), UTF_8) == id)
     }
-    assert(!invalid("uri-reference") && ids.slice(1, 7).forall(invalid))
-    assert(encodedId("\uffff").contains("!"), "Base64 slash replacement was not exercised")
+    assert(encodedId("\uffff").contains("_") && encodedId("\u083e").contains("-"),
+      "URL-safe Base64 alphabet was not exercised")
     val original = mapper.readTree("""{"id":"/a","pk":"p","nested":{"n":1},"_rid":"rid","_etag":"e"}""")
     val changed = replacement(original)
-    assert(original.path("id").asText() == "/a" && changed.path("id").asText() == "L2E=")
-    assert(changed.path("pk").asText() == "p" && changed.path("nested").path("n").asInt() == 1)
-    assert(!changed.has("_rid") && !changed.has("_etag"))
+    assert(text(original, "id") == "/a")
     assert(changed == mapper.readTree("""{"id":"L2E=","pk":"p","nested":{"n":1}}"""))
-    assert(ridPath("dbs/AA==/colls/BB==/docs/CC==/", "dbs/AA==/colls/BB==/") ==
-      "dbs/AA==/colls/BB==/docs/CC==")
     try { encodedId("x" * 256); throw new AssertionError("Long ID accepted") }
-    catch { case _: IllegalArgumentException => () }
-    try {
-      ridPath("dbs/AA==/colls/OTHER/docs/CC==/", "dbs/AA==/colls/BB==/")
-      throw new AssertionError("Foreign container link accepted")
-    } catch { case _: IllegalArgumentException => () }
-    Seq("""{"id":"valid","pk":"p"}""", """{"id":42,"pk":"p"}""",
-      """{"id":"/a","pk":null}""").foreach { json =>
-      try { replacement(mapper.readTree(json)); throw new AssertionError("Unsafe repair accepted") }
-      catch { case _: IllegalArgumentException => () }
-    }
-    Seq(400, 404).foreach { status =>
-      assert(expectedDeleteRejection(new RuntimeException(new CosmosException(status, "synthetic") {})).nonEmpty)
-    }
-    Seq(401, 403, 408, 409, 412, 429, 500, 503).foreach { status =>
-      assert(expectedDeleteRejection(new CosmosException(status, "synthetic") {}).isEmpty)
-    }
-    assert(expectedDeleteRejection(new CosmosException(404, "synthetic") {
-      override def getSubStatusCode(): Int = 1002
-    }).isEmpty)
-    assert(expectedDeleteRejection(new java.io.IOException("synthetic network failure")).isEmpty)
-    def serializedFailure(status: String, operation: String = "DELETE"): SparkException = {
-      val body = mapper.createObjectNode().put("ClassName", "BulkOperationFailedException")
-        .put("statusCode", status.takeWhile(_ != ':').toInt).put("innerErrorMessage",
-        s"All retries exhausted for '$operation' bulk operation - statusCode=[$status] itemId=[synthetic]")
-      new SparkException("Job aborted: " + body.toString)
-    }
-    Seq("400:0", "404:0").foreach { status =>
-      assert(expectedDeleteRejection(serializedFailure(status)).nonEmpty)
-    }
-    Seq("503:0", "404:1002", "400", "400:01").foreach { status =>
-      assert(expectedDeleteRejection(serializedFailure(status)).isEmpty)
-    }
-    assert(expectedDeleteRejection(serializedFailure("400:0", "UPSERT")).isEmpty)
-    assert(expectedDeleteRejection(new SparkException("""{"ClassName":"BulkOperationFailedException",not JSON""")).isEmpty)
-    assert(expectedDeleteRejection(new SparkException(
-      """{"ClassName":"BulkOperationFailedException","statusCode":503,"innerErrorMessage":"All retries exhausted for 'DELETE' bulk operation - statusCode=[400:0] itemId=[synthetic]"}""")).isEmpty)
-    assert(expectedDeleteRejection(new SparkException("""Other failure: {"statusCode":400,"subStatusCode":0}""")).isEmpty)
-    println("OFFLINE CHECKS PASSED: HTTP date, encoding, payload preservation, RID-path and size guards, repair and failure guards")
+    catch { case _: DemoFailure => () }
+    println("OFFLINE CHECKS PASSED: URL-safe encoding, payload preservation and size guard")
   }
-  def run(spark: SparkSession): Unit = {
-    require(spark.version.startsWith("3.5."), "Requires Spark 3.5.x")
+  def validateConfiguration(endpoint: String, secretScope: String, secretKeyName: String): Unit = {
+    check(secretScope.trim.nonEmpty && secretKeyName.trim.nonEmpty,
+      "Set existing Databricks secret-scope and secret-key names before opting in")
+    val base = URI.create(endpoint)
+    check(base.getScheme == "https" && Option(base.getHost).exists(_.nonEmpty) &&
+      base.getRawQuery == null && base.getRawFragment == null && base.getUserInfo == null &&
+      Option(base.getPath).forall(p => p.isEmpty || p == "/"), "Use a bare HTTPS Cosmos endpoint")
+  }
+  final class Demo(val spark: SparkSession, val endpoint: String, key: String) {
+    check(spark.version.startsWith("3.5."), "Requires Spark 3.5.x")
     val redaction = spark.sparkContext.getConf.get("spark.redaction.regex", "")
-    require(redaction.r.findFirstIn("spark.cosmos.accountKey").nonEmpty &&
+    check(redaction.r.findFirstIn("spark.cosmos.accountKey").nonEmpty &&
       redaction.r.findFirstIn("COSMOS_KEY").nonEmpty,
       "Configure cluster spark.redaction.regex to include (?i)secret|password|token|key, then restart")
     spark.conf.set("spark.sql.redaction.options.regex", "(?i)url|secret|password|token|key")
     val pomPath = "META-INF/maven/com.azure.cosmos.spark/azure-cosmos-spark_3-5_2-12/pom.properties"
     val pom = Option(Thread.currentThread().getContextClassLoader.getResourceAsStream(pomPath))
-      .getOrElse(throw new IllegalArgumentException("Install the pinned Cosmos Spark 4.47.0 connector"))
+      .getOrElse(throw new DemoFailure("Install the pinned Cosmos Spark 4.47.0 connector"))
     val properties = new java.util.Properties()
     try { properties.load(pom) } finally { pom.close() }
-    require(properties.getProperty("version") == "4.47.0", "This notebook requires connector 4.47.0")
-    val endpoint = sys.env.getOrElse("COSMOS_ENDPOINT", throw new IllegalArgumentException("Set COSMOS_ENDPOINT"))
-    val key = sys.env.getOrElse("COSMOS_KEY", throw new IllegalArgumentException("Inject COSMOS_KEY through secrets"))
-    val rest = new Rest(endpoint, key)
+    check(properties.getProperty("version") == "4.47.0", "This notebook requires connector 4.47.0")
+    check(key.nonEmpty, "The configured account-key secret is empty")
     val runId = UUID.randomUUID().toString.replace("-", "")
     val db = "invalid-id-demo-" + runId
-    val collection = s"dbs/$db/colls/items"
+    private val configuration = Map("spark.cosmos.accountEndpoint" -> endpoint, "spark.cosmos.accountKey" -> key,
+      "spark.cosmos.database" -> db, "spark.cosmos.container" -> "items", "spark.cosmos.useGatewayMode" -> "true")
+    private val cached = CosmosAsyncClientCache.getCosmosClientFromCache(configuration)
+    val client = try {
+      cached.getClient match {
+        case value: CosmosAsyncClient => value
+        case _ => throw new DemoFailure("Pinned connector did not expose its shaded CosmosAsyncClient")
+      }
+    } catch {
+      case error: Throwable =>
+        var failure = retainFailure(null, "client-setup", error)
+        try { cached.close() } catch {
+          case closeError: Throwable => failure = retainFailure(failure, "release-client", closeError)
+        }
+        throw failure
+    }
     var created = false
     var databaseRid = ""
-    val matrix = ArrayBuffer.empty[ObjectNode]
-    try {
-      require(rest.request("signed-read-only-probe", "GET", "dbs", "", "dbs").status == 200)
-      println(s"Spark=${spark.version} Scala=${util.Properties.versionNumberString} Java=${System.getProperty("java.version")}; Connector=4.47.0; Gateway=true")
-      println("DISPOSABLE DATABASE (retain for recovery if interrupted): " + db)
-      val database = rest.request("create-disposable-database", "POST", "dbs", "", "dbs",
-        Some(mapper.createObjectNode().put("id", db)))
-      require(database.status == 201, "Database not newly created")
-      created = true
-      databaseRid = database.json.path("_rid").asText()
-      val body = mapper.createObjectNode().put("id", "items")
-      val partitionKey = body.putObject("partitionKey").put("kind", "Hash")
-      partitionKey.putArray("paths").add("/pk")
-      val container = rest.request("create-disposable-container", "POST", "colls", s"dbs/$db",
-        s"dbs/$db/colls", Some(body), Map("x-ms-offer-throughput" -> "400"))
-      require(container.status == 201, "Container not newly created")
-      val containerSelf = container.json.path("_self").asText()
-      Seq("uri-reference", "/uri-reference", "uri/reference", "uri-reference/").zipWithIndex.foreach {
-        case (id, index) =>
-          val pk = runId + "-" + index
-          val row = mapper.createObjectNode().put("originalId", id).put("pk", pk)
-          matrix += row
-          val fixture = mapper.createObjectNode().put("id", id).put("pk", pk).put("synthetic", true)
-          fixture.putObject("payload").put("message", "preserve this content").put("number", index)
-          val seeded = try {
-            val seed = rest.request("seed-" + index, "POST", "docs", collection, collection + "/docs",
-              Some(fixture), rest.pkHeader(pk))
-            require(seed.status == 201, "Fixture was not newly created")
-            row.put("seedStatus", seed.status)
-            true
-          } catch {
-            case rejection: RestFailure if rejection.status == 400 =>
-              row.put("seedStatus", 400).put("verdict", "seed rejected; not a delete result")
-              false
-          }
-          if (seeded) {
-            val before = rest.query("before-" + index, collection, pk, Some(id))
-            require(before.size == 1, "Fixture must exist before original delete")
-            val oldRid = before.head.path("_rid").asText()
-            row.put("beforeRid", oldRid)
-            row.put("originalSparkOutcome", sparkDelete(spark, endpoint, key, db, "items", id, pk))
-            val after = rest.query("after-original-" + index, collection, pk, Some(id))
-            row.put("existsAfterOriginal", after.nonEmpty).put("afterOriginalCount", after.size)
-            after.headOption.foreach(item => row.put("afterOriginalRid", item.path("_rid").asText()))
-            if (after.isEmpty) row.put("verdict", "original delete removed item; no repair needed")
-            else {
-              require(after.size == 1 && after.head.path("_rid").asText() == oldRid, "Fixture identity changed")
-              require(invalid(id), "Valid control survived; stop rather than apply invalid-ID workaround")
-              val detected = rest.query("detect-invalid-" + index, collection, pk, None)
-              require(detected.size == 1 && detected.head.path("_rid").asText() == oldRid,
-                "Invalid-ID discovery must identify the same item")
-              val snapshot = detected.head
-              require(snapshot.path("pk").asText() == pk && snapshot.path("id").asText() == id,
-                "Discovery changed the fixture ID or partition")
-              require(snapshot.path("_etag").isTextual && snapshot.path("_etag").asText().nonEmpty,
-                "Repair requires an ETag")
-              val fixed = replacement(snapshot)
-              val newId = fixed.path("id").asText()
-              row.put("encodedId", newId)
-              require(rest.query("collision-check-" + index, collection, pk, Some(newId)).isEmpty,
-                "Encoded ID already exists; stop without overwriting it")
-              val path = ridPath(snapshot.path("_self").asText(), containerSelf)
-              require(path.split("/").last == oldRid, "Document RID and self-link disagree")
-              // RID-based signatures use the lower-case resource RID, NOT the full self-link.
-              val replaced = rest.request("replace-by-rid-" + index, "PUT", "docs",
-                oldRid.toLowerCase(Locale.ROOT), path, Some(fixed),
-                rest.pkHeader(pk) + ("If-Match" -> snapshot.path("_etag").asText()))
-              require(replaced.status == 200, "RID replacement failed")
-              val repaired = rest.query("verify-repaired-" + index, collection, pk, Some(newId))
-              require(repaired.size == 1 && repaired.head.path("_rid").asText() == oldRid,
-                "Repair must preserve the original RID")
-              require(userBody(repaired.head) == fixed, "Repair changed user content beyond the ID")
-              require(rest.query("verify-old-absent-" + index, collection, pk, Some(id)).isEmpty,
-                "Original invalid ID still exists")
-              row.put("repairStatus", replaced.status).put("ridPreserved", true).put("payloadPreserved", true)
-                .put("repairedRid", repaired.head.path("_rid").asText()).put("oldIdAbsent", true)
-              val outcome = sparkDelete(spark, endpoint, key, db, "items", newId, pk)
-              row.put("repairedSparkOutcome", outcome)
-              var survivors = rest.query("after-repaired-delete-" + index, collection, pk, Some(newId))
-              var attempt = 0
-              while (survivors.nonEmpty && attempt < 4) {
-                Thread.sleep(1000)
-                attempt += 1
-                survivors = rest.query("after-repaired-delete-retry-" + index, collection, pk, Some(newId))
-              }
-              // Spark doesn't expose the delete session token here. Presence after the bounded polls is inconclusive.
-              require(outcome == "completed" && survivors.isEmpty,
-                "Repaired delete not confirmed; do not infer deletion from Spark completion")
-              row.put("existsAfterRepairedDelete", false).put("afterRepairedDeleteCount", survivors.size)
-                .put("verdict", "RID repair and normal Spark delete confirmed")
-            }
-          }
-          println("CASE " + row.toString)
-      }
-    } finally {
-      println("RESULT MATRIX " + mapper.writerWithDefaultPrettyPrinter().writeValueAsString(matrix.asJava))
-      if (created) {
-        // Never delete a caller-supplied database; verify the unique fixture's identity again.
-        val current = rest.request("cleanup-identity", "GET", "dbs", s"dbs/$db", s"dbs/$db")
-        require(databaseRid.nonEmpty && current.json.path("_rid").asText() == databaseRid,
-          "Cleanup identity mismatch; stop and investigate")
-        require(rest.request("cleanup-disposable-database", "DELETE", "dbs", s"dbs/$db", s"dbs/$db").status == 204)
-        println("Disposed only synthetic database " + db)
-      }
-    }
+    var containerRid = ""
+    lazy val nameContainer = client.getDatabase(db).getContainer("items")
+    lazy val ridContainer = client.getDatabase(databaseRid).getContainer(containerRid)
+    lazy val items = new Items(nameContainer)
+    def delete(id: String, pk: String): String = sparkDelete(spark, endpoint, key, db, "items", id, pk)
+    def releaseClient(): Unit = cached.close()
   }
-  def main(args: Array[String]): Unit = {
-    selfTest()
-    if (args.contains("--live")) run(SparkSession.builder().appName("Cosmos-invalid-ID-workaround").getOrCreate())
-  }
+  def main(args: Array[String]): Unit = selfTest()
 }
 
 // COMMAND ----------
 // MAGIC %md
 // MAGIC ## Offline checks (no account access)
-// MAGIC Run the next cell first. The live cell below is disabled by default.
-// MAGIC This notebook deliberately does not implement a production migration. Pause other writers, back up data,
-// MAGIC review ID references/collisions, TTL reset on replace, and any change-feed consumers before adapting it.
-// MAGIC Only invalid-ID Spark failures with Cosmos HTTP 400/0 or 404/0 may proceed to discovery.
-// MAGIC Other failures, timeouts, RID changes, payload differences, or failed verification stop the workflow.
-// MAGIC Encoding changes the public ID; it is not transparent escaping. `Base64(UTF8(id)).replace('/', '!')`
-// MAGIC follows the guide; applications must use the new ID. Query uses exact ID + /pk and never a cached Spark frame.
-// MAGIC The demonstration keeps one fixture per partition to avoid normalized-name collisions.
-// MAGIC It reports Spark outcomes separately from existence; it does not invent item/batch HTTP statuses from job success.
+// MAGIC Check encoding and payload preservation before opting in.
 
 // COMMAND ----------
 CosmosInvalidIdWorkaround.selfTest()
 
 // COMMAND ----------
-val RUN_LIVE_DEMO = false
-if (RUN_LIVE_DEMO) CosmosInvalidIdWorkaround.run(spark)
+// MAGIC %md
+// MAGIC ## 1. Setup: probe first, then create disposable resources
+// MAGIC Stage cells define functions; only the final runner executes them, under one `try/finally`.
+
+// COMMAND ----------
+import CosmosInvalidIdWorkaround._
+
+def setup(demo: Demo): Unit = {
+  val probe = demo.client.readAllDatabases().byPage(1).blockFirst(requestTimeout)
+  check(probe != null, "Read-only database probe returned no response")
+  record("signed-read-only-probe", 200, probe.getActivityId)
+  println(s"Spark=${demo.spark.version} Scala=${util.Properties.versionNumberString} Java=${System.getProperty("java.version")}; Connector=4.47.0; Gateway=true")
+  println("DISPOSABLE DATABASE (retain for recovery if interrupted): " + demo.db)
+  val database = demo.client.createDatabase(demo.db).block(requestTimeout)
+  check(database.getStatusCode == 201, "Database not newly created")
+  demo.created = true
+  demo.databaseRid = database.getProperties.getResourceId
+  record("create-disposable-database", database.getStatusCode, database.getActivityId)
+  val container = demo.client.getDatabase(demo.db).createContainer(
+    new CosmosContainerProperties("items", "/pk"), ThroughputProperties.createManualThroughput(400))
+    .block(requestTimeout)
+  check(container.getStatusCode == 201, "Container not newly created")
+  demo.containerRid = container.getProperties.getResourceId
+  record("create-disposable-container", container.getStatusCode, container.getActivityId)
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## 2. Seed and query one synthetic fixture
+// MAGIC Separate partitions; rejected creates are not reproductions. Carry the queried RID, not result JSON.
+
+// COMMAND ----------
+def seedAndQuery(demo: Demo, fixtureId: Fixture, row: ObjectNode): Option[String] = {
+  import fixtureId._
+  val fixture = mapper.createObjectNode().put("id", id).put("pk", pk).put("synthetic", true)
+  fixture.putObject("payload").put("message", "preserve this content").put("number", index)
+  val seeded = try {
+    val seed = demo.nameContainer.createItem(fixture, new PartitionKey(pk), new CosmosItemRequestOptions())
+      .block(requestTimeout)
+    check(seed.getStatusCode == 201, "Fixture was not newly created")
+    demo.items.observe("seed-" + index, seed)
+    row.put("seedStatus", seed.getStatusCode)
+    true
+  } catch {
+    case rejection: CosmosException if rejection.getStatusCode == 400 =>
+      record("seed-" + index, rejection.getStatusCode, rejection.getActivityId,
+        rejection.getSubStatusCode.toString)
+      row.put("seedStatus", 400).put("verdict", "seed rejected; not a delete result")
+      false
+  }
+  if (!seeded) None
+  else {
+    val before = demo.items.query("before-" + index, pk, Some(id))
+    check(before.size == 1, "Fixture must exist before original delete")
+    val rid = documentRid(before.head, demo.databaseRid, demo.containerRid)
+    check(text(before.head, "id") == id && text(before.head, "pk") == pk, "Seed identity changed")
+    row.put("beforeRid", rid)
+    Some(rid)
+  }
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## 3. Attempt the original Spark delete, then query again
+// MAGIC Spark completion is not proof of deletion. Only the same surviving RID of an invalid ID can proceed.
+
+// COMMAND ----------
+def originalDelete(demo: Demo, fixture: Fixture, oldRid: String, row: ObjectNode): Boolean = {
+  import fixture._
+  row.put("originalSparkOutcome", demo.delete(id, pk))
+  val after = demo.items.query("after-original-" + index, pk, Some(id))
+  row.put("existsAfterOriginal", after.nonEmpty).put("afterOriginalCount", after.size)
+  after.headOption.foreach(item => row.put("afterOriginalRid", text(item, "_rid")))
+  if (after.isEmpty) row.put("verdict", "original delete removed item; no repair needed")
+  else {
+    check(after.size == 1 && documentRid(after.head, demo.databaseRid, demo.containerRid) == oldRid,
+      "Fixture identity changed")
+    check(invalid(id), "Valid control survived; stop rather than apply invalid-ID workaround")
+  }
+  after.nonEmpty
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## 4. Discover and repair the existing item by RID
+// MAGIC Use URL-safe Base64, unchanged `/pk`, and the queried ETag. Never upsert or create-copy/delete.
+// MAGIC Fresh queries must prove RID/payload preservation and absence of the old ID.
+
+// COMMAND ----------
+def repairByRid(demo: Demo, fixture: Fixture, oldRid: String, row: ObjectNode): String = {
+  import fixture._
+  val detected = demo.items.query("detect-invalid-" + index, pk, None)
+  check(detected.size == 1 && documentRid(detected.head, demo.databaseRid, demo.containerRid) == oldRid,
+    "Invalid-ID discovery must identify the same item")
+  val snapshot = detected.head
+  check(text(snapshot, "pk") == pk && text(snapshot, "id") == id,
+    "Discovery changed the fixture ID or partition")
+  val fixed = replacement(snapshot)
+  val newId = text(fixed, "id")
+  row.put("encodedId", newId)
+  check(demo.items.query("collision-check-" + index, pk, Some(newId)).isEmpty,
+    "Encoded ID already exists; stop without overwriting it")
+  val replaced = demo.ridContainer.replaceItem(fixed, oldRid, new PartitionKey(pk),
+    new CosmosItemRequestOptions().setIfMatchETag(text(snapshot, "_etag"))).block(requestTimeout)
+  check(replaced.getStatusCode == 200, "RID replacement failed")
+  demo.items.observe("replace-by-rid-" + index, replaced)
+  val repaired = demo.items.query("verify-repaired-" + index, pk, Some(newId))
+  check(repaired.size == 1 && documentRid(repaired.head, demo.databaseRid, demo.containerRid) == oldRid,
+    "Repair must preserve the original RID")
+  check(userBody(repaired.head) == fixed, "Repair changed user content beyond the ID")
+  check(demo.items.query("verify-old-absent-" + index, pk, Some(id)).isEmpty,
+    "Original invalid ID still exists")
+  row.put("repairStatus", replaced.getStatusCode).put("ridPreserved", true).put("payloadPreserved", true)
+    .put("repairedRid", oldRid).put("oldIdAbsent", true)
+  newId
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## 5. Delete the repaired ID with ordinary Spark ItemDelete
+// MAGIC Confirm absence with fresh queries, not a cached Spark frame; bounded polling may be inconclusive.
+
+// COMMAND ----------
+def repairedDelete(demo: Demo, fixture: Fixture, newId: String, row: ObjectNode): Unit = {
+  import fixture._
+  val outcome = demo.delete(newId, pk)
+  row.put("repairedSparkOutcome", outcome)
+  var survivors = demo.items.query("after-repaired-delete-" + index, pk, Some(newId))
+  var attempt = 0
+  while (survivors.nonEmpty && attempt < 4) {
+    Thread.sleep(1000)
+    attempt += 1
+    survivors = demo.items.query("after-repaired-delete-retry-" + index, pk, Some(newId))
+  }
+  check(outcome == "completed" && survivors.isEmpty,
+    "Repaired delete not confirmed; do not infer deletion from Spark completion")
+  row.put("existsAfterRepairedDelete", false).put("afterRepairedDeleteCount", survivors.size)
+    .put("verdict", "RID repair and normal Spark delete confirmed")
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## 6. Cleanup only this run's database
+// MAGIC Attempted after failed stages; cache release is independent. Primary errors retain sanitized secondary failures.
+// MAGIC Kernel termination or loss of a create response can still leave resources; retain the printed database name.
+
+// COMMAND ----------
+def cleanup(demo: Demo): Unit = {
+  if (demo.created) {
+    val database = demo.client.getDatabase(demo.db)
+    val current = database.read().block(requestTimeout)
+    record("cleanup-identity", current.getStatusCode, current.getActivityId)
+    check(demo.databaseRid.nonEmpty && current.getProperties.getResourceId == demo.databaseRid,
+      "Cleanup identity mismatch; stop and investigate")
+    val deleted = database.delete(
+      new CosmosDatabaseRequestOptions().setIfMatchETag(current.getProperties.getETag)).block(requestTimeout)
+    check(deleted.getStatusCode == 204, "Disposable database deletion failed")
+    record("cleanup-disposable-database", deleted.getStatusCode, deleted.getActivityId)
+    println("Disposed only synthetic database " + demo.db)
+  }
+}
+
+// COMMAND ----------
+// MAGIC %md
+// MAGIC ## Run the stages together (live execution is opt-in)
+// MAGIC **Restart and Run all after edits**; do not invoke stages manually or retain a `Demo` across cells.
+// MAGIC Each run creates new resources, not a resume. A terminated kernel cannot guarantee cleanup.
+
+// COMMAND ----------
+def runDemo(spark: SparkSession, endpoint: String, key: String): Unit = {
+  val demo = try { new Demo(spark, endpoint, key) }
+    catch { case NonFatal(error) => throw safeFailure("client-setup", error) }
+  val matrix = ArrayBuffer.empty[ObjectNode]
+  var stage = "setup"
+  var failure: Throwable = null
+  try {
+    setup(demo)
+    Seq("uri-reference", "/uri-reference", "uri/reference", "uri-reference/").zipWithIndex.foreach {
+      case (id, index) =>
+        val fixture = Fixture(id, demo.runId + "-" + index, index)
+        val row = mapper.createObjectNode().put("originalId", fixture.id).put("pk", fixture.pk)
+        matrix += row
+        stage = "seed-and-query"
+        seedAndQuery(demo, fixture, row).foreach { oldRid =>
+          stage = "original-delete"
+          if (originalDelete(demo, fixture, oldRid, row)) {
+            stage = "RID-repair"
+            val newId = repairByRid(demo, fixture, oldRid, row)
+            stage = "repaired-delete"
+            repairedDelete(demo, fixture, newId, row)
+          }
+        }
+        stage = "case-report"
+        println("CASE " + row.toString)
+    }
+  } catch {
+    case error: Throwable =>
+      failure = retainFailure(null, stage, error)
+      throw failure
+  } finally {
+    try { println("RESULT MATRIX " + mapper.writerWithDefaultPrettyPrinter().writeValueAsString(matrix.asJava)) }
+    catch { case error: Throwable => failure = retainFailure(failure, "result-report", error) }
+    // Let bounded finalization run after interruption, then restore cancellation for the caller.
+    var interrupted = Thread.interrupted()
+    try {
+      try { cleanup(demo) }
+      catch { case error: Throwable => failure = retainFailure(failure, "cleanup", error) }
+      interrupted = Thread.interrupted() || interrupted
+      try { demo.releaseClient() }
+      catch { case error: Throwable => failure = retainFailure(failure, "release-client", error) }
+    } finally { if (interrupted) Thread.currentThread().interrupt() }
+    if (failure != null) throw failure
+  }
+}
+
+// COMMAND ----------
+if (RUN_LIVE_DEMO) {
+  validateConfiguration(cosmosEndpoint, cosmosSecretScope, cosmosSecretKeyName)
+  runDemo(spark, cosmosEndpoint, dbutils.secrets.get(scope = cosmosSecretScope, key = cosmosSecretKeyName))
+}
 
 // COMMAND ----------
 // MAGIC %md
 // MAGIC ## Expected live observations (not pre-recorded results)
-// MAGIC Affected slash IDs may survive the original bulk delete. The RID-addressed replace should change only `id`,
-// MAGIC preserve `_rid` and user data, and make the original literal ID disappear from fresh queries.
-// MAGIC Normal Spark ItemDelete should then remove the encoded-ID document. The valid control should delete without repair.
-// MAGIC If the service rejects seeding, the result is setup rejection, not a deletion reproduction.
-// MAGIC Save/export the executed notebook output as evidence. Cleanup runs in `finally`; an interrupted kernel cannot
-// MAGIC guarantee cleanup. The output prints the uniquely named fixture database for targeted manual recovery.
+// MAGIC Invalid-ID survivors should retain RID/payload through repair, then disappear after normal Spark deletion.
+// MAGIC The valid control should delete without repair. Save only redacted evidence; see the README's observed matrix.

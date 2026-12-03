@@ -5,92 +5,100 @@ query an item, Base64-encode its ID, replace the **existing item by RID**, then 
 the encoded ID normally using the Cosmos DB Spark connector. It is not a connector
 fix, a production migration, or a create-copy/delete workaround.
 
-**Live-validated on 2026-12-02 using disposable synthetic data.** See the
-[observed results](#observed-live-validation-2026-12-02) for the tested runtime and
-scope. Live execution remains disabled by default; the notebook contains no saved
-outputs. Service rejection of a fixture is not a reproduction.
+Live execution is **disabled by default** and the source notebook has no saved
+outputs. See [validation](#observed-live-validation-2026-12-03) for observed results
+and untested environments.
 
 ## Requirements
 
-- Spark **3.5.x**, Scala **2.12**, JDK **11 or 17**. The JDK HTTP client requires
-  Java 11 even though the connector also supports Java 8.
+- Spark **3.5.x**, Scala **2.12**, JDK **11 or 17**.
 - Install this pinned Maven library on the cluster:
   `com.azure.cosmos.spark:azure-cosmos-spark_3-5_2-12:4.47.0`.
-  Do not override the connector's shaded Cosmos SDK. This deliberately version-pinned
-  demonstration does not claim the same behavior on newer connector releases.
+  Do not add a separate Cosmos SDK dependency or override the bundled shaded SDK.
 - An approved network path to a **provisioned-throughput Azure Cosmos DB for NoSQL**
   account. The sample requests a manual **400 RU/s** container with partition key
-  `/pk`. It does not fall back to serverless or autoscale.
+  `/pk`; no serverless or autoscale fallback.
 - Key-based authentication already enabled, with permission to create/delete a
-  disposable database. This sample uses signed REST requests to demonstrate explicit
-  RID addressing, and the same injected key for Spark. It does not retrieve keys or
-  change account settings, firewall rules, roles, or TLS verification.
+  disposable database, and an existing Databricks secret containing that key.
+  The notebook does not fetch Azure management keys or change account settings,
+  network access, roles, or TLS verification.
 
 ## Import and run
 
 1. Import [CosmosInvalidIdWorkaround.scala](CosmosInvalidIdWorkaround.scala) as a
-   **Scala source notebook** in Azure Databricks, or import
-   [CosmosInvalidIdWorkaround.ipynb](CosmosInvalidIdWorkaround.ipynb) into a notebook
-   environment with a Spark-enabled Scala kernel. Attach the compatible cluster
+   **Scala source notebook** in Azure Databricks. Attach the compatible cluster
    with the pinned connector installed; restart after library/configuration changes.
-2. Before running, inject `COSMOS_ENDPOINT` and `COSMOS_KEY` into the **driver
-   environment** through your platform's secret management. Never paste secrets into
+2. In the configuration cell near the top, set `cosmosEndpoint`,
+   `cosmosSecretScope`, and `cosmosSecretKeyName`. These are the endpoint and
+   **names** of an existing Databricks secret scope and account-key secret, not
+   credentials. Leave `RUN_LIVE_DEMO = false`. Never paste the account key into
    cells, widgets, source, command-line arguments, output, or Spark defaults files.
-   For an interactive secret API, adapt the two `sys.env` reads in `run()` without
-   returning credentials as a cell result.
 3. Configure cluster `spark.redaction.regex` to include
    `(?i)secret|password|token|key`. Disable verbose HTTP wire logging; do not display
    Spark options or configuration.
-4. Run the definition and offline-check cells. With `RUN_LIVE_DEMO = false`, **no
-   account access occurs**. Review the cost and cleanup warnings below before
-   explicitly changing that switch to `true` and running the live cell.
+4. **Run all from the top** with the switch left `false`: no secret retrieval or
+   account access occurs. After reviewing cost and cleanup below, opt in with
+   `true` and Run all again. The final cell validates configuration, calls
+   `dbutils.secrets.get(scope = cosmosSecretScope, key = cosmosSecretKeyName)`,
+   and passes the secret directly to the runner without displaying it. See the
+   [Databricks secrets utility reference][secrets] for scope/key access.
 5. Review the `CASE` and `RESULT MATRIX` output. Share only redacted outputs, not
    platform logs or configuration. Keep the committed notebook output-free.
 
 ## What the live cell does
 
-It first sends a signed **read-only** connectivity request, then creates a UUID-named
-database (`invalid-id-demo-<uuid>`) and a new container. No existing database or
-container is selected for mutation. The four fixtures are `uri-reference` (valid
-control), `/uri-reference`, `uri/reference`, and `uri-reference/`. Each uses its own
-partition key and synthetic payload.
+Separate annotated cells define the executable stages:
+`setup`, `seedAndQuery`, `originalDelete`, `repairByRid`, `repairedDelete`, and
+`cleanup`. The small `runDemo` runner owns all live resources under one
+`try/finally`; defining a stage does not execute it. A typed `Fixture` and explicit
+RID carry identity between stages; result JSON is output only.
+Do not invoke stages manually or retain a `Demo` across cells. Restart and Run all
+after edits to avoid stale definitions. Re-running starts a new disposable run,
+not a resume; inspect the previously printed database name after interruption.
 
-For each fixture, it attempts ordinary REST creation, then a bulk Spark `ItemDelete`
-and a fresh exact ID/partition query. Literal slash IDs can be stored by ordinary
-REST creation. On affected paths a delete may ignore HTTP 404/substatus 0 while the
-same RID survives, or an embedded slash may cause HTTP 400/substatus 0. These are
-possible observations, not guaranteed results or inferred Spark item statuses.
+Setup sends a signed **read-only** probe, then creates a UUID-named database
+(`invalid-id-demo-<uuid>`) and container. No existing data is selected for mutation.
+Four synthetic fixtures use separate partitions: `uri-reference` (valid control),
+`/uri-reference`, `uri/reference`, and `uri-reference/`.
+
+Each fixture uses SDK `createItem`, bulk Spark `ItemDelete`, then an exact query.
+Slash IDs can be stored yet survive a completed delete or cause HTTP 400/0.
 
 If an invalid-ID fixture survives, the sample:
 
-1. Discovers it using the guide's slash/hash/question-mark/backslash predicate.
-2. Preserves its body, partition key, RID, and ETag in driver memory.
-3. Computes `Base64(UTF8(id)).replace('/', '!')` and rejects collisions in the same
-   partition or encoded IDs over a conservative 255 UTF-8 bytes.
-4. Sends a RID-addressed `PUT` to the item's `_self` link with `If-Match` and the
-   unchanged partition key. The RID-based HMAC resource is the lowercase document
-   RID, not the name path or the entire self-link.
-5. Requires fresh queries to confirm the same RID, unchanged user payload except
+1. Discovers it with the guide's slash/hash/question-mark/backslash predicate,
+   retaining body, partition key, RID, and ETag in driver memory.
+2. Computes `Base64.getUrlEncoder.encodeToString(id.getBytes(UTF_8))` and rejects
+   collisions in the same partition or encoded IDs over a conservative 255 UTF-8
+   bytes. This uses the URL-safe alphabet (`-` and `_` instead of `+` and `/`),
+   retains padding, and round-trips with `Base64.getUrlDecoder`.
+3. Constructs `client.getDatabase(databaseRid).getContainer(containerRid)` and calls
+   `replaceItem` with the queried document RID, `If-Match` ETag, and unchanged
+   partition key. It checks the item's `_self` against those resource IDs before
+   replacement. The SDK handles addressing, authentication, and HTTP transport.
+4. Requires fresh queries to confirm the same RID, unchanged user payload except
    `id`, and absence of the old literal ID.
-6. Uses ordinary Spark `ItemDelete` on the encoded ID, then fresh queries to
+5. Uses ordinary Spark `ItemDelete` on the encoded ID, then fresh queries to
    confirm deletion rather than treating Spark completion as proof.
 
-Only Cosmos HTTP **400/0 or 404/0** exceptions from an invalid-ID Spark attempt may
-proceed to discovery. Unexpected failures, REST 409/412, timeouts, or failed
-invariants stop the workflow; there is no overwrite/upsert fallback or
-application-level write retry. Spark and the connector can apply their own internal
-retries. When Spark drops a non-serializable executor exception's cause, the sample
-recognizes only connector 4.47.0's serialized bulk `DELETE` exception with matching
-HTTP status and substatus 0. Unrecognized or inconsistent descriptions abort repair;
-this is not a general-purpose exception parser. HTTP calls have a 45-second timeout; each Spark write has a 180-second
-wait bound. A Spark timeout aborts repair because cancellation does not guarantee
-that server work has stopped.
+Only invalid-ID Spark failures with HTTP **400/0 or 404/0** may proceed.
+`expectedDeleteRejection` also recognizes the pinned connector's serialized bulk
+`DELETE` description when Spark drops its cause, failing closed on unknown or
+inconsistent formats. This is **reproduction-only handling**, not a parser
+applications need for RID repair. All other failures, including 409/412 and
+timeouts, abort; there is no upsert fallback or application-level write retry.
+SDK/connector internal retries still apply. SDK waits are bounded to 45 seconds
+and Spark writes to 180 seconds; cancellation does not guarantee server work stopped.
 
-REST queries paginate with continuation/session tokens up to 50 pages. Spark's
-delete session token is not exposed here, so bounded follow-up polling is not a
-cross-client consistency guarantee. A surviving control or an unconfirmed repaired
-delete fails rather than claiming success. Seeding HTTP 400 is reported as setup
-rejection and skipped, not as evidence about delete behavior.
+SDK queries use session tokens and at most 50 pages. Spark's delete session token
+is not exposed, so bounded polling is not a cross-client consistency guarantee.
+A surviving control or unconfirmed repaired delete fails. Seeding HTTP 400 is
+reported as setup rejection, never as a deletion reproduction.
+
+`CosmosAsyncClientCache.getCosmosClientFromCache` exposes the connector's shaded
+client as `Object`; the notebook checks its type and uses bundled SDK/Jackson APIs.
+It closes the **cache handle**, never the shared client. This is pinned to 4.47.0,
+not a source-compatibility promise for other versions.
 
 ## Destructive operations, cost, and cleanup
 
@@ -99,13 +107,20 @@ for the Spark cluster, provisioned container throughput (400 RU/s), storage, and
 other applicable account charges while resources exist. Use an account approved for
 disposable demonstrations, and do not write into the generated container from elsewhere.
 
-The `finally` block attempts to delete **only the newly created database** after
-checking its RID again. Failures are surfaced. A lost create response, process/kernel
-termination, or a cleanup error can leave resources behind and continue billing.
-The notebook prints the UUID database name before creation. Retain that name; after
-an interruption, inspect the account through your normal authorized tooling, verify
-that database belongs to this run, and delete that exact disposable database.
-Never use an account-wide or prefix-wide cleanup command.
+Cleanup deletes **only the newly created database** after rechecking its RID,
+including on failed stages. Reporting, database cleanup, and cache release are
+attempted explicitly and independently. Notebook-authored safety explanations
+remain actionable; external nonfatal failures expose only stage/type and available
+HTTP status/activity ID, never raw request diagnostics. Secondary nonfatal errors
+are suppressed on the primary; cleanup-only failure throws. Fatal/control errors
+and interruption propagate unchanged, taking precedence over ordinary failures;
+an already-observed interrupt is cleared during bounded cleanup/cache release and
+restored before returning to the caller.
+
+A lost create response, kernel termination, or failed cleanup can leave billable
+resources. Retain the printed database name; after interruption, verify ownership
+through authorized tooling and delete that exact database. Never perform account-
+or prefix-wide cleanup.
 
 ## Limits before adapting to real data
 
@@ -123,13 +138,13 @@ and string `/pk` fixtures only, does not truncate/hash IDs, and does not change 
 partition key. The detection query is limited to the public guide's four invalid
 characters, not all possible malformed identifiers.
 
-## Observed live validation (2026-12-02)
+## Observed live validation (2026-12-03)
 
-The Scala implementation was compiled and executed end-to-end against a live
-provisioned-throughput account using Spark **3.5.3** in `local[1]` mode, Scala
-**2.12.18**, JDK **17.0.20.1**, and the unchanged shaded connector **4.47.0** in
-Gateway mode. After a successful signed read-only probe, the run used only a new
-UUID-named database and a manual 400 RU/s `/pk` container.
+The simplified staged workflow ran against a live provisioned-throughput account:
+Spark **3.5.3** `local[1]`, Scala **2.12.18**, JDK **17.0.20.1**, unchanged connector
+**4.47.0**, Gateway mode. After the read-only probe it used only a new UUID database
+and 400 RU/s `/pk` container. The harness called `runDemo` with driver-injected
+credentials, not the Databricks secret API.
 
 | Synthetic ID | Original Spark delete | Fresh query afterward | RID repair | Encoded-ID Spark delete and fresh query |
 |---|---|---|---|---|
@@ -138,56 +153,44 @@ UUID-named database and a manual 400 RU/s `/pk` container.
 | `uri/reference` | Failed with HTTP 400/substatus 0 | Same RID survived | HTTP 200; same RID and payload | Completed; absent |
 | `uri-reference/` | Completed | Same RID survived | HTTP 200; same RID and payload | Completed; absent |
 
-All four fixtures were created with HTTP 201. For each repaired item, exact queries
-confirmed that the old ID was absent, the new ID retained the original RID and user
-payload with an unchanged partition key, and the final delete left zero matching
-items. Completed original Spark writes are **not** reported as HTTP 404 responses:
-the observed result is successful Spark completion with an item still present.
+All seeds returned 201; each repair retained RID/payload/partition, removed the old
+ID, and the final delete left zero matches. Completed Spark writes are **not**
+reported as observed HTTP 404 responses.
 
-Cleanup returned HTTP 204 after the database RID check; an independent signed read
-of that exact disposable database then returned HTTP 404. No pre-existing data or
-account configuration was changed. Credentials, account identifiers, raw logs, and
-executed notebook output are intentionally not included here.
+Cleanup returned 204 and an independent signed read of that database returned 404.
+No existing data or settings changed. Credentials, account identifiers, raw logs,
+and executed output are not included here.
 
-This validates the sample's Scala implementation and the four fixtures in that
-environment, not all account configurations or a production migration. Import and
-execution in Databricks/Jupyter UI, other runtimes/connectors, and interruption or
-concurrent-writer scenarios were not tested.
+Offline validation compiled and executed the cells in order with a throwing
+secret-API stub, checking no offline access and configuration rejection before
+lookup. Session-only regression tests cover failure classification, typed identity,
+and primary/cleanup/reporting/release failure combinations, including constructor
+lease-release failure, excluded-error propagation through executor and Reactor
+wrappers, and asynchronous cleanup after interruption. The current notebook also
+completed the above live workflow; injected failure branches were tested offline.
+**Databricks UI, real
+secret access, other runtimes/connectors, concurrent writers, and kernel-interruption
+recovery were not tested.** This is not production migration validation.
 
-## Offline validation and regeneration
+## Offline validation
 
-`CosmosInvalidIdWorkaround.scala` is the source of truth. Python **3.9+**, standard
-library only, regenerates the Jupyter notebook:
-
-```shell
-python build_notebook.py
-python build_notebook.py --check
-```
-
-For a standalone offline compile, run these commands from this sample directory.
-Set `SPARK_HOME` to an existing Spark 3.5 / Scala 2.12 installation,
-`COSMOS_CONNECTOR_JAR` to the pinned connector JAR, and `SAMPLE_CHECK_DIR` to an
-empty scratch directory **outside the repository**. Use `;` instead of `:` as the
-classpath separator on Windows.
-
-```shell
-python build_notebook.py --check --compile-dir "$SAMPLE_CHECK_DIR"
-java -cp "$SPARK_HOME/jars/*" scala.tools.nsc.Main -usejavacp -classpath "$SPARK_HOME/jars/*:$COSMOS_CONNECTOR_JAR" -d "$SAMPLE_CHECK_DIR" "$SAMPLE_CHECK_DIR/NotebookCheck.scala"
-java -cp "$SAMPLE_CHECK_DIR:$SPARK_HOME/jars/*:$COSMOS_CONNECTOR_JAR" CosmosInvalidIdWorkaround
-```
-
-The final command runs `selfTest()` only: HTTP-date formatting, encoding/round trips, payload preservation,
-RID path rejection, size/type guards, and expected versus unsafe Spark failure
-classification. It does not create a Spark session, read secrets, or send requests.
-Do **not** pass `--live` for offline validation. Do not commit generated compile
-targets, classes, executed notebook outputs, or account diagnostics.
+The `.scala` source notebook is the single maintained artifact; there is no
+generator or Jupyter copy. Run all with `RUN_LIVE_DEMO = false` to execute its
+brief encoding, payload, and size-guard checks without account access. For a
+standalone Scala compile, copy only the import/object definition cell to a scratch
+file and call `CosmosInvalidIdWorkaround.selfTest()` with the pinned Spark/connector
+classpath; this does not validate the stage cells or Databricks APIs.
+Clear cell results before exporting, and do not commit compiled artifacts,
+executed outputs, or account diagnostics.
 
 ## References
 
 - [Troubleshoot not found: invalid character in an item ID][invalid-id]
-- [REST authentication and signing][rest-auth]
+- [Connector client-cache API][client-cache]
+- [Databricks secrets utility][secrets]
 - [Replace a document and optimistic concurrency][replace]
 
 [invalid-id]: https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
-[rest-auth]: https://learn.microsoft.com/en-us/rest/api/cosmos-db/access-control-on-cosmosdb-resources
+[client-cache]: ../../src/main/scala/com/azure/cosmos/spark/udf/CosmosAsyncClientCache.scala
+[secrets]: https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-utils#secrets-utility-dbutilssecrets
 [replace]: https://learn.microsoft.com/en-us/rest/api/cosmos-db/replace-a-document
