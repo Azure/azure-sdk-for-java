@@ -106,6 +106,34 @@ class ResourceRetrieverTests {
 
     @Test
     @SuppressWarnings("removal")
+    void postProcessedBootBuilderKeepsItsLegacyRequestFactory() {
+        URI uri = URI.create("https://example.test/keys");
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+
+        contextRunner.withBean(BeanPostProcessor.class, () -> new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String beanName) {
+                if (bean instanceof RestTemplateBuilder legacyBuilder) {
+                    return legacyBuilder.requestFactory(() -> factory);
+                }
+                return bean;
+            }
+        }).run(context -> {
+            ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+            assertThat(retriever).as("transport for the post-processed Boot builder")
+                .isInstanceOf(RestOperationsResourceRetriever.class);
+            assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+            assertThat(AadRestClientBuilderResolver.resolveWithTimeouts(context, context.getBean(RestTemplateBuilder.class),
+                Duration.ofSeconds(2), Duration.ofSeconds(3))).isEmpty();
+            server.verify();
+        });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
     void childJwksRequestsUseVisibleModernCustomizersWithInheritedBootBuilders() {
         URI uri = URI.create("https://example.test/keys");
         RestClient.Builder builder = RestClient.builder();
@@ -121,6 +149,7 @@ class ResourceRetrieverTests {
             .withBean("transportCustomizer", RestClientCustomizer.class,
                 () -> client -> client.defaultHeader("X-Transport", "shadowed"))
             .run(parent -> aadContextRunner(aadModernHttpAutoConfigurations()).withParent(parent)
+                .withBean(ClientHttpRequestFactoryBuilder.class, ClientHttpRequestFactoryBuilder::simple)
                 .withBean("transportCustomizer", RestClientCustomizer.class,
                     () -> client -> client.requestFactory(factory).defaultHeader("X-Transport", "child"))
                 .run(context -> {
