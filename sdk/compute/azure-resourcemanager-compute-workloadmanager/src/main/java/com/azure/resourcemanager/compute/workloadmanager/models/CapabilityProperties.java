@@ -10,6 +10,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Properties of a capability enabled for a workload space.
@@ -22,14 +23,24 @@ public final class CapabilityProperties implements JsonSerializable<CapabilityPr
     private VersionPolicy versionPolicy;
 
     /*
-     * The effective capability version selected by the service.
+     * Capability-specific configuration entries. AKS core capabilities require this collection to be empty or omitted.
      */
-    private String effectiveVersion;
+    private List<CapabilitySetting> settings;
 
     /*
      * The provisioning state of the capability.
      */
     private ProvisioningState provisioningState;
+
+    /*
+     * Capability readiness, independent of the most recent write operation.
+     */
+    private CapabilityState state;
+
+    /*
+     * Actionable detail when the capability is not ready.
+     */
+    private String message;
 
     /**
      * Creates an instance of CapabilityProperties class.
@@ -58,12 +69,25 @@ public final class CapabilityProperties implements JsonSerializable<CapabilityPr
     }
 
     /**
-     * Get the effectiveVersion property: The effective capability version selected by the service.
+     * Get the settings property: Capability-specific configuration entries. AKS core capabilities require this
+     * collection to be empty or omitted.
      * 
-     * @return the effectiveVersion value.
+     * @return the settings value.
      */
-    public String effectiveVersion() {
-        return this.effectiveVersion;
+    public List<CapabilitySetting> settings() {
+        return this.settings;
+    }
+
+    /**
+     * Set the settings property: Capability-specific configuration entries. AKS core capabilities require this
+     * collection to be empty or omitted.
+     * 
+     * @param settings the settings value to set.
+     * @return the CapabilityProperties object itself.
+     */
+    public CapabilityProperties withSettings(List<CapabilitySetting> settings) {
+        this.settings = settings;
+        return this;
     }
 
     /**
@@ -76,12 +100,31 @@ public final class CapabilityProperties implements JsonSerializable<CapabilityPr
     }
 
     /**
+     * Get the state property: Capability readiness, independent of the most recent write operation.
+     * 
+     * @return the state value.
+     */
+    public CapabilityState state() {
+        return this.state;
+    }
+
+    /**
+     * Get the message property: Actionable detail when the capability is not ready.
+     * 
+     * @return the message value.
+     */
+    public String message() {
+        return this.message;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("versionPolicy", this.versionPolicy == null ? null : this.versionPolicy.toString());
+        jsonWriter.writeArrayField("settings", this.settings, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -91,7 +134,6 @@ public final class CapabilityProperties implements JsonSerializable<CapabilityPr
      * @param jsonReader The JsonReader being read.
      * @return An instance of CapabilityProperties if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
      * @throws IOException If an error occurs while reading the CapabilityProperties.
      */
     public static CapabilityProperties fromJson(JsonReader jsonReader) throws IOException {
@@ -103,11 +145,16 @@ public final class CapabilityProperties implements JsonSerializable<CapabilityPr
 
                 if ("versionPolicy".equals(fieldName)) {
                     deserializedCapabilityProperties.versionPolicy = VersionPolicy.fromString(reader.getString());
-                } else if ("effectiveVersion".equals(fieldName)) {
-                    deserializedCapabilityProperties.effectiveVersion = reader.getString();
+                } else if ("settings".equals(fieldName)) {
+                    List<CapabilitySetting> settings = reader.readArray(reader1 -> CapabilitySetting.fromJson(reader1));
+                    deserializedCapabilityProperties.settings = settings;
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedCapabilityProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
+                } else if ("state".equals(fieldName)) {
+                    deserializedCapabilityProperties.state = CapabilityState.fromString(reader.getString());
+                } else if ("message".equals(fieldName)) {
+                    deserializedCapabilityProperties.message = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

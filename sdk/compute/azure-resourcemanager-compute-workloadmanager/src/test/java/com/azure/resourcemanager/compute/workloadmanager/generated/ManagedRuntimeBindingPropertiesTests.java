@@ -18,14 +18,14 @@ public final class ManagedRuntimeBindingPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedRuntimeBindingProperties model = BinaryData.fromString(
-            "{\"provisioningMode\":\"Managed\",\"managedProfile\":{\"offering\":\"aojakhmsbzjhcrz\",\"provider\":\"dphlxaolt\"},\"provisioningState\":\"Canceled\",\"providerResourceId\":\"gqjbpfzfsin\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"rwzoxxjtfelluwf\",\"egressMode\":\"CustomerManaged\"}}")
+            "{\"provisioningMode\":\"Managed\",\"managedProfile\":{\"offering\":\"lwhijcoejctbzaq\",\"provider\":\"sycbkbfk\"},\"provisioningState\":\"Deleting\",\"providerResourceId\":\"kexxppof\",\"state\":\"Failed\",\"ownership\":\"Created\",\"message\":\"jpgd\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"j\",\"egressMode\":\"CustomerManaged\"}}")
             .toObject(ManagedRuntimeBindingProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("rwzoxxjtfelluwf", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals("j", model.networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
-        Assertions.assertEquals("aojakhmsbzjhcrz", model.managedProfile().offering());
-        Assertions.assertEquals("dphlxaolt", model.managedProfile().provider());
+        Assertions.assertEquals("lwhijcoejctbzaq", model.managedProfile().offering());
+        Assertions.assertEquals("sycbkbfk", model.managedProfile().provider());
     }
 
     @org.junit.jupiter.api.Test
@@ -33,15 +33,15 @@ public final class ManagedRuntimeBindingPropertiesTests {
         ManagedRuntimeBindingProperties model = new ManagedRuntimeBindingProperties()
             .withIdentityProfile(new RuntimeIdentityProfile()
                 .withExecutionIdentity(new ExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-            .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("rwzoxxjtfelluwf")
-                .withEgressMode(EgressMode.CUSTOMER_MANAGED))
-            .withManagedProfile(new ManagedRuntimeProfile().withOffering("aojakhmsbzjhcrz").withProvider("dphlxaolt"));
+            .withNetworkProfile(
+                new RuntimeNetworkProfile().withSubnetResourceId("j").withEgressMode(EgressMode.CUSTOMER_MANAGED))
+            .withManagedProfile(new ManagedRuntimeProfile().withOffering("lwhijcoejctbzaq").withProvider("sycbkbfk"));
         model = BinaryData.fromObject(model).toObject(ManagedRuntimeBindingProperties.class);
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("rwzoxxjtfelluwf", model.networkProfile().subnetResourceId());
+        Assertions.assertEquals("j", model.networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.networkProfile().egressMode());
-        Assertions.assertEquals("aojakhmsbzjhcrz", model.managedProfile().offering());
-        Assertions.assertEquals("dphlxaolt", model.managedProfile().provider());
+        Assertions.assertEquals("lwhijcoejctbzaq", model.managedProfile().offering());
+        Assertions.assertEquals("sycbkbfk", model.managedProfile().provider());
     }
 }

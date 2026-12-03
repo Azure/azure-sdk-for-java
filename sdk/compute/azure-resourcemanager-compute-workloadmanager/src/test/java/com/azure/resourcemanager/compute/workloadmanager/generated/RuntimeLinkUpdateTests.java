@@ -8,43 +8,26 @@ import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapacityProfileUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkUpdateProperties;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class RuntimeLinkUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RuntimeLinkUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"mocpc\":\"cjxvsnbyxqab\",\"c\":\"shurzafbljjgpbto\",\"idtqajzyu\":\"mkljavb\",\"jkrlkhbzhfepg\":\"pku\"},\"properties\":{\"capacityProfile\":{\"minimumNodes\":132755205,\"maximumNodes\":1025748151}}}")
+        RuntimeLinkUpdate model = BinaryData
+            .fromString(
+                "{\"properties\":{\"capacityProfile\":{\"minimumNodes\":1920880851,\"maximumNodes\":2084111616}}}")
             .toObject(RuntimeLinkUpdate.class);
-        Assertions.assertEquals("cjxvsnbyxqab", model.tags().get("mocpc"));
-        Assertions.assertEquals(132755205, model.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(1025748151, model.properties().capacityProfile().maximumNodes());
+        Assertions.assertEquals(1920880851, model.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(2084111616, model.properties().capacityProfile().maximumNodes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeLinkUpdate model = new RuntimeLinkUpdate()
-            .withTags(
-                mapOf("mocpc", "cjxvsnbyxqab", "c", "shurzafbljjgpbto", "idtqajzyu", "mkljavb", "jkrlkhbzhfepg", "pku"))
-            .withProperties(new RuntimeLinkUpdateProperties().withCapacityProfile(
-                new CapacityProfileUpdate().withMinimumNodes(132755205).withMaximumNodes(1025748151)));
+        RuntimeLinkUpdate model
+            = new RuntimeLinkUpdate().withProperties(new RuntimeLinkUpdateProperties().withCapacityProfile(
+                new CapacityProfileUpdate().withMinimumNodes(1920880851).withMaximumNodes(2084111616)));
         model = BinaryData.fromObject(model).toObject(RuntimeLinkUpdate.class);
-        Assertions.assertEquals("cjxvsnbyxqab", model.tags().get("mocpc"));
-        Assertions.assertEquals(132755205, model.properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(1025748151, model.properties().capacityProfile().maximumNodes());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals(1920880851, model.properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(2084111616, model.properties().capacityProfile().maximumNodes());
     }
 }

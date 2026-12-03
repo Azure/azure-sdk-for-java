@@ -18,6 +18,11 @@ import java.util.Map;
 @Fluent
 public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpaceUpdate> {
     /*
+     * The managed service identities assigned to this resource.
+     */
+    private SystemAssignedServiceIdentity identity;
+
+    /*
      * Resource tags.
      */
     private Map<String, String> tags;
@@ -26,6 +31,26 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
      * Creates an instance of WorkloadSpaceUpdate class.
      */
     public WorkloadSpaceUpdate() {
+    }
+
+    /**
+     * Get the identity property: The managed service identities assigned to this resource.
+     * 
+     * @return the identity value.
+     */
+    public SystemAssignedServiceIdentity identity() {
+        return this.identity;
+    }
+
+    /**
+     * Set the identity property: The managed service identities assigned to this resource.
+     * 
+     * @param identity the identity value to set.
+     * @return the WorkloadSpaceUpdate object itself.
+     */
+    public WorkloadSpaceUpdate withIdentity(SystemAssignedServiceIdentity identity) {
+        this.identity = identity;
+        return this;
     }
 
     /**
@@ -54,6 +79,7 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeMapField("tags", this.tags, (writer, element) -> writer.writeString(element));
         return jsonWriter.writeEndObject();
     }
@@ -73,7 +99,9 @@ public final class WorkloadSpaceUpdate implements JsonSerializable<WorkloadSpace
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
-                if ("tags".equals(fieldName)) {
+                if ("identity".equals(fieldName)) {
+                    deserializedWorkloadSpaceUpdate.identity = SystemAssignedServiceIdentity.fromJson(reader);
+                } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedWorkloadSpaceUpdate.tags = tags;
                 } else {
