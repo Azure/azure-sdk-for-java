@@ -18,6 +18,7 @@ import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.JwtBearerOAuth2AuthorizedClientProvider;
@@ -44,6 +45,7 @@ import org.springframework.web.client.RestClient;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertRestTemplateWellConfigured;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.RestTemplateTestUtil.assertTokenClientRequestFactories;
@@ -275,8 +277,14 @@ class AadOAuth2ClientConfigurationTests {
 
         WebApplicationContextRunner runner = withLegacyHttpBeans
             ? webApplicationContextRunner() : modernHttpWebApplicationContextRunner();
+        AtomicInteger successHandlerCalls = new AtomicInteger();
         runner.withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory)
-                .defaultHeader("X-Token-Transport", "modern"))
+                .defaultHeader("X-Token-Transport", "modern")
+                .defaultStatusHandler(HttpStatusCode::is2xxSuccessful,
+                    (httpRequest, httpResponse) -> successHandlerCalls.incrementAndGet())
+                .defaultStatusHandler(HttpStatusCode::is4xxClientError, (httpRequest, httpResponse) -> {
+                    throw new IllegalStateException("Generic 4xx handler intercepted the OAuth2 error");
+                }))
             .run(context -> {
                 assertThat(context).hasNotFailed();
                 if (withLegacyHttpBeans) {
@@ -289,6 +297,7 @@ class AadOAuth2ClientConfigurationTests {
                 OAuth2AccessTokenResponse response = client.getTokenResponse(grant);
                 assertThat(response).isNotNull();
                 assertThat(response.getAccessToken().getTokenValue()).isEqualTo("test-token");
+                assertThat(successHandlerCalls.get()).isEqualTo(1);
 
                 OAuth2AuthorizationException error = assertThrows(OAuth2AuthorizationException.class,
                     () -> client.getTokenResponse(grant));

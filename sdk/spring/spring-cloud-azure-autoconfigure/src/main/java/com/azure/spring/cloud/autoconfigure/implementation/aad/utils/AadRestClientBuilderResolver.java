@@ -25,11 +25,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ResolvableType;
 import org.springframework.core.type.MethodMetadata;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
@@ -51,10 +53,17 @@ public final class AadRestClientBuilderResolver {
     @SuppressWarnings("removal")
     public static Optional<RestClient.Builder> resolve(@Nullable ApplicationContext context,
         @Nullable RestTemplateBuilder templateBuilder) {
+        return resolve(context, templateBuilder, RestClient::builder);
+    }
+
+    @SuppressWarnings("removal")
+    static Optional<RestClient.Builder> resolve(@Nullable ApplicationContext context,
+        @Nullable RestTemplateBuilder templateBuilder, Supplier<RestClient.Builder> builderSupplier) {
         if (context == null) {
             return Optional.empty();
         }
-        return resolveConfigurer(context, templateBuilder).map(configurer -> configureBuilder(context, configurer));
+        return resolveConfigurer(context, templateBuilder)
+            .map(configurer -> configureBuilder(context, configurer, builderSupplier.get()));
     }
 
     /**
@@ -102,7 +111,8 @@ public final class AadRestClientBuilderResolver {
         return Optional.ofNullable(context.getBeanProvider(RestClientBuilderConfigurer.class).getIfAvailable());
     }
 
-    private static RestClient.Builder configureBuilder(ApplicationContext context, RestClientBuilderConfigurer configurer) {
+    private static RestClient.Builder configureBuilder(ApplicationContext context, RestClientBuilderConfigurer configurer,
+        RestClient.Builder builder) {
         if (context.getParent() != null && configurer.getClass() == RestClientBuilderConfigurer.class
             && context instanceof ConfigurableApplicationContext configurable) {
             ConfigurableListableBeanFactory beanFactory = configurable.getBeanFactory();
@@ -110,15 +120,16 @@ public final class AadRestClientBuilderResolver {
                 = findBeanOwner(beanFactory, RestClientBuilderConfigurer.class, RestClientAutoConfiguration.class);
             if (owner != null && owner != beanFactory) {
                 // The inherited Boot configurer captured the parent's settings and customizers, not the child's.
-                return applyCustomizers(context, createDefaultBuilder(context, UnaryOperator.identity()));
+                return applyCustomizers(context, builder.requestFactory(createDefaultRequestFactory(context, UnaryOperator.identity())));
             }
         }
-        return configurer.configure(RestClient.builder());
+        return configurer.configure(builder);
     }
 
     private static RestClient buildWithTimeouts(ApplicationContext context, RestClientBuilderConfigurer configurer,
         Duration connectTimeout, Duration readTimeout) {
-        RestClient.Builder builder = createDefaultBuilder(context, settings -> settings.withTimeouts(connectTimeout, readTimeout));
+        RestClient.Builder builder = RestClient.builder().requestFactory(
+            createDefaultRequestFactory(context, settings -> settings.withTimeouts(connectTimeout, readTimeout)));
         if (configurer.getClass() != RestClientBuilderConfigurer.class) {
             return configurer.configure(builder).build();
         }
@@ -126,7 +137,7 @@ public final class AadRestClientBuilderResolver {
         return applyCustomizers(context, builder).build();
     }
 
-    private static RestClient.Builder createDefaultBuilder(ApplicationContext context,
+    private static ClientHttpRequestFactory createDefaultRequestFactory(ApplicationContext context,
         UnaryOperator<HttpClientSettings> customizeSettings) {
         ObjectProvider<ClientHttpRequestFactoryBuilder<?>> factoryBuilders = context.getBeanProvider(
             ResolvableType.forClass(ClientHttpRequestFactoryBuilder.class));
@@ -134,7 +145,7 @@ public final class AadRestClientBuilderResolver {
             = factoryBuilders.getIfAvailable(() -> ClientHttpRequestFactoryBuilder.detect(context.getClassLoader()));
         HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
             .getIfAvailable(HttpClientSettings::defaults);
-        return RestClient.builder().requestFactory(factoryBuilder.build(customizeSettings.apply(clientSettings)));
+        return factoryBuilder.build(customizeSettings.apply(clientSettings));
     }
 
     private static RestClient.Builder applyCustomizers(ApplicationContext context, RestClient.Builder builder) {

@@ -41,13 +41,19 @@ public final class AadOAuth2TokenRestClientFactory {
      */
     @SuppressWarnings("removal")
     public static RestClient create(@Nullable ApplicationContext context, @Nullable RestTemplateBuilder templateBuilder) {
-        return AadRestClientBuilderResolver.resolve(context, templateBuilder)
+        return AadRestClientBuilderResolver.resolve(context, templateBuilder, AadOAuth2TokenRestClientFactory::createTokenBuilder)
             .map(AadOAuth2TokenRestClientFactory::createTokenClient)
             .orElseGet(() -> RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(templateBuilder)));
     }
 
-    private static RestClient createTokenClient(RestClient.Builder builder) {
+    private static RestClient.Builder createTokenBuilder() {
         OAuth2ErrorResponseErrorHandler oauthErrors = new OAuth2ErrorResponseErrorHandler();
+        // Status handlers are tried in registration order, so register OAuth2 handling before application defaults.
+        return RestClient.builder().defaultStatusHandler(HttpStatusCode::isError,
+            (request, response) -> oauthErrors.handleError(request.getURI(), request.getMethod(), response));
+    }
+
+    private static RestClient createTokenClient(RestClient.Builder builder) {
         RestClient.Builder tokenBuilder = builder.clone();
         List<HttpMessageConverter<?>> tokenConverters = List.of(
             new FormHttpMessageConverter(), new OAuth2AccessTokenResponseHttpMessageConverter());
@@ -59,10 +65,7 @@ public final class AadOAuth2TokenRestClientFactory {
         } else {
             configureEarlyFrameworkConverters(tokenBuilder, tokenConverters);
         }
-        return tokenBuilder
-            .defaultStatusHandler(HttpStatusCode::isError,
-                (request, response) -> oauthErrors.handleError(request.getURI(), request.getMethod(), response))
-            .build();
+        return tokenBuilder.build();
     }
 
     @SuppressWarnings("removal")
