@@ -38,14 +38,6 @@
     <spotless.skip>true</spotless.skip>
   </properties>
   <dependencies>
-    <!-- Declare the test transport first so its Netty versions win same-depth dependency conflicts. -->
-    <dependency>
-      <groupId>com.azure</groupId>
-      <artifactId>azure-core-http-netty</artifactId>
-      <version>1.17.0</version> <!-- {x-version-update;com.azure:azure-core-http-netty;dependency} -->
-      <scope>test</scope>
-    </dependency>
-
     <dependency>
       <groupId>com.azure.spring</groupId>
       <artifactId>spring-cloud-azure-service</artifactId>
@@ -103,6 +95,14 @@
       <version>5.0.4</version> <!-- {x-version-update;springboot4_org.springframework.cloud:spring-cloud-starter-stream-kafka;external_dependency} -->
       <optional>true</optional>
     </dependency>
+    <!-- Declare the test transport before Lettuce so Maven uses its matching Netty modules at equal depth. -->
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-core-http-netty</artifactId>
+      <version>1.17.0</version> <!-- {x-version-update;com.azure:azure-core-http-netty;dependency} -->
+      <scope>test</scope>
+    </dependency>
+
     <!-- Spring Data -->
 		<!-- Redis -->
     <dependency>

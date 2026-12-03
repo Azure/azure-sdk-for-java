@@ -1,6 +1,6 @@
 # Release History
 
-## 1.62.0-beta.1 (Unreleased)
+## 1.62.0 (2026-12-02)
 
 ### Features Added
 
@@ -16,8 +16,6 @@
   - `.example.com` matches `example.com` and its subdomains, but not `badexample.com`.
   - Bracketed IPv6 addresses such as `[::1]` are matched literally instead of as a regex character class.
 
-### Breaking Changes
-
 ### Bugs Fixed
 
 - Fixed `RetryPolicy` synchronous retry backoff not restoring the thread's interrupt status after catching
@@ -30,8 +28,6 @@
 
 ### Other Changes
 
-- Upgraded Jackson from `2.18.11` to `2.18.12`.
-- Upgraded `reactor-core` from `3.8.7` to `3.8.9`.
 - Added an internal `Context` key, `azure-stream-response-body`, that lets a client library opt in to the
   asynchronous `RestProxy` streaming a `BinaryData` response body as it's consumed instead of buffering it, matching
   the synchronous `RestProxy`. For such calls, the HTTP tracing span ends when the body has been consumed, fails, or
@@ -42,6 +38,11 @@
   position-preserving `ByteBuffer` copies on Java 13 and later, retaining Java 8 fallbacks. Stream operations preserve
   `ByteArrayInputStream`, `FileInputStream`, and `FileOutputStream` subclass overrides, including through wrapped inputs,
   and limit direct heap-buffer writes to 8 KiB.
+
+#### Dependency Updates
+
+- Upgraded Jackson from `2.18.11` to `2.18.12`.
+- Upgraded `reactor-core` from `3.8.7` to `3.8.9`.
 
 ## 1.61.0 (2026-10-27)
 
