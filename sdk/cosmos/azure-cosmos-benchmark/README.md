@@ -188,6 +188,9 @@ add this property to the desired entry in `orchestrator.tenants`:
 - `errorType` accepts `INTERNAL_SERVER_ERROR` (500), `TOO_MANY_REQUEST` (429),
   `SERVICE_UNAVAILABLE` (503), `TIMEOUT` (408), `RESPONSE_DELAY`, or `CONNECTION_DELAY`.
   Both delay types require `delay` (e.g. `"PT0.2S"`).
+- `CONNECTION_DELAY` ignores `operationType`: it delays connections, not individual operations.
+  For example, a rule specifying `READ_ITEM` can also affect creates using the targeted connections.
+  Do not interpret it as a read-only fault in a mixed workload.
 - Optional `connectionType` must match the tenant's `DIRECT` or `GATEWAY` mode; it is inferred if omitted.
   Optional `region` limits the rule to that region. `injectionRate` is in `(0, 1]` and defaults to `1`.
 - Rules are installed after setup and cooldown, just before dispatch. `startDelay` is measured from SDK rule
