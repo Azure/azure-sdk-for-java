@@ -73,7 +73,7 @@ public class ExternalEvaluationPolicyE2ETests {
     private static final String API_VERSION = "2026-04-01";
 
     @Test
-    public void endToEndAcquireAndRetry() {
+    public void externalEvaluationIsEnabledByDefault() {
         String endpoint = "https://management.azure.com";
         String operationUrl = endpoint + STORAGE_PATH + "?api-version=" + API_VERSION;
         String acquireUrl = endpoint + ACQUIRE_PATH + "?api-version=2026-07-01";
@@ -81,11 +81,10 @@ public class ExternalEvaluationPolicyE2ETests {
             + "\",\"httpMethod\":\"PUT\",\"content\":" + EXPECTED_REQUEST_BODY + "}}";
         RecordingHttpClient httpClient = new RecordingHttpClient();
         AtomicInteger credentialCalls = new AtomicInteger();
-        StorageManager storageManager
-            = StorageManager.configure().withHttpClient(httpClient).withExternalEvaluation().authenticate(request -> {
-                credentialCalls.incrementAndGet();
-                return credential().getToken(request);
-            }, profile(endpoint));
+        StorageManager storageManager = StorageManager.configure().withHttpClient(httpClient).authenticate(request -> {
+            credentialCalls.incrementAndGet();
+            return credential().getToken(request);
+        }, profile(endpoint));
 
         StorageAccountInner result = storageManager.serviceClient()
             .getResourceProviders()
@@ -108,11 +107,13 @@ public class ExternalEvaluationPolicyE2ETests {
     }
 
     @Test
-    public void externalEvaluationIsDisabledByDefault() {
+    public void externalEvaluationCanBeDisabled() {
         String endpoint = "https://management.azure.com";
         RecordingHttpClient httpClient = new RecordingHttpClient();
-        StorageManager storageManager
-            = StorageManager.configure().withHttpClient(httpClient).authenticate(credential(), profile(endpoint));
+        StorageManager storageManager = StorageManager.configure()
+            .withHttpClient(httpClient)
+            .withoutExternalEvaluation()
+            .authenticate(credential(), profile(endpoint));
 
         assertThrows(ManagementException.class,
             () -> storageManager.serviceClient()

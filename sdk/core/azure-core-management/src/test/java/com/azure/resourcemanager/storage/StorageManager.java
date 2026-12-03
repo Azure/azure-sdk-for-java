@@ -107,7 +107,7 @@ public final class StorageManager {
         private RetryPolicy retryPolicy;
         private RetryOptions retryOptions;
         private Duration defaultPollInterval;
-        private boolean externalEvaluationEnabled;
+        private boolean externalEvaluationEnabled = true;
 
         private Configurable() {
         }
@@ -146,12 +146,12 @@ public final class StorageManager {
         }
 
         /**
-         * Enables external policy evaluation.
+         * Disables automatic external policy evaluation, which is enabled by default.
          *
          * @return the configurable object itself.
          */
-        public Configurable withExternalEvaluation() {
-            this.externalEvaluationEnabled = true;
+        public Configurable withoutExternalEvaluation() {
+            this.externalEvaluationEnabled = false;
             return this;
         }
 
