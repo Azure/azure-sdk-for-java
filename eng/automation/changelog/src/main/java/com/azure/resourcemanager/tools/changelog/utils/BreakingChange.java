@@ -86,7 +86,7 @@ public class BreakingChange {
             return Collections.singleton(String.format("`%s` was %s", className, type.getDisplayName()));
         } else {
             return Stream.of(
-                classTypeChanges.stream().map(change -> String.format("`%s`: changed from %s.", className, change)),
+                classTypeChanges.stream().map(change -> String.format("`%s`: Changed from %s.", className, change)),
                 stageChanges.stream().map(stageChange -> String.format("`%s`: %s", className, stageChange)),
                 fieldChanges.stream().map(fieldChange -> String.format("`%s`: %s", className, fieldChange)),
                 methodChanges.stream().map(methodChange -> String.format("`%s`: %s", className, methodChange))
