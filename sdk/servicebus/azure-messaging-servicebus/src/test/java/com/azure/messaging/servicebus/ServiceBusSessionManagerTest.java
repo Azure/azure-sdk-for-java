@@ -179,20 +179,22 @@ class ServiceBusSessionManagerTest {
         assertEquals(CLIENT_IDENTIFIER, sessionManager.getIdentifier());
     }
 
-    @Test
-    void lockedNamedSessionIsTerminal() {
-        final String sessionId = "locked-session";
-        final AmqpException locked = new AmqpException(false, AmqpErrorCondition.SESSION_CANNOT_BE_LOCKED,
-            "The requested session is already locked.", null);
+    @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "SESSION_CANNOT_BE_LOCKED", "SESSION_NOT_FOUND" })
+    void namedSessionAcquisitionFailureIsTerminal(AmqpErrorCondition condition) {
+        final String sessionId = "requested-session";
+        final AmqpException failure
+            = new AmqpException(false, condition, "The requested session is unavailable.", null);
+        connectionCacheWrapper.getRetryOptions().setMaxRetries(0).setDelay(Duration.ofMillis(1));
         final ReceiverOptions options = ReceiverOptions.createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1,
             MAX_LOCK_RENEWAL, false, sessionId);
         sessionManager = new ServiceBusSessionManager(ENTITY_PATH, ENTITY_TYPE, connectionCacheWrapper,
             messageSerializer, options, CLIENT_IDENTIFIER, NOOP_TRACER);
         when(connection.createReceiveLink(eq(sessionId), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class), isNull(),
-            eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), eq(sessionId))).thenReturn(Mono.error(locked));
+            eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), eq(sessionId))).thenReturn(Mono.error(failure));
 
         StepVerifier.create(sessionManager.getActiveLink())
-            .expectErrorSatisfies(error -> assertSame(locked, error))
+            .expectErrorSatisfies(error -> assertSame(failure, error))
             .verify(Duration.ofSeconds(2));
         verify(connection, times(1)).createReceiveLink(eq(sessionId), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class),
             isNull(), eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), eq(sessionId));

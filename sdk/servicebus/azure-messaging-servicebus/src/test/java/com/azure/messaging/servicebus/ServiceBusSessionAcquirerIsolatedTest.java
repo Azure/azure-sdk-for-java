@@ -20,6 +20,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -363,21 +364,23 @@ public class ServiceBusSessionAcquirerIsolatedTest {
         return cacheWrapper;
     }
 
-    @Test
-    public void shouldPropagateLockedNamedSessionWithoutRetry() {
-        final AmqpException locked = new AmqpException(false, AmqpErrorCondition.SESSION_CANNOT_BE_LOCKED,
-            "The requested session is already locked.", new AmqpErrorContext(ENTITY_PATH));
+    @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "SESSION_CANNOT_BE_LOCKED", "SESSION_NOT_FOUND" })
+    public void shouldPropagateNamedSessionAcquisitionFailureWithoutRetry(AmqpErrorCondition condition) {
+        final AmqpException failure = new AmqpException(false, condition, "The requested session is unavailable.",
+            new AmqpErrorContext(ENTITY_PATH));
         final Deque<Mono<ServiceBusReceiveLink>> sessionLinks = new ArrayDeque<>();
-        sessionLinks.add(Mono.error(locked));
+        sessionLinks.add(Mono.error(failure));
         sessionLinks.add(Mono.error(new IllegalStateException("Unexpected second acquisition")));
         final OnCreateSessionLink onCreateSessionLink = new OnCreateSessionLink(sessionLinks);
-        final ServiceBusSessionAcquirer acquirer
-            = createSessionAcquirer(createMockConnectionWrapper(onCreateSessionLink), false);
+        final ConnectionCacheWrapper wrapper = createMockConnectionWrapper(onCreateSessionLink);
+        wrapper.getRetryOptions().setMaxRetries(0);
+        final ServiceBusSessionAcquirer acquirer = createSessionAcquirer(wrapper, false);
 
         try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
-            verifier.create(() -> acquirer.acquire("locked-session"))
+            verifier.create(() -> acquirer.acquire("requested-session"))
                 .thenAwait(RETRY_BACKOFF.plusSeconds(1))
-                .verifyErrorSatisfies(error -> Assertions.assertSame(locked, error));
+                .verifyErrorSatisfies(error -> Assertions.assertSame(failure, error));
         }
         Assertions.assertEquals(1, onCreateSessionLink.pending());
     }

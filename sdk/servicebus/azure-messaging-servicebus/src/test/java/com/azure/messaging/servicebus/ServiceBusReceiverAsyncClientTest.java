@@ -1994,13 +1994,16 @@ class ServiceBusReceiverAsyncClientTest {
         return receivedMessage;
     }
 
-    @Test
-    void receiveResourceLimitExhaustionPreservesQuotaReason() {
+    @ParameterizedTest
+    @CsvSource({ "false, 0", "false, 1", "true, 0", "true, 1" })
+    void receiveResourceLimitExhaustionPreservesQuotaReason(boolean isV2, int maxRetries) {
         final Exception resourceLimit = ExceptionUtil
             .toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(), "resource limit", null);
         final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.isV2()).thenReturn(isV2);
         when(wrapper.getConnection()).thenReturn(Mono.just(connection));
-        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setMaxRetries(0));
+        when(wrapper.getRetryOptions())
+            .thenReturn(new AmqpRetryOptions().setMaxRetries(maxRetries).setDelay(Duration.ofMillis(1)));
         when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
         when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
             any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(resourceLimit));
@@ -2012,9 +2015,10 @@ class ServiceBusReceiverAsyncClientTest {
                 final ServiceBusException exception = (ServiceBusException) failure;
                 assertEquals(ServiceBusFailureReason.QUOTA_EXCEEDED, exception.getReason());
                 assertEquals(ServiceBusErrorSource.RECEIVE, exception.getErrorSource());
-            }).verify(DEFAULT_TIMEOUT);
-            verify(connection).createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
-                any(MessagingEntityType.class), anyString());
+                assertSame(resourceLimit, exception.getCause().getCause());
+            }).verify(Duration.ofSeconds(10));
+            verify(connection, times(maxRetries + 1)).createReceiveLink(anyString(), anyString(),
+                any(ServiceBusReceiveMode.class), any(), any(MessagingEntityType.class), anyString());
             verify(wrapper, never()).invalidateConnection(any(ServiceBusAmqpConnection.class));
         } finally {
             client.close();

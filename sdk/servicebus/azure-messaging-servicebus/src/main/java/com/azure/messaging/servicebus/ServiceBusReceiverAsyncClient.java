@@ -40,6 +40,7 @@ import com.azure.messaging.servicebus.models.PurgeMessagesResult;
 import com.azure.messaging.servicebus.models.ServiceBusReceiveMode;
 import reactor.core.Disposable;
 import reactor.core.Disposables;
+import reactor.core.Exceptions;
 import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -1929,6 +1930,10 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
         final AmqpRetryPolicy retryPolicy = new FixedAmqpRetryPolicy(connectionCacheWrapper.getRetryOptions()) {
             @Override
             public Duration calculateRetryDelay(Throwable error, int attempt) {
+                // Link acquisition has already exhausted its retry budget and terminated the upstream.
+                if (Exceptions.isRetryExhausted(error)) {
+                    return null;
+                }
                 if (RecoveryKind.classify(error) == RecoveryKind.CONNECTION) {
                     final ServiceBusAmqpConnection failedConnection = activeConnection.getAndSet(null);
                     if (failedConnection != null) {

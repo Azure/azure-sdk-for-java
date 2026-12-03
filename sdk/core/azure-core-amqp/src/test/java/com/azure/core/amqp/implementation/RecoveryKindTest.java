@@ -199,10 +199,10 @@ class RecoveryKindTest {
             new OperationCancelledException("Delivery advance failed", new IllegalStateException("advance"), null)));
     }
 
-    @Test
-    void lockedNamedSessionReturnsFatal() {
-        final AmqpException error = new AmqpException(false, AmqpErrorCondition.SESSION_CANNOT_BE_LOCKED,
-            "The requested session is already locked.", null);
+    @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "SESSION_CANNOT_BE_LOCKED", "SESSION_NOT_FOUND" })
+    void namedSessionAcquisitionFailureReturnsFatal(AmqpErrorCondition condition) {
+        final AmqpException error = new AmqpException(false, condition, "The requested session is unavailable.", null);
         assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(error));
     }
 

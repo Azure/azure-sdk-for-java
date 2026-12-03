@@ -114,6 +114,7 @@ public enum RecoveryKind {
                     case MESSAGE_LOCK_LOST:
                     case STORE_LOCK_LOST_ERROR:
                     case SESSION_CANNOT_BE_LOCKED:
+                    case SESSION_NOT_FOUND:
                         return FATAL;
 
                     // Server-busy, timeouts, and resource-limit errors — retry on same link.
@@ -128,7 +129,6 @@ public enum RecoveryKind {
                     // Session lock loss means the session link is invalid and
                     // a fresh link must be acquired for a new session.
                     case SESSION_LOCK_LOST:
-                    case SESSION_NOT_FOUND:
                     case MESSAGE_NOT_FOUND:
                         return LINK;
 
