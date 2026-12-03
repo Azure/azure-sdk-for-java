@@ -6,14 +6,11 @@
 
 #### Bugs Fixed
 
-- Updated the compatibility verifier to accept Spring Boot 4.2.x, including when version information is unavailable in the manifest. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Fixed Kafka passwordless configuration for Spring Boot 4.2 and Spring Cloud Stream 5.1 while retaining compatibility with earlier supported versions. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Updated the default Microsoft Entra ID and Azure AD B2C token requests to use an independent, Boot-configured `RestClient`, including on Spring Boot 4.0.0 and in applications without a `RestTemplateBuilder` bean, while retaining explicitly configured `RestTemplate` customizations. OAuth2 error handling takes precedence over application default status handlers for token requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Updated the default Microsoft Graph membership client to use `RestClient` without re-encoding pagination links, while retaining explicitly configured legacy clients. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Updated the default Microsoft Entra ID and Azure AD B2C JWKS and discovery transport to use `RestClient`, retaining validation and key caching. JWT timeouts apply to the default factory for those clients only. A factory supplied by a `RestClientCustomizer` or by an application configurer, including through delegation to Boot, takes precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Preserved modern authentication HTTP transport selection and `RestClient` customizations in AOT-generated application contexts, without bypassing application-supplied legacy builders. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Preserved `RestClient` customizations for authentication in parent-child application contexts when using Boot's default legacy HTTP beans, while retaining explicit legacy customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
-- Preserved legacy authentication transport when a bean post-processor replaces the request factory on Boot's `RestTemplateBuilder`. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Recognized Spring Boot 4.2.x in the compatibility verifier, even without manifest metadata. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Fixed passwordless Kafka configuration on Spring Boot 4.2 and Spring Cloud Stream 5.1 while keeping earlier versions compatible. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Switched default Microsoft Entra ID and Azure AD B2C authentication requests to `RestClient`, preserving OAuth2 errors and explicit legacy transport customizations. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Preserved encoded pagination links when using `RestClient` for Microsoft Graph membership requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Scoped JWT timeouts to the default JWKS and discovery request factory. Factories installed by application customizers or configurers take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
