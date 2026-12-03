@@ -6,6 +6,7 @@ package com.azure.security.keyvault.secrets.implementation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class KeyVaultEndpointValidationTest {
@@ -18,6 +19,8 @@ public class KeyVaultEndpointValidationTest {
             { "https://vault.azure.cn", "https://vault.azure.cn:443" },
             { "https://vault.managedhsm.azure.net", "https://VAULT.MANAGEDHSM.AZURE.NET:443" },
             { "https://arbitrary.example:8443", "HTTPS://ARBITRARY.EXAMPLE:8443" },
+            { "https://keyvault_emulator:8443", "HTTPS://KEYVAULT_EMULATOR:8443" },
+            { "https://kv_dev.local", "https://KV_DEV.local:443" },
             { "https://localhost", "https://LOCALHOST:443" },
             { "https://127.0.0.1:8443", "https://127.0.0.1:8443" },
             { "https://[2001:db8::a]", "https://[2001:DB8::A]:443" },
@@ -29,6 +32,36 @@ public class KeyVaultEndpointValidationTest {
             assertEquals(nextLink, KeyVaultEndpointValidation.validateNextLink(nextLink, origin[0] + "/base/"));
             assertEquals(KeyVaultEndpointValidation.getOrigin(origin[0]),
                 KeyVaultEndpointValidation.getOrigin(origin[1]));
+        }
+    }
+
+    @Test
+    public void originMismatchReportsOnlyTheTwoOrigins() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> KeyVaultEndpointValidation
+            .validateNextLink("https://kv-dev:8443/page?cursor=private", "https://kv_dev:8443/private-path"));
+        assertEquals("Continuation origin https://kv-dev:8443 does not match configured endpoint origin "
+            + "https://kv_dev:8443.", error.getMessage());
+        // The parsing stand-in is never used as the hostname in the origin comparison.
+        assertThrows(IllegalArgumentException.class,
+            () -> KeyVaultEndpointValidation.validateNextLink("https://kvadev/page", "https://kv_dev"));
+        assertThrows(IllegalArgumentException.class,
+            () -> KeyVaultEndpointValidation.validateNextLink("https://kv_dev:8443/page", "https://kv_dev"));
+    }
+
+    @Test
+    public void malformedCustomEndpointsDoNotDiscloseTheInput() {
+        for (String invalid : new String[] {
+            "https://user@kv_dev:8443/page",
+            "https://kv_dev:bad/page",
+            "https://kv_dev:65536/page",
+            "https://kv_dev/page#private",
+            "https://kv_dev/path with spaces",
+            "https://kv_dev/page?bad=%xy",
+            "https://kv_dev.b\u00fccher.example/page" }) {
+            IllegalArgumentException error
+                = assertThrows(IllegalArgumentException.class, () -> KeyVaultEndpointValidation.getOrigin(invalid));
+            assertEquals("Invalid Key Vault URL.", error.getMessage());
+            assertNull(error.getCause());
         }
     }
 

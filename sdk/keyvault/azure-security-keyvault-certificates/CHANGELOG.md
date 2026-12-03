@@ -11,6 +11,8 @@
 - Validate pagination destinations against the configured endpoint and bind cached authentication challenges to their origin, including during token acquisition.
   Continuation validation now requires absolute HTTP(S) URIs with ASCII (including punycode) hosts and no user information
   or fragment; relative continuations and URL-permissive non-URI forms are no longer accepted.
+  Custom endpoints such as local emulators can use underscores in the hostname. When using a reverse proxy,
+  configure it to return continuation links with the client-facing scheme, host, and effective port, not the backend origin.
 - Isolate cached access tokens by endpoint origin and authentication context when acquisitions fail or are retried.
 - Preserve request-local challenge claims when retrying failed token acquisitions.
 

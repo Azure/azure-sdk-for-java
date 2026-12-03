@@ -542,9 +542,10 @@ public class KeyVaultCredentialPolicy extends BearerTokenAuthenticationPolicy {
     private static void validateRequestAuthority(HttpPipelineCallContext context, String authority) {
         HttpRequest request = context.getHttpRequest();
         try {
-            if (!authority.equals(KeyVaultEndpointValidation.getOrigin(request.getUrl().toString()))) {
+            String actual = KeyVaultEndpointValidation.getOrigin(request.getUrl().toString());
+            if (!authority.equals(actual)) {
                 throw new IllegalArgumentException(
-                    "The request URL must have the same origin as the original request.");
+                    "Request origin " + actual + " does not match original request origin " + authority + ".");
             }
         } catch (RuntimeException e) {
             // A previous attempt may already have authorized this request before its destination changed.
