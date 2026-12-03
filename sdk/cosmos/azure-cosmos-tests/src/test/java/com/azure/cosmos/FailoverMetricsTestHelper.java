@@ -91,6 +91,16 @@ final class FailoverMetricsTestHelper implements AutoCloseable {
         assertThat(registry.find(CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString()).gauges()).isEmpty();
     }
 
+    void assertNoFailedOverPartitionsGauge(CosmosAsyncClient client, CosmosAsyncContainer container) {
+        Tags tags = ppcbGaugeTags(client, container);
+        assertThat(registry.find(CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString()).tags(tags).gauges()).isEmpty();
+    }
+
+    void assertFailedOverPartitionsGaugeCount(int expectedCount) {
+        assertThat(registry.find(CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString()).gauges())
+            .hasSize(expectedCount);
+    }
+
     void assertRequestCountIncreased(ConnectionMode connectionMode, Tags tags, Map<Meter.Id, Double> baseline) {
         String metricName = (connectionMode == ConnectionMode.DIRECT
             ? CosmosMetricName.REQUEST_SUMMARY_DIRECT_REQUESTS

@@ -108,7 +108,7 @@ public class AsyncCache<TKey, TValue> {
     }
 
     TValue getIfPresent(TKey key) {
-        AsyncLazy<TValue> entry = values.get(key);
+        AsyncLazy<TValue> entry = this.values.get(key);
         return entry == null ? null : entry.tryGet().orElse(null);
     }
 

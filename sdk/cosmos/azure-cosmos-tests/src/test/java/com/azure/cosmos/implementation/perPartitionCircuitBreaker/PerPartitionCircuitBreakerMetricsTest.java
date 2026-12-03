@@ -3,13 +3,17 @@
 package com.azure.cosmos.implementation.perPartitionCircuitBreaker;
 
 import com.azure.cosmos.implementation.DocumentCollection;
+import com.azure.cosmos.implementation.caches.RxCollectionCache;
+import com.azure.cosmos.models.CosmosClientTelemetryConfig;
 import com.azure.cosmos.models.CosmosMetricName;
+import com.azure.cosmos.models.CosmosMicrometerMeterOptions;
+import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,21 +28,34 @@ public class PerPartitionCircuitBreakerMetricsTest {
         return collection;
     }
 
+    private static CosmosClientTelemetryConfig telemetryConfig(SimpleMeterRegistry registry, CosmosMicrometerMetricsOptions options) {
+        return new CosmosClientTelemetryConfig().metricsOptions(options.meterRegistry(registry).setEnabled(true));
+    }
+
     @Test(groups = "unit")
     public void runningCountsOwnSparseGaugesUntilClose() {
-        AtomicBoolean enabled = new AtomicBoolean(true);
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        CosmosMicrometerMetricsOptions firstOptions = new CosmosMicrometerMetricsOptions();
+        RxCollectionCache firstCache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(firstCache.getCachedCollectionAtNameOfRid(Mockito.anyString())).thenAnswer(invocation -> {
+            String rid = invocation.getArgument(0);
+            return "unknown".equals(rid) ? null : collection(rid);
+        });
+        RxCollectionCache secondCache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(secondCache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
+            .thenAnswer(invocation -> collection(invocation.getArgument(0)));
+
         try (PerPartitionCircuitBreakerMetrics first = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
-                 rid -> "unknown".equals(rid) ? null : collection(rid), enabled::get);
+                 firstCache, telemetryConfig(registry, firstOptions));
              PerPartitionCircuitBreakerMetrics second = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "b"), "account",
-                 PerPartitionCircuitBreakerMetricsTest::collection, () -> true)) {
+                 secondCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
             assertThat(registry.getMeters()).isEmpty();
 
-            assertThat(first.increment("db")).isTrue();
-            assertThat(first.increment("db")).isTrue();
-            assertThat(first.increment("db2")).isTrue();
-            assertThat(first.increment("unknown")).isFalse();
-            assertThat(second.increment("db")).isTrue();
+            first.increment("db");
+            first.increment("db");
+            first.increment("db2");
+            first.increment("unknown");
+            second.increment("db");
 
             Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
             assertThat(gauge.getId().getBaseUnit()).isEqualTo("count");
@@ -52,17 +69,20 @@ public class PerPartitionCircuitBreakerMetricsTest {
             first.decrement("db");
             first.decrement("db"); // clamped at 0
             assertThat(gauge.value()).isZero();
-            assertThat(first.increment("db")).isTrue();
+            first.increment("db");
             assertThat(gauge.value()).isEqualTo(1);
 
             for (int i = 1; i < 100_000; i++) {
-                assertThat(first.increment("db")).isTrue();
+                first.increment("db");
             }
             assertThat(gauge.value()).isEqualTo(100_000);
             assertThat(registry.getMeters()).hasSize(3);
 
-            enabled.set(false);
-            assertThat(first.increment("db")).isFalse();
+            // Disabling dynamically removes only this client's gauges even on a recovery decrement.
+            firstOptions.configureMeter(
+                CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS,
+                new CosmosMicrometerMeterOptions().setEnabled(false));
+            first.decrement("db");
             assertThat(registry.getMeters()).hasSize(1);
             assertThat(registry.get(NAME).tag("ClientCorrelationId", "b").gauge().value()).isEqualTo(1);
         } finally {
@@ -74,22 +94,24 @@ public class PerPartitionCircuitBreakerMetricsTest {
     public void staleOrRecreatedContainerRidIsIgnored() {
         DocumentCollection old = collection("old");
         AtomicReference<DocumentCollection> binding = new AtomicReference<>(old);
+        RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(cache.getCachedCollectionAtNameOfRid(Mockito.anyString())).thenAnswer(ignored -> binding.get());
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
-                 rid -> binding.get(), () -> true)) {
-            assertThat(metrics.increment("old")).isTrue();
+                 cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+            metrics.increment("old");
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
             DocumentCollection replacement = collection("new");
             replacement.setAltLink(old.getAltLink());
             binding.set(replacement);
-            assertThat(metrics.increment("old")).isFalse();
+            metrics.increment("old");
             assertThat(gauge.value()).isEqualTo(1);
 
             metrics.decrement("old");
             assertThat(gauge.value()).isZero();
-            assertThat(metrics.increment("new")).isTrue();
+            metrics.increment("new");
             assertThat(gauge.value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(1);
         } finally {
@@ -99,10 +121,13 @@ public class PerPartitionCircuitBreakerMetricsTest {
 
     @Test(groups = "unit")
     public void resetAndCloseUpdateOrRemoveMeters() {
+        RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(cache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
+            .thenAnswer(invocation -> collection(invocation.getArgument(0)));
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
-                 PerPartitionCircuitBreakerMetricsTest::collection, () -> true)) {
-            assertThat(metrics.increment("rid")).isTrue();
+                 cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+            metrics.increment("rid");
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
@@ -110,16 +135,42 @@ public class PerPartitionCircuitBreakerMetricsTest {
             assertThat(gauge.value()).isZero();
             assertThat(registry.get(NAME).gauge()).isSameAs(gauge);
 
-            assertThat(metrics.increment("rid")).isTrue();
+            metrics.increment("rid");
             assertThat(gauge.value()).isEqualTo(1);
             metrics.reset(false);
             assertThat(registry.getMeters()).isEmpty();
 
-            assertThat(metrics.increment("rid")).isTrue();
+            metrics.increment("rid");
             assertThat(registry.get(NAME).gauge().value()).isEqualTo(1);
             metrics.close();
             assertThat(registry.getMeters()).isEmpty();
-            assertThat(metrics.increment("rid")).isFalse();
+            metrics.increment("rid");
+            assertThat(registry.getMeters()).isEmpty();
+        } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    public void metricsFailuresAreBestEffortAndNeverThrow() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        RxCollectionCache failingCache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(failingCache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
+            .thenThrow(new IllegalStateException("cache failure"));
+        try (PerPartitionCircuitBreakerMetrics failingLookup = new PerPartitionCircuitBreakerMetrics(registry,
+                 Tag.of("ClientCorrelationId", "a"), "account",
+                 failingCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()));
+             PerPartitionCircuitBreakerMetrics nullDependencies = new PerPartitionCircuitBreakerMetrics(registry,
+                 Tag.of("ClientCorrelationId", "b"), null, null, null)) {
+            failingLookup.increment("rid");
+            failingLookup.decrement("rid");
+            failingLookup.reset(true);
+            failingLookup.reset(false);
+
+            nullDependencies.increment("rid");
+            nullDependencies.decrement("rid");
+            nullDependencies.reset(true);
+            nullDependencies.reset(false);
             assertThat(registry.getMeters()).isEmpty();
         } finally {
             registry.close();

@@ -53,9 +53,9 @@ public abstract class RxCollectionCache {
 
     /** Returns the current occupant of this RID's cached name (possibly a replacement), without metadata I/O. */
     public DocumentCollection getCachedCollectionAtNameOfRid(String rid) {
-        DocumentCollection collection = collectionInfoByIdCache.getIfPresent(rid);
+        DocumentCollection collection = this.collectionInfoByIdCache.getIfPresent(rid);
         String path = collection == null ? null : PathsHelper.getCollectionPath(collection.getAltLink());
-        return path == null ? null : collectionInfoByNameCache.getIfPresent(path);
+        return path == null ? null : this.collectionInfoByNameCache.getIfPresent(path);
     }
 
     /**

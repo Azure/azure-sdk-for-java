@@ -231,12 +231,15 @@ public final class CosmosAsyncClient implements Closeable {
         );
 
         if (this.clientMetricRegistrySnapshot != null) {
-            this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
-                new PerPartitionCircuitBreakerMetrics(this.clientMetricRegistrySnapshot, this.clientCorrelationTag, this.accountTagValue,
-                    rid -> this.asyncDocumentClient.getCollectionCache().getCachedCollectionAtNameOfRid(rid),
-                    () -> clientTelemetryConfigAccessor().getMetricCategories(effectiveTelemetryConfig).contains(MetricCategory.OperationSummary)
-                        && clientTelemetryConfigAccessor().getMeterOptions(effectiveTelemetryConfig,
-                        CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS).isEnabled()));
+            if (this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker() != null) {
+                this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
+                    new PerPartitionCircuitBreakerMetrics(
+                        this.clientMetricRegistrySnapshot,
+                        this.clientCorrelationTag,
+                        this.accountTagValue,
+                        this.asyncDocumentClient.getCollectionCache(),
+                        effectiveTelemetryConfig));
+            }
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,
                 this.clientCorrelationTag );

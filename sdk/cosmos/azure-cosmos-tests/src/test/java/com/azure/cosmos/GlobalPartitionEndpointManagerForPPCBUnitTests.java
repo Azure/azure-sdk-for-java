@@ -19,6 +19,7 @@ import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.SerializationDiagnosticsContext;
 import com.azure.cosmos.implementation.apachecommons.collections.list.UnmodifiableList;
+import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.directconnectivity.Address;
 import com.azure.cosmos.implementation.directconnectivity.GatewayAddressCache;
 import com.azure.cosmos.implementation.directconnectivity.GlobalAddressResolver;
@@ -36,7 +37,9 @@ import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCi
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PartitionLevelCircuitBreakerConfig;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.implementation.routing.RegionalRoutingContext;
+import com.azure.cosmos.models.CosmosClientTelemetryConfig;
 import com.azure.cosmos.models.CosmosMetricName;
+import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Tag;
@@ -1366,15 +1369,18 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
         Mockito.when(endpoints.getRegionName(central.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("Central US");
         Mockito.when(endpoints.getRegionName(healthy.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US 2");
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        RxCollectionCache collectionCache = Mockito.mock(RxCollectionCache.class);
+        DocumentCollection cachedCollection = new DocumentCollection();
+        cachedCollection.setResourceId("rid");
+        cachedCollection.setAltLink("dbs/db/colls/orders");
+        Mockito.when(collectionCache.getCachedCollectionAtNameOfRid("rid")).thenReturn(cachedCollection);
+        CosmosClientTelemetryConfig telemetryConfig = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
         try (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker manager =
                  new GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker(endpoints)) {
             manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
-            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account", rid -> {
-                DocumentCollection collection = new DocumentCollection();
-                collection.setResourceId(rid);
-                collection.setAltLink("dbs/db/colls/orders");
-                return collection;
-            }, () -> true));
+            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(
+                registry, Tag.of("ClientCorrelationId", "a"), "account", collectionCache, telemetryConfig));
             int threshold = manager.getCircuitBreakerConfig().getConsecutiveExceptionCountToleratedForReads();
             RxDocumentServiceRequest range0 = constructRxDocumentServiceRequestInstance(OperationType.Read,
                 ResourceType.Document, "rid", "0", "dbs/db/colls/orders", "AA", "BB", east.getGatewayRegionalEndpoint());
@@ -1412,11 +1418,19 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
             manager.handleLocationSuccessForPartitionKeyRange(range0);
             assertThat(gauge.value()).isEqualTo(1);
 
-            // Background recovery sweep clears range1 -> 0, gauge remains registered.
+            // Background recovery sweep: partial recovery (2 -> 1 unavailable regions) keeps gauge at 1;
+            // recovering the last unavailable region drops gauge to 0 while keeping it registered.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, central, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
             backdateUnavailableSince(manager, range1.requestContext.resolvedPartitionKeyRange, "rid", east);
             VirtualTimeScheduler virtualTimeScheduler = VirtualTimeScheduler.getOrSet();
             Disposable recoverySubscription = invokeRecoveryPublisher(manager).subscribe();
             try {
+                virtualTimeScheduler.advanceTimeBy(Duration.ofSeconds(61));
+                assertThat(gauge.value()).isEqualTo(1);
+                backdateUnavailableSince(manager, range1.requestContext.resolvedPartitionKeyRange, "rid", central);
                 virtualTimeScheduler.advanceTimeBy(Duration.ofSeconds(61));
             } finally {
                 recoverySubscription.dispose();
@@ -1425,16 +1439,34 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
             assertThat(gauge.value()).isZero();
             assertThat(registry.get(name).gauge()).isSameAs(gauge);
 
-            // All regions fail on range1 -> tracking entry removed and count decremented back to 0.
+            // Re-trip directly from HealthyTentative -> Unavailable on the same map entry -> 1.
             for (int i = 0; i < threshold; i++) {
                 manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
-                manager.handleLocationExceptionForPartitionKeyRange(range1, central, false);
             }
             assertThat(gauge.value()).isEqualTo(1);
+
+            // All regions fail on range1 -> tracking entry removed and count decremented back to 0.
             for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, central, false);
                 manager.handleLocationExceptionForPartitionKeyRange(range1, healthy, false);
             }
             assertThat(gauge.value()).isZero();
+
+            // Manager-level resetCircuitBreakerConfig(true) zeroes gauges; reset(false) removes them.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.get(name).gauge()).isSameAs(gauge);
+
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(false));
+            assertThat(registry.find(name).gauges()).isEmpty();
         } finally {
             registry.close();
         }

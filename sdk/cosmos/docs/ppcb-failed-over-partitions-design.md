@@ -1,6 +1,6 @@
 # PPCB failed-over physical partition count
 
-- **Status:** Implemented (running-counter design; unit-verified; live acceptance validated on prior sweep-based revision)
+- **Status:** Implemented and live-validated (Direct, Compute Gateway, Thin-Client; multi-container)
 - **Date:** 2026-12-03
 - **Author:** Not specified
 
