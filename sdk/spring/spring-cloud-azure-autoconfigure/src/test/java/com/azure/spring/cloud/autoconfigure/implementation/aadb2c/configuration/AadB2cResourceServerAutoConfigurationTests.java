@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
@@ -44,6 +45,8 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
@@ -77,6 +80,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2ClientTestConfigurations {
@@ -262,6 +266,48 @@ class AadB2cResourceServerAutoConfigurationTests extends AbstractAadB2cOAuth2Cli
             verify(retriever).retrieveResource(jwksUri.toURL());
             server.verify();
         });
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = { "NOT_FOUND", "SERVICE_UNAVAILABLE" })
+    void discoveryRejectsHttpErrorsEvenWithANonThrowingCustomizer(HttpStatus errorStatus) throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory requestFactory =
+            (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        URI jwksUri = URI.create("https://example.test/keys");
+        ResourceRetriever retriever = mock(ResourceRetriever.class);
+        var publicJwk = TestJwks.DEFAULT_RSA_JWK.toPublicJWK();
+        doReturn(new Resource(new JWKSet(publicJwk).toString(), "UTF-8"))
+            .when(retriever).retrieveResource(jwksUri.toURL());
+
+        getResourceServerContextRunner(aadModernHttpAutoConfigurations(), getB2CResourceServerProperties())
+            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(requestFactory)
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> { }))
+            .withBean(ResourceRetriever.class, () -> retriever)
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                AadIssuerJwsKeySelector selector = context.getBean(AadIssuerJwsKeySelector.class);
+                AadTrustedIssuerRepository repository = context.getBean(AadTrustedIssuerRepository.class);
+                String issuer = repository.getTrustedIssuers().stream().filter(repository::hasSpecialOidcIssuerLocation)
+                    .findFirst().orElseThrow();
+                String discoveryUri = repository.getSpecialOidcIssuerLocation(issuer) + ".well-known/openid-configuration";
+                String metadata = "{\"jwks_uri\":\"" + jwksUri + "\"}";
+                server.expect(requestTo(discoveryUri))
+                    .andRespond(withStatus(errorStatus).contentType(MediaType.APPLICATION_JSON).body(metadata));
+                server.expect(requestTo(discoveryUri)).andRespond(withSuccess(metadata, MediaType.APPLICATION_JSON));
+
+                JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(publicJwk.getKeyID()).build();
+                JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(issuer).build();
+                IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                    () -> selector.selectKeys(header, claims, null));
+                assertThat(error).hasRootCauseMessage("OIDC discovery request failed with HTTP status " + errorStatus);
+                verify(retriever, never()).retrieveResource(any());
+
+                assertThat(selector.selectKeys(header, claims, null)).singleElement().isEqualTo(publicJwk.toRSAPublicKey());
+                verify(retriever).retrieveResource(jwksUri.toURL());
+                server.verify();
+            });
     }
 
     @Test

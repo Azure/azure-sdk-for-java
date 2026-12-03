@@ -4,8 +4,10 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.RequestEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestOperations;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -62,7 +64,13 @@ final class AadJwtDecoderProviderConfiguration {
     }
 
     static Function<URI, Map<String, Object>> withRestClient(RestClient client) {
-        return uri -> client.get().uri(uri).retrieve().body(TYPE_REFERENCE);
+        return uri -> {
+            ResponseEntity<Map<String, Object>> response = client.get().uri(uri).retrieve().toEntity(TYPE_REFERENCE);
+            if (response.getStatusCode().isError()) {
+                throw new RestClientException("OIDC discovery request failed with HTTP status " + response.getStatusCode());
+            }
+            return response.getBody();
+        };
     }
 
     @SuppressWarnings("removal")
