@@ -10,7 +10,7 @@
 
 ### Bugs Fixed
 
-- Fixed `AuthenticationUtil.getBearerTokenSupplier` sending an unnecessary HTTP request to `www.example.com` on every token lookup. ([#51486](https://github.com/Azure/azure-sdk-for-java/issues/51486))
+- Fixed `AuthenticationUtil.getBearerTokenSupplier` sending an unnecessary HTTP request to `www.example.com` on every token lookup. ([#51492](https://github.com/Azure/azure-sdk-for-java/pull/51492))
 - Fixed an initial OIDC request failure preventing later authentication attempts with the same `AzurePipelinesCredential` or `GitHubActionsCredential` instance. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))
 - Fixed client-credentials authentication to acquire a new token when handling a Continuous Access Evaluation (CAE) claims challenge. ([#50916](https://github.com/Azure/azure-sdk-for-java/pull/50916))`
 
