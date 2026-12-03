@@ -5,6 +5,7 @@ package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.AvailabilityStrategyContext;
 import com.azure.cosmos.implementation.ConnectionPolicy;
+import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.CrossRegionAvailabilityContextForRxDocumentServiceRequest;
 import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.HttpConstants;
@@ -32,8 +33,14 @@ import com.azure.cosmos.implementation.perPartitionCircuitBreaker.LocationHealth
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.LocationSpecificHealthContext;
 import com.azure.cosmos.implementation.guava25.collect.ImmutableList;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerInfoHolder;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PartitionLevelCircuitBreakerConfig;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.implementation.routing.RegionalRoutingContext;
+import com.azure.cosmos.models.CosmosMetricName;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.netty.channel.ConnectTimeoutException;
 import org.apache.commons.lang3.tuple.Pair;
 import org.mockito.Mockito;
@@ -1344,6 +1351,62 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
                 new PerPartitionAutomaticFailoverInfoHolder()));
 
         return request;
+    }
+
+    @Test(groups = "unit")
+    @SuppressWarnings("unchecked")
+    public void recoveryScanCountsTrackedRangesNotRegionalProbes() throws Exception {
+        RegionalRoutingContext east = new RegionalRoutingContext(LocationEastUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext central = new RegionalRoutingContext(LocationCentralUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext healthy = new RegionalRoutingContext(LocationEastUs2EndpointToLocationPair.getKey());
+        GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
+        Mockito.when(endpoints.getApplicableReadRegionalRoutingContexts(Mockito.anyList()))
+            .thenReturn((UnmodifiableList<RegionalRoutingContext>) UnmodifiableList.unmodifiableList(Arrays.asList(east, central, healthy)));
+        Mockito.when(endpoints.getRegionName(east.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US");
+        Mockito.when(endpoints.getRegionName(central.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("Central US");
+        AtomicInteger labelLookups = new AtomicInteger();
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        try (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker manager =
+                 new GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker(endpoints)) {
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account", rid -> {
+                labelLookups.incrementAndGet();
+                DocumentCollection collection = new DocumentCollection();
+                collection.setResourceId(rid);
+                collection.setAltLink("dbs/db/colls/orders");
+                return collection;
+            }, () -> true));
+            RxDocumentServiceRequest request = constructRxDocumentServiceRequestInstance(OperationType.Read,
+                ResourceType.Document, "rid", "0", "dbs/db/colls/orders", "AA", "BB", east.getGatewayRegionalEndpoint());
+            for (int i = 0; i < manager.getCircuitBreakerConfig().getConsecutiveExceptionCountToleratedForReads(); i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(request, east, false);
+                manager.handleLocationExceptionForPartitionKeyRange(request, central, false);
+            }
+
+            // Reuse a real two-region exclusion for each key. Exercise the scan, not 200,000 probes.
+            Field field = manager.getClass().getDeclaredField("partitionKeyRangeToLocationSpecificUnavailabilityInfo");
+            field.setAccessible(true);
+            Map<PartitionKeyRangeWrapper, Object> tracked = (Map<PartitionKeyRangeWrapper, Object>) field.get(manager);
+            Object excluded = tracked.values().iterator().next();
+            for (int i = 1; i < 100_000; i++) {
+                tracked.put(new PartitionKeyRangeWrapper(new PartitionKeyRange(String.valueOf(i), "AA", "BB"), "rid"), excluded);
+            }
+            Method scan = manager.getClass().getDeclaredMethod("scanUnavailableLocations");
+            scan.setAccessible(true);
+            assertThat(((Flux<?>) scan.invoke(manager)).count().block()).isEqualTo(200_000L);
+            String name = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+            Gauge gauge = registry.get(name).gauge();
+            assertThat(gauge.value()).isEqualTo(100_000);
+            assertThat(registry.getMeters()).hasSize(1);
+            assertThat(labelLookups).hasValue(1);
+
+            tracked.clear();
+            ((Flux<?>) scan.invoke(manager)).then().block();
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.get(name).gauge()).isSameAs(gauge);
+        } finally {
+            registry.close();
+        }
     }
 
     private static URI createUrl(String url) {

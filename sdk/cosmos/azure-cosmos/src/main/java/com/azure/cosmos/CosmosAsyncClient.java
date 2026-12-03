@@ -31,6 +31,7 @@ import com.azure.cosmos.implementation.clienttelemetry.TagName;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdMetrics;
 import com.azure.cosmos.implementation.faultinjection.IFaultInjectorProvider;
 import com.azure.cosmos.implementation.interceptor.ITransportClientInterceptor;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.implementation.throughputControl.sdk.config.SDKThroughputControlGroupInternal;
 import com.azure.cosmos.implementation.throughputControl.server.config.ServerThroughputControlGroup;
 import com.azure.cosmos.models.CosmosAuthorizationTokenResolver;
@@ -229,6 +230,12 @@ public final class CosmosAsyncClient implements Closeable {
         );
 
         if (this.clientMetricRegistrySnapshot != null) {
+            this.asyncDocumentClient.getGlobalPartitionEndpointManagerForCircuitBreaker().setMetrics(
+                new PerPartitionCircuitBreakerMetrics(this.clientMetricRegistrySnapshot, this.clientCorrelationTag, this.accountTagValue,
+                    rid -> this.asyncDocumentClient.getCollectionCache().getCachedCollectionAtNameOfRid(rid),
+                    () -> clientTelemetryConfigAccessor().getMetricCategories(effectiveTelemetryConfig).contains(MetricCategory.OperationSummary)
+                        && clientTelemetryConfigAccessor().getMeterOptions(effectiveTelemetryConfig,
+                        CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS).isEnabled()));
             clientTelemetryConfigAccessor().setClientCorrelationTag(
                 effectiveTelemetryConfig,
                 this.clientCorrelationTag );
@@ -562,10 +569,13 @@ public final class CosmosAsyncClient implements Closeable {
      */
     @Override
     public void close() {
-        if (this.clientMetricRegistrySnapshot != null) {
-            ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+        try {
+            asyncDocumentClient.close();
+        } finally {
+            if (this.clientMetricRegistrySnapshot != null) {
+                ClientTelemetryMetrics.remove(this.clientMetricRegistrySnapshot);
+            }
         }
-        asyncDocumentClient.close();
     }
 
     DiagnosticsProvider getDiagnosticsProvider() {

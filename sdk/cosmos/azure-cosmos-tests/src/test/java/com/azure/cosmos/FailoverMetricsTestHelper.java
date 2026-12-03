@@ -4,18 +4,22 @@
 package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.clienttelemetry.TagName;
+import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetryMetrics;
 import com.azure.cosmos.models.CosmosClientTelemetryConfig;
 import com.azure.cosmos.models.CosmosMetricName;
 import com.azure.cosmos.models.CosmosMetricTagName;
 import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.Tags;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Flux;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +46,48 @@ final class FailoverMetricsTestHelper implements AutoCloseable {
         return this.registry.getMeters().stream()
             .filter(meter -> meter instanceof Counter)
             .collect(Collectors.toMap(Meter::getId, meter -> ((Counter) meter).count()));
+    }
+
+    void awaitFailedOverPartitions(CosmosAsyncClient client, CosmosAsyncContainer container, long expected) {
+        Tags tags = ppcbGaugeTags(client, container);
+        String name = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+        Gauge observed = Flux.interval(Duration.ZERO, Duration.ofMillis(200))
+            .map(ignored -> registry.find(name).tags(tags).gauges())
+            .flatMapIterable(gauges -> gauges)
+            .filter(gauge -> gauge.value() == expected)
+            .next()
+            .block(Duration.ofSeconds(expected == 0 ? 135 : 90));
+        assertThat(observed).as("PPCB gauge %s = %s", tags, expected).isNotNull();
+        assertThat(observed.getId().getTags()).containsExactlyInAnyOrderElementsOf(tags);
+    }
+
+    void awaitAtLeastOneFailedOverPartition(CosmosAsyncClient client, CosmosAsyncContainer container) {
+        Tags tags = ppcbGaugeTags(client, container);
+        String name = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+        Gauge observed = Flux.interval(Duration.ZERO, Duration.ofMillis(200))
+            .map(ignored -> registry.find(name).tags(tags).gauges())
+            .flatMapIterable(gauges -> gauges)
+            .filter(gauge -> gauge.value() >= 1)
+            .next()
+            .block(Duration.ofSeconds(90));
+        assertThat(observed).as("PPCB gauge %s >= 1", tags).isNotNull();
+        assertThat(observed.getId().getTags()).containsExactlyInAnyOrderElementsOf(tags);
+    }
+
+    void assertFailedOverPartitionsZeroOrAbsent(CosmosAsyncClient client, CosmosAsyncContainer container) {
+        Tags tags = ppcbGaugeTags(client, container);
+        Collection<Gauge> gauges = registry.find(CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString()).tags(tags).gauges();
+        assertThat(gauges).allSatisfy(gauge -> assertThat(gauge.value()).isZero());
+    }
+
+    private static Tags ppcbGaugeTags(CosmosAsyncClient client, CosmosAsyncContainer container) {
+        return Tags.of(client.getClientCorrelationTag(), Tag.of(TagName.Container.toString(),
+            ClientTelemetryMetrics.containerTagValue(client.getAccountTagValue(), container.getDatabase().getId(),
+                container.getId())));
+    }
+
+    void assertNoFailedOverPartitionsGauge() {
+        assertThat(registry.find(CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString()).gauges()).isEmpty();
     }
 
     void assertRequestCountIncreased(ConnectionMode connectionMode, Tags tags, Map<Meter.Id, Double> baseline) {

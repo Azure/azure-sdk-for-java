@@ -98,6 +98,19 @@ The micrometer.io documentation has a list with samples on how to create a `Mete
 
 ## What metrics are emitted?
 
+### Per-partition circuit breaker
+
+When client metrics and the per-partition circuit breaker (PPCB) are enabled,
+`cosmos.client.ppcb.failed_over_partitions` is a gauge (unit: `count`) tagged only with
+`ClientCorrelationId` and `Container` (`account/database/container`). A completed recovery sweep counts each
+tracked range once if PPCB excludes at least one of its regions. The value reflects that client's routing state,
+not the number of failed requests or an account-wide partition count. A short-lived exclusion between sweeps
+may not appear.
+
+The gauge first appears when a sweep observes an excluded range with a known container name. When all ranges
+recover, the same gauge reports zero and remains registered while enabled until client close. To disable only
+this gauge, configure `CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS` with `new CosmosMicrometerMeterOptions().setEnabled(false)`.
+
 
 
 ### Metrics for logical operations

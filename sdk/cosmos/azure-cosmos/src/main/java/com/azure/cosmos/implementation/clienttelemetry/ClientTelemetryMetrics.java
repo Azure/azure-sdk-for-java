@@ -338,6 +338,11 @@ public final class ClientTelemetryMetrics {
         return PERCENT_ESCAPER.escape(value);
     }
 
+    public static String containerTagValue(String account, String database, String container) {
+        return escape(account) + "/" + (database != null ? escape(database) : "NONE")
+            + "/" + (container != null ? escape(container) : "NONE");
+    }
+
     private static Tags createOperationTags(
         EnumSet<TagName> metricTagNames,
         int statusCode,
@@ -360,14 +365,7 @@ public final class ClientTelemetryMetrics {
         }
 
         if (metricTagNames.contains(TagName.Container)) {
-            String containerTagValue =
-                escape(accountTagValue)
-                + "/"
-                + (databaseId != null ? escape(databaseId) : "NONE")
-                + "/"
-                + (containerId != null ? escape(containerId) : "NONE");
-
-            effectiveTags.add(Tag.of(TagName.Container.toString(), containerTagValue));
+            effectiveTags.add(Tag.of(TagName.Container.toString(), containerTagValue(accountTagValue, databaseId, containerId)));
         }
 
         if (metricTagNames.contains(TagName.Operation)) {

@@ -107,6 +107,11 @@ public class AsyncCache<TKey, TValue> {
         values.remove(key);
     }
 
+    TValue getIfPresent(TKey key) {
+        AsyncLazy<TValue> entry = values.get(key);
+        return entry == null ? null : entry.tryGet().orElse(null);
+    }
+
     /**
      * Remove value from cache and return it if present
      * @param key
