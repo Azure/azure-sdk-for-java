@@ -10,6 +10,9 @@
 
 ### Other Changes
 
+- Upgraded Netty dependencies from `4.2.19.Final` to `4.2.21.Final`.
+- Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9`.
+
 ## 2.10.0 (2026-11-12)
 
 ### Features Added
