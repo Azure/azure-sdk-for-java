@@ -14,26 +14,26 @@ public final class ApplicationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationInner model = BinaryData.fromString(
-            "{\"properties\":{\"displayName\":\"wankixzbi\",\"allowUpdates\":true,\"defaultVersion\":\"uttmrywnuzoqft\"},\"etag\":\"qzrnkcqvyxlwhz\",\"tags\":{\"nwvlryavwhheunmm\":\"cohoq\",\"koklya\":\"hgyxzkonoc\",\"ewrmjmwvvjektc\":\"uconuqszfkbey\"},\"id\":\"enhwlrs\",\"name\":\"frzpwvlqdqgb\",\"type\":\"qylihkaetckt\"}")
+            "{\"properties\":{\"displayName\":\"tpngjcrcczsqpjh\",\"allowUpdates\":false,\"defaultVersion\":\"jvnysounqe\"},\"etag\":\"noae\",\"tags\":{\"ltrpmopj\":\"hy\",\"u\":\"cma\",\"aodsfcpkv\":\"kthfui\",\"uaxbezyiuokkt\":\"odpuozmyzydag\"},\"id\":\"rdxwzywqsm\",\"name\":\"surex\",\"type\":\"moryocfsfksym\"}")
             .toObject(ApplicationInner.class);
-        Assertions.assertEquals("cohoq", model.tags().get("nwvlryavwhheunmm"));
-        Assertions.assertEquals("wankixzbi", model.displayName());
-        Assertions.assertTrue(model.allowUpdates());
-        Assertions.assertEquals("uttmrywnuzoqft", model.defaultVersion());
+        Assertions.assertEquals("hy", model.tags().get("ltrpmopj"));
+        Assertions.assertEquals("tpngjcrcczsqpjh", model.displayName());
+        Assertions.assertFalse(model.allowUpdates());
+        Assertions.assertEquals("jvnysounqe", model.defaultVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationInner model = new ApplicationInner()
-            .withTags(mapOf("nwvlryavwhheunmm", "cohoq", "koklya", "hgyxzkonoc", "ewrmjmwvvjektc", "uconuqszfkbey"))
-            .withDisplayName("wankixzbi")
-            .withAllowUpdates(true)
-            .withDefaultVersion("uttmrywnuzoqft");
+            .withTags(mapOf("ltrpmopj", "hy", "u", "cma", "aodsfcpkv", "kthfui", "uaxbezyiuokkt", "odpuozmyzydag"))
+            .withDisplayName("tpngjcrcczsqpjh")
+            .withAllowUpdates(false)
+            .withDefaultVersion("jvnysounqe");
         model = BinaryData.fromObject(model).toObject(ApplicationInner.class);
-        Assertions.assertEquals("cohoq", model.tags().get("nwvlryavwhheunmm"));
-        Assertions.assertEquals("wankixzbi", model.displayName());
-        Assertions.assertTrue(model.allowUpdates());
-        Assertions.assertEquals("uttmrywnuzoqft", model.defaultVersion());
+        Assertions.assertEquals("hy", model.tags().get("ltrpmopj"));
+        Assertions.assertEquals("tpngjcrcczsqpjh", model.displayName());
+        Assertions.assertFalse(model.allowUpdates());
+        Assertions.assertEquals("jvnysounqe", model.defaultVersion());
     }
 
     // Use "Map.of" if available
