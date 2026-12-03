@@ -55,7 +55,10 @@ public final class WindowsConfiguration implements JsonSerializable<WindowsConfi
     private WinRMConfiguration winRM;
 
     /*
+     * 
      * Indicates whether VMAgent Platform Updates are enabled for the Windows Virtual Machine.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      */
     private Boolean enableVMAgentPlatformUpdates;
 
@@ -207,8 +210,10 @@ public final class WindowsConfiguration implements JsonSerializable<WindowsConfi
     }
 
     /**
-     * Get the enableVMAgentPlatformUpdates property: Indicates whether VMAgent Platform Updates are enabled for the
-     * Windows Virtual Machine.
+     * Get the enableVMAgentPlatformUpdates property:
+     * Indicates whether VMAgent Platform Updates are enabled for the Windows Virtual Machine.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      * 
      * @return the enableVMAgentPlatformUpdates value.
      */

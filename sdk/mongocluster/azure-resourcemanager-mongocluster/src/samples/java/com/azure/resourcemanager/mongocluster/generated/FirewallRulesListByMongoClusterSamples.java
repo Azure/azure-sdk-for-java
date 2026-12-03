@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class FirewallRulesListByMongoClusterSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_FirewallRuleList.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_FirewallRuleList.json
      */
     /**
      * Sample code: List the firewall rules on a DocumentDB cluster resource.

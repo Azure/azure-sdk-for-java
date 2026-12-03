@@ -1,6 +1,6 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
+## 1.4.0 (2026-12-02)
 
 ### Features Added
 
@@ -8,14 +8,16 @@
   still default to HTTP/1.1.
 - Added support for `HttpClientOptions.setMaximumHttpVersion` through the HTTP client provider.
 
-### Breaking Changes
-
 ### Bugs Fixed
 
 - HTTP clients created with a supplied JDK builder now honor its explicit HTTP version instead of silently
   defaulting to HTTP/1.1.
 
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
 
 ## 1.3.0 (2026-10-27)
 
