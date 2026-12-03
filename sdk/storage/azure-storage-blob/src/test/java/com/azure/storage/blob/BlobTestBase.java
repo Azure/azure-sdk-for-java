@@ -45,6 +45,7 @@ import com.azure.identity.EnvironmentCredentialBuilder;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import com.azure.storage.blob.implementation.util.BlobLayoutRange;
+import com.azure.storage.blob.implementation.util.ModelHelper;
 import com.azure.storage.blob.models.BlobContainerItem;
 import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.BlobProperties;
@@ -71,12 +72,15 @@ import com.azure.storage.common.test.shared.StorageCommonTestUtils;
 import com.azure.storage.common.test.shared.TestAccount;
 import com.azure.storage.common.test.shared.TestDataFactory;
 import com.azure.storage.common.test.shared.TestEnvironment;
+import com.azure.storage.common.test.shared.http.WireTapHttpClient;
 import com.azure.storage.common.test.shared.policy.PerCallVersionPolicy;
 import com.azure.xml.XmlWriter;
 import org.junit.jupiter.params.provider.Arguments;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
+import reactor.util.retry.Retry;
 
 import javax.xml.stream.XMLStreamException;
 import java.io.ByteArrayOutputStream;
@@ -147,6 +151,13 @@ public class BlobTestBase extends TestProxyTestBase {
         = HttpHeaderName.fromString("x-ms-encryption-key-sha256");
     protected static final HttpHeaderName X_MS_BLOB_CONTENT_LENGTH
         = HttpHeaderName.fromString("x-ms-blob-content-length");
+
+    // After a container is deleted, the service answers a create of the same name with 409 ContainerBeingDeleted for at
+    // least 30 seconds (30 to 60 measured, depending on the account's container soft delete setting). Live tests wait
+    // out the minimum, then retry slowly, so each test sends only a few requests.
+    private static final Duration CONTAINER_DELETE_MIN_WAIT = Duration.ofSeconds(30);
+    private static final Duration CONTAINER_DELETE_RETRY_INTERVAL = Duration.ofSeconds(10);
+    private static final Duration CONTAINER_DELETE_TIMEOUT = Duration.ofMinutes(2);
 
     protected static final HttpHeaderName X_MS_COPY_ID = HttpHeaderName.fromString("x-ms-copy-id");
 
@@ -1002,6 +1013,39 @@ public class BlobTestBase extends TestProxyTestBase {
             .verifyComplete();
     }
 
+    /**
+     * Creates a container whose name was just deleted, once the service has finished the delete. Waits
+     * {@link #CONTAINER_DELETE_MIN_WAIT} without sending anything, then retries every
+     * {@link #CONTAINER_DELETE_RETRY_INTERVAL} while the service answers 409 ContainerBeingDeleted, up to
+     * {@link #CONTAINER_DELETE_TIMEOUT}. For {@code @LiveOnly} tests: it really waits.
+     *
+     * @param create Creates the container when subscribed to.
+     * @param <T> The result of the create.
+     * @return A {@link Mono} of the first create that the service does not refuse as ContainerBeingDeleted.
+     */
+    protected static <T> Mono<T> createAfterContainerDeleteCompletes(Mono<T> create) {
+        long maxRetries = CONTAINER_DELETE_TIMEOUT.minus(CONTAINER_DELETE_MIN_WAIT).toMillis()
+            / CONTAINER_DELETE_RETRY_INTERVAL.toMillis();
+
+        return Mono.delay(CONTAINER_DELETE_MIN_WAIT)
+            .then(create.retryWhen(Retry.fixedDelay(maxRetries, CONTAINER_DELETE_RETRY_INTERVAL)
+                .filter(t -> ModelHelper.isConflictWithErrorCode(t, BlobErrorCode.CONTAINER_BEING_DELETED))
+                .onRetryExhaustedThrow((spec, signal) -> signal.failure())));
+    }
+
+    /**
+     * Synchronous form of {@link #createAfterContainerDeleteCompletes(Mono)}. The create runs on
+     * {@link Schedulers#boundedElastic()} because synchronous clients block, which Reactor's timer threads forbid.
+     *
+     * @param create Creates the container; may throw {@link BlobStorageException}.
+     * @param <T> The result of the create.
+     * @return The result of the first create that the service does not refuse as ContainerBeingDeleted.
+     */
+    protected static <T> T createAfterContainerDeleteCompletes(Supplier<T> create) {
+        return createAfterContainerDeleteCompletes(Mono.fromSupplier(create).subscribeOn(Schedulers.boundedElastic()))
+            .block();
+    }
+
     protected static Stream<Arguments> allConditionsSupplier() {
         return Stream.of(Arguments.of(null, null, null, null, null, null),
             Arguments.of(OLD_DATE, null, null, null, null, null), Arguments.of(null, NEW_DATE, null, null, null, null),
@@ -1586,6 +1630,59 @@ public class BlobTestBase extends TestProxyTestBase {
                 });
             }
         };
+    }
+
+    /**
+     * Creates a wire tap that records each GET of {@code blobName} sent on the wire, keyed by download range, as
+     * {@code <Session|Bearer>[+StructuredMessage]}. A session rejected with 401 is resent with a bearer token, so a
+     * fallback appears as an additional Bearer attempt for the same range.
+     *
+     * @param blobName The name of the blob whose downloads are recorded.
+     * @param attemptsByRange The map that receives the recorded attempts.
+     * @return The recording HTTP client.
+     */
+    protected WireTapHttpClient getBlobDownloadAttemptRecorder(String blobName,
+        Map<String, List<String>> attemptsByRange) {
+        return new WireTapHttpClient(getHttpClient(), request -> {
+            String auth = request.getHeaders().getValue(HttpHeaderName.AUTHORIZATION);
+            String path = request.getUrl().getPath();
+            String query = request.getUrl().getQuery();
+            if (auth == null
+                || request.getHttpMethod() != HttpMethod.GET
+                || path == null
+                || !path.endsWith("/" + blobName)
+                || (query != null && query.contains("comp="))) {
+                return;
+            }
+            String range = request.getHeaders().getValue(HttpHeaderName.fromString("x-ms-range"));
+            if (range == null) {
+                range = request.getHeaders().getValue(HttpHeaderName.RANGE);
+            }
+            String attempt = (auth.startsWith("Session ") ? "Session" : "Bearer")
+                + (request.getHeaders().getValue(Constants.HeaderConstants.STRUCTURED_BODY_TYPE_HEADER_NAME) == null
+                    ? ""
+                    : "+StructuredMessage");
+            synchronized (attemptsByRange) {
+                attemptsByRange.computeIfAbsent(range == null ? "<no range>" : range, ignored -> new ArrayList<>())
+                    .add(attempt);
+            }
+        });
+    }
+
+    /**
+     * Asserts that the download was split into multiple ranges and that every recorded attempt matches
+     * {@code expectedAttempt}, so a rejected session that fell back to bearer auth fails the check.
+     *
+     * @param attemptsByRange Attempts recorded by {@link #getBlobDownloadAttemptRecorder(String, Map)}.
+     * @param expectedAttempt The attempt every request must match, such as {@code Session+StructuredMessage}.
+     */
+    protected static void assertEveryDownloadAttempt(Map<String, List<String>> attemptsByRange,
+        String expectedAttempt) {
+        synchronized (attemptsByRange) {
+            assertTrue(attemptsByRange.size() > 1, "Expected multiple chunked download ranges; saw " + attemptsByRange);
+            assertTrue(attemptsByRange.values().stream().flatMap(List::stream).allMatch(expectedAttempt::equals),
+                "Expected every download attempt to be " + expectedAttempt + "; saw " + attemptsByRange);
+        }
     }
 
     protected static boolean hasStructuredMessageDownloadRequestHeaders(List<HttpHeaders> recordedRequestHeaders,
