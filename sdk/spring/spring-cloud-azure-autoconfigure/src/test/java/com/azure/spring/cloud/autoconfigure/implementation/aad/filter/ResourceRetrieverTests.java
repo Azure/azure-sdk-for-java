@@ -5,6 +5,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.filter;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.AadAuthenticationFilterAutoConfiguration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
 import com.nimbusds.jose.util.ResourceRetriever;
@@ -17,15 +18,18 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.boot.restclient.autoconfigure.RestClientObservationAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateObservationAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.observation.ClientRequestObservationContext;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
+import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
@@ -98,6 +102,65 @@ class ResourceRetrieverTests {
                     .isEqualTo(jwks);
                 server.verify();
             });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void childJwksRequestsUseVisibleModernCustomizersWithInheritedBootBuilders() {
+        URI uri = URI.create("https://example.test/keys");
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(ExpectedCount.twice(), requestTo(uri)).andExpect(header("X-Parent-Customizer", "parent"))
+            .andExpect(request -> assertThat(request.getHeaders().get("X-Transport")).containsExactly("child"))
+            .andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+
+        new ApplicationContextRunner().withConfiguration(aadHttpAutoConfigurations())
+            .withBean("parentCustomizer", RestClientCustomizer.class,
+                () -> client -> client.defaultHeader("X-Parent-Customizer", "parent"))
+            .withBean("transportCustomizer", RestClientCustomizer.class,
+                () -> client -> client.defaultHeader("X-Transport", "shadowed"))
+            .run(parent -> aadContextRunner(aadModernHttpAutoConfigurations()).withParent(parent)
+                .withBean("transportCustomizer", RestClientCustomizer.class,
+                    () -> client -> client.requestFactory(factory).defaultHeader("X-Transport", "child"))
+                .run(context -> {
+                    assertThat(context.getBean(RestClientBuilderConfigurer.class))
+                        .isSameAs(parent.getBean(RestClientBuilderConfigurer.class));
+                    RestTemplateBuilder legacyBuilder = context.getBean(RestTemplateBuilder.class);
+                    assertThat(legacyBuilder).isSameAs(parent.getBean(RestTemplateBuilder.class));
+                    ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                    assertThat(retriever).as("modern transport with inherited Boot defaults")
+                        .isInstanceOf(RestClientResourceRetriever.class);
+                    assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+
+                    RestClient jwtClient = AadRestClientBuilderResolver.resolveWithTimeouts(context, legacyBuilder,
+                        Duration.ofSeconds(2), Duration.ofSeconds(3)).orElseThrow();
+                    assertThat(new RestClientResourceRetriever(jwtClient).retrieveResource(uri.toURL()).getContent())
+                        .isEqualTo("{\"keys\":[]}");
+                    server.verify();
+                }));
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void childKeepsTheLegacyCustomizationAlreadyAppliedToTheInheritedBuilder() {
+        URI uri = URI.create("https://example.test/keys");
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+
+        new ApplicationContextRunner().withConfiguration(aadHttpAutoConfigurations())
+            .withBean("legacyCustomizer", RestTemplateCustomizer.class,
+                () -> template -> template.setRequestFactory(factory))
+            .run(parent -> aadContextRunner(aadModernHttpAutoConfigurations()).withParent(parent)
+                .withBean("legacyCustomizer", String.class, () -> "shadowed")
+                .run(context -> {
+                    ResourceRetriever retriever = context.getBean(ResourceRetriever.class);
+                    assertThat(retriever).isInstanceOf(RestOperationsResourceRetriever.class);
+                    assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+                    server.verify();
+                }));
     }
 
     @Test
