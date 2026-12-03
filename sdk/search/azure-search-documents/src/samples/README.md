@@ -140,7 +140,6 @@ design drafts or HTTP walkthroughs are not authoritative when they differ from t
 | `OpenAICompatibleEmbeddingsPreviewExample` | Generate matching document vectors, upload them and compare precomputed-vector and provider-vectorized text queries. | Compatible embeddings POST URI, model, dimensions and authentication below. Optional `blob` mode requires a nonempty `AZURE_SEARCH_COMPATIBLE_BLOB_FOLDER` and `AZURE_SEARCH_COMPATIBLE_BLOB_SOURCE_APPROVED=true`, plus the connection/container settings in JavaDoc; it tests managed ingestion rather than just model serialization. |
 | `GenAiPromptSkillPreviewExample` | Execute a GenAI prompt skill through Blob indexing and verify enriched hotel facts, rather than only serialize a skillset. | Approved compatible-Blob fixture settings, `SEARCH_SKILL_CHAT_URI` and `SEARCH_SKILL_CHAT_API_KEY`. The skill uses supported Azure/Foundry/APIM Chat Completions endpoints, not Responses or arbitrary compatible-provider header maps/audiences. |
 | `NativeGpt6RetrievalPreviewExample` | Native Azure OpenAI GPT-6 KB retrieval over an owned corpus with actual evidence checks and optional reasoning telemetry. | Existing `SEARCH_OPENAI_ENDPOINT`/`SEARCH_OPENAI_API_KEY`, explicit `SEARCH_GPT6_DEPLOYMENT_NAME`, and supported `SEARCH_GPT6_MODEL_NAME` (default `gpt-6-sol`). No deployment is inferred or created; use provider traces to verify downstream Responses transport. |
-| `OneLakeSecurityFilteringPreviewExample` | Create an indexed OneLake source, wait for synchronization and demonstrate opposite document-access results for two source users. | Dedicated populated fixture, two separately authenticated source users with different permissions, expected document URLs, and explicit approval; see below. No ACL, role, or source-data mutations are performed. |
 | `AgenticSearchPreviewExample` | Direct agentic search with reasoning-token diagnostics and a minimal Microsoft Retriever 1 KB. Pass `direct` or `retriever` to run one scenario. | **Paid standard Knowledge Retrieval** must already be enabled: Microsoft Retriever 1 has no free tier (otherwise HTTP 402). No customer chat deployment is configured. |
 
 Knowledge Retrieval Standard is a **feature billing plan**, not the Standard S1 service SKU: Basic or higher
@@ -176,20 +175,11 @@ Graph runtime parameters do not force planner routing. The extraction walkthroug
 instructions and a hotel/operator relationship question, and requires graph references plus generated GQL;
 ordinary Blob-search references do not establish graph retrieval.
 
-The existing Fabric/MCP/freshness examples also use unique create-only KB/KS resources and owned cleanup.
-Fabric requires real `FABRIC_WORKSPACE_ID` plus `FABRIC_ONTOLOGY_ID` or `FABRIC_DATA_AGENT_ID` and authorization.
-MCP requires `SEARCH_MCP_SERVER_URL` exposing the sample's `search-tool`/`lookup-tool`; a placeholder endpoint
-is not runnable. Freshness uses an existing `SEARCH_INDEX_NAME`, `SEARCH_SEMANTIC_CONFIGURATION` (default
-`default`), and Java-native `SEARCH_OPENAI_*` model settings. None of these prerequisites is provisioned by a sample.
+The freshness example also uses unique create-only KB/KS resources and owned cleanup.
+It uses an existing `SEARCH_INDEX_NAME`, `SEARCH_SEMANTIC_CONFIGURATION` (default `default`), and Java-native
+`SEARCH_OPENAI_*` model settings. These prerequisites are not provisioned by the sample.
 
-For OneLake, set `SEARCH_ONELAKE_FIXTURE_APPROVED=true` only for an approved synthetic fixture. Other settings
-share the `SEARCH_ONELAKE_` prefix: `WORKSPACE_ID`, `LAKEHOUSE_ID`, `TARGET_PATH`, `DOCUMENT_URL_PREFIX`,
-`USER_A_DOCUMENT_URL`, `USER_B_DOCUMENT_URL`, `FIXTURE_QUERY`, `USER_A_TOKEN`, and `USER_B_TOKEN`.
-The query must match both fixture documents. Each user must see their expected document and must not see the
-other user's document. Supply raw short-lived source tokens using separate approved authentication sessions;
-do not change a shared CLI login or substitute the Search admin key.
-
-OneLake ACL enforcement, GenAI prompt execution, real cache hits and provider-side Responses continuation need
+GenAI prompt execution, real cache hits and provider-side Responses continuation need
 actual service evidence with their stated prerequisites. Compilation and mocked sample execution do not
 establish that these flows run successfully on a particular Search service or provider.
 

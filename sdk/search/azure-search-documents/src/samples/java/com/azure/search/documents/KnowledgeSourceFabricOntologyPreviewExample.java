@@ -22,13 +22,14 @@ import com.azure.search.documents.knowledgebases.models.KnowledgeRetrievalSemant
  */
 public class KnowledgeSourceFabricOntologyPreviewExample {
 
+    private static final String KB_NAME = "fabric-ontology-kind-sample-kb";
+    private static final String KS_NAME = "fabric-ontology-kind-sample-ks";
+
     public static void main(String[] args) {
-        String knowledgeBaseName = PreviewSampleSupport.name("java-dp11-fabric-ontology-kb");
-        String knowledgeSourceName = PreviewSampleSupport.name("java-dp11-fabric-ontology-ks");
         String endpoint = System.getenv("SEARCH_ENDPOINT");
         String apiKey = System.getenv("SEARCH_API_KEY");
-        String workspaceId = PreviewSampleSupport.required("FABRIC_WORKSPACE_ID");
-        String ontologyId = PreviewSampleSupport.required("FABRIC_ONTOLOGY_ID");
+        String workspaceId = System.getenv("FABRIC_WORKSPACE_ID");
+        String ontologyId = System.getenv("FABRIC_ONTOLOGY_ID");
 
         SearchIndexClient searchIndexClient = new SearchIndexClientBuilder()
             .endpoint(endpoint)
@@ -38,26 +39,26 @@ public class KnowledgeSourceFabricOntologyPreviewExample {
         KnowledgeBaseRetrievalClient retrievalClient = new KnowledgeBaseRetrievalClientBuilder()
             .endpoint(endpoint)
             .credential(new AzureKeyCredential(apiKey))
-            .knowledgeBaseName(knowledgeBaseName)
+            .knowledgeBaseName(KB_NAME)
             .buildClient();
 
-        try (PreviewSampleSupport.Resources resources = new PreviewSampleSupport.Resources(searchIndexClient)) {
+        try {
             // Create KS — Fabric Ontology requires a workspace ID and ontology ID
             FabricOntologyKnowledgeSource knowledgeSource = new FabricOntologyKnowledgeSource(
-                knowledgeSourceName,
+                KS_NAME,
                 new FabricOntologyKnowledgeSourceParameters(workspaceId, ontologyId)
             );
-            resources.createKnowledgeSource(knowledgeSource);
+            searchIndexClient.createOrUpdateKnowledgeSource(knowledgeSource);
 
             // Verify KS kind
-            KnowledgeSource retrieved = searchIndexClient.getKnowledgeSource(knowledgeSourceName);
+            KnowledgeSource retrieved = searchIndexClient.getKnowledgeSource(KS_NAME);
             System.out.println("KnowledgeSource kind = " + retrieved.getKind());
 
             // Hook up KS to a KB
-            KnowledgeSourceReference ref = new KnowledgeSourceReference(knowledgeSourceName);
-            KnowledgeBase knowledgeBase = new KnowledgeBase(knowledgeBaseName, ref);
-            resources.createKnowledgeBase(knowledgeBase);
-            System.out.println("Created KnowledgeBase " + knowledgeBaseName + " referencing " + knowledgeSourceName);
+            KnowledgeSourceReference ref = new KnowledgeSourceReference(KS_NAME);
+            KnowledgeBase knowledgeBase = new KnowledgeBase(KB_NAME, ref);
+            searchIndexClient.createOrUpdateKnowledgeBase(knowledgeBase);
+            System.out.println("Created KnowledgeBase " + KB_NAME + " referencing " + KS_NAME);
 
             // Issue retrieval request to verify everything is wired up end-to-end
             KnowledgeBaseRetrievalOptions options = new KnowledgeBaseRetrievalOptions()
@@ -65,6 +66,9 @@ public class KnowledgeSourceFabricOntologyPreviewExample {
             KnowledgeBaseRetrievalResult result = retrievalClient.retrieve(options);
             System.out.println("Response messages: " + result.getResponse().size());
 
+        } finally {
+            searchIndexClient.deleteKnowledgeBase(KB_NAME);
+            searchIndexClient.deleteKnowledgeSource(KS_NAME);
         }
     }
 }
