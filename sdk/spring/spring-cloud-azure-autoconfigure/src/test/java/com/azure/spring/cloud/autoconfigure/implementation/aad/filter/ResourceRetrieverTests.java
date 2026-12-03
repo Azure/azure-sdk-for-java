@@ -12,6 +12,7 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.restclient.RestClientCustomizer;
@@ -133,6 +134,47 @@ class ResourceRetrieverTests {
                 ResourceRetriever retriever = new RestClientResourceRetriever(client);
                 assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
                 server.verify();
+            });
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void jwksRequestRunsTheInterceptorOnceWithADelegatingConfigurer() {
+        URI uri = URI.create("https://example.test/keys");
+        AtomicInteger interceptorInvocations = new AtomicInteger();
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
+        server.expect(requestTo(uri)).andExpect(header("X-Delegating-Configurer", "jwks"))
+            .andRespond(withSuccess("{\"keys\":[]}", MediaType.APPLICATION_JSON));
+
+        contextRunner
+            .withBean(RestClientCustomizer.class, () -> client -> client.requestFactory(factory)
+                .requestInterceptor((request, body, execution) -> {
+                    interceptorInvocations.incrementAndGet();
+                    return execution.execute(request, body);
+                }))
+            .withBean(BeanPostProcessor.class, () -> new BeanPostProcessor() {
+                @Override
+                public Object postProcessAfterInitialization(Object bean, String beanName) {
+                    if (bean instanceof RestClientBuilderConfigurer delegate) {
+                        return new RestClientBuilderConfigurer() {
+                            @Override
+                            public RestClient.Builder configure(RestClient.Builder client) {
+                                return delegate.configure(client).defaultHeader("X-Delegating-Configurer", "jwks");
+                            }
+                        };
+                    }
+                    return bean;
+                }
+            })
+            .run(context -> {
+                RestClient client = AadRestClientBuilderResolver.resolveWithTimeouts(context,
+                    context.getBean(RestTemplateBuilder.class), Duration.ofSeconds(2), Duration.ofSeconds(3)).orElseThrow();
+                ResourceRetriever retriever = new RestClientResourceRetriever(client);
+                assertThat(retriever.retrieveResource(uri.toURL()).getContent()).isEqualTo("{\"keys\":[]}");
+                server.verify();
+                assertThat(interceptorInvocations.get()).as("interceptor executions per JWKS request").isEqualTo(1);
             });
     }
 

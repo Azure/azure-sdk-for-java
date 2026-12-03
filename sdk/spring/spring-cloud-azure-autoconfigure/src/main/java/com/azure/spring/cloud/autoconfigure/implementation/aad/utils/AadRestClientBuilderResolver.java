@@ -53,6 +53,7 @@ public final class AadRestClientBuilderResolver {
 
     /**
      * Resolves the HTTP client for JWT requests using the configured timeouts on the default request factory.
+     * An application configurer owns builder customization, as in {@link #resolve}.
      * If an application configurer or a {@link RestClientCustomizer} installs a different request factory,
      * that factory's settings take precedence over the default JWT timeouts.
      *
@@ -101,10 +102,11 @@ public final class AadRestClientBuilderResolver {
         HttpClientSettings clientSettings = context.getBeanProvider(HttpClientSettings.class)
             .getIfAvailable(HttpClientSettings::defaults)
             .withTimeouts(connectTimeout, readTimeout);
-        RestClient.Builder timedBuilder = RestClient.builder().requestFactory(factoryBuilder.build(clientSettings));
+        RestClient.Builder builder = RestClient.builder().requestFactory(factoryBuilder.build(clientSettings));
+        if (configurer.getClass() != RestClientBuilderConfigurer.class) {
+            return configurer.configure(builder).build();
+        }
         // Boot's default configurer would replace the timed factory with one using global settings.
-        RestClient.Builder builder = configurer.getClass() == RestClientBuilderConfigurer.class
-            ? timedBuilder : configurer.configure(timedBuilder);
         context.getBeanProvider(RestClientCustomizer.class).orderedStream().forEach(customizer -> customizer.customize(builder));
         return builder.build();
     }
