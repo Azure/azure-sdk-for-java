@@ -252,7 +252,8 @@ public class ProxyOptionsTests {
     @Test
     public void testNullProxyAddress() {
         Configuration configuration = new ConfigurationBuilder(EMPTY_SOURCE, EMPTY_SOURCE,
-            new TestConfigurationSource().put(JAVA_NET_USE_SYSTEM_PROXIES, "true")
+            new TestConfigurationSource().put(Configuration.PROPERTY_HTTP_PROXY, null)
+                .put(JAVA_NET_USE_SYSTEM_PROXIES, "true")
                 .put(ProxyOptions.PROXY_AUTHENTICATION_TYPE, AUTH_TYPE)
                 .put(ProxyOptions.PROXY_USERNAME, SOME_USERNAME)
                 .put(ProxyOptions.PROXY_PASSWORD, SOME_PASSWORD)).build();

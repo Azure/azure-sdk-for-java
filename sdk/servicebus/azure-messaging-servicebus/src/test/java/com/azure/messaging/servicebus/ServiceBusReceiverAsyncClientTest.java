@@ -11,6 +11,7 @@ import com.azure.core.amqp.ProxyOptions;
 import com.azure.core.amqp.exception.AmqpErrorCondition;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.implementation.ConnectionOptions;
+import com.azure.core.amqp.implementation.ExceptionUtil;
 import com.azure.core.amqp.implementation.MessageSerializer;
 import com.azure.core.amqp.implementation.ReactorConnectionCache;
 import com.azure.core.amqp.models.CbsAuthorizationType;
@@ -72,6 +73,7 @@ import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
@@ -91,6 +93,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -1989,6 +1992,168 @@ class ServiceBusReceiverAsyncClientTest {
         when(receivedMessage.getLockToken()).thenReturn(UUID.randomUUID().toString());
         when(receivedMessage.getEnqueuedTime()).thenReturn(enqueuedTime.atOffset(ZoneOffset.UTC));
         return receivedMessage;
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false, 0", "false, 1", "true, 0", "true, 1" })
+    void receiveResourceLimitExhaustionPreservesQuotaReason(boolean isV2, int maxRetries) {
+        final Exception resourceLimit = ExceptionUtil
+            .toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(), "resource limit", null);
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.isV2()).thenReturn(isV2);
+        when(wrapper.getConnection()).thenReturn(Mono.just(connection));
+        when(wrapper.getRetryOptions())
+            .thenReturn(new AmqpRetryOptions().setMaxRetries(maxRetries).setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(resourceLimit));
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false), wrapper,
+            CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, CLIENT_IDENTIFIER);
+        try {
+            StepVerifier.create(client.receiveMessages()).expectErrorSatisfies(failure -> {
+                final ServiceBusException exception = (ServiceBusException) failure;
+                assertEquals(ServiceBusFailureReason.QUOTA_EXCEEDED, exception.getReason());
+                assertEquals(ServiceBusErrorSource.RECEIVE, exception.getErrorSource());
+                assertSame(resourceLimit, exception.getCause().getCause());
+            }).verify(Duration.ofSeconds(10));
+            verify(connection, times(maxRetries + 1)).createReceiveLink(anyString(), anyString(),
+                any(ServiceBusReceiveMode.class), any(), any(MessagingEntityType.class), anyString());
+            verify(wrapper, never()).invalidateConnection(any(ServiceBusAmqpConnection.class));
+        } finally {
+            client.close();
+        }
+    }
+
+    @Test
+    void receiveResourceLimitRetriesWithoutRemovingTheSession() {
+        final Exception resourceLimit = ExceptionUtil
+            .toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(), "resource limit", null);
+        final AmqpException terminal = new AmqpException(false, AmqpErrorCondition.NOT_ALLOWED, "terminal", null);
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.getConnection()).thenReturn(Mono.just(connection));
+        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(resourceLimit))
+                .thenReturn(Mono.error(terminal));
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false), wrapper,
+            CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, CLIENT_IDENTIFIER);
+        try {
+            StepVerifier.create(client.receiveMessages())
+                .expectErrorSatisfies(error -> assertSame(terminal, error.getCause()))
+                .verify(DEFAULT_TIMEOUT);
+            verify(connection, times(2)).createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class),
+                any(), any(MessagingEntityType.class), anyString());
+            verify(connection, never()).removeSession(anyString());
+            verify(wrapper, never()).invalidateConnection(any(ServiceBusAmqpConnection.class));
+        } finally {
+            client.close();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void receiveRecoveryDoesNotAcquireOrRemoveTheReplacementSession(boolean wrapped) {
+        final ServiceBusAmqpConnection replacement = mock(ServiceBusAmqpConnection.class);
+        final AtomicReference<ServiceBusAmqpConnection> current = new AtomicReference<>(connection);
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.getConnection()).thenReturn(Mono.fromSupplier(current::get));
+        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        final AmqpException failed
+            = new AmqpException(true, AmqpErrorCondition.CONNECTION_FORCED, "connection forced", null);
+        final AmqpException terminal = new AmqpException(false, AmqpErrorCondition.NOT_ALLOWED, "terminal", null);
+        when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenAnswer(invocation -> {
+                current.set(replacement);
+                return Mono.error(wrapped ? Exceptions.retryExhausted("inner retry", failed) : failed);
+            });
+        when(replacement.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenReturn(Mono.error(terminal));
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false), wrapper,
+            CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, CLIENT_IDENTIFIER);
+        try {
+            StepVerifier.create(client.receiveMessages())
+                .expectError(ServiceBusException.class)
+                .verify(DEFAULT_TIMEOUT);
+            verify(connection, never()).removeSession(anyString());
+            verify(replacement, never()).removeSession(anyString());
+            verify(wrapper).invalidateConnection(connection);
+            verify(wrapper, never()).invalidateConnection(replacement);
+        } finally {
+            client.close();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "false,OPERATION_CANCELLED",
+        "true,OPERATION_CANCELLED",
+        "false,CONNECTION_FORCED",
+        "true,CONNECTION_FORCED",
+        "false,NOT_ALLOWED",
+        "true,NOT_ALLOWED" })
+    void receiveRecoversAfterReturnedLinkEndpointFails(boolean isV2, AmqpErrorCondition condition) {
+        final Sinks.Many<AmqpEndpointState> linkStates
+            = Sinks.many().replay().latestOrDefault(AmqpEndpointState.ACTIVE);
+        final AtomicBoolean failed = new AtomicBoolean();
+        final ServiceBusReactorReceiver replacement = mock(ServiceBusReactorReceiver.class);
+        when(amqpReceiveLink.getEndpointStates()).thenReturn(linkStates.asFlux());
+        when(amqpReceiveLink.receive()).thenReturn(Flux.never());
+        when(amqpReceiveLink.isDisposed()).thenAnswer(invocation -> failed.get());
+        when(amqpReceiveLink.closeAsync()).thenReturn(Mono.empty());
+        when(replacement.getEndpointStates()).thenReturn(Flux.just(AmqpEndpointState.ACTIVE).concatWith(Flux.never()));
+        when(replacement.receive()).thenReturn(Flux.just(getMessages().get(0)).concatWith(Flux.never()));
+        when(replacement.addCredits(anyInt())).thenReturn(Mono.empty());
+        when(replacement.closeAsync()).thenReturn(Mono.empty());
+        final ServiceBusReceivedMessage message = mockReceivedMessage(Instant.now());
+        when(messageSerializer.deserialize(any(Message.class), eq(ServiceBusReceivedMessage.class)))
+            .thenReturn(message);
+        final ServiceBusAmqpConnection replacementConnection = mock(ServiceBusAmqpConnection.class);
+        final AtomicReference<ServiceBusAmqpConnection> cachedConnection = new AtomicReference<>(connection);
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.isV2()).thenReturn(isV2);
+        when(wrapper.getConnection()).thenReturn(Mono.fromSupplier(cachedConnection::get));
+        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        when(connection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString()))
+                .thenAnswer(invocation -> Mono.fromSupplier(() -> failed.get() ? replacement : amqpReceiveLink));
+        when(replacementConnection.createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+            any(MessagingEntityType.class), anyString())).thenReturn(Mono.just(replacement));
+        final AmqpException error = new AmqpException(false, condition, "remote detach", null);
+        final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(NAMESPACE, ENTITY_PATH,
+            ENTITY_TYPE, createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, PREFETCH, null, false), wrapper,
+            CLEANUP_INTERVAL, instrumentation, messageSerializer, onClientClose, CLIENT_IDENTIFIER);
+        try {
+            final StepVerifier.Step<ServiceBusReceivedMessage> verification
+                = StepVerifier.create(client.receiveMessages()).then(() -> {
+                    verify(connection, atLeast(1)).createReceiveLink(anyString(), anyString(),
+                        any(ServiceBusReceiveMode.class), any(), any(MessagingEntityType.class), anyString());
+                    failed.set(true);
+                    cachedConnection.set(replacementConnection);
+                    linkStates.emitError(error, Sinks.EmitFailureHandler.FAIL_FAST);
+                });
+            if (condition == AmqpErrorCondition.NOT_ALLOWED) {
+                verification.expectErrorSatisfies(actual -> assertSame(error, actual.getCause()))
+                    .verify(Duration.ofSeconds(10));
+                verifyNoInteractions(replacementConnection);
+            } else {
+                verification.expectNext(message).thenCancel().verify(Duration.ofSeconds(10));
+            }
+            if (condition == AmqpErrorCondition.CONNECTION_FORCED) {
+                verify(wrapper).invalidateConnection(connection);
+                verify(wrapper, never()).invalidateConnection(replacementConnection);
+            } else {
+                verify(wrapper, never()).invalidateConnection(any(ServiceBusAmqpConnection.class));
+            }
+            verify(connection, never()).removeSession(anyString());
+        } finally {
+            client.close();
+        }
     }
 
     private List<Message> getMessages() {
