@@ -16,7 +16,8 @@ jobs:
     ${{ if eq(parameters.Operation, 'MarkPackagesReleased') }}:
       displayName: Record published packages in API Review Hub
       dependsOn: PublishDevFeedPackage
-      condition: and(succeeded(), eq(dependencies.PublishDevFeedPackage.result, 'Succeeded'))
+      # Optional release-plan updates can warn after publication succeeds.
+      condition: and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))
     ${{ else }}:
       displayName: Check release package approval
       ${{ if parameters.AutoRelease }}:

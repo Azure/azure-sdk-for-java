@@ -124,7 +124,8 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $autoCompletion.inputs.azureSubscription | Should -BeExactly 'opensource-api-connection'
         $autoCompletion.inputs.scriptType | Should -BeExactly 'pscore'
         $autoCompletion.inputs.workingDirectory | Should -BeExactly '$(Pipeline.Workspace)'
-        $autoPublish.condition | Should -BeExactly 'and(succeeded(), ne(variables[''Skip.PublishPackage''], ''true''))'
+        $autoPublish.condition | Should -Match ([regex]::Escape("ne(variables['Skip.PublishPackage'], 'true')"))
+        $autoPublish.condition | Should -Match ([regex]::Escape("eq(dependencies.CheckPackageApproval.result, 'Succeeded')"))
         $autoStage.condition | Should -Match 'ResolveAutoReleasePackages.resolve.HasAutoReleaseArtifacts'
         $autoStage.condition | Should -Match "ne\(variables\['Skip.Release'\], 'true'\)"
     }
@@ -135,10 +136,17 @@ Describe 'Java manual release-plan ID forwarding' -Tag 'UnitTest' {
         $manualDeployment.environment | Should -BeExactly '${{ parameters.PublicPublishEnvironment }}'
         $autoDeployment.environment | Should -BeExactly 'none'
         foreach ($deployment in @($manualDeployment, $autoDeployment)) {
-            $deployment.dependsOn | Should -BeExactly 'TagRepository'
-            $deployment.condition | Should -BeExactly 'and(succeeded(), ne(variables[''Skip.PublishPackage''], ''true''))'
+            $deployment.dependsOn | Should -Be @('TagRepository', 'CheckPackageApproval')
+            $deployment.condition | Should -BeExactly 'and(succeeded(), eq(dependencies.CheckPackageApproval.result, ''Succeeded''), ne(variables[''Skip.PublishPackage''], ''true''))'
         }
         @(Find-YamlMap $manual stage Signing)[0].dependsOn | Should -BeExactly '${{parameters.DependsOn}}'
+    }
+
+    It 'records a successful publication even if the optional release-plan update warns' {
+        $status = ConvertFrom-Yaml (Get-Content (Join-Path $root 'eng/pipelines/templates/jobs/java-release-package-status.yml') -Raw)
+        $record = @(Find-YamlMap $status displayName 'Record published packages in API Review Hub')[0]
+        $record.dependsOn | Should -BeExactly 'PublishDevFeedPackage'
+        $record.condition | Should -BeExactly "and(succeeded(), in(dependencies.PublishDevFeedPackage.result, 'Succeeded', 'SucceededWithIssues'))"
     }
 
     It 'keeps raw ID <Id> unchanged for downstream validation, including invalid numeric text' -TestCases @(
