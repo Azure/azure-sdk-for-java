@@ -32,6 +32,8 @@ public final class ShareFileRangeList implements XmlSerializable<ShareFileRangeL
     @Generated
     private List<ClearRange> clearRanges = new ArrayList<>();
 
+    private String nextMarker;
+
     /**
      * Creates an instance of ShareFileRangeList class.
      */
@@ -82,8 +84,6 @@ public final class ShareFileRangeList implements XmlSerializable<ShareFileRangeL
         this.clearRanges = clearRanges;
         return this;
     }
-
-    private String nextMarker;
 
     /**
      * Get the nextMarker property: The NextMarker property.
