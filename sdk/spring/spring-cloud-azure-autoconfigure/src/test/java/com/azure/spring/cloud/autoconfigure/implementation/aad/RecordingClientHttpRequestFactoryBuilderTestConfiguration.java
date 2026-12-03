@@ -12,7 +12,7 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 public class RecordingClientHttpRequestFactoryBuilderTestConfiguration {
 
     @Bean
-    public RecordingClientHttpRequestFactoryBuilder recordingClientHttpRequestFactoryBuilder() {
+    RecordingClientHttpRequestFactoryBuilder recordingClientHttpRequestFactoryBuilder() {
         return new RecordingClientHttpRequestFactoryBuilder(ClientHttpRequestFactoryBuilder.detect());
     }
 
