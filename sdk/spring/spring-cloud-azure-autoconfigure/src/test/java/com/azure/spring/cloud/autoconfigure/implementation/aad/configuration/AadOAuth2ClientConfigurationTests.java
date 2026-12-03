@@ -11,6 +11,8 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.util.Base64URL;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -61,6 +63,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
@@ -243,9 +246,10 @@ class AadOAuth2ClientConfigurationTests {
             });
     }
 
-    @Test
+    @ParameterizedTest(name = "Boot RestTemplateBuilder present: {0}")
+    @ValueSource(booleans = {false, true})
     @SuppressWarnings("removal")
-    void tokenClientsExchangeAnAuthorizationCodeWithoutLegacyHttpBeans() {
+    void tokenClientsUseModernTransportWithOrWithoutBootRestTemplateBuilder(boolean withLegacyHttpBeans) {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         ClientHttpRequestFactory factory = (ClientHttpRequestFactory) ReflectionTestUtils.getField(builder, "requestFactory");
@@ -261,6 +265,7 @@ class AadOAuth2ClientConfigurationTests {
         OAuth2AuthorizationCodeGrantRequest grant = new OAuth2AuthorizationCodeGrantRequest(registration,
             new OAuth2AuthorizationExchange(request, authorization));
         server.expect(requestTo(tokenUri))
+            .andExpect(header("X-Token-Transport", "modern"))
             .andExpect(content().formDataContains(Map.of(
                 "grant_type", "authorization_code", "code", "test-code", "scope", "User.Read")))
             .andRespond(withSuccess("{\"access_token\":\"test-token\",\"token_type\":\"Bearer\"}", MediaType.APPLICATION_JSON));
@@ -268,10 +273,17 @@ class AadOAuth2ClientConfigurationTests {
             .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
                 .body("{\"error\":\"invalid_grant\"}"));
 
-        modernHttpWebApplicationContextRunner()
-            .withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory))
+        WebApplicationContextRunner runner = withLegacyHttpBeans
+            ? webApplicationContextRunner() : modernHttpWebApplicationContextRunner();
+        runner.withBean(RestClientCustomizer.class, () -> b -> b.requestFactory(factory)
+                .defaultHeader("X-Token-Transport", "modern"))
             .run(context -> {
-                assertThat(context).hasNotFailed().doesNotHaveBean(RestTemplateBuilder.class);
+                assertThat(context).hasNotFailed();
+                if (withLegacyHttpBeans) {
+                    assertThat(context).hasSingleBean(RestTemplateBuilder.class);
+                } else {
+                    assertThat(context).doesNotHaveBean(RestTemplateBuilder.class);
+                }
                 assertTokenClientRequestFactories(context, factory);
                 var client = authorizationCodeTokenClient(context);
                 OAuth2AccessTokenResponse response = client.getTokenResponse(grant);

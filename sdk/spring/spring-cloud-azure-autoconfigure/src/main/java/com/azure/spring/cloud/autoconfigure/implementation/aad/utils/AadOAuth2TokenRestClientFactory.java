@@ -41,13 +41,9 @@ public final class AadOAuth2TokenRestClientFactory {
      */
     @SuppressWarnings("removal")
     public static RestClient create(@Nullable ApplicationContext context, @Nullable RestTemplateBuilder templateBuilder) {
-        if (CONVERTER_LIST_CUSTOMIZATION_AVAILABLE || templateBuilder == null) {
-            RestClient.Builder builder = AadRestClientBuilderResolver.resolve(context, templateBuilder).orElse(null);
-            if (builder != null) {
-                return createTokenClient(builder);
-            }
-        }
-        return RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(templateBuilder));
+        return AadRestClientBuilderResolver.resolve(context, templateBuilder)
+            .map(AadOAuth2TokenRestClientFactory::createTokenClient)
+            .orElseGet(() -> RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(templateBuilder)));
     }
 
     private static RestClient createTokenClient(RestClient.Builder builder) {
