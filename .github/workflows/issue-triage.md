@@ -412,7 +412,7 @@ The authoritative source for Azure SDK package lifecycle status is the Azure SDK
 1. Validate the artifact ID against the exact pattern defined in the security rules; if it doesn't match, skip the deprecated package check and continue to Step 5. Otherwise, fetch the CSV header and the rows for that artifact ID, replacing `<ARTIFACT_ID>` with the validated value:
 
 ```bash
-gh api --method GET "repos/Azure/azure-sdk/contents/_data/releases/latest/java-packages.csv" -H "Accept: application/vnd.github.raw" | grep -i -e '^"Package",' -e '^"<ARTIFACT_ID>",'
+gh api --method GET "repos/Azure/azure-sdk/contents/_data/releases/latest/java-packages.csv" --jq '.content | @base64d' | grep -i -e '^"Package",' -e '^"<ARTIFACT_ID>",'
 ```
 
 If the output doesn't include the header row, the lookup failed; don't retry with other tools or URLs, and continue to Step 5
