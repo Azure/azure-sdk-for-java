@@ -49,6 +49,21 @@ public class KeyVaultEndpointValidationTest {
     }
 
     @Test
+    public void invalidPagingUrlIdentifiesTheArgumentWithoutDisclosingItsValue() {
+        String valid = "https://kv_dev:8443";
+        String malformed = valid + "/private-path?cursor=%xy";
+        IllegalArgumentException badLink = assertThrows(IllegalArgumentException.class,
+            () -> KeyVaultEndpointValidation.validateNextLink(malformed, valid));
+        assertEquals("Invalid continuation URL.", badLink.getMessage());
+        assertNull(badLink.getCause());
+
+        IllegalArgumentException badEndpoint = assertThrows(IllegalArgumentException.class,
+            () -> KeyVaultEndpointValidation.validateNextLink(valid + "/page", malformed));
+        assertEquals("Invalid configured endpoint URL.", badEndpoint.getMessage());
+        assertNull(badEndpoint.getCause());
+    }
+
+    @Test
     public void malformedCustomEndpointsDoNotDiscloseTheInput() {
         for (String invalid : new String[] {
             "https://user@kv_dev:8443/page",
