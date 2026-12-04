@@ -26,6 +26,8 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AzurePipelinesCredentialOidcFailureTest {
@@ -42,15 +44,7 @@ public class AzurePipelinesCredentialOidcFailureTest {
     public void retriesAsyncAuthenticationAfterOidcFailure(boolean caeEnabled) {
         FakeHttpClient http = new FakeHttpClient();
         http.oidcStatus = 401;
-        AzurePipelinesCredential credential = new AzurePipelinesCredentialBuilder().clientId(CLIENT_ID)
-            .tenantId(TENANT_ID)
-            .serviceConnectionId("service-connection-id")
-            .systemAccessToken(SYSTEM_ACCESS_TOKEN)
-            .configuration(TestUtils.createTestConfiguration(
-                new TestConfigurationSource().put("SYSTEM_OIDCREQUESTURI", "https://" + OIDC_HOST + "/oidctoken")))
-            .httpClient(http)
-            .disableInstanceDiscovery()
-            .build();
+        AzurePipelinesCredential credential = createCredential(http);
         TokenRequestContext request = new TokenRequestContext().addScopes(SCOPE).setCaeEnabled(caeEnabled);
         Mono<AccessToken> token = credential.getToken(request);
         StepVerifier.create(token).expectError(ClientAuthenticationException.class).verify(TIMEOUT);
@@ -68,6 +62,40 @@ public class AzurePipelinesCredentialOidcFailureTest {
         assertEquals("access-token-1", credential.getToken(request).block(TIMEOUT).getToken());
         assertEquals(successfulRequests, http.oidcRequests.get());
         assertEquals(1, http.tokenRequests.get());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void retriesSyncAuthenticationAfterOidcFailure(boolean caeEnabled) {
+        FakeHttpClient http = new FakeHttpClient();
+        http.oidcStatus = 401;
+        AzurePipelinesCredential credential = createCredential(http);
+        TokenRequestContext request = new TokenRequestContext().addScopes(SCOPE).setCaeEnabled(caeEnabled);
+        RuntimeException error = assertThrows(RuntimeException.class, () -> credential.getTokenSync(request));
+        assertInstanceOf(ClientAuthenticationException.class, error.getCause());
+        int failedRequests = http.oidcRequests.get();
+        assertTrue(failedRequests > 0);
+        assertEquals(0, http.tokenRequests.get());
+
+        http.oidcStatus = 200;
+        assertEquals("access-token-1", credential.getTokenSync(request).getToken());
+        int successfulRequests = http.oidcRequests.get();
+        assertTrue(successfulRequests > failedRequests);
+        assertEquals("access-token-1", credential.getTokenSync(request).getToken());
+        assertEquals(successfulRequests, http.oidcRequests.get());
+        assertEquals(1, http.tokenRequests.get());
+    }
+
+    private static AzurePipelinesCredential createCredential(FakeHttpClient http) {
+        return new AzurePipelinesCredentialBuilder().clientId(CLIENT_ID)
+            .tenantId(TENANT_ID)
+            .serviceConnectionId("service-connection-id")
+            .systemAccessToken(SYSTEM_ACCESS_TOKEN)
+            .configuration(TestUtils.createTestConfiguration(
+                new TestConfigurationSource().put("SYSTEM_OIDCREQUESTURI", "https://" + OIDC_HOST + "/oidctoken")))
+            .httpClient(http)
+            .disableInstanceDiscovery()
+            .build();
     }
 
     private static final class FakeHttpClient implements HttpClient {
