@@ -653,6 +653,19 @@ public class KeyVaultCredentialPolicyTest {
     }
 
     @SyncAsyncTest
+    public void originMismatchDoesNotEchoNonOriginContextData() {
+        HttpRequest request = new HttpRequest(HttpMethod.GET, "https://vault.example/secrets");
+        Context context = new Context("KeyVaultCredentialPolicyRequestOrigin", "https://vault.example/path?cursor=1");
+        HttpPipeline pipeline = new HttpPipelineBuilder().policies(new KeyVaultCredentialPolicy(credential, false))
+            .httpClient(ignored -> Mono.error(new AssertionError("Invalid origin should not reach transport.")))
+            .build();
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> SyncAsyncExtension
+            .execute(() -> pipeline.sendSync(request, context), () -> pipeline.send(request, context)));
+        assertEquals("Invalid original request origin.", error.getMessage());
+        assertNull(error.getCause());
+    }
+
+    @SyncAsyncTest
     public void requestReplacementDuringTokenAcquisitionIsRejected() {
         HttpRequest request = new HttpRequest(HttpMethod.GET, "https://kvtest.vault.azure.net/secrets");
         HttpRequest replacement = new HttpRequest(HttpMethod.GET, "https://other.example/secrets");

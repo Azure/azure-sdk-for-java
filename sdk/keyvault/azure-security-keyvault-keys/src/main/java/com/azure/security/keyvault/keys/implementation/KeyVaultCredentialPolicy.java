@@ -544,6 +544,10 @@ public class KeyVaultCredentialPolicy extends BearerTokenAuthenticationPolicy {
         try {
             String actual = KeyVaultEndpointValidation.getOrigin(request.getUrl().toString());
             if (!authority.equals(actual)) {
+                // Other policies can write to the call context. Only include a canonical origin in diagnostics.
+                if (!authority.equals(KeyVaultEndpointValidation.getOrigin(authority))) {
+                    throw new IllegalArgumentException("Invalid original request origin.");
+                }
                 throw new IllegalArgumentException(
                     "Request origin " + actual + " does not match original request origin " + authority + ".");
             }
