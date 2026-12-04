@@ -205,6 +205,43 @@ public final class BlobServiceClient {
      *
      * <p><strong>Code Samples</strong></p>
      *
+     * <!-- src_embed com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions-Context -->
+     * <pre>
+     * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     * Context context = new Context&#40;&quot;Key&quot;, &quot;Value&quot;&#41;;
+     *
+     * BlobContainerClient blobContainerClient = client.createBlobContainerWithResponse&#40;&quot;containerName&quot;, options,
+     *     context&#41;.getValue&#40;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions-Context -->
+     *
+     * @param containerName Name of the container to create
+     * @param options {@link BlobContainerCreateOptions}
+     * @param context Additional context that is passed through the Http pipeline during the service call.
+     * @return A {@link Response} whose {@link Response#getValue() value} contains the {@link BlobContainerClient} used
+     * to interact with the container created.
+     * @throws BlobStorageException If the container could not be created, for example because a container with the same
+     * name already exists (status code 409, error code ContainerAlreadyExists) or is still being deleted (status code
+     * 409, error code ContainerBeingDeleted).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BlobContainerClient> createBlobContainerWithResponse(String containerName,
+        BlobContainerCreateOptions options, Context context) {
+        BlobContainerClient client = getBlobContainerClient(containerName);
+        return new SimpleResponse<>(client.createWithResponse(options, null, context), client);
+    }
+
+    /**
+     * Creates a new container within a storage account. If a container with the same name already exists, the operation
+     * fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>A container with the same name can't be created for at least 30 seconds after it is deleted. See {@link #deleteBlobContainer(String)}.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
      * <!-- src_embed com.azure.storage.blob.BlobServiceClient.createBlobContainerWithResponse#String-Map-PublicAccessType-Context -->
      * <pre>
      * Map&lt;String, String&gt; metadata = Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;;

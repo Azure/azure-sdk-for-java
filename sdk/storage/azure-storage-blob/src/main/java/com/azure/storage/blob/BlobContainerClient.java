@@ -18,6 +18,7 @@ import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.blob.implementation.AzureBlobStorageImpl;
 import com.azure.storage.blob.implementation.AzureBlobStorageImplBuilder;
+import com.azure.storage.blob.implementation.accesshelpers.BlobContainerPropertiesConstructorProxy;
 import com.azure.storage.blob.implementation.accesshelpers.BlobItemConstructorProxy;
 import com.azure.storage.blob.implementation.models.BlobHierarchyListSegment;
 import com.azure.storage.blob.implementation.models.BlobSignedIdentifierWrapper;
@@ -405,6 +406,46 @@ public final class BlobContainerClient {
      *
      * <p><strong>Code Samples</strong></p>
      *
+     * <!-- src_embed com.azure.storage.blob.BlobContainerClient.createWithResponse#BlobContainerCreateOptions-Duration-Context -->
+     * <pre>
+     * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     * Context context = new Context&#40;&quot;Key&quot;, &quot;Value&quot;&#41;;
+     *
+     * System.out.printf&#40;&quot;Create completed with status %d%n&quot;,
+     *     client.createWithResponse&#40;options, timeout, context&#41;.getStatusCode&#40;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.blob.BlobContainerClient.createWithResponse#BlobContainerCreateOptions-Duration-Context -->
+     *
+     * @param options {@link BlobContainerCreateOptions}
+     * @param timeout An optional timeout value beyond which a {@link RuntimeException} will be raised.
+     * @param context Additional context that is passed through the Http pipeline during the service call.
+     * @return A response containing status code and HTTP headers
+     * @throws BlobStorageException If the container could not be created, for example because a container with the same
+     * name already exists (status code 409, error code ContainerAlreadyExists) or is still being deleted (status code
+     * 409, error code ContainerBeingDeleted).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> createWithResponse(BlobContainerCreateOptions options, Duration timeout, Context context) {
+        BlobContainerCreateOptions finalOptions = options == null ? new BlobContainerCreateOptions() : options;
+        Context finalContext = context == null ? Context.NONE : context;
+        Callable<Response<Void>> operation = () -> this.azureBlobStorage.getContainers()
+            .createNoCustomHeadersWithResponse(containerName, null, finalOptions.getMetadata(),
+                finalOptions.getPublicAccessType(), null, finalOptions.getBlobAccessPointConfigurationName(),
+                finalOptions.getBlobAccessPointConfigurationUniqueId(), blobContainerEncryptionScope, finalContext);
+        return sendRequest(operation, timeout, BlobStorageException.class);
+    }
+
+    /**
+     * Creates a new container within a storage account. If a container with the same name already exists, the operation
+     * fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>A container with the same name can't be created for at least 30 seconds after it is deleted. See {@link #delete()}.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
      * <!-- src_embed com.azure.storage.blob.BlobContainerClient.createWithResponse#Map-PublicAccessType-Duration-Context -->
      * <pre>
      * Map&lt;String, String&gt; metadata = Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;;
@@ -429,11 +470,8 @@ public final class BlobContainerClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createWithResponse(Map<String, String> metadata, PublicAccessType accessType,
         Duration timeout, Context context) {
-        Context finalContext = context == null ? Context.NONE : context;
-        Callable<Response<Void>> operation = () -> this.azureBlobStorage.getContainers()
-            .createNoCustomHeadersWithResponse(containerName, null, metadata, accessType, null,
-                blobContainerEncryptionScope, finalContext);
-        return sendRequest(operation, timeout, BlobStorageException.class);
+        return createWithResponse(new BlobContainerCreateOptions().setMetadata(metadata).setPublicAccessType(accessType),
+            timeout, context);
     }
 
     /**
@@ -497,8 +535,7 @@ public final class BlobContainerClient {
         Context context) {
         BlobContainerCreateOptions finalOptions = options == null ? new BlobContainerCreateOptions() : options;
         try {
-            Response<Void> response
-                = createWithResponse(finalOptions.getMetadata(), finalOptions.getPublicAccessType(), timeout, context);
+            Response<Void> response = createWithResponse(finalOptions, timeout, context);
             return new SimpleResponse<>(response, true);
         } catch (BlobStorageException e) {
             if (ModelHelper.isConflictWithErrorCode(e, BlobErrorCode.CONTAINER_ALREADY_EXISTS)) {
@@ -730,11 +767,7 @@ public final class BlobContainerClient {
         ResponseBase<ContainersGetPropertiesHeaders, Void> response
             = sendRequest(operation, timeout, BlobStorageException.class);
         ContainersGetPropertiesHeaders hd = response.getDeserializedHeaders();
-        BlobContainerProperties properties = new BlobContainerProperties(hd.getXMsMeta(), hd.getETag(),
-            hd.getLastModified(), hd.getXMsLeaseDuration(), hd.getXMsLeaseState(), hd.getXMsLeaseStatus(),
-            hd.getXMsBlobPublicAccess(), Boolean.TRUE.equals(hd.isXMsHasImmutabilityPolicy()),
-            Boolean.TRUE.equals(hd.isXMsHasLegalHold()), hd.getXMsDefaultEncryptionScope(),
-            hd.isXMsDenyEncryptionScopeOverride(), hd.isXMsImmutableStorageWithVersioningEnabled());
+        BlobContainerProperties properties = BlobContainerPropertiesConstructorProxy.create(hd);
         return new SimpleResponse<>(response, properties);
     }
 

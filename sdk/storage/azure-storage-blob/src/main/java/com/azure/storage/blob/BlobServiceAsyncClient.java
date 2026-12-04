@@ -229,6 +229,53 @@ public final class BlobServiceAsyncClient {
      *
      * <p><strong>Code Samples</strong></p>
      *
+     * <!-- src_embed com.azure.storage.blob.BlobServiceAsyncClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions -->
+     * <pre>
+     * BlobContainerCreateOptions options = new BlobContainerCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *
+     * BlobContainerAsyncClient containerClient = client
+     *     .createBlobContainerWithResponse&#40;&quot;containerName&quot;, options&#41;.block&#40;&#41;.getValue&#40;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.blob.BlobServiceAsyncClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions -->
+     *
+     * @param containerName Name of the container to create
+     * @param options {@link BlobContainerCreateOptions}
+     * @return A {@link Mono} containing a {@link Response} whose {@link Response#getValue() value} contains a {@link
+     * BlobContainerAsyncClient} used to interact with the container created.
+     * Errors with a {@link BlobStorageException} if the container could not be created, for example because a container
+     * with the same name already exists (status code 409, error code ContainerAlreadyExists) or is still being deleted
+     * (status code 409, error code ContainerBeingDeleted).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BlobContainerAsyncClient>> createBlobContainerWithResponse(String containerName,
+        BlobContainerCreateOptions options) {
+        try {
+            return withContext(context -> createBlobContainerWithResponseInternal(containerName, options, context));
+        } catch (RuntimeException ex) {
+            return monoError(LOGGER, ex);
+        }
+    }
+
+    Mono<Response<BlobContainerAsyncClient>> createBlobContainerWithResponseInternal(String containerName,
+        BlobContainerCreateOptions options, Context context) {
+        throwOnAnonymousAccess();
+        BlobContainerAsyncClient blobContainerAsyncClient = getBlobContainerAsyncClient(containerName);
+
+        return blobContainerAsyncClient.createWithResponseInternal(options, context)
+            .map(response -> new SimpleResponse<>(response, blobContainerAsyncClient));
+    }
+
+    /**
+     * Creates a new container within a storage account. If a container with the same name already exists, the operation
+     * fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>A container with the same name can't be created for at least 30 seconds after it is deleted. See {@link #deleteBlobContainer(String)}.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
      * <!-- src_embed com.azure.storage.blob.BlobServiceAsyncClient.createBlobContainerWithResponse#String-Map-PublicAccessType -->
      * <pre>
      * Map&lt;String, String&gt; metadata = Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;;
@@ -262,11 +309,8 @@ public final class BlobServiceAsyncClient {
 
     Mono<Response<BlobContainerAsyncClient>> createBlobContainerWithResponse(String containerName,
         Map<String, String> metadata, PublicAccessType accessType, Context context) {
-        throwOnAnonymousAccess();
-        BlobContainerAsyncClient blobContainerAsyncClient = getBlobContainerAsyncClient(containerName);
-
-        return blobContainerAsyncClient.createWithResponse(metadata, accessType, context)
-            .map(response -> new SimpleResponse<>(response, blobContainerAsyncClient));
+        return createBlobContainerWithResponseInternal(containerName,
+            new BlobContainerCreateOptions().setMetadata(metadata).setPublicAccessType(accessType), context);
     }
 
     /**
@@ -342,8 +386,7 @@ public final class BlobServiceAsyncClient {
         BlobContainerCreateOptions options, Context context) {
         try {
             options = options == null ? new BlobContainerCreateOptions() : options;
-            return createBlobContainerWithResponse(containerName, options.getMetadata(), options.getPublicAccessType(),
-                context).onErrorResume(
+            return createBlobContainerWithResponseInternal(containerName, options, context).onErrorResume(
                     t -> ModelHelper.isConflictWithErrorCode(t, BlobErrorCode.CONTAINER_ALREADY_EXISTS), t -> {
                         HttpResponse response = ((BlobStorageException) t).getResponse();
                         return Mono.just(new SimpleResponse<>(response.getRequest(), response.getStatusCode(),
