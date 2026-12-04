@@ -24,7 +24,7 @@
 
 #### Features Added
 
-- Updated `api-version` to `2026-07-01`.
+- Package api-version 2026-07-01.
 
 ### azure-resourcemanager-search
 
