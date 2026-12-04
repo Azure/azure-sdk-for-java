@@ -387,10 +387,10 @@ public class ServiceApiTests extends DataLakeTestBase {
         String fileSystemName = generateFileSystemName();
         primaryDataLakeServiceClient.createFileSystem(fileSystemName);
 
-        FileSystemItem item = primaryDataLakeServiceClient
-            .listFileSystems(new ListFileSystemsOptions().setPrefix(fileSystemName), null)
-            .iterator()
-            .next();
+        FileSystemItem item
+            = primaryDataLakeServiceClient.listFileSystems(new ListFileSystemsOptions().setPrefix(fileSystemName), null)
+                .iterator()
+                .next();
 
         assertEquals(Boolean.FALSE, item.getProperties().hasBlobLevelImmutableStorage());
     }
