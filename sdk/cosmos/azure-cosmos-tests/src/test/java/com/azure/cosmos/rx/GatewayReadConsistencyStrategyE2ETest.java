@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 package com.azure.cosmos.rx;
 
-import com.azure.cosmos.CosmosDatabaseForTest;
 import com.azure.cosmos.ConsistencyLevel;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.CosmosAsyncContainer;
@@ -81,17 +80,16 @@ public class GatewayReadConsistencyStrategyE2ETest {
     private String databaseId;
     private String containerId;
 
-    @BeforeClass(groups = {"thinclient"}, timeOut = TIMEOUT)
+    @BeforeClass(groups = {"thinclient"}, timeOut = TestSuiteBase.SETUP_TIMEOUT)
     public void beforeClass() {
         System.setProperty("COSMOS.THINCLIENT_ENABLED", "true");
 
-        databaseId = CosmosDatabaseForTest.generateId("readConsistencyStrategyE2E");
         containerId = "testcontainer";
 
         gatewayV1Client = createGatewayV1Builder().buildAsyncClient();
 
-        gatewayV1Client.createDatabaseIfNotExists(databaseId).block();
-        database = gatewayV1Client.getDatabase(databaseId);
+        database = TestSuiteBase.createTestDatabase(gatewayV1Client, "readConsistencyStrategyE2E");
+        databaseId = database.getId();
 
         CosmosContainerProperties containerProperties = new CosmosContainerProperties(containerId, "/pk");
         TestSuiteBase.createCollection(gatewayV1Client, databaseId, containerProperties);
@@ -111,13 +109,7 @@ public class GatewayReadConsistencyStrategyE2ETest {
 
     @AfterClass(groups = {"thinclient"}, alwaysRun = true)
     public void afterClass() {
-        if (database != null) {
-            try {
-                database.delete().block();
-            } catch (Exception e) {
-                logger.warn("Failed to delete test database", e);
-            }
-        }
+        TestSuiteBase.safeDeleteDatabase(database);
         safeClose(gatewayV1Client);
         safeClose(gatewayV2Client);
         safeClose(directClient);

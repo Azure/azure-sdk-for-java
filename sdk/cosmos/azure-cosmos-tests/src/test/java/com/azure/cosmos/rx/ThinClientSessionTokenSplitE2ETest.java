@@ -64,7 +64,6 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ThinClientSessionTokenSplitE2ETest {
     private static final Logger LOGGER = LoggerFactory.getLogger(ThinClientSessionTokenSplitE2ETest.class);
@@ -284,19 +283,13 @@ public class ThinClientSessionTokenSplitE2ETest {
             .isNotEmpty();
     }
 
-    @AfterClass(groups = "thinclientEndpointProbe", alwaysRun = true, timeOut = 240000)
+    @AfterClass(groups = "thinclientEndpointProbe", alwaysRun = true, timeOut = 360000)
     public void cleanup() {
         if (databaseId != null) {
             try (CosmosAsyncClient cleanupClient = builder.endpoint(accountEndpoint).buildAsyncClient()) {
                 CosmosAsyncDatabase database = cleanupClient.getDatabase(databaseId);
                 TestSuiteBase.safeDeleteDatabase(database);
-                assertThatThrownBy(() -> database.read()
-                    .retryWhen(Retry.fixedDelay(5, Duration.ofSeconds(2))
-                        .filter(error -> error instanceof CosmosException
-                            && ((CosmosException) error).getStatusCode() == 429)
-                        .onRetryExhaustedThrow((spec, signal) -> signal.failure()))
-                    .block(Duration.ofSeconds(120)))
-                    .isInstanceOfSatisfying(CosmosException.class, error -> assertThat(error.getStatusCode()).isEqualTo(404));
+                TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
             }
         }
     }
