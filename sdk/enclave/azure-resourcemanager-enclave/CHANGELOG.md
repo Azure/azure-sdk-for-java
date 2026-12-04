@@ -1,6 +1,6 @@
 # Release History
 
-## 1.1.0-beta.1 (2026-11-20)
+## 1.1.0-beta.1 (2026-12-04)
 
 - Azure Resource Manager Azure Enclave client library for Java. This package contains Microsoft Azure SDK for Azure Enclave Management SDK. Microsoft Mission Resource Provider management API. Package api-version 2026-10-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
@@ -22,9 +22,9 @@
 
 #### `models.VirtualEnclaveProperties` was modified
 
-* `enclaveVirtualNetwork()` was removed
 * `withEnclaveVirtualNetwork(models.EnclaveVirtualNetworkModel)` was removed
 * `enclaveAddressSpaces()` was removed
+* `enclaveVirtualNetwork()` was removed
 
 ### Features Added
 
@@ -53,15 +53,15 @@
 
 #### `models.CheckAddressSpaceAvailabilityRequest` was modified
 
-* `addressSpace()` was added
-* `withAddressSpace(java.lang.String)` was added
-* `prefixLength()` was added
 * `withPrefixLength(java.lang.Integer)` was added
+* `prefixLength()` was added
+* `withAddressSpace(java.lang.String)` was added
+* `addressSpace()` was added
 
 #### `models.SubnetConfiguration` was modified
 
-* `withSubnetPurpose(models.SubnetPurpose)` was added
 * `subnetPurpose()` was added
+* `withSubnetPurpose(models.SubnetPurpose)` was added
 
 #### `models.CommunityEndpointPatchProperties` was modified
 
@@ -70,8 +70,8 @@
 
 #### `models.CommunityEndpointResource` was modified
 
-* `sync(com.azure.core.util.Context)` was added
 * `sync()` was added
+* `sync(com.azure.core.util.Context)` was added
 
 #### `models.DiagnosticDestination` was modified
 
@@ -79,15 +79,15 @@
 
 #### `models.CommunityPatchProperties` was modified
 
-* `subnetJoinPolicyMode()` was added
 * `withSubnetJoinPolicyMode(models.SubnetJoinPolicyMode)` was added
+* `subnetJoinPolicyMode()` was added
 
 #### `models.VirtualEnclavePatchProperties` was modified
 
 * `withSubnetConfigurations(java.util.List)` was added
-* `withAddressSpaces(java.util.List)` was added
-* `subnetConfigurations()` was added
 * `addressSpaces()` was added
+* `subnetConfigurations()` was added
+* `withAddressSpaces(java.util.List)` was added
 
 #### `models.ServiceIdentifier` was modified
 
@@ -95,8 +95,8 @@
 
 #### `models.CommunityEndpoints` was modified
 
-* `sync(java.lang.String,java.lang.String,java.lang.String)` was added
 * `sync(java.lang.String,java.lang.String,java.lang.String,com.azure.core.util.Context)` was added
+* `sync(java.lang.String,java.lang.String,java.lang.String)` was added
 
 #### `models.EnclaveConnectionState` was modified
 
@@ -105,14 +105,14 @@
 
 #### `models.VirtualEnclaveProperties` was modified
 
-* `networkName()` was added
+* `withSubnetConfigurations(java.util.List)` was added
 * `subnetConfigurations()` was added
 * `computedAddressSpaces()` was added
-* `withAllowSubnetCommunication(java.lang.Boolean)` was added
-* `withAddressSpaces(java.util.List)` was added
-* `withSubnetConfigurations(java.util.List)` was added
-* `allowSubnetCommunication()` was added
 * `addressSpaces()` was added
+* `withAllowSubnetCommunication(java.lang.Boolean)` was added
+* `networkName()` was added
+* `allowSubnetCommunication()` was added
+* `withAddressSpaces(java.util.List)` was added
 
 #### `models.CommunityEndpointDestinationRule` was modified
 
@@ -121,12 +121,12 @@
 
 #### `models.CommunityEndpointProperties` was modified
 
-* `withSyncTo(java.util.List)` was added
-* `syncPerformedBy()` was added
-* `syncDestinationStatuses()` was added
-* `syncTo()` was added
-* `syncFrom()` was added
 * `syncStatus()` was added
+* `syncTo()` was added
+* `syncDestinationStatuses()` was added
+* `syncPerformedBy()` was added
+* `syncFrom()` was added
+* `withSyncTo(java.util.List)` was added
 
 ## 1.0.0 (2026-08-27)
 
