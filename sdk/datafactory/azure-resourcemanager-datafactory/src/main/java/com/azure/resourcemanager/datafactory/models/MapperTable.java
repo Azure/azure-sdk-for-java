@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.fluent.models.MapperTableProperties;
 import java.io.IOException;
@@ -129,12 +128,8 @@ public final class MapperTable implements JsonSerializable<MapperTable> {
      * @throws IOException If an error occurs while reading the MapperTable.
      */
     public static MapperTable fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MapperTable deserializedMapperTable = new MapperTable();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MapperTable::new, (deserializedMapperTable, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedMapperTable.name = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class MapperTable implements JsonSerializable<MapperTable> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMapperTable;
-        });
+            });
     }
 }

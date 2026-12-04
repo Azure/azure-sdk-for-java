@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redis.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redis.fluent.models.RedisUpdateProperties;
 import java.io.IOException;
@@ -454,12 +453,8 @@ public final class RedisUpdateParameters implements JsonSerializable<RedisUpdate
      * @throws IOException If an error occurs while reading the RedisUpdateParameters.
      */
     public static RedisUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RedisUpdateParameters deserializedRedisUpdateParameters = new RedisUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RedisUpdateParameters::new, (deserializedRedisUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRedisUpdateParameters.innerProperties = RedisUpdateProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -470,9 +465,6 @@ public final class RedisUpdateParameters implements JsonSerializable<RedisUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRedisUpdateParameters;
-        });
+            });
     }
 }

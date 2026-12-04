@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,12 +173,8 @@ public final class ScheduledEventsPolicy implements JsonSerializable<ScheduledEv
      * @throws IOException If an error occurs while reading the ScheduledEventsPolicy.
      */
     public static ScheduledEventsPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledEventsPolicy deserializedScheduledEventsPolicy = new ScheduledEventsPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledEventsPolicy::new, (deserializedScheduledEventsPolicy, fieldName, reader) -> {
                 if ("userInitiatedRedeploy".equals(fieldName)) {
                     deserializedScheduledEventsPolicy.userInitiatedRedeploy = UserInitiatedRedeploy.fromJson(reader);
                 } else if ("userInitiatedReboot".equals(fieldName)) {
@@ -192,9 +187,6 @@ public final class ScheduledEventsPolicy implements JsonSerializable<ScheduledEv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledEventsPolicy;
-        });
+            });
     }
 }

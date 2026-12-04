@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -70,12 +69,8 @@ public final class UploadLimitSchedule implements JsonSerializable<UploadLimitSc
      * @throws IOException If an error occurs while reading the UploadLimitSchedule.
      */
     public static UploadLimitSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UploadLimitSchedule deserializedUploadLimitSchedule = new UploadLimitSchedule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UploadLimitSchedule::new, (deserializedUploadLimitSchedule, fieldName, reader) -> {
                 if ("weeklyRecurrences".equals(fieldName)) {
                     List<UploadLimitWeeklyRecurrence> weeklyRecurrences
                         = reader.readArray(reader1 -> UploadLimitWeeklyRecurrence.fromJson(reader1));
@@ -83,9 +78,6 @@ public final class UploadLimitSchedule implements JsonSerializable<UploadLimitSc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUploadLimitSchedule;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.machinelearning.fluent.CapabilityHostsClient;
@@ -123,6 +124,8 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
             @PathParam("name") String name, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get capabilityHost.
      * 
@@ -137,11 +140,10 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CapabilityHostInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -165,9 +167,8 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CapabilityHostInner> getWithResponse(String resourceGroupName, String workspaceName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, name, accept, context);
+            resourceGroupName, workspaceName, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -192,13 +193,9 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, CapabilityHostInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -235,11 +232,9 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName, String name,
         CapabilityHostInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -328,10 +323,10 @@ public final class CapabilityHostsClientImpl implements CapabilityHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, context),
+            () -> this.client.getContext());
     }
 
     /**

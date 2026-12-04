@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -146,11 +145,8 @@ public final class PurviewSensitivityLabelInfo implements JsonSerializable<Purvi
      */
     @Generated
     public static PurviewSensitivityLabelInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PurviewSensitivityLabelInfo deserializedPurviewSensitivityLabelInfo = new PurviewSensitivityLabelInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            PurviewSensitivityLabelInfo::new, (deserializedPurviewSensitivityLabelInfo, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedPurviewSensitivityLabelInfo.displayName = reader.getString();
                 } else if ("sensitivityLabelId".equals(fieldName)) {
@@ -166,8 +162,6 @@ public final class PurviewSensitivityLabelInfo implements JsonSerializable<Purvi
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedPurviewSensitivityLabelInfo;
-        });
+            });
     }
 }

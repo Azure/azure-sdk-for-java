@@ -310,9 +310,11 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
                 } else if ("peakDiskGiB".equals(fieldName)) {
                     peakDiskGiB = reader.getDouble();
                 } else if ("diskReadIOps".equals(fieldName)) {
-                    diskReadIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    diskReadIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("diskWriteIOps".equals(fieldName)) {
-                    diskWriteIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    diskWriteIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("diskReadGiB".equals(fieldName)) {
                     diskReadGiB = reader.getDouble();
                 } else if ("diskWriteGiB".equals(fieldName)) {

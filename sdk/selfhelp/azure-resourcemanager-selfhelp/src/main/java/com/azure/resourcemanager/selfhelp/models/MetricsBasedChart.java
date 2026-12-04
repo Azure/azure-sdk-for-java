@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class MetricsBasedChart implements JsonSerializable<MetricsBasedCha
      * @throws IOException If an error occurs while reading the MetricsBasedChart.
      */
     public static MetricsBasedChart fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricsBasedChart deserializedMetricsBasedChart = new MetricsBasedChart();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricsBasedChart::new, (deserializedMetricsBasedChart, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedMetricsBasedChart.name = reader.getString();
                 } else if ("aggregationType".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class MetricsBasedChart implements JsonSerializable<MetricsBasedCha
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricsBasedChart;
-        });
+            });
     }
 }

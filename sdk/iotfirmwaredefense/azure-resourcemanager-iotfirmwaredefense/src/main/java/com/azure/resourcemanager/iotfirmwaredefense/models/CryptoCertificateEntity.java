@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,12 +114,8 @@ public final class CryptoCertificateEntity implements JsonSerializable<CryptoCer
      * @throws IOException If an error occurs while reading the CryptoCertificateEntity.
      */
     public static CryptoCertificateEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CryptoCertificateEntity deserializedCryptoCertificateEntity = new CryptoCertificateEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CryptoCertificateEntity::new, (deserializedCryptoCertificateEntity, fieldName, reader) -> {
                 if ("commonName".equals(fieldName)) {
                     deserializedCryptoCertificateEntity.commonName = reader.getString();
                 } else if ("organization".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class CryptoCertificateEntity implements JsonSerializable<CryptoCer
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCryptoCertificateEntity;
-        });
+            });
     }
 }

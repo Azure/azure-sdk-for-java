@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -148,11 +147,8 @@ public final class BatchNodeDetails implements JsonSerializable<BatchNodeDetails
      */
     @Generated
     public static BatchNodeDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchNodeDetails deserializedBatchNodeDetails = new BatchNodeDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchNodeDetails::new,
+            (deserializedBatchNodeDetails, fieldName, reader) -> {
                 if ("affinityId".equals(fieldName)) {
                     deserializedBatchNodeDetails.affinityId = reader.getString();
                 } else if ("nodeUrl".equals(fieldName)) {
@@ -168,8 +164,6 @@ public final class BatchNodeDetails implements JsonSerializable<BatchNodeDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchNodeDetails;
-        });
+            });
     }
 }

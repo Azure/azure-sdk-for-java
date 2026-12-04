@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.CreditsClient;
 import com.azure.resourcemanager.consumption.fluent.models.CreditSummaryInner;
 import reactor.core.publisher.Mono;
@@ -75,6 +76,8 @@ public final class CreditsClientImpl implements CreditsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The credit summary by billingAccountId and billingProfileId.
      * 
@@ -87,11 +90,8 @@ public final class CreditsClientImpl implements CreditsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CreditSummaryInner>> getWithResponseAsync(String billingAccountId, String billingProfileId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            billingAccountId, billingProfileId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -114,9 +114,8 @@ public final class CreditsClientImpl implements CreditsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CreditSummaryInner> getWithResponse(String billingAccountId, String billingProfileId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            billingProfileId, accept, context);
+            billingProfileId, APPLICATION_JSON, context);
     }
 
     @Override

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -127,13 +126,9 @@ public final class TriggerChangeDetectionParameters implements JsonSerializable<
      * @throws IOException If an error occurs while reading the TriggerChangeDetectionParameters.
      */
     public static TriggerChangeDetectionParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TriggerChangeDetectionParameters deserializedTriggerChangeDetectionParameters
-                = new TriggerChangeDetectionParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TriggerChangeDetectionParameters::new,
+            (deserializedTriggerChangeDetectionParameters, fieldName, reader) -> {
                 if ("directoryPath".equals(fieldName)) {
                     deserializedTriggerChangeDetectionParameters.directoryPath = reader.getString();
                 } else if ("changeDetectionMode".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class TriggerChangeDetectionParameters implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTriggerChangeDetectionParameters;
-        });
+            });
     }
 }

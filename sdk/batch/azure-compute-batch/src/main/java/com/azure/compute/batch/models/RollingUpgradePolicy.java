@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -302,11 +301,8 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      */
     @Generated
     public static RollingUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RollingUpgradePolicy deserializedRollingUpgradePolicy = new RollingUpgradePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, RollingUpgradePolicy::new,
+            (deserializedRollingUpgradePolicy, fieldName, reader) -> {
                 if ("enableCrossZoneUpgrade".equals(fieldName)) {
                     deserializedRollingUpgradePolicy.enableCrossZoneUpgrade
                         = reader.getNullable(JsonReader::getBoolean);
@@ -330,8 +326,6 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedRollingUpgradePolicy;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,9 @@ public final class QueryResultDocumentRerankerInput implements JsonSerializable<
      */
     @Generated
     public static QueryResultDocumentRerankerInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryResultDocumentRerankerInput deserializedQueryResultDocumentRerankerInput
-                = new QueryResultDocumentRerankerInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            QueryResultDocumentRerankerInput::new,
+            (deserializedQueryResultDocumentRerankerInput, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedQueryResultDocumentRerankerInput.title = reader.getString();
                 } else if ("content".equals(fieldName)) {
@@ -109,8 +105,6 @@ public final class QueryResultDocumentRerankerInput implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedQueryResultDocumentRerankerInput;
-        });
+            });
     }
 }

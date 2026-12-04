@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,9 @@ public final class AzureChatEnhancementConfiguration implements JsonSerializable
      */
     @Generated
     public static AzureChatEnhancementConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureChatEnhancementConfiguration deserializedAzureChatEnhancementConfiguration
-                = new AzureChatEnhancementConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader,
+            AzureChatEnhancementConfiguration::new,
+            (deserializedAzureChatEnhancementConfiguration, fieldName, reader) -> {
                 if ("grounding".equals(fieldName)) {
                     deserializedAzureChatEnhancementConfiguration.grounding
                         = AzureChatGroundingEnhancementConfiguration.fromJson(reader);
@@ -119,8 +115,6 @@ public final class AzureChatEnhancementConfiguration implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAzureChatEnhancementConfiguration;
-        });
+            });
     }
 }

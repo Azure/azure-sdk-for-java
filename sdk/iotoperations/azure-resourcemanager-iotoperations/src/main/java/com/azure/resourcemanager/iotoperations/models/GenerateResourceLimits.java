@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class GenerateResourceLimits implements JsonSerializable<GenerateRe
      * @throws IOException If an error occurs while reading the GenerateResourceLimits.
      */
     public static GenerateResourceLimits fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenerateResourceLimits deserializedGenerateResourceLimits = new GenerateResourceLimits();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GenerateResourceLimits::new, (deserializedGenerateResourceLimits, fieldName, reader) -> {
                 if ("cpu".equals(fieldName)) {
                     deserializedGenerateResourceLimits.cpu = OperationalMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenerateResourceLimits;
-        });
+            });
     }
 }
