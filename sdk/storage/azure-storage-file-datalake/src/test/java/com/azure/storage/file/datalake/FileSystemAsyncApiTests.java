@@ -415,6 +415,14 @@ public class FileSystemAsyncApiTests extends DataLakeTestBase {
     }
 
     @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2027-03-07")
+    public void getPropertiesBlobLevelImmutableStorage() {
+        StepVerifier.create(dataLakeFileSystemAsyncClient.getProperties())
+            .assertNext(properties -> assertEquals(Boolean.FALSE, properties.hasBlobLevelImmutableStorage()))
+            .verifyComplete();
+    }
+
+    @Test
     public void exists() {
         dataLakeFileSystemAsyncClient
             = primaryDataLakeServiceAsyncClient.getFileSystemAsyncClient(generateFileSystemName());

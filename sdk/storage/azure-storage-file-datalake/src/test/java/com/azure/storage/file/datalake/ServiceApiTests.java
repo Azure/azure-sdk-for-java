@@ -382,6 +382,20 @@ public class ServiceApiTests extends DataLakeTestBase {
     }
 
     @Test
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2027-03-07")
+    public void listFileSystemsBlobLevelImmutableStorage() {
+        String fileSystemName = generateFileSystemName();
+        primaryDataLakeServiceClient.createFileSystem(fileSystemName);
+
+        FileSystemItem item = primaryDataLakeServiceClient
+            .listFileSystems(new ListFileSystemsOptions().setPrefix(fileSystemName), null)
+            .iterator()
+            .next();
+
+        assertEquals(Boolean.FALSE, item.getProperties().hasBlobLevelImmutableStorage());
+    }
+
+    @Test
     public void listFileSystemsMaxResults() {
         String fileSystemName = generateFileSystemName();
         String fileSystemPrefix = fileSystemName.substring(0, Math.min(60, fileSystemName.length()));
