@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class ComputeNodeIdentityReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ComputeNodeIdentityReference model
-            = BinaryData.fromString("{\"resourceId\":\"evndh\"}").toObject(ComputeNodeIdentityReference.class);
-        Assertions.assertEquals("evndh", model.resourceId());
+        ComputeNodeIdentityReference model = BinaryData.fromString("{\"resourceId\":\"sabkyqduujitcjcz\"}")
+            .toObject(ComputeNodeIdentityReference.class);
+        Assertions.assertEquals("sabkyqduujitcjcz", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ComputeNodeIdentityReference model = new ComputeNodeIdentityReference().withResourceId("evndh");
+        ComputeNodeIdentityReference model = new ComputeNodeIdentityReference().withResourceId("sabkyqduujitcjcz");
         model = BinaryData.fromObject(model).toObject(ComputeNodeIdentityReference.class);
-        Assertions.assertEquals("evndh", model.resourceId());
+        Assertions.assertEquals("sabkyqduujitcjcz", model.resourceId());
     }
 }

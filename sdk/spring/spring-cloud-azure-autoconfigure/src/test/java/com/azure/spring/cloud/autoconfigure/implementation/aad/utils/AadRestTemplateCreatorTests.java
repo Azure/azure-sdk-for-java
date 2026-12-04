@@ -5,7 +5,6 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.utils;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.http.HttpMethod;
@@ -31,6 +30,7 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.RestTemplateProxyCustomizerTestConfiguration.FACTORY;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2ErrorResponseHandledRestTemplate;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -42,12 +42,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-class AadRestTemplateCreatorTest {
+@SuppressWarnings("removal") // This suite exercises the retained RestTemplate compatibility API.
+class AadRestTemplateCreatorTests {
 
     @Test
     void testAadRestOperationConfiguration() {
         new ApplicationContextRunner()
-                .withUserConfiguration(RestTemplateAutoConfiguration.class)
+                .withConfiguration(aadHttpAutoConfigurations())
                 .run((context) -> {
                     RestTemplateBuilder builder = context.getBean(RestTemplateBuilder.class);
                     testCreateOAuth2ErrorResponseHandledRestTemplate(builder);
@@ -80,7 +81,7 @@ class AadRestTemplateCreatorTest {
         } catch (URISyntaxException e) {
             throw new IllegalStateException(e);
         }
-        MockRestServiceServer mockServer = MockRestServiceServer.createServer(restTemplate);
+        MockRestServiceServer mockServer = MockRestServiceServer.bindTo(restTemplate).build();
         mockServer
                 .expect(ExpectedCount.once(), requestTo(url))
                 .andRespond(withStatus(HttpStatus.OK)
@@ -91,6 +92,7 @@ class AadRestTemplateCreatorTest {
                 .getBody();
         assertNotNull(response);
         assertEquals("test_access_token_value", response.getAccessToken().getTokenValue());
+        mockServer.verify();
     }
 
     private String readAccessTokenResponse() {
@@ -105,9 +107,8 @@ class AadRestTemplateCreatorTest {
     @Test
     void testRestOperationProxyConfiguration() {
         new ApplicationContextRunner()
-                .withUserConfiguration(
-                        RestTemplateAutoConfiguration.class,
-                        RestTemplateProxyCustomizerTestConfiguration.class)
+                .withConfiguration(aadHttpAutoConfigurations())
+                .withUserConfiguration(RestTemplateProxyCustomizerTestConfiguration.class)
                 .run((context) -> {
                     RestTemplate restTemplate = context.getBean(RestTemplateBuilder.class).build();
                     assertSame(restTemplate.getRequestFactory(), FACTORY);

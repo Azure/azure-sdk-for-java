@@ -36,10 +36,12 @@ import org.springframework.aot.hint.RuntimeHintsRegistrar;
 import org.springframework.aot.hint.TypeHint;
 import org.springframework.aot.hint.TypeReference;
 import org.springframework.aot.hint.predicate.RuntimeHintsPredicates;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.core.io.support.SpringFactoriesLoader;
 import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.connection.SessionProxy;
+import org.springframework.util.ClassUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,6 +52,38 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class SpringCloudAzureAutoconfigureRuntimeHintsTests {
+
+    @Test
+    void registersInvocationHintsForTheAvailableBootKafkaApi() throws ReflectiveOperationException {
+        ClassLoader classLoader = getClass().getClassLoader();
+        RuntimeHints hints = loadHints(classLoader);
+        var reflection = RuntimeHintsPredicates.reflection();
+        String configBuilderClassName = "org.springframework.boot.kafka.autoconfigure.KafkaConfigBuilder";
+
+        if (ClassUtils.isPresent(configBuilderClassName, classLoader)) {
+            Class<?> configBuilderType = ClassUtils.forName(configBuilderClassName, classLoader);
+            assertThat(reflection.onMethodInvocation(configBuilderType.getMethod("of", KafkaProperties.class))).accepts(hints);
+            for (String clientBuilderMethodName : List.of("admin", "consumer", "producer")) {
+                var clientBuilderMethod = configBuilderType.getMethod(clientBuilderMethodName);
+                assertThat(reflection.onMethodInvocation(clientBuilderMethod)).accepts(hints);
+                assertThat(reflection.onMethodInvocation(clientBuilderMethod.getReturnType().getMethod("build"))).accepts(hints);
+            }
+        } else {
+            for (String method : List.of("buildAdminProperties", "buildConsumerProperties", "buildProducerProperties")) {
+                assertThat(reflection.onMethodInvocation(KafkaProperties.class.getMethod(method))).accepts(hints);
+            }
+        }
+    }
+
+    @Test
+    void skipsKafkaHintsWhenBootKafkaIsAbsent() throws IOException, NoSuchMethodException {
+        try (FilteredClassLoader classLoader = new FilteredClassLoader("org.springframework.boot.kafka")) {
+            RuntimeHints hints = loadHints(classLoader);
+            assertThat(hints.reflection().typeHints()).noneMatch(hint ->
+                hint.getType().getName().startsWith("org.springframework.boot.kafka."));
+            assertGlobalBindingHints(hints);
+        }
+    }
 
     @Test
     void registersHintsForGlobalPropertyBinding() throws NoSuchMethodException {
