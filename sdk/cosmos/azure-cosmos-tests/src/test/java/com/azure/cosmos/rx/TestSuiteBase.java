@@ -173,7 +173,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     private static final int TRANSIENT_CLEANUP_MAX_RETRY_ATTEMPTS = 30;
 
-    private static final int TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS = 10;
+    private static final int TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS = 5;
 
     private static final Duration TRANSIENT_CREATE_RETRY_DELAY = Duration.ofSeconds(3);
 
@@ -534,27 +534,10 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     }
 
     private static <T> Mono<T> retryOnTransientResourceDeleteFailure(Mono<T> responseMono) {
-        return responseMono.retryWhen(Retry.from(companion -> companion.flatMap(retrySignal -> {
-            Throwable failure = retrySignal.failure();
-            long retriesSoFar = retrySignal.totalRetries();
-            if (retriesSoFar >= TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS
-                || !isTransientCleanupFailure(failure)) {
-                return Mono.error(failure);
-            }
-
-            int attempt = (int) retriesSoFar + 1;
-            long delayMillis = getRetryDelayMillis(failure, attempt);
-            logger.warn(
-                "{} during resource delete (attempt {}/{}), retrying after {} ms: {}",
-                isMetadataTooManyRequests(failure)
-                    ? "Metadata 429/3200 failure"
-                    : "Transient failure",
-                attempt,
-                TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS,
-                delayMillis,
-                failure.getMessage());
-            return Mono.delay(Duration.ofMillis(delayMillis));
-        })));
+        return responseMono.retryWhen(
+            Retry.fixedDelay(TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS, TRANSIENT_CLEANUP_RETRY_DELAY)
+                .filter(TestSuiteBase::isTransientCleanupFailure)
+                .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> retrySignal.failure()));
     }
 
     private static boolean isTransientCleanupFailure(Throwable throwable) {
@@ -2151,19 +2134,10 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
         if (database != null) {
             try {
                 logger.info("attempting to delete database ....");
-                executeControlPlaneWithRetry(() -> {
-                    database.delete();
-                    return null;
-                });
+                database.delete();
                 logger.info("database deletion completed");
             } catch (Exception e) {
-                CosmosException cosmosException = getCosmosException(e);
-                if (cosmosException != null
-                    && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
-                    logger.info("Database {} does not exist anymore.", database.getId());
-                } else {
-                    logger.error("failed to delete sync database", e);
-                }
+                logger.error("failed to delete sync database", e);
             } finally {
                 CosmosTestResourceRegistry.unregisterDatabase(database.getId());
             }
