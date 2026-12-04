@@ -12866,8 +12866,7 @@ public final class SearchIndexClientImpl {
         Class<T> itemType) {
         Response<BinaryData> res = service.listIndexesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
             APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        return new IndexListingPagedResponse<>(res, itemType);
     }
 
     /**
@@ -12884,8 +12883,7 @@ public final class SearchIndexClientImpl {
         RequestOptions requestOptions, Class<T> itemType) {
         Response<BinaryData> res = service.listIndexesNextSync(nextLink, this.getEndpoint(),
             APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        return new IndexListingPagedResponse<>(res, itemType);
     }
 
     /**
@@ -12902,8 +12900,7 @@ public final class SearchIndexClientImpl {
         return FluxUtil
             .withContext(context -> service.listIndexes(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .map(res -> new IndexListingPagedResponse<>(res, itemType));
     }
 
     /**
@@ -12921,8 +12918,7 @@ public final class SearchIndexClientImpl {
         return FluxUtil
             .withContext(context -> service.listIndexesNext(nextLink, this.getEndpoint(),
                 APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .map(res -> new IndexListingPagedResponse<>(res, itemType));
     }
 
     /**
@@ -12939,8 +12935,7 @@ public final class SearchIndexClientImpl {
         Response<BinaryData> res
             = service.listIndexStatsSummarySync(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        return new IndexListingPagedResponse<>(res, itemType);
     }
 
     /**
@@ -12957,8 +12952,7 @@ public final class SearchIndexClientImpl {
         RequestOptions requestOptions, Class<T> itemType) {
         Response<BinaryData> res = service.listIndexStatsSummaryNextSync(nextLink, this.getEndpoint(),
             APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"),
-            getNextLink(res.getValue(), "@odata.nextLink"), null);
+        return new IndexListingPagedResponse<>(res, itemType);
     }
 
     /**
@@ -12976,8 +12970,7 @@ public final class SearchIndexClientImpl {
             .withContext(
                 context -> service.listIndexStatsSummary(this.getEndpoint(), this.getServiceVersion().getVersion(),
                     APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .map(res -> new IndexListingPagedResponse<>(res, itemType));
     }
 
     /**
@@ -12995,7 +12988,6 @@ public final class SearchIndexClientImpl {
         return FluxUtil
             .withContext(context -> service.listIndexStatsSummaryNext(nextLink, this.getEndpoint(),
                 APPLICATION_JSON_ODATA_METADATA_MINIMAL, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "@odata.nextLink"), null));
+            .map(res -> new IndexListingPagedResponse<>(res, itemType));
     }
 }
