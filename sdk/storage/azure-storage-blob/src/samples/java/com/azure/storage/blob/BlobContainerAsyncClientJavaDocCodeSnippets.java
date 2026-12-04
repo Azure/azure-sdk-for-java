@@ -96,6 +96,20 @@ public class BlobContainerAsyncClientJavaDocCodeSnippets {
     }
 
     /**
+     * Code snippet for {@link BlobContainerAsyncClient#createWithResponse(BlobContainerCreateOptions)}
+     */
+    public void createWithResponseOptions() {
+        // BEGIN: com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#BlobContainerCreateOptions
+        BlobContainerCreateOptions options = new BlobContainerCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+
+        client.createWithResponse(options).subscribe(response ->
+            System.out.printf("Create completed with status %d%n", response.getStatusCode()));
+        // END: com.azure.storage.blob.BlobContainerAsyncClient.createWithResponse#BlobContainerCreateOptions
+    }
+
+    /**
      * Code snippet for {@link BlobContainerAsyncClient#delete()}
      */
     public void setDelete() {

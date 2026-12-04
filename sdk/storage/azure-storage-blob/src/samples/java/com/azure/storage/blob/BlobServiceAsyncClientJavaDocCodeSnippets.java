@@ -66,6 +66,20 @@ public class BlobServiceAsyncClientJavaDocCodeSnippets {
     }
 
     /**
+     * Code snippet for {@link BlobServiceAsyncClient#createBlobContainerWithResponse(String, BlobContainerCreateOptions)}
+     */
+    public void createContainerWithResponseOptions() {
+        // BEGIN: com.azure.storage.blob.BlobServiceAsyncClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions
+        BlobContainerCreateOptions options = new BlobContainerCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+
+        BlobContainerAsyncClient containerClient = client
+            .createBlobContainerWithResponse("containerName", options).block().getValue();
+        // END: com.azure.storage.blob.BlobServiceAsyncClient.createBlobContainerWithResponse#String-BlobContainerCreateOptions
+    }
+
+    /**
      * Code snippet for {@link BlobServiceAsyncClient#deleteBlobContainer(String)}
      */
     public void deleteContainer() {
