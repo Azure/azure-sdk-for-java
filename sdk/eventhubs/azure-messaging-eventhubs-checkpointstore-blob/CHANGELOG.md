@@ -8,6 +8,7 @@
 
 ### Bugs Fixed
 
+- `BlobCheckpointStore` now logs a warning when an unexpected storage error prevents a partition ownership claim.
 - Fixed `BlobCheckpointStore.updateCheckpoint` so that it falls back to the deprecated
   `Checkpoint.getOffset()` (Long) value when `Checkpoint.getOffsetString()` is not populated. This restores writing of
   the `offset` blob metadata for callers that still build `Checkpoint` instances using the legacy long offset, fixing
