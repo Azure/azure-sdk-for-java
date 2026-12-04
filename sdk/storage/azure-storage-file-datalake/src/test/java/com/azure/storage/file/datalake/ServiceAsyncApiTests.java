@@ -389,7 +389,7 @@ public class ServiceAsyncApiTests extends DataLakeTestBase {
     }
 
     @Test
-    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2027-03-07")
+    @RequiredServiceVersion(clazz = DataLakeServiceVersion.class, min = "2026-12-06")
     public void listFileSystemsBlobLevelImmutableStorage() {
         String fileSystemName = generateFileSystemName();
 

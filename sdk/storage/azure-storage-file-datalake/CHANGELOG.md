@@ -4,6 +4,9 @@
 
 ### Features Added
 - Added support for service version 2026-12-06.
+- Added `hasBlobLevelImmutableStorage()` to `FileSystemProperties` and `FileSystemItemProperties`, indicating whether
+  blob level immutable storage is enabled on the file system. The value is only returned for hierarchical namespace
+  enabled accounts.
 
 ### Breaking Changes
 
