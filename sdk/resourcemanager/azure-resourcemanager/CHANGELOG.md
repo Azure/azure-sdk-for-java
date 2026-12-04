@@ -1,14 +1,96 @@
 # Release History
 
-## 2.66.0-beta.1 (Unreleased)
+## 2.67.0 (2026-12-04)
 
-### Features Added
+### azure-resourcemanager-network
 
-### Breaking Changes
+#### Features Added
 
-### Bugs Fixed
+- Package api-version Microsoft.Network: 2026-05-01, Microsoft.Compute: 2018-10-01.
+
+### azure-resourcemanager-containerservice
+
+#### Features Added
+
+- Package api-version 2026-09-01.
+
+### azure-resourcemanager-containerregistry
+
+#### Features Added
+
+- Package api-version 2026-11-01.
+
+### azure-resourcemanager-containerinstance
+
+#### Features Added
+
+- Package api-version 2026-07-01.
+
+### azure-resourcemanager-search
+
+#### Features Added
+
+- Package api-version 2026-11-01.
+
+#### Breaking Changes
+
+##### `models.PublicNetworkAccess` was modified
+
+* `valueOf(java.lang.String)` was removed
+* `toString()` was removed
+* `models.PublicNetworkAccess[] values()` -> `java.util.Collection values()`
+
+##### `models.IdentityType` was modified
+
+* `models.IdentityType[] values()` -> `java.util.Collection values()`
+* `toString()` was removed
+* `valueOf(java.lang.String)` was removed
 
 ### Other Changes
+
+- Updated dependencies from resources.
+
+## 2.66.0 (2026-11-04)
+
+### azure-resourcemanager-network
+
+#### Dependency Updates
+
+- Package api-version Microsoft.Network: 2026-03-01, Microsoft.Compute: 2018-10-01.
+
+### azure-resourcemanager-storage
+
+#### Dependency Updates
+
+- Package api-version 2026-09-01.
+
+### azure-resourcemanager-compute
+
+#### Dependency Updates
+
+- Package api-version Compute: 2026-04-01, ComputeDisk: 2026-03-02, ComputeGallery: 2026-03-03, ComputeSku: 2021-07-01.
+
+### azure-resourcemanager-keyvault
+
+#### Dependency Updates
+
+- Package api-version 2026-05-15.
+
+### azure-resourcemanager-containerservice
+
+#### Dependency Updates
+
+- Package api-version 2026-08-01.
+
+### azure-resourcemanager-cdn
+
+#### Dependency Updates
+
+- Package api-version 2026-10-01.
+
+### Other Changes
+
+- Updated dependencies from resources.
 
 ## 2.65.0 (2026-10-09)
 

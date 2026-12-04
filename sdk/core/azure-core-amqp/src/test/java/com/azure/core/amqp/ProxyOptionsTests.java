@@ -7,6 +7,7 @@ import com.azure.core.test.utils.TestConfigurationSource;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.ConfigurationBuilder;
 import com.azure.core.util.ConfigurationSource;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -250,6 +251,7 @@ public class ProxyOptionsTests {
     }
 
     @Test
+    @Disabled("CI injects proxy settings, so the proxy address is not null.")
     public void testNullProxyAddress() {
         Configuration configuration = new ConfigurationBuilder(EMPTY_SOURCE, EMPTY_SOURCE,
             new TestConfigurationSource().put(JAVA_NET_USE_SYSTEM_PROXIES, "true")

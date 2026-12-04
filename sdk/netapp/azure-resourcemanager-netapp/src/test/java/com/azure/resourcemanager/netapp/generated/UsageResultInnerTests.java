@@ -11,7 +11,7 @@ public final class UsageResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageResultInner model = BinaryData.fromString(
-            "{\"id\":\"giycwkdtaawxwfek\",\"name\":{\"value\":\"rrqmbzmqk\",\"localizedValue\":\"tbnxwbjsid\"},\"properties\":{\"currentValue\":390044418,\"limit\":610011466,\"unit\":\"sokdgoge\"}}")
+            "{\"id\":\"zakuejk\",\"name\":{\"value\":\"iztjof\",\"localizedValue\":\"vovjufycsjmlbe\"},\"properties\":{\"currentValue\":1935171064,\"limit\":1377319728,\"unit\":\"uxegthortudawlpj\"}}")
             .toObject(UsageResultInner.class);
     }
 }

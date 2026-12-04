@@ -41,7 +41,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     private LinuxPatchSettings patchSettings;
 
     /*
+     * 
      * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      */
     private Boolean enableVMAgentPlatformUpdates;
 
@@ -136,8 +139,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     }
 
     /**
-     * Get the enableVMAgentPlatformUpdates property: Indicates whether VMAgent Platform Updates is enabled for the
-     * Linux virtual machine. Default value is false.
+     * Get the enableVMAgentPlatformUpdates property:
+     * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      * 
      * @return the enableVMAgentPlatformUpdates value.
      */
@@ -146,8 +151,10 @@ public final class LinuxConfiguration implements JsonSerializable<LinuxConfigura
     }
 
     /**
-     * Set the enableVMAgentPlatformUpdates property: Indicates whether VMAgent Platform Updates is enabled for the
-     * Linux virtual machine. Default value is false.
+     * Set the enableVMAgentPlatformUpdates property:
+     * Indicates whether VMAgent Platform Updates is enabled for the Linux virtual machine. Default value is false.
+     * This property is planned for deprecation and is managed by the platform. Customers cannot modify it through the
+     * API.
      * 
      * @param enableVMAgentPlatformUpdates the enableVMAgentPlatformUpdates value to set.
      * @return the LinuxConfiguration object itself.

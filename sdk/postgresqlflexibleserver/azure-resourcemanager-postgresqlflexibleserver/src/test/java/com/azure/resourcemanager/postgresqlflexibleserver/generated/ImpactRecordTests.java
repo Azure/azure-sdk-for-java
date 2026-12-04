@@ -12,11 +12,11 @@ public final class ImpactRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImpactRecord model = BinaryData.fromString(
-            "{\"dimensionName\":\"dqzh\",\"unit\":\"tddunqnd\",\"queryId\":7334474910531904867,\"absoluteValue\":47.561802255050864}")
+            "{\"dimensionName\":\"fl\",\"unit\":\"niypfpubcpzg\",\"queryId\":7158175729731054083,\"absoluteValue\":51.116846541029034}")
             .toObject(ImpactRecord.class);
-        Assertions.assertEquals("dqzh", model.dimensionName());
-        Assertions.assertEquals("tddunqnd", model.unit());
-        Assertions.assertEquals(7334474910531904867L, model.queryId());
-        Assertions.assertEquals(47.561802255050864D, model.absoluteValue());
+        Assertions.assertEquals("fl", model.dimensionName());
+        Assertions.assertEquals("niypfpubcpzg", model.unit());
+        Assertions.assertEquals(7158175729731054083L, model.queryId());
+        Assertions.assertEquals(51.116846541029034D, model.absoluteValue());
     }
 }

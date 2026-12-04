@@ -239,20 +239,7 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ElasticSnapshot along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ElasticSnapshotInner> getWithResponse(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName, Context context) {
@@ -291,19 +278,7 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             resourceGroupName, accountName, poolName, volumeName, snapshotName, accept, context);
     }
 
-    /**
-     * Get a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ElasticSnapshot.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticSnapshotInner get(String resourceGroupName, String accountName, String poolName, String volumeName,
         String snapshotName) {
@@ -384,46 +359,8 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String poolName, String volumeName, String snapshotName, ElasticSnapshotInner body) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (volumeName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        if (snapshotName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter snapshotName is required and cannot be null."));
-        }
-        if (body == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter body is required and cannot be null."));
-        } else {
-            body.validate();
-        }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, volumeName, snapshotName,
-            contentType, accept, body, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, poolName, volumeName, snapshotName, body,
+            Context.NONE);
     }
 
     /**
@@ -510,45 +447,16 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             ElasticSnapshotInner.class, ElasticSnapshotInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Snapshot under an Elastic Volume.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticSnapshotInner>, ElasticSnapshotInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String poolName, String volumeName, String snapshotName,
         ElasticSnapshotInner body) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, poolName, volumeName, snapshotName, body);
-        return this.client.<ElasticSnapshotInner, ElasticSnapshotInner>getLroResult(response,
-            ElasticSnapshotInner.class, ElasticSnapshotInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, body,
+            Context.NONE);
     }
 
-    /**
-     * Create a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of netApp Elastic Snapshot under an Elastic Volume.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ElasticSnapshotInner>, ElasticSnapshotInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String poolName, String volumeName, String snapshotName,
@@ -580,47 +488,19 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param body Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Snapshot under an Elastic Volume.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticSnapshotInner createOrUpdate(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName, ElasticSnapshotInner body) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, body)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, body, Context.NONE);
     }
 
-    /**
-     * Create a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param body Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return netApp Elastic Snapshot under an Elastic Volume.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ElasticSnapshotInner createOrUpdate(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName, ElasticSnapshotInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, poolName, volumeName, snapshotName, body, context));
     }
 
     /**
@@ -686,39 +566,7 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (volumeName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        if (snapshotName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter snapshotName is required and cannot be null."));
-        }
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, poolName, volumeName, snapshotName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, poolName, volumeName, snapshotName, Context.NONE);
     }
 
     /**
@@ -795,41 +643,14 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, poolName, volumeName, snapshotName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, poolName, volumeName, snapshotName, Context.NONE);
     }
 
-    /**
-     * Delete a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName, String poolName,
         String volumeName, String snapshotName, Context context) {
@@ -858,41 +679,19 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String poolName, String volumeName,
         String snapshotName) {
-        beginDelete(resourceGroupName, accountName, poolName, volumeName, snapshotName).getFinalResult();
+        delete(resourceGroupName, accountName, poolName, volumeName, snapshotName, Context.NONE);
     }
 
-    /**
-     * Delete a ElasticSnapshot.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param snapshotName The name of the ElasticSnapshot.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String poolName, String volumeName,
         String snapshotName, Context context) {
-        beginDelete(resourceGroupName, accountName, poolName, volumeName, snapshotName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, poolName, volumeName, snapshotName, context));
     }
 
     /**
@@ -976,38 +775,7 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticSnapshotInner> listByElasticVolumeSinglePage(String resourceGroupName,
         String accountName, String poolName, String volumeName) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (accountName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (poolName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (volumeName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter volumeName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticSnapshotListResult> res = service.listByElasticVolumeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, poolName,
-            volumeName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByElasticVolumeSinglePage(resourceGroupName, accountName, poolName, volumeName, Context.NONE);
     }
 
     /**
@@ -1060,39 +828,14 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
             res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ElasticSnapshot resources by ElasticVolume.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticSnapshot list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticSnapshotInner> listByElasticVolume(String resourceGroupName, String accountName,
         String poolName, String volumeName) {
-        return new PagedIterable<>(
-            () -> listByElasticVolumeSinglePage(resourceGroupName, accountName, poolName, volumeName),
-            nextLink -> listByElasticVolumeNextSinglePage(nextLink));
+        return listByElasticVolume(resourceGroupName, accountName, poolName, volumeName, Context.NONE);
     }
 
-    /**
-     * List ElasticSnapshot resources by ElasticVolume.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of the ElasticAccount.
-     * @param poolName The name of the ElasticCapacityPool.
-     * @param volumeName The name of the ElasticVolume.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ElasticSnapshot list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ElasticSnapshotInner> listByElasticVolume(String resourceGroupName, String accountName,
         String poolName, String volumeName, Context context) {
@@ -1140,20 +883,7 @@ public final class ElasticSnapshotsClientImpl implements ElasticSnapshotsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ElasticSnapshotInner> listByElasticVolumeNextSinglePage(String nextLink) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
-        }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<ElasticSnapshotListResult> res
-            = service.listByElasticVolumeNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByElasticVolumeNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
