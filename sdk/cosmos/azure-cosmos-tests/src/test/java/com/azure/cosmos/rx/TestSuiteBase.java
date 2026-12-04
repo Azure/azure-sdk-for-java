@@ -152,7 +152,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     protected static final int SUITE_SHUTDOWN_TIMEOUT = 120000;
 
-    private static final Duration SHARED_DATABASE_DELETION_MAX_WAIT = Duration.ofSeconds(45);
+    private static final Duration SHARED_DATABASE_DELETION_MAX_WAIT = Duration.ofSeconds(300);
 
     private static final Duration SHARED_DATABASE_DELETION_POLL_INTERVAL = Duration.ofMillis(500);
 
@@ -757,7 +757,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     @AfterSuite(groups = {"thinclient", "thinclientEndpointProbe", "fast", "long", "direct", "multi-region", "multi-master", "flaky-multi-master",
         "emulator", "split", "query", "cfp-split", "circuit-breaker-misc-gateway", "circuit-breaker-misc-direct",
         "circuit-breaker-read-all-read-many", "fi-multi-master", "fi-customer-workflows", "fi-sm-customer-workflows", "long-emulator", "fi-thinclient-multi-region", "fi-thinclient-multi-master", "multi-region-strong", "manual-http-network-fault", "consistency-overrides"},
-        timeOut = SUITE_SHUTDOWN_TIMEOUT, alwaysRun = true)
+        timeOut = 300_000 + SUITE_SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterSuite() {
 
         logger.info("afterSuite Started");

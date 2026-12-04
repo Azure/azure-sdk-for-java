@@ -28,7 +28,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.azure.spring.cloud.autoconfigure.implementation.util.TestCompatibilityUtils.invokeBuildKafkaProperties;
 import static org.apache.kafka.clients.CommonClientConfigs.BOOTSTRAP_SERVERS_CONFIG;
 import static org.apache.kafka.common.config.SaslConfigs.SASL_JAAS_CONFIG;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -157,12 +156,13 @@ class AzureKafkaOAuth2BinderConfigurationTests extends AbstractAzureKafkaOAuth2A
             )
             .run(context -> {
                 KafkaProperties kafkaProperties = context.getBean(KafkaProperties.class);
+                KafkaPropertiesBeanPostProcessor bootProcessor = new KafkaPropertiesBeanPostProcessor();
                 assertFalse(kafkaProperties.getProperties().containsKey("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildConsumerProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedConsumerProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getProducer().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildProducerProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedProducerProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getConsumer().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
-                assertFalse(invokeBuildKafkaProperties(kafkaProperties, "buildAdminProperties").containsKey("azure.credential.client-id"));
+                assertFalse(bootProcessor.getMergedAdminProperties(kafkaProperties).containsKey("azure.credential.client-id"));
                 assertFalse(kafkaProperties.getAdmin().getProperties().get(SASL_JAAS_CONFIG).contains("azure.credential.client-id"));
             });
     }
