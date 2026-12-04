@@ -40,6 +40,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.ConfigurationClient;
+import com.azure.data.appconfiguration.FeatureFlagClient;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.ConfigurationSnapshot;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
@@ -317,7 +318,9 @@ public class AppConfigurationReplicaClientTest {
 
     @Test
     public void updateSyncTokenTest() {
-        AppConfigurationReplicaClient client = new AppConfigurationReplicaClient(endpoint, endpoint, clientMock, new TracingInfo(false, 0, Configuration.getGlobalConfiguration()));
+        FeatureFlagClient featureFlagClient = Mockito.mock(FeatureFlagClient.class);
+        AppConfigurationReplicaClient client = new AppConfigurationReplicaClient(endpoint, endpoint, clientMock,
+            featureFlagClient, new TracingInfo(false, 0, Configuration.getGlobalConfiguration()));
         String fakeToken = "fake_sync_token";
 
         client.updateSyncToken(fakeToken);
@@ -326,6 +329,7 @@ public class AppConfigurationReplicaClientTest {
 
         client.updateSyncToken(null);
         verify(clientMock, times(0)).updateSyncToken(Mockito.eq(fakeToken));
+        Mockito.verifyNoInteractions(featureFlagClient);
     }
 
     @Test

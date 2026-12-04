@@ -55,11 +55,11 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    protected final FeatureFlagClient featureFlagClient;
+    protected final FeatureFlagLoader featureFlagLoader;
 
     AppConfigurationApplicationSettingPropertySource(String name, AppConfigurationReplicaClient replicaClient,
         AppConfigurationKeyVaultClientFactory keyVaultClientFactory, String keyFilter, String[] labelFilters,
-        List<String> tagsFilter, FeatureFlagClient featureFlagClient) {
+        List<String> tagsFilter, FeatureFlagLoader featureFlagLoader) {
         // The context alone does not uniquely define a PropertySource, append storeName
         // and label to uniquely define a PropertySource
         super(name + getLabelName(labelFilters), replicaClient);
@@ -67,7 +67,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
         this.keyFilter = keyFilter;
         this.labelFilters = labelFilters;
         this.tagsFilter = tagsFilter;
-        this.featureFlagClient = featureFlagClient;
+        this.featureFlagLoader = featureFlagLoader;
     }
 
     /**
@@ -102,7 +102,7 @@ class AppConfigurationApplicationSettingPropertySource extends AppConfigurationP
                 keyPrefixTrimValues, context);
         }
 
-        featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getOriginClient());
+        featureFlagLoader.processFeatureFlags(featureFlagsList, replicaClient.getOriginClient());
     }
 
     protected void processConfigurationSettings(List<ConfigurationSetting> settings, String keyFilter,

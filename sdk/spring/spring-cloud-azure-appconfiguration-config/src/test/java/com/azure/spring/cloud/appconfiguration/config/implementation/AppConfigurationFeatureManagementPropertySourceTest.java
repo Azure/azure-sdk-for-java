@@ -24,7 +24,7 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 public class AppConfigurationFeatureManagementPropertySourceTest {
 
     @Mock
-    private FeatureFlagClient featureFlagLoaderMock;
+    private FeatureFlagLoader featureFlagLoaderMock;
 
     private static final String FEATURE_FLAG_KEY = "feature-management.feature-flags";
 

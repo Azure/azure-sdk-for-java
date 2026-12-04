@@ -26,10 +26,10 @@ final class AppConfigurationSnapshotPropertySource extends AppConfigurationAppli
 
     AppConfigurationSnapshotPropertySource(String name, AppConfigurationReplicaClient replicaClient,
         AppConfigurationKeyVaultClientFactory keyVaultClientFactory, String snapshotName,
-        FeatureFlagClient featureFlagClient) {
+        FeatureFlagLoader featureFlagLoader) {
         // The context alone does not uniquely define a PropertySource, append storeName
         // and label to uniquely define a PropertySource
-        super(name, replicaClient, keyVaultClientFactory, null, null, null, featureFlagClient);
+        super(name, replicaClient, keyVaultClientFactory, null, null, null, featureFlagLoader);
         this.snapshotName = snapshotName;
     }
 
@@ -62,7 +62,7 @@ final class AppConfigurationSnapshotPropertySource extends AppConfigurationAppli
                 properties.put(key, setting.getValue());
             }
         }
-        featureFlagClient.processFeatureFlags(featureFlagsList, replicaClient.getEndpoint());
+        featureFlagLoader.processFeatureFlags(featureFlagsList, replicaClient.getEndpoint());
     }
 
     @Override

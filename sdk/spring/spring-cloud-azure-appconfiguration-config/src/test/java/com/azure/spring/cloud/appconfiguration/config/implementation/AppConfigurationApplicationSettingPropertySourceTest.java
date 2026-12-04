@@ -96,7 +96,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
     private Context contextMock;
     
     @Mock
-    private FeatureFlagClient featureFlagClientMock;
+    private FeatureFlagLoader featureFlagLoaderMock;
 
     private MockitoSession session;
 
@@ -122,7 +122,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         String[] labelFilter = { "\0" };
 
         propertySource = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-            keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagClientMock);
+            keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagLoaderMock);
     }
 
     @AfterEach
@@ -209,7 +209,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         List<String> tagsFilter = Arrays.asList("env=prod", "team=backend");
         AppConfigurationApplicationSettingPropertySource taggedPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagClientMock);
+                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagLoaderMock);
 
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(testItems);
 
@@ -231,7 +231,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         String[] labelFilter = { "\0" };
         AppConfigurationApplicationSettingPropertySource untaggedPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagClientMock);
+                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, null, featureFlagLoaderMock);
 
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(testItems);
 
@@ -253,7 +253,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         List<String> tagsFilter = new ArrayList<>();
         AppConfigurationApplicationSettingPropertySource emptyTagPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagClientMock);
+                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagLoaderMock);
 
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(testItems);
 
@@ -275,7 +275,7 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         List<String> tagsFilter = Arrays.asList("env=staging");
         AppConfigurationApplicationSettingPropertySource multiLabelPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagClientMock);
+                keyVaultClientFactoryMock, KEY_FILTER, labelFilter, tagsFilter, featureFlagLoaderMock);
 
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(testItems);
 
@@ -395,16 +395,16 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         assertThat(propertySource.getProperty(TEST_KEY_1)).isEqualTo(TEST_VALUE_1);
         assertThat(propertySource.getProperty(TEST_KEY_3)).isEqualTo(TEST_VALUE_3);
 
-        Mockito.verify(featureFlagClientMock).processFeatureFlags(Mockito.eq(Collections.emptyList()), Mockito.any());
+        Mockito.verify(featureFlagLoaderMock).processFeatureFlags(Mockito.eq(Collections.emptyList()), Mockito.any());
     }
 
     @Test
-    public void featureFlagClientIsCalledOnInit() throws IOException {
+    public void featureFlagLoaderIsCalledOnInit() throws IOException {
         when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenReturn(testItems);
 
         propertySource.initProperties(null, contextMock);
 
-        Mockito.verify(featureFlagClientMock).processFeatureFlags(Mockito.anyList(), Mockito.any());
+        Mockito.verify(featureFlagLoaderMock).processFeatureFlags(Mockito.anyList(), Mockito.any());
     }
 
     @Test
@@ -444,10 +444,10 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
 
     @Test
     public void snapshotReferenceRefreshContinuesToSkipFeatureFlags() throws IOException {
-        FeatureFlagClient firstFeatureFlagClient = new FeatureFlagClient();
+        FeatureFlagLoader firstFeatureFlagLoader = new FeatureFlagLoader();
         AppConfigurationApplicationSettingPropertySource snapshotPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, new String[] { "\0" }, null, firstFeatureFlagClient);
+                keyVaultClientFactoryMock, KEY_FILTER, new String[] { "\0" }, null, firstFeatureFlagLoader);
 
         ConfigurationSetting firstReference = new ConfigurationSetting()
             .setKey("snapshot-ref-key")
@@ -467,16 +467,16 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
             .thenReturn(List.of(ITEM_2, createItemFeatureFlag("Alpha", "/0"), createItemFeatureFlag("Gamma", "/0")));
 
         snapshotPropertySource.initProperties(null, contextMock);
-        assertThat(firstFeatureFlagClient.getFeatureFlags()).isEmpty();
+        assertThat(firstFeatureFlagLoader.getFeatureFlags()).isEmpty();
         assertThat(snapshotPropertySource.getPropertyNames()).containsExactly(TEST_KEY_1);
         assertThat(snapshotPropertySource.getProperty(TEST_KEY_1)).isEqualTo(TEST_VALUE_1);
 
-        FeatureFlagClient refreshedFeatureFlagClient = new FeatureFlagClient();
+        FeatureFlagLoader refreshedFeatureFlagLoader = new FeatureFlagLoader();
         AppConfigurationApplicationSettingPropertySource refreshedPropertySource
             = new AppConfigurationApplicationSettingPropertySource(TEST_STORE_NAME, clientMock,
-                keyVaultClientFactoryMock, KEY_FILTER, new String[] { "\0" }, null, refreshedFeatureFlagClient);
+                keyVaultClientFactoryMock, KEY_FILTER, new String[] { "\0" }, null, refreshedFeatureFlagLoader);
         refreshedPropertySource.initProperties(null, contextMock);
-        assertThat(refreshedFeatureFlagClient.getFeatureFlags()).isEmpty();
+        assertThat(refreshedFeatureFlagLoader.getFeatureFlags()).isEmpty();
         assertThat(refreshedPropertySource.getPropertyNames()).containsExactly(TEST_KEY_2);
         assertThat(refreshedPropertySource.getProperty(TEST_KEY_2)).isEqualTo(TEST_VALUE_2);
     }
