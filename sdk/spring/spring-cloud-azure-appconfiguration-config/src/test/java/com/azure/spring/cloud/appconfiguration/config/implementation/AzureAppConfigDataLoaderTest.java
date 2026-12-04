@@ -108,7 +108,7 @@ public class AzureAppConfigDataLoaderTest {
 
         // Setup common mocks for ConfigDataLoaderContext
         lenient().when(configDataLoaderContextMock.getBootstrapContext()).thenReturn(bootstrapContextMock);
-        lenient().when(bootstrapContextMock.isRegistered(FeatureFlagClient.class)).thenReturn(false);
+        lenient().when(bootstrapContextMock.isRegistered(FeatureFlagLoader.class)).thenReturn(false);
         lenient().when(bootstrapContextMock.get(AppConfigurationReplicaClientFactory.class))
             .thenReturn(replicaClientFactoryMock);
         lenient().when(bootstrapContextMock.get(AppConfigurationKeyVaultClientFactory.class))

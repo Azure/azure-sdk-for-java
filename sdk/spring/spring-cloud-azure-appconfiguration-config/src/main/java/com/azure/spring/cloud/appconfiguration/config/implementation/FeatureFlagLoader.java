@@ -34,8 +34,14 @@ import org.springframework.util.StringUtils;
 
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFilter;
+import com.azure.data.appconfiguration.models.FeatureFlag;
+import com.azure.data.appconfiguration.models.FeatureFlagAllocation;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagFilter;
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
+import com.azure.data.appconfiguration.models.FeatureFlagVariantDefinition;
+import com.azure.data.appconfiguration.models.RequirementType;
 import com.azure.data.appconfiguration.models.SettingSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Allocation;
@@ -43,6 +49,7 @@ import com.azure.spring.cloud.appconfiguration.config.implementation.feature.ent
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.FeatureTelemetry;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Variant;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.FeatureFlagTracing;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.FeatureFlagKeyValueSelector;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
@@ -54,10 +61,10 @@ import tools.jackson.databind.json.JsonMapper;
  * take priority.
  */
 @Component
-class FeatureFlagClient {
+class FeatureFlagLoader {
 
     private static final Logger LOGGER = LoggerFactory
-        .getLogger(FeatureFlagClient.class);
+        .getLogger(FeatureFlagLoader.class);
 
     private final Map<String, Feature> properties = new LinkedHashMap<>();
 
@@ -104,6 +111,47 @@ class FeatureFlagClient {
             loadedFeatureFlags.add(processFeatureFlags(features, replicaClient.getOriginClient()));
         }
         return loadedFeatureFlags;
+    }
+
+    /**
+     * Loads dedicated feature flag resources and retains their selectors for refresh checks.
+     *
+     * @param replicaClient the active replica client
+     * @param selector the Spring feature flag selector
+     * @param labelFilter selected labels in Spring priority order
+     * @param tagsFilter selected tags
+     * @param context request context
+     * @return the selectors with page ETags captured from the load
+     */
+    List<FeatureFlagSelector> loadEnhancedFeatureFlags(AppConfigurationReplicaClient replicaClient,
+        FeatureFlagKeyValueSelector selector, String[] labelFilter, List<String> tagsFilter, Context context) {
+        List<FeatureFlagSelector> watchedSelectors = new ArrayList<>();
+        List<String> labels = new ArrayList<>(Arrays.asList(labelFilter));
+        Collections.reverse(labels);
+
+        String nameFilter = StringUtils.hasText(selector.getNameFilter())
+            ? selector.getNameFilter() : selector.getKeyFilter();
+        Context featureFlagContext = context.addData("FeatureFlagTracing", tracing);
+
+        for (String label : labels) {
+            FeatureFlagSelector featureFlagSelector = new FeatureFlagSelector().setLabelFilter(label);
+            if (StringUtils.hasText(nameFilter)) {
+                featureFlagSelector.setNameFilter(nameFilter);
+            }
+            if (tagsFilter != null && !tagsFilter.isEmpty()) {
+                featureFlagSelector.setTagsFilter(tagsFilter);
+            }
+
+            List<FeatureFlag> featureFlags = replicaClient.listFeatureFlagsByPage(featureFlagSelector,
+                featureFlagContext);
+            for (FeatureFlag featureFlag : featureFlags) {
+                updateTelemetry(featureFlag);
+                properties.put(FEATURE_FLAG_PREFIX + featureFlag.getName(),
+                    createFeature(featureFlag, replicaClient.getOriginClient()));
+            }
+            watchedSelectors.add(featureFlagSelector);
+        }
+        return watchedSelectors;
     }
 
     WatchedConfigurationSettings processFeatureFlags(WatchedConfigurationSettings features, String endpoint) {
@@ -189,6 +237,193 @@ class FeatureFlagClient {
         return feature;
     }
 
+    private static Feature createFeature(FeatureFlag item, String originEndpoint) {
+        String requirementType = DEFAULT_REQUIREMENT_TYPE;
+        List<FeatureFlagFilter> clientFilters = new ArrayList<>();
+        if (item.getConditions() != null) {
+            RequirementType resourceRequirementType = item.getConditions().getRequirementType();
+            if (resourceRequirementType != null) {
+                requirementType = resourceRequirementType.toString();
+            }
+            if (item.getConditions().getFilters() != null) {
+                for (FeatureFilter filter : item.getConditions().getFilters()) {
+                    FeatureFlagFilter clientFilter = new FeatureFlagFilter(filter.getName());
+                    if (filter.getParameters() != null) {
+                        Map<String, Object> parameters = new LinkedHashMap<>();
+                        parameters.putAll(filter.getParameters());
+                        clientFilter.setParameters(parameters);
+                    }
+                    clientFilters.add(clientFilter);
+                }
+            }
+        }
+
+        FeatureTelemetry telemetry = null;
+        if (item.getTelemetry() != null) {
+            telemetry = new FeatureTelemetry();
+            telemetry.setEnabled(item.getTelemetry().isEnabled());
+            if (item.getTelemetry().getMetadata() != null) {
+                telemetry.setMetadata(new LinkedHashMap<>(item.getTelemetry().getMetadata()));
+            }
+        }
+
+        Feature feature = new Feature(item.getName(), item.getDescription(), item.isEnabled(), clientFilters,
+            requirementType, telemetry);
+        List<Variant> variants = createVariants(item.getVariants());
+        feature.setVariants(variants);
+        feature.setAllocation(createAllocation(item.getAllocation()));
+
+        if (telemetry != null && telemetry.isEnabled()) {
+            Map<String, String> metadata = telemetry.getMetadata();
+            metadata.put(E_TAG, item.getETag());
+            if (originEndpoint != null && !originEndpoint.isEmpty()) {
+                String labelPart = !StringUtils.hasText(item.getLabel())
+                    ? "" : String.format("?label=%s", item.getLabel());
+                metadata.put(FEATURE_FLAG_REFERENCE,
+                    String.format("%s/ff/%s%s", originEndpoint, item.getName(), labelPart));
+            }
+            metadata.put("AllocationId", generateResourceAllocationId(feature.getAllocation(), variants));
+        }
+        return feature;
+    }
+
+    private static List<Variant> createVariants(List<FeatureFlagVariantDefinition> definitions) {
+        if (definitions == null) {
+            return null;
+        }
+        List<Variant> variants = new ArrayList<>();
+        for (FeatureFlagVariantDefinition definition : definitions) {
+            Object value = definition.getValue();
+            if (value != null && definition.getContentType() != null
+                && definition.getContentType().toLowerCase(java.util.Locale.ROOT).startsWith("application/json")) {
+                try {
+                    JsonNode valueNode = CASE_INSENSITIVE_MAPPER.readTree((String) value);
+                    value = CASE_INSENSITIVE_MAPPER.convertValue(valueNode, Object.class);
+                } catch (JacksonException e) {
+                    LOGGER.warn("Error parsing JSON value for feature flag variant: {}", definition.getName(), e);
+                }
+            }
+            String statusOverride = definition.getStatusOverride() == null
+                ? null : definition.getStatusOverride().toString();
+            variants.add(new Variant(definition.getName(), value, statusOverride));
+        }
+        return variants;
+    }
+
+    private static Allocation createAllocation(FeatureFlagAllocation resourceAllocation) {
+        if (resourceAllocation == null) {
+            return null;
+        }
+        Allocation allocation = new Allocation();
+        allocation.setDefaultWhenDisabled(resourceAllocation.getDefaultWhenDisabled());
+        allocation.setDefaultWhenEnabled(resourceAllocation.getDefaultWhenEnabled());
+        allocation.setSeed(resourceAllocation.getSeed());
+
+        if (resourceAllocation.getUser() != null) {
+            List<Allocation.UserAllocation> users = new ArrayList<>();
+            resourceAllocation.getUser().forEach(user -> {
+                Allocation.UserAllocation converted = new Allocation.UserAllocation();
+                converted.setVariant(user.getVariant());
+                converted.setUsers(user.getUsers());
+                users.add(converted);
+            });
+            allocation.setUser(users);
+        }
+        if (resourceAllocation.getGroup() != null) {
+            List<Allocation.GroupAllocation> groups = new ArrayList<>();
+            resourceAllocation.getGroup().forEach(group -> {
+                Allocation.GroupAllocation converted = new Allocation.GroupAllocation();
+                converted.setVariant(group.getVariant());
+                converted.setGroups(group.getGroups());
+                groups.add(converted);
+            });
+            allocation.setGroup(groups);
+        }
+        if (resourceAllocation.getPercentile() != null) {
+            List<Allocation.PercentileAllocation> percentiles = new ArrayList<>();
+            resourceAllocation.getPercentile().forEach(percentile -> {
+                Allocation.PercentileAllocation converted = new Allocation.PercentileAllocation();
+                converted.setVariant(percentile.getVariant());
+                converted.setFrom(percentile.getFrom());
+                converted.setTo(percentile.getTo());
+                percentiles.add(converted);
+            });
+            allocation.setPercentile(percentiles);
+        }
+        return allocation;
+    }
+
+    private static String generateResourceAllocationId(Allocation allocation, List<Variant> variants) {
+        if (allocation == null) {
+            return null;
+        }
+        List<String> allocatedVariants = new ArrayList<>();
+        StringBuilder allocationId = new StringBuilder("seed=").append(
+            allocation.getSeed() == null ? "" : allocation.getSeed());
+        String defaultWhenEnabled = allocation.getDefaultWhenEnabled();
+        if (defaultWhenEnabled != null) {
+            allocatedVariants.add(defaultWhenEnabled);
+        }
+        allocationId.append("\ndefault_when_enabled=").append(defaultWhenEnabled == null ? "" : defaultWhenEnabled);
+
+        List<Allocation.PercentileAllocation> percentileAllocations = allocation.getPercentile() == null
+            ? new ArrayList<>() : allocation.getPercentile().stream()
+                .filter(p -> p.getFrom() != null && p.getTo() != null && !p.getFrom().equals(p.getTo()))
+                .sorted(Comparator.comparing(Allocation.PercentileAllocation::getFrom))
+                .collect(Collectors.toList());
+        allocationId.append("\npercentiles=");
+        for (Allocation.PercentileAllocation percentile : percentileAllocations) {
+            if (percentile.getVariant() != null) {
+                allocatedVariants.add(percentile.getVariant());
+            }
+            allocationId.append(percentile.getFrom()).append(",")
+                .append(Base64.getEncoder().encodeToString(
+                    Objects.toString(percentile.getVariant(), "").getBytes(StandardCharsets.UTF_8)))
+                .append(",").append(percentile.getTo()).append(";");
+        }
+        if (!percentileAllocations.isEmpty()) {
+            allocationId.setLength(allocationId.length() - 1);
+        }
+
+        if (allocatedVariants.isEmpty() && allocation.getSeed() == null) {
+            return null;
+        }
+
+        allocationId.append("\nvariants=");
+        if (variants != null) {
+            List<Variant> sortedVariants = variants.stream()
+                .filter(variant -> allocatedVariants.contains(variant.getName()))
+                .sorted(Comparator.comparing(Variant::getName))
+                .collect(Collectors.toList());
+            for (Variant variant : sortedVariants) {
+                allocationId.append(Base64.getEncoder().encodeToString(
+                    Objects.toString(variant.getName(), "").getBytes(StandardCharsets.UTF_8))).append(",");
+                Object configurationValue = variant.getConfigurationValue();
+                if (configurationValue instanceof Map<?, ?>) {
+                    Map<String, Object> configMap = new TreeMap<>();
+                    ((Map<?, ?>) configurationValue).forEach((key, value) -> {
+                        if (key instanceof String) {
+                            configMap.put((String) key, value);
+                        }
+                    });
+                    allocationId.append(configMap);
+                }
+                allocationId.append(";");
+            }
+            if (!sortedVariants.isEmpty()) {
+                allocationId.setLength(allocationId.length() - 1);
+            }
+        }
+
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(allocationId.toString().getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(hashBytes, 15));
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 algorithm not available", e);
+        }
+    }
+
     /**
      * @return the properties
      */
@@ -237,6 +472,23 @@ class FeatureFlagClient {
             }
         } catch (JacksonException e) {
             LOGGER.warn("Error parsing feature flag telemetry for key: {}", featureFlag.getKey(), e);
+        }
+    }
+
+    private void updateTelemetry(FeatureFlag featureFlag) {
+        if (featureFlag.getConditions() != null && featureFlag.getConditions().getFilters() != null) {
+            for (FeatureFilter filter : featureFlag.getConditions().getFilters()) {
+                tracing.updateFeatureFilterTelemetry(filter.getName());
+            }
+        }
+        if (featureFlag.getTelemetry() != null && featureFlag.getTelemetry().isEnabled()) {
+            tracing.setUsesTelemetry();
+        }
+        if (featureFlag.getAllocation() != null && featureFlag.getAllocation().getSeed() != null) {
+            tracing.setUsesSeed();
+        }
+        if (featureFlag.getVariants() != null) {
+            tracing.updateMaxVariants(featureFlag.getVariants().size());
         }
     }
 

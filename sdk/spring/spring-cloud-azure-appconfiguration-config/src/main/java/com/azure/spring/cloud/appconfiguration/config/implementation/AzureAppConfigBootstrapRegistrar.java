@@ -110,6 +110,13 @@ class AzureAppConfigurationBootstrapRegistrar {
                 return factory;
             });
 
+        FeatureFlagClientBuilderFactory featureFlagClientFactory = context.getBootstrapContext()
+            .getOrElseSupply(FeatureFlagClientBuilderFactory.class, () -> {
+                FeatureFlagClientBuilderFactory factory = new FeatureFlagClientBuilderFactory(properties);
+                factory.setSpringIdentifier(AzureSpringIdentifier.AZURE_SPRING_APP_CONFIG);
+                return factory;
+            });
+
         InstanceSupplier<ConfigurationClientCustomizer> configurationClientCustomizer = context
             .getBootstrapContext()
             .getRegisteredInstanceSupplier(
@@ -120,8 +127,8 @@ class AzureAppConfigurationBootstrapRegistrar {
             clientCustomizer = configurationClientCustomizer.get(context.getBootstrapContext());
         }
 
-        return new AppConfigurationReplicaClientsBuilder(clientFactory, clientCustomizer, isCredentialConfigured,
-            keyVaultClientFactory.isConfigured());
+        return new AppConfigurationReplicaClientsBuilder(clientFactory, featureFlagClientFactory,
+            clientCustomizer, isCredentialConfigured, keyVaultClientFactory.isConfigured());
     }
 
     private static boolean isCredentialConfigured(AbstractAzureHttpConfigurationProperties properties) {

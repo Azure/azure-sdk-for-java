@@ -17,6 +17,8 @@ import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.ConfigurationClient;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFlag;
+import com.azure.data.appconfiguration.models.FeatureFlagSelector;
 import com.azure.data.appconfiguration.models.ConfigurationSnapshot;
 import com.azure.data.appconfiguration.models.SettingSelector;
 import com.azure.data.appconfiguration.models.SnapshotComposition;
@@ -43,6 +45,8 @@ class AppConfigurationReplicaClient {
 
     private final ConfigurationClient client;
 
+    private final com.azure.data.appconfiguration.FeatureFlagClient featureFlagClient;
+
     private final TracingInfo tracingInfo;
 
     private Instant backoffEndTime;
@@ -58,9 +62,23 @@ class AppConfigurationReplicaClient {
      */
     AppConfigurationReplicaClient(String endpoint, String originClient, ConfigurationClient client,
         TracingInfo tracingInfo) {
+        this(endpoint, originClient, client, null, tracingInfo);
+    }
+
+    /**
+     * Holds configuration and dedicated feature flag clients and info needed to manage backoff.
+     * @param endpoint client endpoint
+     * @param originClient origin client identifier
+     * @param client Configuration Client to App Configuration store
+     * @param featureFlagClient client for dedicated feature flag resources, if enabled
+     * @param tracingInfo tracing info for this client
+     */
+    AppConfigurationReplicaClient(String endpoint, String originClient, ConfigurationClient client,
+        com.azure.data.appconfiguration.FeatureFlagClient featureFlagClient, TracingInfo tracingInfo) {
         this.endpoint = endpoint;
         this.originClient = originClient;
         this.client = client;
+        this.featureFlagClient = featureFlagClient;
         this.tracingInfo = tracingInfo;
         this.backoffEndTime = Instant.now().minusMillis(INITIAL_BACKOFF_OFFSET_MS);
         this.failedAttempts = 0;
@@ -194,6 +212,36 @@ class AppConfigurationReplicaClient {
     }
 
     /**
+     * Lists dedicated feature flags page by page and captures ETags for refresh monitoring.
+     *
+     * @param selector selector criteria for dedicated feature flags
+     * @param context Azure SDK context for request correlation
+     * @return the retrieved feature flags and page match conditions
+     * @throws HttpResponseException if the request fails
+     */
+    List<FeatureFlag> listFeatureFlagsByPage(FeatureFlagSelector selector, Context context) {
+        List<FeatureFlag> featureFlags = new ArrayList<>();
+        List<MatchConditions> checks = new ArrayList<>();
+        try {
+            featureFlagClient.listFeatureFlags(selector, context).streamByPage().forEach(pagedResponse -> {
+                checks.add(
+                    new MatchConditions().setIfNoneMatch(pagedResponse.getHeaders().getValue(HttpHeaderName.ETAG)));
+                if (pagedResponse.getValue() != null) {
+                    featureFlags.addAll(pagedResponse.getValue());
+                }
+            });
+
+            this.failedAttempts = 0;
+            selector.setMatchConditions(checks);
+            return featureFlags;
+        } catch (HttpResponseException e) {
+            throw handleHttpResponseException(e);
+        } catch (UncheckedIOException e) {
+            throw new AppConfigurationStatusException(e.getMessage(), null, null);
+        }
+    }
+
+    /**
      * Lists configuration settings from a specific snapshot.
      * 
      * @param snapshotName the name of the snapshot to retrieve settings from
@@ -239,6 +287,28 @@ class AppConfigurationReplicaClient {
                 .streamByPage().filter(pagedResponse -> pagedResponse.getStatusCode() != HTTP_NOT_MODIFIED).toList();
             this.failedAttempts = 0;
             return !results.isEmpty();
+        } catch (HttpResponseException e) {
+            throw handleHttpResponseException(e);
+        } catch (UncheckedIOException e) {
+            throw new AppConfigurationStatusException(e.getMessage(), null, null);
+        }
+    }
+
+    /**
+     * Checks whether dedicated feature flags matching the selector have changed.
+     *
+     * @param selector selector with page match conditions from the previous load
+     * @param context Azure SDK context for request correlation
+     * @return {@code true} if any page has changed
+     * @throws HttpResponseException if the request fails
+     */
+    boolean checkFeatureFlagWatch(FeatureFlagSelector selector, Context context) {
+        try {
+            boolean changed = featureFlagClient.listFeatureFlags(selector, context)
+                .streamByPage()
+                .anyMatch(pagedResponse -> pagedResponse.getStatusCode() != HTTP_NOT_MODIFIED);
+            this.failedAttempts = 0;
+            return changed;
         } catch (HttpResponseException e) {
             throw handleHttpResponseException(e);
         } catch (UncheckedIOException e) {

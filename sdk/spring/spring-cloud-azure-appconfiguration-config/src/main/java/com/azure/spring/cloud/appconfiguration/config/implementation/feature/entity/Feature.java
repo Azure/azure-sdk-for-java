@@ -59,6 +59,26 @@ public final class Feature {
     }
 
     /**
+     * Creates a feature from a dedicated feature flag resource.
+     *
+     * @param id the feature name
+     * @param description the feature description
+     * @param enabled whether the feature is enabled
+     * @param filters the feature filters
+     * @param requirementType how filters are combined
+     * @param telemetry the telemetry configuration
+     */
+    public Feature(String id, String description, boolean enabled,
+        List<com.azure.data.appconfiguration.models.FeatureFlagFilter> filters, String requirementType,
+        FeatureTelemetry telemetry) {
+        this.id = id;
+        this.description = description;
+        this.enabled = enabled;
+        this.conditions = new Conditions(filters, requirementType);
+        this.telemetry = telemetry;
+    }
+
+    /**
      * @return the id
      */
     public String getId() {
