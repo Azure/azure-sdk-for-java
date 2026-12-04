@@ -89,7 +89,7 @@ public final class Constants {
     public static final String PROPERTY_AZURE_STORAGE_SAS_SERVICE_VERSION = "AZURE_STORAGE_SAS_SERVICE_VERSION";
 
     public static final String SAS_SERVICE_VERSION
-        = Configuration.getGlobalConfiguration().get(PROPERTY_AZURE_STORAGE_SAS_SERVICE_VERSION, "2027-03-07");
+        = Configuration.getGlobalConfiguration().get(PROPERTY_AZURE_STORAGE_SAS_SERVICE_VERSION, "2027-05-07");
 
     public static final String PROPERTY_AZURE_STORAGE_DISABLE_EXPECT_CONTINUE_HEADER
         = "AZURE_STORAGE_DISABLE_EXPECT_CONTINUE_HEADER";
@@ -229,7 +229,7 @@ public final class Constants {
          * @deprecated For SAS Service Version use {@link Constants#SAS_SERVICE_VERSION}.
          */
         @Deprecated
-        public static final String TARGET_STORAGE_VERSION = "2027-03-07";
+        public static final String TARGET_STORAGE_VERSION = "2027-05-07";
 
         /**
          * Error code returned from the service.

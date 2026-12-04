@@ -170,9 +170,19 @@ public enum ShareServiceVersion implements ServiceVersion {
     V2026_10_06("2026-10-06"),
 
     /**
+     * Service version {@code 2026-12-06}.
+     */
+    V2026_12_06("2026-12-06"),
+
+    /**
      * Service version {@code 2027-03-07}.
      */
-    V2027_03_07("2027-03-07");
+    V2027_03_07("2027-03-07"),
+
+    /**
+     * Service version {@code 2027-05-07}.
+     */
+    V2027_05_07("2027-05-07");
 
     private final String version;
 
@@ -194,6 +204,6 @@ public enum ShareServiceVersion implements ServiceVersion {
      * @return the latest {@link ShareServiceVersion}
      */
     public static ShareServiceVersion getLatest() {
-        return V2027_03_07;
+        return V2027_05_07;
     }
 }
