@@ -1065,22 +1065,27 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
         CosmosAsyncClient probeClient,
         Duration collectionReadinessMaxWait) {
 
-        Runnable ensureContainerExists = () -> createCollectionIfNotExists(
+        createCollectionIfNotExists(
             database,
             cosmosContainerProperties,
             options,
             throughput);
 
-        ensureContainerExists.run();
-
         // Creating a container is async. Even single-region, low-throughput containers can briefly fail reads
         // with 404/1013 ("Collection is not yet available for read") after create returns. If a concurrent
-        // cleanup races with the test and deletes the container before it becomes readable, reissue create on
-        // failed readiness attempts and treat 409 as success.
+        // cleanup races with the test and deletes the container before it becomes readable, reissue a bounded
+        // create after initial replication retries fail and treat 409 as success.
+        Consumer<Duration> ensureContainerExistsOnReadFailure = recreateTimeout ->
+            reissueCreateCollectionBounded(
+                database,
+                cosmosContainerProperties,
+                options,
+                throughput,
+                recreateTimeout);
         waitForCollectionToBeAvailableToRead(
             database.getContainer(cosmosContainerProperties.getId()),
             probeClient,
-            ensureContainerExists,
+            ensureContainerExistsOnReadFailure,
             collectionReadinessMaxWait);
         getFeedRangesWithRetry(
             getContainerForReadinessProbe(database, cosmosContainerProperties.getId(), probeClient),
@@ -1113,6 +1118,30 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
                     ThroughputProperties.createManualThroughput(throughput),
                     options)
                 .block());
+        } catch (RuntimeException e) {
+            if (!isConflictException(e)) {
+                throw e;
+            }
+            logger.info(
+                "Container {} already exists (409 Conflict), treating as success",
+                cosmosContainerProperties.getId());
+        }
+        CosmosTestResourceRegistry.registerContainer(database.getId(), cosmosContainerProperties.getId());
+    }
+
+    private static void reissueCreateCollectionBounded(
+        CosmosAsyncDatabase database,
+        CosmosContainerProperties cosmosContainerProperties,
+        CosmosContainerRequestOptions options,
+        int throughput,
+        Duration timeout) {
+
+        try {
+            database.createContainer(
+                    cosmosContainerProperties,
+                    ThroughputProperties.createManualThroughput(throughput),
+                    options)
+                .block(timeout);
         } catch (RuntimeException e) {
             if (!isConflictException(e)) {
                 throw e;
@@ -1163,7 +1192,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     private static void waitForCollectionToBeAvailableToRead(
         CosmosAsyncContainer container,
         CosmosAsyncClient probeClient,
-        Runnable ensureContainerExistsOnReadFailure) {
+        Consumer<Duration> ensureContainerExistsOnReadFailure) {
 
         waitForCollectionToBeAvailableToRead(
             container,
@@ -1175,7 +1204,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     private static void waitForCollectionToBeAvailableToRead(
         CosmosAsyncContainer container,
         CosmosAsyncClient probeClient,
-        Runnable ensureContainerExistsOnReadFailure,
+        Consumer<Duration> ensureContainerExistsOnReadFailure,
         Duration maxWait) {
 
         // Creating a container is asynchronous - especially on multi-region accounts the new collection can
@@ -1266,7 +1295,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
         List<String> excludedRegions,
         long deadlineNanos,
         Duration maxWait,
-        Runnable ensureContainerExistsOnReadFailure) {
+        Consumer<Duration> ensureContainerExistsOnReadFailure) {
 
         long backoffMillis = 100;
         long maxBackoffMillis = 5000;
@@ -1328,16 +1357,25 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
                         lastError);
                 }
 
-                if (ensureContainerExistsOnReadFailure != null) {
-                    createRetryAttempts++;
-                    try {
-                        ensureContainerExistsOnReadFailure.run();
-                    } catch (RuntimeException recreateError) {
-                        logger.warn(
-                            "Failed to reissue create for container '{}' while waiting for readability.",
-                            container.getId(),
-                            recreateError);
-                        lastError = recreateError;
+                CosmosException cosmosError = getCosmosException(lastError);
+                boolean isNotFound = cosmosError != null
+                    && cosmosError.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND;
+                if (ensureContainerExistsOnReadFailure != null && isNotFound && attempts >= 6 && attempts % 6 == 0) {
+                    long remainingForRecreateMillis = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
+                    if (remainingForRecreateMillis > 1000) {
+                        Duration recreateTimeout = Duration.ofMillis(
+                            Math.min(
+                                COLLECTION_READINESS_PROBE_TIMEOUT.toMillis(),
+                                Math.max(1000L, remainingForRecreateMillis / 2)));
+                        createRetryAttempts++;
+                        try {
+                            ensureContainerExistsOnReadFailure.accept(recreateTimeout);
+                        } catch (RuntimeException recreateError) {
+                            logger.warn(
+                                "Failed to reissue create for container '{}' while waiting for readability.",
+                                container.getId(),
+                                recreateError);
+                        }
                     }
                 }
             }
