@@ -1,35 +1,37 @@
 # Azure Monitor health models data-plane client library for Java
 
-The Azure Monitor health models data-plane client library lets Java applications read health model data,
-including entity health, diagnosis, and history, and submit health reports.
-
-Use the control plane to create and manage health models, entities, relationships, and signal definitions.
-For these control-plane operations, use the separate
-[`azure-resourcemanager-cloudhealth`](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/cloudhealth/azure-resourcemanager-cloudhealth) package.
+The Azure Monitor health models data-plane client library lets Java applications query health model status,
+inspect entity health and diagnoses, retrieve historical health data, and submit external health reports.
 
 ## Documentation
 
-Various documentation is available to help you get started
+| Resource | Description |
+| --- | --- |
+| [Control-plane REST API][control_plane_rest_api] | Create and manage health models, entities, relationships, signal definitions, and discovery rules. |
+| [Control-plane Java SDK](https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/cloudhealth/azure-resourcemanager-cloudhealth) | Manage health model resources with the separate `azure-resourcemanager-cloudhealth` package. |
+| [Data-plane REST API][data_plane_rest_api] | Query health data and submit health reports. |
+| [Health models product documentation][product_documentation] | Learn about health models, concepts, and configuration. |
+| [Java API reference][docs] | Explore the Azure SDK for Java API documentation. |
 
-- [API reference documentation][docs]
-- [Product documentation][product_documentation]
-- [Data-plane REST API reference (2026-10-01-preview)][data_plane_rest_api]
-- [Control-plane REST API reference (2026-11-01, latest published documentation)][control_plane_rest_api]
+## Available functions
 
-The control-plane API version used in this README is `2026-12-01`. Public documentation for that version
-is not yet available, so the control-plane REST API links point to the published `2026-11-01` reference.
+| Function | Description |
+| --- | --- |
+| [List data annotations](#list-data-annotations) | Retrieve annotations recorded for an entity. |
+| [Get an entity's diagnostic snapshot](#get-an-entitys-diagnostic-snapshot) | Inspect an entity's health state, impact, and contributing inputs. |
+| [Diagnose an entity and its dependencies](#diagnose-an-entity-and-its-dependencies) | Inspect the evidence explaining an entity's health. |
+| [Analyze health over lookback windows](#analyze-health-over-lookback-windows) | Calculate health-state durations and evaluate health objectives. |
+| [List health state periods](#list-health-state-periods) | Retrieve health-state periods active during a time window. |
+| [List health state transitions](#list-health-state-transitions) | Retrieve recorded changes in an entity's health state. |
+| [Submit a health report](#submit-a-health-report) | Submit a health observation for an existing entity's signal. |
+| [Check health model status](#check-health-model-status) | Check whether a health model exists and retrieve its health state. |
+| [List signal history](#list-signal-history) | Retrieve recorded signal values and health states. |
 
 ## Getting started
 
-### Prerequisites
+### Install the package
 
-- [Java Development Kit (JDK)][jdk] with version 8 or above
-- [Azure Subscription][azure_subscription]
-- A health model provisioned in Azure Monitor health models.
-- Your health model's data-plane URL and Microsoft Entra authorization to access its data plane.
-  Retrieve the URL as described in [Get the data-plane endpoint](#get-the-data-plane-endpoint).
-
-### Adding the package to your product
+Add the client library for Java to your project with Maven:
 
 [//]: # ({x-version-update-start;com.azure:azure-monitor-cloudhealth;current})
 ```xml
@@ -41,25 +43,28 @@ is not yet available, so the control-plane REST API links point to the published
 ```
 [//]: # ({x-version-update-end})
 
+### Prerequisites
+
+- [Java Development Kit (JDK)][jdk] with version 8 or above.
+- An [Azure subscription][azure_subscription] and an Azure Monitor health models resource provisioned in the Azure portal.
+- A [TokenCredential](https://learn.microsoft.com/java/api/com.azure.core.credential.tokencredential) implementation,
+  such as `DefaultAzureCredential` from the [Azure Identity][azure_identity] package.
+- The data-plane URL for your health model and Microsoft Entra authorization to access its data plane.
+  Retrieve the URL as described in [Get the data-plane endpoint](#get-the-data-plane-endpoint).
+
 ### Get the data-plane endpoint
 
 Before using this SDK, call the Azure Monitor health models control-plane
-[Health Models - Get](https://learn.microsoft.com/rest/api/health-models/health-models/get?view=rest-health-models-2026-11-01)
-operation with API version `2026-12-01` to retrieve your health model resource:
+[Health Models - Get](https://learn.microsoft.com/rest/api/health-models/health-models/get)
+operation to retrieve your health model resource.
 
-```http
-GET https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CloudHealth/healthmodels/{healthModelName}?api-version=2026-12-01
-```
-
-Pass the data-plane URL returned in the health model response to `DataPlaneClientBuilder.endpoint(...)`.
-The `management.azure.com` URL above is the control-plane URL, not the endpoint to pass to this SDK.
+Use the data-plane URL returned in the health model response as the `endpoint` when constructing
+`DataPlaneClientBuilder`. The `management.azure.com` control-plane URL is not the endpoint to pass to this SDK.
 
 The SDK's `ModelClient.status()` and `ModelAsyncClient.status()` methods are data-plane status queries;
 they do not discover the data-plane URL.
 
-### Authentication
-
-[Azure Identity][azure_identity] package provides the default implementation for authenticating the client.
+### Authenticate the client
 
 To use `DefaultAzureCredential` in the example below, add the `azure-identity` package to your project:
 
@@ -73,26 +78,10 @@ To use `DefaultAzureCredential` in the example below, add the `azure-identity` p
 ```
 [//]: # ({x-version-update-end})
 
-## Key concepts
+Create a `DataPlaneClientBuilder` with the data-plane URL returned by the control-plane GET operation
+and a `TokenCredential`. The following example uses `DefaultAzureCredential`:
 
-The Azure Monitor health models data plane provides health-model status, entity health and diagnosis
-queries, historical health data, and health-report ingestion. A health model and its entities are created
-and configured through the Azure Monitor health models control plane before they can be queried with
-this library.
-
-## Examples
-
-The following examples cover all nine data-plane service operations with synchronous and asynchronous clients.
-The operation order and descriptions match the [data-plane REST API reference][data_plane_rest_api].
-For imports and the complete snippet source, see [ReadmeSamples.java](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-cloudhealth/src/samples/java/com/azure/monitor/cloudhealth/ReadmeSamples.java).
-
-### Create a client builder
-
-Create a `DataPlaneClientBuilder` with the URL obtained in
-[Get the data-plane endpoint](#get-the-data-plane-endpoint) and an Azure credential.
 The URL below is illustrative; replace it with the data-plane URL returned for your health model.
-The remaining examples reuse this `builder`. Replace the entity name and signal name with values
-from your health model.
 
 ```java com.azure.monitor.cloudhealth.readme.createClientBuilder
 DataPlaneClientBuilder builder = new DataPlaneClientBuilder()
@@ -100,14 +89,34 @@ DataPlaneClientBuilder builder = new DataPlaneClientBuilder()
     .credential(new DefaultAzureCredentialBuilder().build());
 ```
 
+## Key concepts
+
+The Azure Monitor health models data plane provides health-model status, entity health and diagnosis
+queries, historical health data, and health-report ingestion. A health model and its entities are configured
+through the control plane before they can be queried; submitting a health report does not create an entity.
+
+## Examples
+
+The examples below follow the operation-group and operation order in the [data-plane REST API reference][data_plane_rest_api].
+They cover every data-plane operation with synchronous and asynchronous clients and reuse the `builder`
+created in [Authenticate the client](#authenticate-the-client).
+For imports and the complete snippet source, see [ReadmeSamples.java](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-cloudhealth/src/samples/java/com/azure/monitor/cloudhealth/ReadmeSamples.java).
+
+For entity and history queries, replace the entity name and signal name with values from your health model.
+The synchronous history examples query the last 24 hours.
+
+Collection queries return `PagedIterable<T>` or `PagedFlux<T>`. Iterating over `PagedIterable` or subscribing
+to `PagedFlux` automatically retrieves subsequent pages.
+
 The asynchronous clients return Reactor `Mono` or `PagedFlux` types. Their examples subscribe to start the
 requests and handle errors. Keep your application running until the subscriptions complete.
 
-### List entity data annotations
+### List data annotations
 
 Return the data annotations recorded for an entity, newest first.
-Use `DataAnnotationsClient.list()` to retrieve annotations such as deployment events that can help explain
-health changes. These examples request the last 24 hours.
+Use `DataAnnotationsClient.list()` for the
+[Data Annotations - List](https://learn.microsoft.com/rest/api/health-models/data-plane/data-annotations/list)
+operation to retrieve annotations such as deployment events that can help explain health changes.
 
 ```java com.azure.monitor.cloudhealth.readme.listDataAnnotations
 DataAnnotationsClient annotationsClient = builder.buildDataAnnotationsClient();
@@ -129,11 +138,13 @@ annotationsAsyncClient.list("frontend-web-app").subscribe(
     error -> System.err.println("Failed to list data annotations: " + error.getMessage()));
 ```
 
-### Get entity diagnostic snapshot
+### Get an entity's diagnostic snapshot
 
 Return the current diagnostic snapshot for an entity.
-Use `EntityClient.get()` to inspect its latest health state, contributing inputs, and diagnostic
-configuration. Use the overload with an optional `timestamp` to retrieve a historical version.
+Use `EntityClient.get()` for the
+[Entity - Get](https://learn.microsoft.com/rest/api/health-models/data-plane/entity/get) operation to
+retrieve the entity's health state, impact, and contributing inputs. Omit `timestamp` for the latest
+snapshot, or supply it to retrieve the entity at a point in time.
 
 ```java com.azure.monitor.cloudhealth.readme.getEntity
 EntityClient entityClient = builder.buildEntityClient();
@@ -150,11 +161,14 @@ entityAsyncClient.get("frontend-web-app").subscribe(
     error -> System.err.println("Failed to get entity snapshot: " + error.getMessage()));
 ```
 
-### List entity diagnosis
+### Diagnose an entity and its dependencies
 
-Return one bounded diagnosis for an entity, paged through nextLink.
-Use `EntityClient.listDiagnosis()` to inspect the entity and its dependency evidence. `maxDepth` can range
-from 0 through 10; this example requests the root entity and its immediate dependencies. Passing `null`
+Return one bounded diagnosis for an entity, paged through `nextLink`.
+Use `EntityClient.listDiagnosis()` for the
+[Entity - List Diagnosis](https://learn.microsoft.com/rest/api/health-models/data-plane/entity/list-diagnosis)
+operation to inspect the evidence explaining an entity's health. `maxDepth` bounds dependency traversal
+across the entire diagnosis, not each page, and accepts values from 0 through 10.
+This example requests the root entity and its immediate dependencies. Passing `null`
 for `nextMarker` starts at the first page, and omitting `timestamp` uses the latest entity version.
 Iteration over `PagedIterable` and subscription to `PagedFlux` follow continuation links automatically.
 
@@ -178,11 +192,13 @@ entityAsyncClient.listDiagnosis("frontend-web-app", 1, null, null).subscribe(
     error -> System.err.println("Failed to list entity diagnosis: " + error.getMessage()));
 ```
 
-### Get entity health analysis
+### Analyze health over lookback windows
 
 Calculate health-state durations and evaluate the entity's configured Health Objective over one or more
-lookback windows. Use `EntityHealthAnalysisClient.getHealthAnalysis()` for 24-hour and 7-day lookback windows.
-Health analysis lookback windows must start within the last 30 days. Omit the optional `endAt` and `timestamp`
+lookback windows. Use `EntityHealthAnalysisClient.getHealthAnalysis()` for the
+[Entity Health Analysis - Get Health Analysis](https://learn.microsoft.com/rest/api/health-models/data-plane/entity-health-analysis/get-health-analysis)
+operation. Lookbacks must be unique, positive fixed ISO 8601 durations whose windows start within the last
+30 days. These examples request 24-hour and 7-day windows. Omit the optional `endAt` and `timestamp`
 parameters to use the current time and the latest entity version rather than fixed historical timestamps.
 
 ```java com.azure.monitor.cloudhealth.readme.getHealthAnalysis
@@ -211,10 +227,15 @@ analysisAsyncClient.getHealthAnalysis("frontend-web-app", Arrays.asList("PT24H",
     error -> System.err.println("Failed to analyze entity health: " + error.getMessage()));
 ```
 
-### List entity health state history
+`isMet()` is absent when the objective evaluation is not conclusive. Check `getEvaluationStatus()` rather
+than treating an absent result as success or failure.
+
+### List health state periods
 
 Return the health-state periods active during the requested window for an entity.
-Use `EntityHealthStateHistoryClient.list()` to query a time window.
+Use `EntityHealthStateHistoryClient.list()` for the
+[Entity Health State History - List](https://learn.microsoft.com/rest/api/health-models/data-plane/entity-health-state-history/list)
+operation to query a time window.
 The synchronous example requests the last 24 hours explicitly. The asynchronous example omits `startAt`
 and `endAt` to use the same default window. Both clients fetch additional pages as you consume the results.
 
@@ -239,11 +260,13 @@ historyAsyncClient.list("frontend-web-app").subscribe(
     error -> System.err.println("Failed to list health-state history: " + error.getMessage()));
 ```
 
-### List entity health state transition history
+### List health state transitions
 
 Return the health-state transitions recorded for an entity, newest first.
-Use `EntityTransitionHistoryClient.list()` to retrieve changes in health state, including the
-transition time, previous state, new state, and reason. These examples request the last 24 hours.
+Use `EntityTransitionHistoryClient.list()` for the
+[Entity Transition History - List](https://learn.microsoft.com/rest/api/health-models/data-plane/entity-transition-history/list)
+operation to retrieve changes in health state, including the transition time, previous state, new state,
+and reason.
 
 ```java com.azure.monitor.cloudhealth.readme.listTransitionHistory
 EntityTransitionHistoryClient transitionClient = builder.buildEntityTransitionHistoryClient();
@@ -267,11 +290,15 @@ transitionAsyncClient.list("frontend-web-app").subscribe(
     error -> System.err.println("Failed to list health-state transitions: " + error.getMessage()));
 ```
 
-### Ingest an entity health report
+### Submit a health report
 
-Durably accept a health report for asynchronous processing. A successful response confirms that the
-report is safely queued, not that downstream health evaluation has completed.
-Use `HealthReportIngestionClient.ingestHealthReport()` to submit a signal's reported health state and
+Durably accept a health report for asynchronous processing.
+Use `HealthReportIngestionClient.ingestHealthReport()` for the
+[Health Report Ingestion - Ingest Health Report](https://learn.microsoft.com/rest/api/health-models/data-plane/health-report-ingestion/ingest-health-report)
+operation. This data-plane operation writes a health observation for an existing entity's signal.
+An unknown signal name creates an external signal instance, not an entity.
+
+Submit a signal's reported health state and
 optional value, evaluation-rule snapshot, expiration, and additional context. This example reports degraded
 request latency and checks whether the service accepted the report. The evaluation rules document how the
 submitter determined the reported state; they do not change the signal's configured rules.
@@ -299,10 +326,16 @@ ingestionAsyncClient.ingestHealthReport("frontend-web-app", report).subscribe(
     error -> System.err.println("Failed to ingest health report: " + error.getMessage()));
 ```
 
-### Get health model status
+The submitted `HealthState` is authoritative; the service does not recalculate it from `Value`.
+Acceptance means the report is durably queued for asynchronous processing, not that health evaluation
+has finished. Query the signal history or entity snapshot later to observe the result.
+
+### Check health model status
 
 Return whether the health model exists and its current health state.
-Use `ModelClient.status()` to inspect the result, including the root entity.
+Use `ModelClient.status()` for the
+[Model - Status](https://learn.microsoft.com/rest/api/health-models/data-plane/model/status)
+operation to check status and identify the root entity.
 
 ```java com.azure.monitor.cloudhealth.readme
 ModelClient modelClient = builder.buildModelClient();
@@ -321,11 +354,13 @@ modelAsyncClient.status().subscribe(
     error -> System.err.println("Failed to get model status: " + error.getMessage()));
 ```
 
-### List entity signal history
+### List signal history
 
 Return the data points recorded for an entity's signal, newest first.
-Use `SignalHistoryClient.list()` to retrieve a signal's recorded values and health states.
-These examples request the last 24 hours for the `request-latency-p95` signal.
+Use `SignalHistoryClient.list()` for the
+[Signal History - List](https://learn.microsoft.com/rest/api/health-models/data-plane/signal-history/list)
+operation to retrieve the recorded values and health states.
+These examples query the `request-latency-p95` signal.
 
 ```java com.azure.monitor.cloudhealth.readme.listSignalHistory
 SignalHistoryClient signalClient = builder.buildSignalHistoryClient();
@@ -348,30 +383,6 @@ signalAsyncClient.list("frontend-web-app", "request-latency-p95").subscribe(
     error -> System.err.println("Failed to list signal history: " + error.getMessage()));
 ```
 
-### Service API versions
-
-The client library targets data-plane API version `2026-10-01-preview` by default, independently of the
-control-plane API version (`2026-12-01`). Use the service client builder to select a supported data-plane
-API version.
-
-#### Select a service API version
-
-You have the flexibility to explicitly select a supported service API version when initializing a service client via the service client builder.
-This ensures that the client can communicate with services using the specified API version.
-
-```java com.azure.monitor.cloudhealth.readme.serviceVersion
-ModelClient modelClient = new DataPlaneClientBuilder()
-    .endpoint("https://contoso-1f33ba.eastus.data.cloudhealth.azure.com")
-    .credential(new DefaultAzureCredentialBuilder().build())
-    .serviceVersion(DataPlaneServiceVersion.V2026_10_01_PREVIEW)
-    .buildModelClient();
-```
-
-When selecting an API version, it is important to verify that there are no breaking changes compared to the latest API version.
-If there are significant differences, API calls may fail due to incompatibility.
-
-Always ensure that the chosen API version is fully supported and operational for your specific use case and that it aligns with the service's versioning policy.
-
 ## Troubleshooting
 
 ## Next steps
@@ -387,10 +398,10 @@ For details on contributing to this repository, see the [contributing guide](htt
 1. Create new Pull Request
 
 <!-- LINKS -->
-[product_documentation]: https://azure.microsoft.com/services/
+[product_documentation]: https://learn.microsoft.com/azure/azure-monitor/health-models/overview
 [docs]: https://azure.github.io/azure-sdk-for-java/
-[data_plane_rest_api]: https://learn.microsoft.com/rest/api/health-models/data-plane/operation-groups?view=rest-health-models-data-plane-2026-10-01-preview
-[control_plane_rest_api]: https://learn.microsoft.com/rest/api/health-models/operation-groups?view=rest-health-models-2026-11-01
+[data_plane_rest_api]: https://learn.microsoft.com/rest/api/health-models/data-plane/operation-groups
+[control_plane_rest_api]: https://learn.microsoft.com/rest/api/health-models/operation-groups
 [jdk]: https://learn.microsoft.com/azure/developer/java/fundamentals/
 [azure_subscription]: https://azure.microsoft.com/free/
 [azure_identity]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/identity/azure-identity
