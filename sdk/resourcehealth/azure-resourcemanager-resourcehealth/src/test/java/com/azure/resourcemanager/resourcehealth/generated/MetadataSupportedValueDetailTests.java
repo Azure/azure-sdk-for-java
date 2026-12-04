@@ -12,13 +12,13 @@ public final class MetadataSupportedValueDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetadataSupportedValueDetail model = BinaryData.fromString(
-            "{\"id\":\"xzko\",\"previousId\":\"cukoklyaxuconu\",\"serviceGuid\":\"zf\",\"displayName\":\"eyp\",\"resourceTypes\":[\"mjmwvvjektcx\",\"enhwlrs\",\"frzpwvlqdqgb\"],\"priority\":629213684}")
+            "{\"id\":\"lkevle\",\"previousId\":\"zfbuhf\",\"serviceGuid\":\"faxkffeii\",\"displayName\":\"lvmezyvshxmzsbbz\",\"resourceTypes\":[\"igrxwburvjxxjn\"],\"priority\":1965006659}")
             .toObject(MetadataSupportedValueDetail.class);
-        Assertions.assertEquals("xzko", model.id());
-        Assertions.assertEquals("cukoklyaxuconu", model.previousId());
-        Assertions.assertEquals("zf", model.serviceGuid());
-        Assertions.assertEquals("eyp", model.displayName());
-        Assertions.assertEquals("mjmwvvjektcx", model.resourceTypes().get(0));
-        Assertions.assertEquals(629213684, model.priority());
+        Assertions.assertEquals("lkevle", model.id());
+        Assertions.assertEquals("zfbuhf", model.previousId());
+        Assertions.assertEquals("faxkffeii", model.serviceGuid());
+        Assertions.assertEquals("lvmezyvshxmzsbbz", model.displayName());
+        Assertions.assertEquals("igrxwburvjxxjn", model.resourceTypes().get(0));
+        Assertions.assertEquals(1965006659, model.priority());
     }
 }

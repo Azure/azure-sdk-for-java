@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class LinkDisplayTextTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        LinkDisplayText model = BinaryData.fromString("{\"value\":\"fsynljphuop\",\"localizedValue\":\"dlqiyntorzih\"}")
+        LinkDisplayText model = BinaryData.fromString("{\"value\":\"ohdneuel\",\"localizedValue\":\"hsd\"}")
             .toObject(LinkDisplayText.class);
-        Assertions.assertEquals("fsynljphuop", model.value());
-        Assertions.assertEquals("dlqiyntorzih", model.localizedValue());
+        Assertions.assertEquals("ohdneuel", model.value());
+        Assertions.assertEquals("hsd", model.localizedValue());
     }
 }

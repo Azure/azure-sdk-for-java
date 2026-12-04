@@ -11,7 +11,7 @@ public final class ApiOperationLinkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApiOperationLink model = BinaryData
-            .fromString("{\"httpMethod\":\"dlpichkoymkcdyhb\",\"url\":\"kkpwdreqnovvq\",\"description\":\"vljxywsu\"}")
+            .fromString("{\"httpMethod\":\"dlkzgxhuri\",\"url\":\"lbpodxunk\",\"description\":\"bxmubyynt\"}")
             .toObject(ApiOperationLink.class);
     }
 }

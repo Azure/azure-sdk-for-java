@@ -12,9 +12,9 @@ public final class EventPropertiesArticleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EventPropertiesArticle model = BinaryData
-            .fromString("{\"articleContent\":\"yrs\",\"articleId\":\"sytgadgvraea\",\"parameters\":\"\\\"datae\\\"\"}")
+            .fromString("{\"articleContent\":\"rbqtkoie\",\"articleId\":\"eotg\",\"parameters\":\"\\\"datal\\\"\"}")
             .toObject(EventPropertiesArticle.class);
-        Assertions.assertEquals("yrs", model.articleContent());
-        Assertions.assertEquals("sytgadgvraea", model.articleId());
+        Assertions.assertEquals("rbqtkoie", model.articleContent());
+        Assertions.assertEquals("eotg", model.articleId());
     }
 }

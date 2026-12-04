@@ -13,11 +13,11 @@ public final class StatusBannerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StatusBanner model = BinaryData.fromString(
-            "{\"title\":\"kfwynw\",\"message\":\"tbvkayhmtnvyq\",\"cloud\":\"tkzwpcnpwzc\",\"lastModifiedTime\":\"2021-05-22T23:16:36Z\"}")
+            "{\"title\":\"tzpofncckwyfzq\",\"message\":\"xxbuyq\",\"cloud\":\"zfeqztppri\",\"lastModifiedTime\":\"2021-11-23T15:22:41Z\"}")
             .toObject(StatusBanner.class);
-        Assertions.assertEquals("kfwynw", model.title());
-        Assertions.assertEquals("tbvkayhmtnvyq", model.message());
-        Assertions.assertEquals("tkzwpcnpwzc", model.cloud());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-22T23:16:36Z"), model.lastModifiedTime());
+        Assertions.assertEquals("tzpofncckwyfzq", model.title());
+        Assertions.assertEquals("xxbuyq", model.message());
+        Assertions.assertEquals("zfeqztppri", model.cloud());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-23T15:22:41Z"), model.lastModifiedTime());
     }
 }

@@ -24,7 +24,7 @@ public final class AvailabilityStatusesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"availabilityState\":\"Degraded\",\"title\":\"qxtjjfzqlqhyca\",\"summary\":\"dggxdbeesmi\",\"detailedStatus\":\"nlrariaawiuagy\",\"reasonType\":\"qfby\",\"context\":\"rfgi\",\"category\":\"tcojocqwo\",\"articleId\":\"nzjvusfzldm\",\"rootCauseAttributionTime\":\"2021-03-24T00:03:01Z\",\"healthEventType\":\"ylfsbtk\",\"healthEventCause\":\"pysownbt\",\"healthEventCategory\":\"bugrj\",\"healthEventId\":\"to\",\"resolutionETA\":\"2021-08-14T04:49:22Z\",\"occuredTime\":\"2021-05-06T01:49:14Z\",\"reasonChronicity\":\"Persistent\",\"reportedTime\":\"2021-05-31T05:32:56Z\",\"recentlyResolved\":{\"unavailableOccuredTime\":\"2021-11-04T14:09:09Z\",\"resolvedTime\":\"2021-12-05T14:05:21Z\",\"unavailableSummary\":\"yqdhcuplcplcw\"},\"recommendedActions\":[{\"action\":\"ihlhzdsqtzb\",\"actionUrl\":\"gnowcjhfgmveca\",\"_ActionUrl.Comment\":\"xmwoteyowcluqo\",\"actionUrlText\":\"kqvgqouw\"}],\"serviceImpactingEvents\":[{\"eventStartTime\":\"2021-03-15T08:57:58Z\",\"eventStatusLastModifiedTime\":\"2021-09-15T05:47:21Z\",\"correlationId\":\"ivqikfxcvhr\",\"status\":{\"value\":\"huagrttikteusqc\"},\"incidentProperties\":{\"title\":\"yklxubyjaffmmfbl\",\"service\":\"cuubgq\",\"region\":\"rtalmet\",\"incidentType\":\"wgdsl\"}},{\"eventStartTime\":\"2021-06-19T08:41:21Z\",\"eventStatusLastModifiedTime\":\"2021-03-30T18:43:15Z\",\"correlationId\":\"moo\",\"status\":{\"value\":\"seypxiutcxapz\"},\"incidentProperties\":{\"title\":\"petogebjox\",\"service\":\"hvnh\",\"region\":\"brqnkkzjcjb\",\"incidentType\":\"gaehvvibrxjjst\"}}]},\"location\":\"beitpkx\",\"id\":\"yhohujswtwkozzwc\",\"name\":\"lkb\",\"type\":\"wpfaj\"}]}";
+            = "{\"value\":[{\"properties\":{\"availabilityState\":\"Unavailable\",\"title\":\"yedabgyvudtj\",\"summary\":\"wbcihxuuwh\",\"detailedStatus\":\"yxccyb\",\"reasonType\":\"ayakkudzpx\",\"context\":\"jplmagstcy\",\"category\":\"pfkyrkdbdgiogsj\",\"articleId\":\"nwqjnoba\",\"rootCauseAttributionTime\":\"2021-12-10T12:55:18Z\",\"healthEventType\":\"d\",\"healthEventCause\":\"acegfnmntf\",\"healthEventCategory\":\"vm\",\"healthEventId\":\"fnczdwvvbalx\",\"resolutionETA\":\"2021-02-10T22:20:31Z\",\"occuredTime\":\"2021-06-23T09:29:02Z\",\"reasonChronicity\":\"Persistent\",\"reportedTime\":\"2021-06-03T17:52:41Z\",\"recentlyResolved\":{\"unavailableOccuredTime\":\"2021-04-02T13:31:14Z\",\"resolvedTime\":\"2021-12-04T11:59:28Z\",\"unavailableSummary\":\"nhf\"},\"recommendedActions\":[{\"action\":\"sjcswsmystuluqyp\",\"actionUrl\":\"vlerchpqbmfpjba\",\"_ActionUrl.Comment\":\"idfcxsspuunnoxyh\",\"actionUrlText\":\"g\"}],\"serviceImpactingEvents\":[{\"eventStartTime\":\"2021-07-12T03:45:41Z\",\"eventStatusLastModifiedTime\":\"2021-09-04T01:06:25Z\",\"correlationId\":\"hoqca\",\"status\":{\"value\":\"dao\"},\"incidentProperties\":{\"title\":\"vlp\",\"service\":\"xkzb\",\"region\":\"sgeivsiy\",\"incidentType\":\"kdncj\"}},{\"eventStartTime\":\"2021-05-05T17:45:23Z\",\"eventStatusLastModifiedTime\":\"2021-09-02T08:40:05Z\",\"correlationId\":\"oggculapz\",\"status\":{\"value\":\"pgogtqxepny\"},\"incidentProperties\":{\"title\":\"uajlyj\",\"service\":\"vofqzhvfc\",\"region\":\"yfm\",\"incidentType\":\"uxrkjp\"}},{\"eventStartTime\":\"2021-02-25T18:54:33Z\",\"eventStatusLastModifiedTime\":\"2021-07-02T02:53:51Z\",\"correlationId\":\"wiivwzjbhyzsx\",\"status\":{\"value\":\"ambtrnegvm\"},\"incidentProperties\":{\"title\":\"q\",\"service\":\"vldspa\",\"region\":\"jbkkdmflvestmjl\",\"incidentType\":\"ril\"}},{\"eventStartTime\":\"2021-01-31T05:51:19Z\",\"eventStatusLastModifiedTime\":\"2021-03-23T20:11:29Z\",\"correlationId\":\"wchpxlk\",\"status\":{\"value\":\"uziycsl\"},\"incidentProperties\":{\"title\":\"f\",\"service\":\"tcktyhjtqedcgzu\",\"region\":\"mmrqz\",\"incidentType\":\"rjvpglydzgkrvqee\"}}]},\"location\":\"oepry\",\"id\":\"z\",\"name\":\"riglaec\",\"type\":\"ndtic\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,59 +33,58 @@ public final class AvailabilityStatusesListByResourceGroupMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<AvailabilityStatus> response = manager.availabilityStatuses()
-            .listByResourceGroup("vhmgorffukis", "vwmzhwplefaxvxil", "btgn", com.azure.core.util.Context.NONE);
+        PagedIterable<AvailabilityStatus> response
+            = manager.availabilityStatuses().listByResourceGroup("il", "yw", "t", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(AvailabilityStateValues.DEGRADED,
+        Assertions.assertEquals(AvailabilityStateValues.UNAVAILABLE,
             response.iterator().next().properties().availabilityState());
-        Assertions.assertEquals("qxtjjfzqlqhyca", response.iterator().next().properties().title());
-        Assertions.assertEquals("dggxdbeesmi", response.iterator().next().properties().summary());
-        Assertions.assertEquals("nlrariaawiuagy", response.iterator().next().properties().detailedStatus());
-        Assertions.assertEquals("qfby", response.iterator().next().properties().reasonType());
-        Assertions.assertEquals("rfgi", response.iterator().next().properties().context());
-        Assertions.assertEquals("tcojocqwo", response.iterator().next().properties().category());
-        Assertions.assertEquals("nzjvusfzldm", response.iterator().next().properties().articleId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-24T00:03:01Z"),
+        Assertions.assertEquals("yedabgyvudtj", response.iterator().next().properties().title());
+        Assertions.assertEquals("wbcihxuuwh", response.iterator().next().properties().summary());
+        Assertions.assertEquals("yxccyb", response.iterator().next().properties().detailedStatus());
+        Assertions.assertEquals("ayakkudzpx", response.iterator().next().properties().reasonType());
+        Assertions.assertEquals("jplmagstcy", response.iterator().next().properties().context());
+        Assertions.assertEquals("pfkyrkdbdgiogsj", response.iterator().next().properties().category());
+        Assertions.assertEquals("nwqjnoba", response.iterator().next().properties().articleId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-12-10T12:55:18Z"),
             response.iterator().next().properties().rootCauseAttributionTime());
-        Assertions.assertEquals("ylfsbtk", response.iterator().next().properties().healthEventType());
-        Assertions.assertEquals("pysownbt", response.iterator().next().properties().healthEventCause());
-        Assertions.assertEquals("bugrj", response.iterator().next().properties().healthEventCategory());
-        Assertions.assertEquals("to", response.iterator().next().properties().healthEventId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-14T04:49:22Z"),
+        Assertions.assertEquals("d", response.iterator().next().properties().healthEventType());
+        Assertions.assertEquals("acegfnmntf", response.iterator().next().properties().healthEventCause());
+        Assertions.assertEquals("vm", response.iterator().next().properties().healthEventCategory());
+        Assertions.assertEquals("fnczdwvvbalx", response.iterator().next().properties().healthEventId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T22:20:31Z"),
             response.iterator().next().properties().resolutionEta());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-06T01:49:14Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-23T09:29:02Z"),
             response.iterator().next().properties().occuredTime());
         Assertions.assertEquals(ReasonChronicityTypes.PERSISTENT,
             response.iterator().next().properties().reasonChronicity());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-31T05:32:56Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-03T17:52:41Z"),
             response.iterator().next().properties().reportedTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-04T14:09:09Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-02T13:31:14Z"),
             response.iterator().next().properties().recentlyResolved().unavailableOccuredTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-12-05T14:05:21Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-12-04T11:59:28Z"),
             response.iterator().next().properties().recentlyResolved().resolvedTime());
-        Assertions.assertEquals("yqdhcuplcplcw",
-            response.iterator().next().properties().recentlyResolved().unavailableSummary());
-        Assertions.assertEquals("ihlhzdsqtzb",
+        Assertions.assertEquals("nhf", response.iterator().next().properties().recentlyResolved().unavailableSummary());
+        Assertions.assertEquals("sjcswsmystuluqyp",
             response.iterator().next().properties().recommendedActions().get(0).action());
-        Assertions.assertEquals("gnowcjhfgmveca",
+        Assertions.assertEquals("vlerchpqbmfpjba",
             response.iterator().next().properties().recommendedActions().get(0).actionUrl());
-        Assertions.assertEquals("kqvgqouw",
+        Assertions.assertEquals("g",
             response.iterator().next().properties().recommendedActions().get(0).actionUrlText());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-15T08:57:58Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-12T03:45:41Z"),
             response.iterator().next().properties().serviceImpactingEvents().get(0).eventStartTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-15T05:47:21Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-04T01:06:25Z"),
             response.iterator().next().properties().serviceImpactingEvents().get(0).eventStatusLastModifiedTime());
-        Assertions.assertEquals("ivqikfxcvhr",
+        Assertions.assertEquals("hoqca",
             response.iterator().next().properties().serviceImpactingEvents().get(0).correlationId());
-        Assertions.assertEquals("huagrttikteusqc",
+        Assertions.assertEquals("dao",
             response.iterator().next().properties().serviceImpactingEvents().get(0).status().value());
-        Assertions.assertEquals("yklxubyjaffmmfbl",
+        Assertions.assertEquals("vlp",
             response.iterator().next().properties().serviceImpactingEvents().get(0).incidentProperties().title());
-        Assertions.assertEquals("cuubgq",
+        Assertions.assertEquals("xkzb",
             response.iterator().next().properties().serviceImpactingEvents().get(0).incidentProperties().service());
-        Assertions.assertEquals("rtalmet",
+        Assertions.assertEquals("sgeivsiy",
             response.iterator().next().properties().serviceImpactingEvents().get(0).incidentProperties().region());
-        Assertions.assertEquals("wgdsl",
+        Assertions.assertEquals("kdncj",
             response.iterator()
                 .next()
                 .properties()
@@ -93,9 +92,9 @@ public final class AvailabilityStatusesListByResourceGroupMockTests {
                 .get(0)
                 .incidentProperties()
                 .incidentType());
-        Assertions.assertEquals("beitpkx", response.iterator().next().location());
-        Assertions.assertEquals("yhohujswtwkozzwc", response.iterator().next().id());
-        Assertions.assertEquals("lkb", response.iterator().next().name());
-        Assertions.assertEquals("wpfaj", response.iterator().next().type());
+        Assertions.assertEquals("oepry", response.iterator().next().location());
+        Assertions.assertEquals("z", response.iterator().next().id());
+        Assertions.assertEquals("riglaec", response.iterator().next().name());
+        Assertions.assertEquals("ndtic", response.iterator().next().type());
     }
 }

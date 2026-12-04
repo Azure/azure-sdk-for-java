@@ -13,10 +13,10 @@ public final class UpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Update model = BinaryData.fromString(
-            "{\"summary\":\"xacqqudfnbyx\",\"updateDateTime\":\"2021-01-28T01:39:16Z\",\"eventTags\":[\"jyvayffimrzrtuz\",\"ogs\"]}")
+            "{\"summary\":\"rpqlp\",\"updateDateTime\":\"2021-10-05T15:21:02Z\",\"eventTags\":[\"uqgbdbutauvfbt\",\"uwhhmhykojoxafn\",\"dlpichkoymkcdyhb\"]}")
             .toObject(Update.class);
-        Assertions.assertEquals("xacqqudfnbyx", model.summary());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-28T01:39:16Z"), model.updateDateTime());
-        Assertions.assertEquals("jyvayffimrzrtuz", model.eventTags().get(0));
+        Assertions.assertEquals("rpqlp", model.summary());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-05T15:21:02Z"), model.updateDateTime());
+        Assertions.assertEquals("uqgbdbutauvfbt", model.eventTags().get(0));
     }
 }

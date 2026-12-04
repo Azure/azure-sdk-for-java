@@ -23,7 +23,7 @@ public final class MetadatasListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"displayName\":\"qltfaey\",\"dependsOn\":[\"mfgvxirpghriypo\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\",\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"rlpyznuciqdsmexi\",\"previousId\":\"dfuxtya\",\"serviceGuid\":\"ibmi\",\"displayName\":\"nnust\",\"resourceTypes\":[\"jh\",\"mgixhcmavmqfou\",\"or\",\"cgyypro\"],\"priority\":812539177},{\"id\":\"undmbx\",\"previousId\":\"gcmjkavl\",\"serviceGuid\":\"rb\",\"displayName\":\"tp\",\"resourceTypes\":[\"zfjltfvnzcyjto\",\"p\"],\"priority\":1964877049},{\"id\":\"pbdbzqgqqi\",\"previousId\":\"dsvqwt\",\"serviceGuid\":\"ky\",\"displayName\":\"cysihs\",\"resourceTypes\":[\"wdhohsdtmcdzsu\"],\"priority\":757345037}]},\"id\":\"dxbzlmcmuap\",\"name\":\"vhdbevwqqxey\",\"type\":\"ko\"}]}";
+            = "{\"value\":[{\"properties\":{\"displayName\":\"acgcckknhx\",\"dependsOn\":[\"v\",\"tnrzvuljra\",\"eranokqgukkjqnv\",\"roylaxxu\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\",\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"b\",\"previousId\":\"vgjrwhr\",\"serviceGuid\":\"ycy\",\"displayName\":\"c\",\"resourceTypes\":[\"ccknfnwmbtmvp\"],\"priority\":1129070507}]},\"id\":\"httz\",\"name\":\"efedxihchrphkm\",\"type\":\"rjdqnsdfzp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,15 @@ public final class MetadatasListMockTests {
 
         PagedIterable<MetadataEntity> response = manager.metadatas().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("qltfaey", response.iterator().next().displayName());
-        Assertions.assertEquals("mfgvxirpghriypo", response.iterator().next().dependsOn().get(0));
+        Assertions.assertEquals("acgcckknhx", response.iterator().next().displayName());
+        Assertions.assertEquals("v", response.iterator().next().dependsOn().get(0));
         Assertions.assertEquals(Scenario.ALERTS, response.iterator().next().applicableScenarios().get(0));
-        Assertions.assertEquals("rlpyznuciqdsmexi", response.iterator().next().supportedValues().get(0).id());
-        Assertions.assertEquals("dfuxtya", response.iterator().next().supportedValues().get(0).previousId());
-        Assertions.assertEquals("ibmi", response.iterator().next().supportedValues().get(0).serviceGuid());
-        Assertions.assertEquals("nnust", response.iterator().next().supportedValues().get(0).displayName());
-        Assertions.assertEquals("jh", response.iterator().next().supportedValues().get(0).resourceTypes().get(0));
-        Assertions.assertEquals(812539177, response.iterator().next().supportedValues().get(0).priority());
+        Assertions.assertEquals("b", response.iterator().next().supportedValues().get(0).id());
+        Assertions.assertEquals("vgjrwhr", response.iterator().next().supportedValues().get(0).previousId());
+        Assertions.assertEquals("ycy", response.iterator().next().supportedValues().get(0).serviceGuid());
+        Assertions.assertEquals("c", response.iterator().next().supportedValues().get(0).displayName());
+        Assertions.assertEquals("ccknfnwmbtmvp",
+            response.iterator().next().supportedValues().get(0).resourceTypes().get(0));
+        Assertions.assertEquals(1129070507, response.iterator().next().supportedValues().get(0).priority());
     }
 }

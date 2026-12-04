@@ -24,7 +24,7 @@ public final class EmergingIssuesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"refreshTimestamp\":\"2021-04-20T18:33:38Z\",\"statusBanners\":[{\"title\":\"pie\",\"message\":\"bebjfu\",\"cloud\":\"moichdlpnfpubntn\",\"lastModifiedTime\":\"2021-11-11T15:52:58Z\"}],\"statusActiveEvents\":[{\"title\":\"qs\",\"description\":\"saaelca\",\"trackingId\":\"cjuhplrvkm\",\"startTime\":\"2021-05-02T17:14:54Z\",\"cloud\":\"jvlgfggcvkyyliz\",\"severity\":\"Error\",\"stage\":\"Archived\",\"published\":true,\"lastModifiedTime\":\"2021-04-05T14:08:59Z\",\"impacts\":[{},{},{}]},{\"title\":\"tl\",\"description\":\"mvagbwidqlvhuko\",\"trackingId\":\"ofizrvjfnmjmvlwy\",\"startTime\":\"2021-08-27T08:55:36Z\",\"cloud\":\"lkujrllfojui\",\"severity\":\"Warning\",\"stage\":\"Active\",\"published\":true,\"lastModifiedTime\":\"2021-03-13T00:09:12Z\",\"impacts\":[{},{},{},{}]},{\"title\":\"kzoeovvtzejetj\",\"description\":\"nt\",\"trackingId\":\"yjuzkdb\",\"startTime\":\"2021-08-08T17:33:37Z\",\"cloud\":\"xrzvhqjwtrhtgvgz\",\"severity\":\"Information\",\"stage\":\"Archived\",\"published\":true,\"lastModifiedTime\":\"2021-09-08T21:35:36Z\",\"impacts\":[{},{}]},{\"title\":\"smwr\",\"description\":\"cdxfzzzwyjafitl\",\"trackingId\":\"uy\",\"startTime\":\"2021-04-28T07:34:08Z\",\"cloud\":\"lg\",\"severity\":\"Information\",\"stage\":\"Active\",\"published\":false,\"lastModifiedTime\":\"2021-05-16T22:30:08Z\",\"impacts\":[{}]}]},\"id\":\"gzvlnsnn\",\"name\":\"zfpafolpymwamxqz\",\"type\":\"agpgdph\"}]}";
+            = "{\"value\":[{\"properties\":{\"refreshTimestamp\":\"2021-08-27T21:29:32Z\",\"statusBanners\":[{\"title\":\"mur\",\"message\":\"x\",\"cloud\":\"wpktvqylkmqpzoyh\",\"lastModifiedTime\":\"2021-10-06T09:22:19Z\"},{\"title\":\"gwgcl\",\"message\":\"oebqinjipn\",\"cloud\":\"fujqlafcba\",\"lastModifiedTime\":\"2021-08-29T21:34:19Z\"},{\"title\":\"pofoi\",\"message\":\"w\",\"cloud\":\"ilkmk\",\"lastModifiedTime\":\"2021-10-29T13:45:33Z\"}],\"statusActiveEvents\":[{\"title\":\"ndviauogphuartvt\",\"description\":\"kyefchnmnahmnxhk\",\"trackingId\":\"qirwrweoox\",\"startTime\":\"2021-04-22T15:59:07Z\",\"cloud\":\"hx\",\"severity\":\"Warning\",\"stage\":\"Active\",\"published\":false,\"lastModifiedTime\":\"2021-10-12T12:35:10Z\",\"impacts\":[{}]},{\"title\":\"ubqmamh\",\"description\":\"cx\",\"trackingId\":\"zgaz\",\"startTime\":\"2021-02-22T20:05:31Z\",\"cloud\":\"o\",\"severity\":\"Information\",\"stage\":\"Archived\",\"published\":true,\"lastModifiedTime\":\"2021-09-17T21:14:53Z\",\"impacts\":[{},{}]},{\"title\":\"w\",\"description\":\"pdfgkmtdherngbt\",\"trackingId\":\"uahokq\",\"startTime\":\"2021-07-06T05:59:48Z\",\"cloud\":\"auxofshfph\",\"severity\":\"Error\",\"stage\":\"Resolve\",\"published\":false,\"lastModifiedTime\":\"2021-08-13T09:19:20Z\",\"impacts\":[{}]}]},\"id\":\"ywhslwkojpllndnp\",\"name\":\"wrpqafgfugsnnf\",\"type\":\"yetefyp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,24 +36,25 @@ public final class EmergingIssuesListMockTests {
         PagedIterable<EmergingIssuesGetResult> response
             = manager.emergingIssues().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-20T18:33:38Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-27T21:29:32Z"),
             response.iterator().next().refreshTimestamp());
-        Assertions.assertEquals("pie", response.iterator().next().statusBanners().get(0).title());
-        Assertions.assertEquals("bebjfu", response.iterator().next().statusBanners().get(0).message());
-        Assertions.assertEquals("moichdlpnfpubntn", response.iterator().next().statusBanners().get(0).cloud());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-11T15:52:58Z"),
+        Assertions.assertEquals("mur", response.iterator().next().statusBanners().get(0).title());
+        Assertions.assertEquals("x", response.iterator().next().statusBanners().get(0).message());
+        Assertions.assertEquals("wpktvqylkmqpzoyh", response.iterator().next().statusBanners().get(0).cloud());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-06T09:22:19Z"),
             response.iterator().next().statusBanners().get(0).lastModifiedTime());
-        Assertions.assertEquals("qs", response.iterator().next().statusActiveEvents().get(0).title());
-        Assertions.assertEquals("saaelca", response.iterator().next().statusActiveEvents().get(0).description());
-        Assertions.assertEquals("cjuhplrvkm", response.iterator().next().statusActiveEvents().get(0).trackingId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-02T17:14:54Z"),
+        Assertions.assertEquals("ndviauogphuartvt", response.iterator().next().statusActiveEvents().get(0).title());
+        Assertions.assertEquals("kyefchnmnahmnxhk",
+            response.iterator().next().statusActiveEvents().get(0).description());
+        Assertions.assertEquals("qirwrweoox", response.iterator().next().statusActiveEvents().get(0).trackingId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-22T15:59:07Z"),
             response.iterator().next().statusActiveEvents().get(0).startTime());
-        Assertions.assertEquals("jvlgfggcvkyyliz", response.iterator().next().statusActiveEvents().get(0).cloud());
-        Assertions.assertEquals(SeverityValues.ERROR,
+        Assertions.assertEquals("hx", response.iterator().next().statusActiveEvents().get(0).cloud());
+        Assertions.assertEquals(SeverityValues.WARNING,
             response.iterator().next().statusActiveEvents().get(0).severity());
-        Assertions.assertEquals(StageValues.ARCHIVED, response.iterator().next().statusActiveEvents().get(0).stage());
-        Assertions.assertTrue(response.iterator().next().statusActiveEvents().get(0).published());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-05T14:08:59Z"),
+        Assertions.assertEquals(StageValues.ACTIVE, response.iterator().next().statusActiveEvents().get(0).stage());
+        Assertions.assertFalse(response.iterator().next().statusActiveEvents().get(0).published());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-12T12:35:10Z"),
             response.iterator().next().statusActiveEvents().get(0).lastModifiedTime());
     }
 }

@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class EventPropertiesAdditionalInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EventPropertiesAdditionalInformation model
-            = BinaryData.fromString("{\"message\":\"tdooaoj\"}").toObject(EventPropertiesAdditionalInformation.class);
-        Assertions.assertEquals("tdooaoj", model.message());
+        EventPropertiesAdditionalInformation model = BinaryData.fromString("{\"message\":\"qkvpuvksgplsakn\"}")
+            .toObject(EventPropertiesAdditionalInformation.class);
+        Assertions.assertEquals("qkvpuvksgplsakn", model.message());
     }
 }

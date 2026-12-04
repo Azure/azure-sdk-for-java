@@ -12,8 +12,8 @@ public final class ImpactedRegionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImpactedRegion model
-            = BinaryData.fromString("{\"id\":\"svfycxzbfv\",\"name\":\"wvrvmtg\"}").toObject(ImpactedRegion.class);
-        Assertions.assertEquals("svfycxzbfv", model.id());
-        Assertions.assertEquals("wvrvmtg", model.name());
+            = BinaryData.fromString("{\"id\":\"l\",\"name\":\"qhoftrmaequiah\"}").toObject(ImpactedRegion.class);
+        Assertions.assertEquals("l", model.id());
+        Assertions.assertEquals("qhoftrmaequiah", model.name());
     }
 }

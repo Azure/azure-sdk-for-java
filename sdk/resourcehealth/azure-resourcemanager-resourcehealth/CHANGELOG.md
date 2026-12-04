@@ -1,6 +1,6 @@
 # Release History
 
-## 1.1.0 (2026-10-27)
+## 1.1.0 (2026-12-04)
 
 - Azure Resource Manager ResourceHealth client library for Java. This package contains Microsoft Azure SDK for ResourceHealth Management SDK. The Resource Health Client. Package api-version 2026-07-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
@@ -18,74 +18,74 @@
 
 * `RecommendedAction()` was changed to private access
 * `validate()` was removed
-* `withActionUrlText(java.lang.String)` was removed
-* `withActionUrl(java.lang.String)` was removed
 * `withAction(java.lang.String)` was removed
+* `withActionUrl(java.lang.String)` was removed
+* `withActionUrlText(java.lang.String)` was removed
 
 #### `models.AvailabilityStatusProperties` was modified
 
 * `AvailabilityStatusProperties()` was changed to private access
-* `withHealthEventCause(java.lang.String)` was removed
+* `withReasonType(java.lang.String)` was removed
+* `withTitle(java.lang.String)` was removed
+* `withRecentlyResolved(models.AvailabilityStatusPropertiesRecentlyResolved)` was removed
+* `validate()` was removed
+* `withHealthEventId(java.lang.String)` was removed
+* `withHealthEventCategory(java.lang.String)` was removed
+* `withDetailedStatus(java.lang.String)` was removed
+* `withRootCauseAttributionTime(java.time.OffsetDateTime)` was removed
+* `withAvailabilityState(models.AvailabilityStateValues)` was removed
+* `withReportedTime(java.time.OffsetDateTime)` was removed
+* `withServiceImpactingEvents(java.util.List)` was removed
 * `withOccuredTime(java.time.OffsetDateTime)` was removed
+* `withReasonChronicity(models.ReasonChronicityTypes)` was removed
+* `withResolutionEta(java.time.OffsetDateTime)` was removed
 * `withRecommendedActions(java.util.List)` was removed
 * `withHealthEventType(java.lang.String)` was removed
-* `withServiceImpactingEvents(java.util.List)` was removed
-* `validate()` was removed
-* `withRootCauseAttributionTime(java.time.OffsetDateTime)` was removed
-* `withHealthEventId(java.lang.String)` was removed
-* `withTitle(java.lang.String)` was removed
-* `withReasonType(java.lang.String)` was removed
-* `withAvailabilityState(models.AvailabilityStateValues)` was removed
-* `withRecentlyResolved(models.AvailabilityStatusPropertiesRecentlyResolved)` was removed
-* `withResolutionEta(java.time.OffsetDateTime)` was removed
-* `withHealthEventCategory(java.lang.String)` was removed
+* `withHealthEventCause(java.lang.String)` was removed
 * `withSummary(java.lang.String)` was removed
-* `withDetailedStatus(java.lang.String)` was removed
-* `withReasonChronicity(models.ReasonChronicityTypes)` was removed
-* `withReportedTime(java.time.OffsetDateTime)` was removed
 
 #### `models.OperationDisplay` was modified
 
 * `OperationDisplay()` was changed to private access
+* `validate()` was removed
+* `withOperation(java.lang.String)` was removed
+* `withResource(java.lang.String)` was removed
 * `withDescription(java.lang.String)` was removed
 * `withProvider(java.lang.String)` was removed
-* `withOperation(java.lang.String)` was removed
-* `validate()` was removed
-* `withResource(java.lang.String)` was removed
 
 #### `models.ServiceImpactingEvent` was modified
 
 * `ServiceImpactingEvent()` was changed to private access
+* `withCorrelationId(java.lang.String)` was removed
 * `validate()` was removed
 * `withIncidentProperties(models.ServiceImpactingEventIncidentProperties)` was removed
-* `withCorrelationId(java.lang.String)` was removed
-* `withEventStartTime(java.time.OffsetDateTime)` was removed
-* `withEventStatusLastModifiedTime(java.time.OffsetDateTime)` was removed
 * `withStatus(models.ServiceImpactingEventStatus)` was removed
+* `withEventStatusLastModifiedTime(java.time.OffsetDateTime)` was removed
+* `withEventStartTime(java.time.OffsetDateTime)` was removed
 
 #### `models.ServiceImpactingEventIncidentProperties` was modified
 
 * `ServiceImpactingEventIncidentProperties()` was changed to private access
-* `withIncidentType(java.lang.String)` was removed
-* `validate()` was removed
 * `withTitle(java.lang.String)` was removed
 * `withRegion(java.lang.String)` was removed
+* `validate()` was removed
+* `withIncidentType(java.lang.String)` was removed
 * `withService(java.lang.String)` was removed
 
 #### `models.Operation` was modified
 
 * `Operation()` was changed to private access
-* `withDisplay(models.OperationDisplay)` was removed
 * `validate()` was removed
 * `withName(java.lang.String)` was removed
+* `withDisplay(models.OperationDisplay)` was removed
 
 #### `models.AvailabilityStatusPropertiesRecentlyResolved` was modified
 
 * `AvailabilityStatusPropertiesRecentlyResolved()` was changed to private access
-* `withResolvedTime(java.time.OffsetDateTime)` was removed
-* `withUnavailableSummary(java.lang.String)` was removed
 * `validate()` was removed
 * `withUnavailableOccuredTime(java.time.OffsetDateTime)` was removed
+* `withResolvedTime(java.time.OffsetDateTime)` was removed
+* `withUnavailableSummary(java.lang.String)` was removed
 
 ### Features Added
 
@@ -176,28 +176,28 @@
 
 #### `models.RecommendedAction` was modified
 
-* `toJson(com.azure.json.JsonWriter)` was added
 * `actionUrlComment()` was added
+* `toJson(com.azure.json.JsonWriter)` was added
 * `fromJson(com.azure.json.JsonReader)` was added
 
 #### `ResourceHealthManager` was modified
 
 * `emergingIssues()` was added
 * `metadatas()` was added
-* `childResources()` was added
-* `impactedResources()` was added
 * `childAvailabilityStatuses()` was added
-* `eventsOperations()` was added
 * `eventOperations()` was added
 * `securityAdvisoryImpactedResources()` was added
+* `eventsOperations()` was added
+* `impactedResources()` was added
+* `childResources()` was added
 
 #### `models.AvailabilityStatusProperties` was modified
 
-* `toJson(com.azure.json.JsonWriter)` was added
-* `fromJson(com.azure.json.JsonReader)` was added
-* `category()` was added
 * `context()` was added
+* `category()` was added
 * `articleId()` was added
+* `fromJson(com.azure.json.JsonReader)` was added
+* `toJson(com.azure.json.JsonWriter)` was added
 
 #### `models.OperationDisplay` was modified
 
@@ -211,13 +211,13 @@
 
 #### `models.ServiceImpactingEventIncidentProperties` was modified
 
-* `fromJson(com.azure.json.JsonReader)` was added
 * `toJson(com.azure.json.JsonWriter)` was added
+* `fromJson(com.azure.json.JsonReader)` was added
 
 #### `models.Operation` was modified
 
-* `fromJson(com.azure.json.JsonReader)` was added
 * `toJson(com.azure.json.JsonWriter)` was added
+* `fromJson(com.azure.json.JsonReader)` was added
 
 #### `models.AvailabilityStatusPropertiesRecentlyResolved` was modified
 

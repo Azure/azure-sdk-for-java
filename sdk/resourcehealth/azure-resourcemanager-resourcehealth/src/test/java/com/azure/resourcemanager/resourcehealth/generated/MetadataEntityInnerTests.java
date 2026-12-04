@@ -13,16 +13,16 @@ public final class MetadataEntityInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetadataEntityInner model = BinaryData.fromString(
-            "{\"properties\":{\"displayName\":\"ofqweykhmenevfye\",\"dependsOn\":[\"hybcibv\",\"vdcsitynn\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\",\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"iqscjeypv\",\"previousId\":\"zrkgqhcjrefovg\",\"serviceGuid\":\"qsl\",\"displayName\":\"yvxyqjp\",\"resourceTypes\":[\"t\",\"pngjcrcczsqpjhvm\",\"ajvnysounqe\",\"a\"],\"priority\":389510865},{\"id\":\"upfh\",\"previousId\":\"ltrpmopj\",\"serviceGuid\":\"matuok\",\"displayName\":\"fu\",\"resourceTypes\":[\"odsfcpkvxodpuozm\",\"zydagfuaxbezyiuo\",\"ktwh\"],\"priority\":291798162},{\"id\":\"zywqsmbsu\",\"previousId\":\"xim\",\"serviceGuid\":\"yocf\",\"displayName\":\"ksymd\",\"resourceTypes\":[\"tki\",\"uxh\",\"yudxorrqnbp\"],\"priority\":999035629},{\"id\":\"yifqrvkdvjsllrmv\",\"previousId\":\"f\",\"serviceGuid\":\"t\",\"displayName\":\"n\",\"resourceTypes\":[\"exxbczwtr\",\"wiqzbqjvsovmyo\",\"acspkwl\"],\"priority\":1196709774}]},\"id\":\"bpxjmfl\",\"name\":\"vvnchrkcc\",\"type\":\"wwzjuqkhrsajiwku\"}")
+            "{\"properties\":{\"displayName\":\"xorrqnb\",\"dependsOn\":[\"zvyifqrvkdvj\",\"llr\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"pnpulexxbczwtru\",\"previousId\":\"qzbqjvsov\",\"serviceGuid\":\"okacspk\",\"displayName\":\"hzdobpxjmflbvvnc\",\"resourceTypes\":[\"cciw\",\"zjuqkhrsaj\",\"wkuofoskghsauu\",\"mjmvxieduugidyjr\"],\"priority\":857489891}]},\"id\":\"aos\",\"name\":\"e\",\"type\":\"csonpclhoco\"}")
             .toObject(MetadataEntityInner.class);
-        Assertions.assertEquals("ofqweykhmenevfye", model.displayName());
-        Assertions.assertEquals("hybcibv", model.dependsOn().get(0));
+        Assertions.assertEquals("xorrqnb", model.displayName());
+        Assertions.assertEquals("zvyifqrvkdvj", model.dependsOn().get(0));
         Assertions.assertEquals(Scenario.ALERTS, model.applicableScenarios().get(0));
-        Assertions.assertEquals("iqscjeypv", model.supportedValues().get(0).id());
-        Assertions.assertEquals("zrkgqhcjrefovg", model.supportedValues().get(0).previousId());
-        Assertions.assertEquals("qsl", model.supportedValues().get(0).serviceGuid());
-        Assertions.assertEquals("yvxyqjp", model.supportedValues().get(0).displayName());
-        Assertions.assertEquals("t", model.supportedValues().get(0).resourceTypes().get(0));
-        Assertions.assertEquals(389510865, model.supportedValues().get(0).priority());
+        Assertions.assertEquals("pnpulexxbczwtru", model.supportedValues().get(0).id());
+        Assertions.assertEquals("qzbqjvsov", model.supportedValues().get(0).previousId());
+        Assertions.assertEquals("okacspk", model.supportedValues().get(0).serviceGuid());
+        Assertions.assertEquals("hzdobpxjmflbvvnc", model.supportedValues().get(0).displayName());
+        Assertions.assertEquals("cciw", model.supportedValues().get(0).resourceTypes().get(0));
+        Assertions.assertEquals(857489891, model.supportedValues().get(0).priority());
     }
 }

@@ -13,12 +13,12 @@ public final class LinkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Link model = BinaryData.fromString(
-            "{\"type\":\"Button\",\"displayText\":{\"value\":\"rwlqu\",\"localizedValue\":\"jfqka\"},\"extensionName\":\"wiipfpub\",\"bladeName\":\"bwwift\",\"parameters\":\"\\\"dataqkvpuvksgplsakn\\\"\"}")
+            "{\"type\":\"Hyperlink\",\"displayText\":{\"value\":\"lauwzizxbmpgcjef\",\"localizedValue\":\"muvp\"},\"extensionName\":\"tdum\",\"bladeName\":\"p\",\"parameters\":\"\\\"dataebmnzbtbhjpglk\\\"\"}")
             .toObject(Link.class);
-        Assertions.assertEquals(LinkTypeValues.BUTTON, model.type());
-        Assertions.assertEquals("rwlqu", model.displayText().value());
-        Assertions.assertEquals("jfqka", model.displayText().localizedValue());
-        Assertions.assertEquals("wiipfpub", model.extensionName());
-        Assertions.assertEquals("bwwift", model.bladeName());
+        Assertions.assertEquals(LinkTypeValues.HYPERLINK, model.type());
+        Assertions.assertEquals("lauwzizxbmpgcjef", model.displayText().value());
+        Assertions.assertEquals("muvp", model.displayText().localizedValue());
+        Assertions.assertEquals("tdum", model.extensionName());
+        Assertions.assertEquals("p", model.bladeName());
     }
 }

@@ -22,7 +22,7 @@ public final class MetadatasGetEntityWithResponseMockTests {
     @Test
     public void testGetEntityWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"displayName\":\"ua\",\"dependsOn\":[\"kwrrwo\",\"cqucwyhahnom\",\"rkywuhpsvfuu\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\",\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"alniexzsrzp\",\"previousId\":\"pqtybb\",\"serviceGuid\":\"pgdakchzyvli\",\"displayName\":\"nrkcxkj\",\"resourceTypes\":[\"xmysuxswqrntv\"],\"priority\":1670220024},{\"id\":\"psttexoq\",\"previousId\":\"wcyyufmhruncu\",\"serviceGuid\":\"qspkcdqzhlctd\",\"displayName\":\"nqndyfpchrqbn\",\"resourceTypes\":[\"cgegydcwbo\",\"jumvqqolihrraio\",\"aubrjtloq\",\"fuojrngif\"],\"priority\":193344927},{\"id\":\"asccbiui\",\"previousId\":\"dlyjdf\",\"serviceGuid\":\"mkyoqufdvruzsl\",\"displayName\":\"j\",\"resourceTypes\":[\"tfnmdx\",\"tngfdgugeyzihgr\",\"yui\"],\"priority\":1979493256},{\"id\":\"nmfpp\",\"previousId\":\"jee\",\"serviceGuid\":\"hyhsgzfczbg\",\"displayName\":\"fgbegl\",\"resourceTypes\":[\"eohibet\",\"luan\",\"rrfx\",\"eebtijvacvb\"],\"priority\":192666481}]},\"id\":\"qqxlajr\",\"name\":\"wxacevehj\",\"type\":\"uyxoaf\"}";
+            = "{\"properties\":{\"displayName\":\"gcealzxwh\",\"dependsOn\":[\"symoyq\",\"lwigdivbkbx\",\"omfaj\",\"wasqvdaeyyg\"],\"applicableScenarios\":[\"Alerts\",\"Alerts\"],\"supportedValues\":[{\"id\":\"hzbezkgi\",\"previousId\":\"idxas\",\"serviceGuid\":\"ddyvvjskgfmo\",\"displayName\":\"ah\",\"resourceTypes\":[\"atjeaahh\"],\"priority\":296366403},{\"id\":\"na\",\"previousId\":\"ybbjjidjksyx\",\"serviceGuid\":\"xvxevblbjednljla\",\"displayName\":\"uaulxunsm\",\"resourceTypes\":[\"kppxynenlsvxeiz\",\"gwklnsr\",\"ffeycx\"],\"priority\":750514021},{\"id\":\"iymerteeammxqi\",\"previousId\":\"kkzddrtkgdojbmx\",\"serviceGuid\":\"vrefdeesv\",\"displayName\":\"uij\",\"resourceTypes\":[\"xs\"],\"priority\":629028889},{\"id\":\"tujwsawdd\",\"previousId\":\"babxvitit\",\"serviceGuid\":\"zeexavoxtfgle\",\"displayName\":\"m\",\"resourceTypes\":[\"wpypqtgsfj\",\"cbslhhx\",\"db\",\"vodhtn\"],\"priority\":1079364304}]},\"id\":\"dhzmmesckdlp\",\"name\":\"gzrcxfailcfxwmdb\",\"type\":\"xdfgsftufqobr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class MetadatasGetEntityWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MetadataEntity response
-            = manager.metadatas().getEntityWithResponse("odxeszabbela", com.azure.core.util.Context.NONE).getValue();
+            = manager.metadatas().getEntityWithResponse("lzyqd", com.azure.core.util.Context.NONE).getValue();
 
-        Assertions.assertEquals("ua", response.displayName());
-        Assertions.assertEquals("kwrrwo", response.dependsOn().get(0));
+        Assertions.assertEquals("gcealzxwh", response.displayName());
+        Assertions.assertEquals("symoyq", response.dependsOn().get(0));
         Assertions.assertEquals(Scenario.ALERTS, response.applicableScenarios().get(0));
-        Assertions.assertEquals("alniexzsrzp", response.supportedValues().get(0).id());
-        Assertions.assertEquals("pqtybb", response.supportedValues().get(0).previousId());
-        Assertions.assertEquals("pgdakchzyvli", response.supportedValues().get(0).serviceGuid());
-        Assertions.assertEquals("nrkcxkj", response.supportedValues().get(0).displayName());
-        Assertions.assertEquals("xmysuxswqrntv", response.supportedValues().get(0).resourceTypes().get(0));
-        Assertions.assertEquals(1670220024, response.supportedValues().get(0).priority());
+        Assertions.assertEquals("hzbezkgi", response.supportedValues().get(0).id());
+        Assertions.assertEquals("idxas", response.supportedValues().get(0).previousId());
+        Assertions.assertEquals("ddyvvjskgfmo", response.supportedValues().get(0).serviceGuid());
+        Assertions.assertEquals("ah", response.supportedValues().get(0).displayName());
+        Assertions.assertEquals("atjeaahh", response.supportedValues().get(0).resourceTypes().get(0));
+        Assertions.assertEquals(296366403, response.supportedValues().get(0).priority());
     }
 }

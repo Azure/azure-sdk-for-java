@@ -12,11 +12,11 @@ public final class EmergingIssueImpactTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EmergingIssueImpact model = BinaryData.fromString(
-            "{\"id\":\"g\",\"name\":\"vwz\",\"regions\":[{\"id\":\"lmctlpd\",\"name\":\"itvgbmhrixkwm\"},{\"id\":\"jejveg\",\"name\":\"bpnaixexccbdre\"},{\"id\":\"hcexdrrvqa\",\"name\":\"kghtpwijnh\"}]}")
+            "{\"id\":\"oakgtdlmkkzev\",\"name\":\"hewpusdsttwv\",\"regions\":[{\"id\":\"bejdcn\",\"name\":\"qmoa\"},{\"id\":\"fgmjzrwrdgrt\",\"name\":\"enuuzkopbm\"},{\"id\":\"rfdwoyu\",\"name\":\"ziuiefozbhdm\"}]}")
             .toObject(EmergingIssueImpact.class);
-        Assertions.assertEquals("g", model.id());
-        Assertions.assertEquals("vwz", model.name());
-        Assertions.assertEquals("lmctlpd", model.regions().get(0).id());
-        Assertions.assertEquals("itvgbmhrixkwm", model.regions().get(0).name());
+        Assertions.assertEquals("oakgtdlmkkzev", model.id());
+        Assertions.assertEquals("hewpusdsttwv", model.name());
+        Assertions.assertEquals("bejdcn", model.regions().get(0).id());
+        Assertions.assertEquals("qmoa", model.regions().get(0).name());
     }
 }

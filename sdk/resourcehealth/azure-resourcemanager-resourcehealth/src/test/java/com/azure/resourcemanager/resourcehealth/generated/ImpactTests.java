@@ -14,19 +14,19 @@ public final class ImpactTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Impact model = BinaryData.fromString(
-            "{\"impactedService\":\"osjswsr\",\"impactedServiceGuid\":\"lyzrpzbchckqqzqi\",\"impactedRegions\":[{\"impactedRegion\":\"suiizynkedyat\",\"status\":\"Resolved\",\"impactedSubscriptions\":[\"mibzyhwitsmypyyn\"],\"impactedTenants\":[\"pumnz\",\"mwzn\",\"abikns\"],\"lastUpdateTime\":\"2021-07-29T00:05:15Z\",\"updates\":[{\"summary\":\"bldtlww\",\"updateDateTime\":\"2021-03-07T19:07:21Z\",\"eventTags\":[\"tncvokot\"]},{\"summary\":\"xdy\",\"updateDateTime\":\"2021-07-08T09:31:36Z\",\"eventTags\":[\"cogjltdtbn\",\"hadoocrk\"]}]},{\"impactedRegion\":\"ikhnvpamqgxqq\",\"status\":\"Active\",\"impactedSubscriptions\":[\"ywggx\",\"allatmelwuipic\",\"jzkzi\",\"gvvcnayrhyr\"],\"impactedTenants\":[\"mueedndrdvstk\",\"qqtch\"],\"lastUpdateTime\":\"2021-06-10T11:36:20Z\",\"updates\":[{\"summary\":\"tdaaygdvwvg\",\"updateDateTime\":\"2021-06-07T06:53:10Z\",\"eventTags\":[\"wxrt\"]},{\"summary\":\"dxepxgyq\",\"updateDateTime\":\"2021-01-20T23:29:46Z\",\"eventTags\":[\"mnpkukghimdblxg\",\"imfnjhfjx\",\"mszkkfo\",\"rey\"]},{\"summary\":\"zi\",\"updateDateTime\":\"2021-01-04T11:20:29Z\",\"eventTags\":[\"n\",\"a\"]},{\"summary\":\"xwczelpcire\",\"updateDateTime\":\"2021-10-22T16:06Z\",\"eventTags\":[\"enwabfatk\",\"ddxbjhwuaanoz\"]}]}]}")
+            "{\"impactedService\":\"t\",\"impactedServiceGuid\":\"fikdowwqu\",\"impactedRegions\":[{\"impactedRegion\":\"xclvit\",\"status\":\"Resolved\",\"impactedSubscriptions\":[\"nosggbhcoh\"],\"impactedTenants\":[\"sjnkal\",\"utiiswacf\"],\"lastUpdateTime\":\"2021-02-03T13:27:34Z\",\"updates\":[{\"summary\":\"ewkfvhqcrai\",\"updateDateTime\":\"2021-06-17T18:03:27Z\",\"eventTags\":[\"pfuflrw\",\"mh\"]},{\"summary\":\"xyjrxsagafcnih\",\"updateDateTime\":\"2021-09-16T02:36:36Z\",\"eventTags\":[\"nedgfbc\",\"kcvqvpke\"]},{\"summary\":\"cvdrhvoodsot\",\"updateDateTime\":\"2021-03-29T00:37:52Z\",\"eventTags\":[\"opcjwvnhd\",\"d\",\"mgxcxrslpm\"]},{\"summary\":\"wuoegrpk\",\"updateDateTime\":\"2021-06-21T23:03:23Z\",\"eventTags\":[\"yqsluic\"]}]},{\"impactedRegion\":\"ggkzzlvmbmpa\",\"status\":\"Resolved\",\"impactedSubscriptions\":[\"vuefywsbpfvmwyh\"],\"impactedTenants\":[\"uyfta\",\"kcpwiy\",\"vqtmnub\"],\"lastUpdateTime\":\"2021-08-17T13:21:55Z\",\"updates\":[{\"summary\":\"smond\",\"updateDateTime\":\"2021-04-01T23:21:50Z\",\"eventTags\":[\"vypomgkopkwho\"]},{\"summary\":\"pajqgxysm\",\"updateDateTime\":\"2020-12-21T19:48:14Z\",\"eventTags\":[\"fqvm\",\"cxozapvhelxp\"]}]}]}")
             .toObject(Impact.class);
-        Assertions.assertEquals("osjswsr", model.impactedService());
-        Assertions.assertEquals("lyzrpzbchckqqzqi", model.impactedServiceGuid());
-        Assertions.assertEquals("suiizynkedyat", model.impactedRegions().get(0).impactedRegion());
+        Assertions.assertEquals("t", model.impactedService());
+        Assertions.assertEquals("fikdowwqu", model.impactedServiceGuid());
+        Assertions.assertEquals("xclvit", model.impactedRegions().get(0).impactedRegion());
         Assertions.assertEquals(EventStatusValues.RESOLVED, model.impactedRegions().get(0).status());
-        Assertions.assertEquals("mibzyhwitsmypyyn", model.impactedRegions().get(0).impactedSubscriptions().get(0));
-        Assertions.assertEquals("pumnz", model.impactedRegions().get(0).impactedTenants().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-29T00:05:15Z"),
+        Assertions.assertEquals("nosggbhcoh", model.impactedRegions().get(0).impactedSubscriptions().get(0));
+        Assertions.assertEquals("sjnkal", model.impactedRegions().get(0).impactedTenants().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-03T13:27:34Z"),
             model.impactedRegions().get(0).lastUpdateTime());
-        Assertions.assertEquals("bldtlww", model.impactedRegions().get(0).updates().get(0).summary());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-07T19:07:21Z"),
+        Assertions.assertEquals("ewkfvhqcrai", model.impactedRegions().get(0).updates().get(0).summary());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-17T18:03:27Z"),
             model.impactedRegions().get(0).updates().get(0).updateDateTime());
-        Assertions.assertEquals("tncvokot", model.impactedRegions().get(0).updates().get(0).eventTags().get(0));
+        Assertions.assertEquals("pfuflrw", model.impactedRegions().get(0).updates().get(0).eventTags().get(0));
     }
 }

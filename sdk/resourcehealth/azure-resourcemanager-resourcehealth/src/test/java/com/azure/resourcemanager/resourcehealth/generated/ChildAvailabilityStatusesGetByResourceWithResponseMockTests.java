@@ -23,7 +23,7 @@ public final class ChildAvailabilityStatusesGetByResourceWithResponseMockTests {
     @Test
     public void testGetByResourceWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"availabilityState\":\"Unavailable\",\"title\":\"ylweazulc\",\"summary\":\"thwwn\",\"detailedStatus\":\"hlf\",\"reasonType\":\"wpchwahf\",\"context\":\"usnfepgfewet\",\"category\":\"yxgncxykxhdjhli\",\"articleId\":\"bcxf\",\"rootCauseAttributionTime\":\"2021-02-16T23:35:43Z\",\"healthEventType\":\"orxvxcjzhqiz\",\"healthEventCause\":\"pxtgqscjav\",\"healthEventCategory\":\"juhdqazkmtgguwpi\",\"healthEventId\":\"ajc\",\"resolutionETA\":\"2021-08-06T00:13:47Z\",\"occuredTime\":\"2021-01-09T12:40:34Z\",\"reasonChronicity\":\"Transient\",\"reportedTime\":\"2020-12-20T00:44:48Z\",\"recentlyResolved\":{\"unavailableOccuredTime\":\"2021-08-19T01:45:54Z\",\"resolvedTime\":\"2021-08-27T11:32:55Z\",\"unavailableSummary\":\"neuvyinzqod\"},\"recommendedActions\":[{\"action\":\"shoxgsgb\",\"actionUrl\":\"gzdjtxvzf\",\"_ActionUrl.Comment\":\"q\",\"actionUrlText\":\"aqvlgafcqusr\"},{\"action\":\"etnwsdtutnw\",\"actionUrl\":\"uycvuzhyrmewip\",\"_ActionUrl.Comment\":\"ekdxuku\",\"actionUrlText\":\"sjjxundxgketw\"},{\"action\":\"hzjhf\",\"actionUrl\":\"hvvmuvgpmun\",\"_ActionUrl.Comment\":\"sx\",\"actionUrlText\":\"hfbuzjyihsasbhud\"},{\"action\":\"ohyuemslynsq\",\"actionUrl\":\"pfoobr\",\"_ActionUrl.Comment\":\"tyms\",\"actionUrlText\":\"ygqdnfwqzdz\"}],\"serviceImpactingEvents\":[{\"eventStartTime\":\"2021-07-15T09:02:03Z\",\"eventStatusLastModifiedTime\":\"2021-02-12T11:58:55Z\",\"correlationId\":\"fhqlyvi\",\"status\":{\"value\":\"wivkxo\"},\"incidentProperties\":{\"title\":\"nbixxrti\",\"service\":\"cpwpg\",\"region\":\"rc\",\"incidentType\":\"tso\"}},{\"eventStartTime\":\"2021-08-02T20:53:43Z\",\"eventStatusLastModifiedTime\":\"2021-03-24T12:08Z\",\"correlationId\":\"xpmyyefrpmpdnq\",\"status\":{\"value\":\"awaoqvmmbnpqfrt\"},\"incidentProperties\":{\"title\":\"zmegnitgvk\",\"service\":\"zyqdrfegcealzx\",\"region\":\"cansymoyqhlwigd\",\"incidentType\":\"bkbxgomfa\"}}]},\"location\":\"wasqvdaeyyg\",\"id\":\"wa\",\"name\":\"pqg\",\"type\":\"tjeaahhvjhh\"}";
+            = "{\"properties\":{\"availabilityState\":\"Unavailable\",\"title\":\"iykhy\",\"summary\":\"fvjlboxqvkjlmx\",\"detailedStatus\":\"mdy\",\"reasonType\":\"dwdigumb\",\"context\":\"aauzzptjazysd\",\"category\":\"ezwwv\",\"articleId\":\"qyuvvfonkp\",\"rootCauseAttributionTime\":\"2020-12-22T06:34:17Z\",\"healthEventType\":\"ikvylauya\",\"healthEventCause\":\"uwmncs\",\"healthEventCategory\":\"ijf\",\"healthEventId\":\"vpo\",\"resolutionETA\":\"2021-04-28T20:02:30Z\",\"occuredTime\":\"2021-05-30T07:46:02Z\",\"reasonChronicity\":\"Persistent\",\"reportedTime\":\"2021-03-10T00:22:05Z\",\"recentlyResolved\":{\"unavailableOccuredTime\":\"2021-08-20T21:04:16Z\",\"resolvedTime\":\"2021-05-10T22:46:06Z\",\"unavailableSummary\":\"j\"},\"recommendedActions\":[{\"action\":\"nscliqhzvhxnk\",\"actionUrl\":\"tkubotppn\",\"_ActionUrl.Comment\":\"xz\",\"actionUrlText\":\"ihfrbbcevqa\"},{\"action\":\"ltd\",\"actionUrl\":\"fkqojpy\",\"_ActionUrl.Comment\":\"gtrd\",\"actionUrlText\":\"ifmzzsd\"},{\"action\":\"brn\",\"actionUrl\":\"u\",\"_ActionUrl.Comment\":\"prafwgckhoc\",\"actionUrlText\":\"d\"}],\"serviceImpactingEvents\":[{\"eventStartTime\":\"2021-09-25T16:54:36Z\",\"eventStatusLastModifiedTime\":\"2021-08-24T21:11:13Z\",\"correlationId\":\"oudaspavehhrvk\",\"status\":{\"value\":\"zoz\"},\"incidentProperties\":{\"title\":\"cxgkmoyxcdyui\",\"service\":\"mfdn\",\"region\":\"ydvfvfcjnae\",\"incidentType\":\"srvhmgorffuki\"}},{\"eventStartTime\":\"2021-01-16T11:03:16Z\",\"eventStatusLastModifiedTime\":\"2021-06-12T10:23:26Z\",\"correlationId\":\"hwplefaxvx\",\"status\":{\"value\":\"btgn\"},\"incidentProperties\":{\"title\":\"eyqxtjjfzql\",\"service\":\"ycavodggxdbees\",\"region\":\"eknlra\",\"incidentType\":\"aawiuagydwqfb\"}},{\"eventStartTime\":\"2021-09-23T05:34:47Z\",\"eventStatusLastModifiedTime\":\"2021-06-07T02:49:09Z\",\"correlationId\":\"iagtc\",\"status\":{\"value\":\"cqwogfnzjvusfzl\"},\"incidentProperties\":{\"title\":\"zuxylfsbtkadpyso\",\"service\":\"btgkbugrjqctoj\",\"region\":\"isofieypefojyqd\",\"incidentType\":\"u\"}}]},\"location\":\"cp\",\"id\":\"hfgmvecactxm\",\"name\":\"oteyowc\",\"type\":\"uqovekqvgqouwif\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,52 +33,53 @@ public final class ChildAvailabilityStatusesGetByResourceWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AvailabilityStatus response = manager.childAvailabilityStatuses()
-            .getByResourceWithResponse("jwltlwtjjgu", "talhsnvkcdmxzr", "oaimlnw", com.azure.core.util.Context.NONE)
+            .getByResourceWithResponse("kpvzmlq", "mldgxobfirc", "npkc", com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals(AvailabilityStateValues.UNAVAILABLE, response.properties().availabilityState());
-        Assertions.assertEquals("ylweazulc", response.properties().title());
-        Assertions.assertEquals("thwwn", response.properties().summary());
-        Assertions.assertEquals("hlf", response.properties().detailedStatus());
-        Assertions.assertEquals("wpchwahf", response.properties().reasonType());
-        Assertions.assertEquals("usnfepgfewet", response.properties().context());
-        Assertions.assertEquals("yxgncxykxhdjhli", response.properties().category());
-        Assertions.assertEquals("bcxf", response.properties().articleId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-16T23:35:43Z"),
+        Assertions.assertEquals("iykhy", response.properties().title());
+        Assertions.assertEquals("fvjlboxqvkjlmx", response.properties().summary());
+        Assertions.assertEquals("mdy", response.properties().detailedStatus());
+        Assertions.assertEquals("dwdigumb", response.properties().reasonType());
+        Assertions.assertEquals("aauzzptjazysd", response.properties().context());
+        Assertions.assertEquals("ezwwv", response.properties().category());
+        Assertions.assertEquals("qyuvvfonkp", response.properties().articleId());
+        Assertions.assertEquals(OffsetDateTime.parse("2020-12-22T06:34:17Z"),
             response.properties().rootCauseAttributionTime());
-        Assertions.assertEquals("orxvxcjzhqiz", response.properties().healthEventType());
-        Assertions.assertEquals("pxtgqscjav", response.properties().healthEventCause());
-        Assertions.assertEquals("juhdqazkmtgguwpi", response.properties().healthEventCategory());
-        Assertions.assertEquals("ajc", response.properties().healthEventId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-06T00:13:47Z"), response.properties().resolutionEta());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-09T12:40:34Z"), response.properties().occuredTime());
-        Assertions.assertEquals(ReasonChronicityTypes.TRANSIENT, response.properties().reasonChronicity());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-20T00:44:48Z"), response.properties().reportedTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-19T01:45:54Z"),
+        Assertions.assertEquals("ikvylauya", response.properties().healthEventType());
+        Assertions.assertEquals("uwmncs", response.properties().healthEventCause());
+        Assertions.assertEquals("ijf", response.properties().healthEventCategory());
+        Assertions.assertEquals("vpo", response.properties().healthEventId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-28T20:02:30Z"), response.properties().resolutionEta());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-30T07:46:02Z"), response.properties().occuredTime());
+        Assertions.assertEquals(ReasonChronicityTypes.PERSISTENT, response.properties().reasonChronicity());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-10T00:22:05Z"), response.properties().reportedTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-20T21:04:16Z"),
             response.properties().recentlyResolved().unavailableOccuredTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-27T11:32:55Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-10T22:46:06Z"),
             response.properties().recentlyResolved().resolvedTime());
-        Assertions.assertEquals("neuvyinzqod", response.properties().recentlyResolved().unavailableSummary());
-        Assertions.assertEquals("shoxgsgb", response.properties().recommendedActions().get(0).action());
-        Assertions.assertEquals("gzdjtxvzf", response.properties().recommendedActions().get(0).actionUrl());
-        Assertions.assertEquals("aqvlgafcqusr", response.properties().recommendedActions().get(0).actionUrlText());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-15T09:02:03Z"),
+        Assertions.assertEquals("j", response.properties().recentlyResolved().unavailableSummary());
+        Assertions.assertEquals("nscliqhzvhxnk", response.properties().recommendedActions().get(0).action());
+        Assertions.assertEquals("tkubotppn", response.properties().recommendedActions().get(0).actionUrl());
+        Assertions.assertEquals("ihfrbbcevqa", response.properties().recommendedActions().get(0).actionUrlText());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-25T16:54:36Z"),
             response.properties().serviceImpactingEvents().get(0).eventStartTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-12T11:58:55Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-24T21:11:13Z"),
             response.properties().serviceImpactingEvents().get(0).eventStatusLastModifiedTime());
-        Assertions.assertEquals("fhqlyvi", response.properties().serviceImpactingEvents().get(0).correlationId());
-        Assertions.assertEquals("wivkxo", response.properties().serviceImpactingEvents().get(0).status().value());
-        Assertions.assertEquals("nbixxrti",
+        Assertions.assertEquals("oudaspavehhrvk",
+            response.properties().serviceImpactingEvents().get(0).correlationId());
+        Assertions.assertEquals("zoz", response.properties().serviceImpactingEvents().get(0).status().value());
+        Assertions.assertEquals("cxgkmoyxcdyui",
             response.properties().serviceImpactingEvents().get(0).incidentProperties().title());
-        Assertions.assertEquals("cpwpg",
+        Assertions.assertEquals("mfdn",
             response.properties().serviceImpactingEvents().get(0).incidentProperties().service());
-        Assertions.assertEquals("rc",
+        Assertions.assertEquals("ydvfvfcjnae",
             response.properties().serviceImpactingEvents().get(0).incidentProperties().region());
-        Assertions.assertEquals("tso",
+        Assertions.assertEquals("srvhmgorffuki",
             response.properties().serviceImpactingEvents().get(0).incidentProperties().incidentType());
-        Assertions.assertEquals("wasqvdaeyyg", response.location());
-        Assertions.assertEquals("wa", response.id());
-        Assertions.assertEquals("pqg", response.name());
-        Assertions.assertEquals("tjeaahhvjhh", response.type());
+        Assertions.assertEquals("cp", response.location());
+        Assertions.assertEquals("hfgmvecactxm", response.id());
+        Assertions.assertEquals("oteyowc", response.name());
+        Assertions.assertEquals("uqovekqvgqouwif", response.type());
     }
 }

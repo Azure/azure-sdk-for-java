@@ -21,7 +21,7 @@ public final class OperationsListWithResponseMockTests {
     @Test
     public void testListWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"baxk\",\"display\":{\"provider\":\"wrck\",\"resource\":\"kl\",\"operation\":\"pluodpv\",\"description\":\"udlgzibthostgkts\"}}]}";
+            = "{\"value\":[{\"name\":\"itvgbmhrixkwm\",\"display\":{\"provider\":\"ejvegrhbpnaixex\",\"resource\":\"b\",\"operation\":\"eaxhcexdrrvqahqk\",\"description\":\"tpwijnh\"}},{\"name\":\"svfycxzbfv\",\"display\":{\"provider\":\"vrvmtgjqppyost\",\"resource\":\"nzm\",\"operation\":\"gfipnsxk\",\"description\":\"waekrrjreafxtsgu\"}},{\"name\":\"jglikkxwslolb\",\"display\":{\"provider\":\"uzlm\",\"resource\":\"elfk\",\"operation\":\"plcrpwjxeznoig\",\"description\":\"njwmwkpnbsazejj\"}},{\"name\":\"kagfhsxtt\",\"display\":{\"provider\":\"zxnfaaz\",\"resource\":\"dtnkdmkq\",\"operation\":\"lwuenvrkp\",\"description\":\"uaibrebqaaysj\"}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class OperationsListWithResponseMockTests {
         OperationListResult response
             = manager.operations().listWithResponse(com.azure.core.util.Context.NONE).getValue();
 
-        Assertions.assertEquals("baxk", response.value().get(0).name());
-        Assertions.assertEquals("wrck", response.value().get(0).display().provider());
-        Assertions.assertEquals("kl", response.value().get(0).display().resource());
-        Assertions.assertEquals("pluodpv", response.value().get(0).display().operation());
-        Assertions.assertEquals("udlgzibthostgkts", response.value().get(0).display().description());
+        Assertions.assertEquals("itvgbmhrixkwm", response.value().get(0).name());
+        Assertions.assertEquals("ejvegrhbpnaixex", response.value().get(0).display().provider());
+        Assertions.assertEquals("b", response.value().get(0).display().resource());
+        Assertions.assertEquals("eaxhcexdrrvqahqk", response.value().get(0).display().operation());
+        Assertions.assertEquals("tpwijnh", response.value().get(0).display().description());
     }
 }

@@ -12,9 +12,9 @@ public final class EventPropertiesRecommendedActionsItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EventPropertiesRecommendedActionsItem model
-            = BinaryData.fromString("{\"groupId\":14517740,\"actionText\":\"tdqoaxoruzfgsq\"}")
+            = BinaryData.fromString("{\"groupId\":1854977873,\"actionText\":\"uu\"}")
                 .toObject(EventPropertiesRecommendedActionsItem.class);
-        Assertions.assertEquals(14517740, model.groupId());
-        Assertions.assertEquals("tdqoaxoruzfgsq", model.actionText());
+        Assertions.assertEquals(1854977873, model.groupId());
+        Assertions.assertEquals("uu", model.actionText());
     }
 }

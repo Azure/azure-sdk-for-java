@@ -14,15 +14,15 @@ public final class ImpactedServiceRegionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImpactedServiceRegion model = BinaryData.fromString(
-            "{\"impactedRegion\":\"sphyoulpjrvxa\",\"status\":\"Resolved\",\"impactedSubscriptions\":[\"mjwosytx\",\"tcs\"],\"impactedTenants\":[\"k\",\"qumiek\",\"ez\",\"ikh\"],\"lastUpdateTime\":\"2021-03-18T15:32:34Z\",\"updates\":[{\"summary\":\"gqggebdunygae\",\"updateDateTime\":\"2021-06-18T06:51:38Z\",\"eventTags\":[\"fatpxllrxcyjmoa\",\"su\",\"arm\",\"wdmjsjqbjhhyx\"]},{\"summary\":\"wlycoduhpkxkg\",\"updateDateTime\":\"2021-11-24T05:25:20Z\",\"eventTags\":[\"qnajxqugj\",\"ky\",\"ubeddg\",\"sofwqmzqalkrmnji\"]}]}")
+            "{\"impactedRegion\":\"lya\",\"status\":\"Active\",\"impactedSubscriptions\":[\"cbcuejrjxgciqi\",\"rhos\"],\"impactedTenants\":[\"qrhzoymibmrqyib\",\"hwflu\",\"zdtmhrkwofy\"],\"lastUpdateTime\":\"2021-02-28T16:21:21Z\",\"updates\":[{\"summary\":\"piexpbtgiw\",\"updateDateTime\":\"2021-01-16T18:36:12Z\",\"eventTags\":[\"washr\",\"dtkcnqxwbpokulp\"]},{\"summary\":\"jwaa\",\"updateDateTime\":\"2021-06-01T21:52:28Z\",\"eventTags\":[\"iobyu\"]}]}")
             .toObject(ImpactedServiceRegion.class);
-        Assertions.assertEquals("sphyoulpjrvxa", model.impactedRegion());
-        Assertions.assertEquals(EventStatusValues.RESOLVED, model.status());
-        Assertions.assertEquals("mjwosytx", model.impactedSubscriptions().get(0));
-        Assertions.assertEquals("k", model.impactedTenants().get(0));
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-18T15:32:34Z"), model.lastUpdateTime());
-        Assertions.assertEquals("gqggebdunygae", model.updates().get(0).summary());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-18T06:51:38Z"), model.updates().get(0).updateDateTime());
-        Assertions.assertEquals("fatpxllrxcyjmoa", model.updates().get(0).eventTags().get(0));
+        Assertions.assertEquals("lya", model.impactedRegion());
+        Assertions.assertEquals(EventStatusValues.ACTIVE, model.status());
+        Assertions.assertEquals("cbcuejrjxgciqi", model.impactedSubscriptions().get(0));
+        Assertions.assertEquals("qrhzoymibmrqyib", model.impactedTenants().get(0));
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-28T16:21:21Z"), model.lastUpdateTime());
+        Assertions.assertEquals("piexpbtgiw", model.updates().get(0).summary());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-16T18:36:12Z"), model.updates().get(0).updateDateTime());
+        Assertions.assertEquals("washr", model.updates().get(0).eventTags().get(0));
     }
 }
