@@ -18,7 +18,7 @@ inspect entity health and diagnoses, retrieve historical health data, and submit
 | Function | Description |
 | --- | --- |
 | [List data annotations](#list-data-annotations) | Retrieve annotations recorded for an entity. |
-| [Get an entity's diagnostic snapshot](#get-an-entitys-diagnostic-snapshot) | Inspect an entity's health state, impact, and contributing inputs. |
+| [Get a diagnostic snapshot for an entity](#get-a-diagnostic-snapshot-for-an-entity) | Inspect an entity's health state, impact, and contributing inputs. |
 | [Diagnose an entity and its dependencies](#diagnose-an-entity-and-its-dependencies) | Inspect the evidence explaining an entity's health. |
 | [Analyze health over lookback windows](#analyze-health-over-lookback-windows) | Calculate health-state durations and evaluate health objectives. |
 | [List health state periods](#list-health-state-periods) | Retrieve health-state periods active during a time window. |
@@ -138,7 +138,7 @@ annotationsAsyncClient.list("frontend-web-app").subscribe(
     error -> System.err.println("Failed to list data annotations: " + error.getMessage()));
 ```
 
-### Get an entity's diagnostic snapshot
+### Get a diagnostic snapshot for an entity
 
 Return the current diagnostic snapshot for an entity.
 Use `EntityClient.get()` for the
