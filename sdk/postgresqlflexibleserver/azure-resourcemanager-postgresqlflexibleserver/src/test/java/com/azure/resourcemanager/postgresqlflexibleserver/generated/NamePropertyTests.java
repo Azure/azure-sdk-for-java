@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class NamePropertyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NameProperty model = BinaryData.fromString("{\"value\":\"qpbtuodxes\",\"localizedValue\":\"bbelawumuaslzk\"}")
+        NameProperty model = BinaryData.fromString("{\"value\":\"pzpofoiyjw\",\"localizedValue\":\"ilkmk\"}")
             .toObject(NameProperty.class);
-        Assertions.assertEquals("qpbtuodxes", model.value());
-        Assertions.assertEquals("bbelawumuaslzk", model.localizedValue());
+        Assertions.assertEquals("pzpofoiyjw", model.value());
+        Assertions.assertEquals("ilkmk", model.localizedValue());
     }
 }

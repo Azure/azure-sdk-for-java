@@ -14,25 +14,25 @@ public final class ElasticSnapshotPolicyWeeklyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyWeeklySchedule model = BinaryData.fromString(
-            "{\"snapshotsToKeep\":1964877049,\"days\":[\"Saturday\",\"Thursday\",\"Saturday\"],\"hour\":2096051855,\"minute\":1486108612}")
+            "{\"snapshotsToKeep\":1657105869,\"days\":[\"Sunday\",\"Monday\"],\"hour\":1817960219,\"minute\":868516096}")
             .toObject(ElasticSnapshotPolicyWeeklySchedule.class);
-        Assertions.assertEquals(1964877049, model.snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.SATURDAY, model.days().get(0));
-        Assertions.assertEquals(2096051855, model.hour());
-        Assertions.assertEquals(1486108612, model.minute());
+        Assertions.assertEquals(1657105869, model.snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.SUNDAY, model.days().get(0));
+        Assertions.assertEquals(1817960219, model.hour());
+        Assertions.assertEquals(868516096, model.minute());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticSnapshotPolicyWeeklySchedule model
-            = new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(1964877049)
-                .withDays(Arrays.asList(DayOfWeek.SATURDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY))
-                .withHour(2096051855)
-                .withMinute(1486108612);
+            = new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(1657105869)
+                .withDays(Arrays.asList(DayOfWeek.SUNDAY, DayOfWeek.MONDAY))
+                .withHour(1817960219)
+                .withMinute(868516096);
         model = BinaryData.fromObject(model).toObject(ElasticSnapshotPolicyWeeklySchedule.class);
-        Assertions.assertEquals(1964877049, model.snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.SATURDAY, model.days().get(0));
-        Assertions.assertEquals(2096051855, model.hour());
-        Assertions.assertEquals(1486108612, model.minute());
+        Assertions.assertEquals(1657105869, model.snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.SUNDAY, model.days().get(0));
+        Assertions.assertEquals(1817960219, model.hour());
+        Assertions.assertEquals(868516096, model.minute());
     }
 }

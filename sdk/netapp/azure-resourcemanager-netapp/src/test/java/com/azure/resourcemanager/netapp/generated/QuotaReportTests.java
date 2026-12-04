@@ -13,13 +13,13 @@ public final class QuotaReportTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaReport model = BinaryData.fromString(
-            "{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"ggbhcohfwds\",\"quotaLimitUsedInKiBs\":1975392080870414152,\"quotaLimitTotalInKiBs\":3066467447521502887,\"percentageUsed\":84.84821,\"isDerivedQuota\":true}")
+            "{\"quotaType\":\"DefaultGroupQuota\",\"quotaTarget\":\"bjhhyx\",\"quotaLimitUsedInKiBs\":5744286568716968585,\"quotaLimitTotalInKiBs\":1392821821777795777,\"percentageUsed\":68.70334,\"isDerivedQuota\":false}")
             .toObject(QuotaReport.class);
         Assertions.assertEquals(QuotaType.DEFAULT_GROUP_QUOTA, model.quotaType());
-        Assertions.assertEquals("ggbhcohfwds", model.quotaTarget());
-        Assertions.assertEquals(1975392080870414152L, model.quotaLimitUsedInKiBs());
-        Assertions.assertEquals(3066467447521502887L, model.quotaLimitTotalInKiBs());
-        Assertions.assertEquals(84.84821F, model.percentageUsed());
-        Assertions.assertTrue(model.isDerivedQuota());
+        Assertions.assertEquals("bjhhyx", model.quotaTarget());
+        Assertions.assertEquals(5744286568716968585L, model.quotaLimitUsedInKiBs());
+        Assertions.assertEquals(1392821821777795777L, model.quotaLimitTotalInKiBs());
+        Assertions.assertEquals(68.70334F, model.percentageUsed());
+        Assertions.assertFalse(model.isDerivedQuota());
     }
 }

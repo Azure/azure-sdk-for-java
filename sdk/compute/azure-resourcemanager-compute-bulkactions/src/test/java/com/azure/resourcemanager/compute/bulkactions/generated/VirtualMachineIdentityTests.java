@@ -16,18 +16,18 @@ public final class VirtualMachineIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineIdentity model = BinaryData.fromString(
-            "{\"principalId\":\"zkdvncja\",\"tenantId\":\"durgkakmokz\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"yebizikayuh\":{\"principalId\":\"fhmouwq\",\"clientId\":\"zrfze\"},\"t\":{\"principalId\":\"bjbsybb\",\"clientId\":\"r\"},\"thaqfxssmwu\":{\"principalId\":\"gmfpgvmp\",\"clientId\":\"as\"}}}")
+            "{\"principalId\":\"qzudphq\",\"tenantId\":\"vdkfwynwcvtbvk\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"v\":{\"principalId\":\"vyqia\",\"clientId\":\"zwpcnpwzcjaesg\"},\"vdnkfxusem\":{\"principalId\":\"cyajguqf\",\"clientId\":\"ygz\"},\"celve\":{\"principalId\":\"zrmuhapfcqdps\",\"clientId\":\"qvpsvuoymg\"}}}")
             .toObject(VirtualMachineIdentity.class);
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ResourceIdentityType.USER_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VirtualMachineIdentity model = new VirtualMachineIdentity().withType(ResourceIdentityType.SYSTEM_ASSIGNED)
-            .withUserAssignedIdentities(mapOf("yebizikayuh", new UserAssignedIdentitiesValue(), "t",
-                new UserAssignedIdentitiesValue(), "thaqfxssmwu", new UserAssignedIdentitiesValue()));
+        VirtualMachineIdentity model = new VirtualMachineIdentity().withType(ResourceIdentityType.USER_ASSIGNED)
+            .withUserAssignedIdentities(mapOf("v", new UserAssignedIdentitiesValue(), "vdnkfxusem",
+                new UserAssignedIdentitiesValue(), "celve", new UserAssignedIdentitiesValue()));
         model = BinaryData.fromObject(model).toObject(VirtualMachineIdentity.class);
-        Assertions.assertEquals(ResourceIdentityType.SYSTEM_ASSIGNED, model.type());
+        Assertions.assertEquals(ResourceIdentityType.USER_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

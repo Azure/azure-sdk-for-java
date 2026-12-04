@@ -17,51 +17,57 @@ public final class ResourceAttachRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceAttachRequest model = BinaryData.fromString(
-            "{\"resources\":[{\"resourceId\":\"hyzsxjrkamb\",\"notificationSettings\":[{\"destination\":\"egv\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"eqvldspast\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"mflvest\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]},{\"resourceId\":\"ril\",\"notificationSettings\":[{\"destination\":\"peewchpxlkt\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"ycslevufuztcktyh\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"cgzulwmmrqzzr\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]}]}")
+            "{\"resources\":[{\"resourceId\":\"sgbdhuz\",\"notificationSettings\":[{\"destination\":\"j\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"scliq\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"nk\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]},{\"resourceId\":\"bo\",\"notificationSettings\":[{\"destination\":\"nvdxzxhihfrbbc\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"tltdhlfkqojpy\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}]},{\"resourceId\":\"dcnifmz\",\"notificationSettings\":[{\"destination\":\"ymbrnysuxmpraf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"ocxvdfffwafqr\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]}]}")
             .toObject(ResourceAttachRequest.class);
-        Assertions.assertEquals("hyzsxjrkamb", model.resources().get(0).resourceId());
-        Assertions.assertEquals("egv", model.resources().get(0).notificationSettings().get(0).destination());
+        Assertions.assertEquals("sgbdhuz", model.resources().get(0).resourceId());
+        Assertions.assertEquals("j", model.resources().get(0).notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.resources().get(0).notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.resources().get(0).notificationSettings().get(0).language());
-        Assertions.assertFalse(model.resources().get(0).notificationSettings().get(0).disabled());
+        Assertions.assertTrue(model.resources().get(0).notificationSettings().get(0).disabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceAttachRequest model = new ResourceAttachRequest().withResources(Arrays.asList(
-            new ScheduledActionResourceInput().withResourceId("hyzsxjrkamb")
+            new ScheduledActionResourceInput().withResourceId("sgbdhuz")
                 .withNotificationSettings(Arrays.asList(
-                    new NotificationProperties().withDestination("egv")
-                        .withType(NotificationType.EMAIL)
-                        .withLanguage(Language.EN_US)
-                        .withDisabled(false),
-                    new NotificationProperties().withDestination("eqvldspast")
-                        .withType(NotificationType.EMAIL)
-                        .withLanguage(Language.EN_US)
-                        .withDisabled(false),
-                    new NotificationProperties().withDestination("mflvest")
-                        .withType(NotificationType.EMAIL)
-                        .withLanguage(Language.EN_US)
-                        .withDisabled(false))),
-            new ScheduledActionResourceInput().withResourceId("ril")
-                .withNotificationSettings(Arrays.asList(
-                    new NotificationProperties().withDestination("peewchpxlkt")
+                    new NotificationProperties().withDestination("j")
                         .withType(NotificationType.EMAIL)
                         .withLanguage(Language.EN_US)
                         .withDisabled(true),
-                    new NotificationProperties().withDestination("ycslevufuztcktyh")
+                    new NotificationProperties().withDestination("scliq")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(true),
+                    new NotificationProperties().withDestination("nk")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(false))),
+            new ScheduledActionResourceInput().withResourceId("bo")
+                .withNotificationSettings(Arrays.asList(
+                    new NotificationProperties().withDestination("nvdxzxhihfrbbc")
                         .withType(NotificationType.EMAIL)
                         .withLanguage(Language.EN_US)
                         .withDisabled(false),
-                    new NotificationProperties().withDestination("cgzulwmmrqzzr")
+                    new NotificationProperties().withDestination("tltdhlfkqojpy")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(true))),
+            new ScheduledActionResourceInput().withResourceId("dcnifmz")
+                .withNotificationSettings(Arrays.asList(
+                    new NotificationProperties().withDestination("ymbrnysuxmpraf")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(true),
+                    new NotificationProperties().withDestination("ocxvdfffwafqr")
                         .withType(NotificationType.EMAIL)
                         .withLanguage(Language.EN_US)
                         .withDisabled(false)))));
         model = BinaryData.fromObject(model).toObject(ResourceAttachRequest.class);
-        Assertions.assertEquals("hyzsxjrkamb", model.resources().get(0).resourceId());
-        Assertions.assertEquals("egv", model.resources().get(0).notificationSettings().get(0).destination());
+        Assertions.assertEquals("sgbdhuz", model.resources().get(0).resourceId());
+        Assertions.assertEquals("j", model.resources().get(0).notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.resources().get(0).notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.resources().get(0).notificationSettings().get(0).language());
-        Assertions.assertFalse(model.resources().get(0).notificationSettings().get(0).disabled());
+        Assertions.assertTrue(model.resources().get(0).notificationSettings().get(0).disabled());
     }
 }

@@ -1,15 +1,29 @@
 # Release History
 
-## 1.7.0-beta.1 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
-
-### Bugs Fixed
+## 1.7.1 (2026-12-02)
 
 ### Other Changes
 
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+- Upgraded Jackson from `2.18.11` to `2.18.12`.
+
+## 1.7.0 (2026-10-27)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to `1.61.0`.
+
+## 1.6.8 (2026-09-29)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.59.1` to `1.60.0`.
 - Upgraded Jackson from `2.18.9` to `2.18.11`.
 
 ## 1.6.7 (2026-08-27)

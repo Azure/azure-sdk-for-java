@@ -30,7 +30,7 @@ public final class ScheduledActionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Deallocate\",\"startTime\":\"2021-08-24T12:41:38Z\",\"endTime\":\"2021-07-16T19:01:07Z\",\"schedule\":{\"scheduledTime\":\"xz\",\"timeZone\":\"azttaboidvmfq\",\"requestedWeekDays\":[\"Saturday\",\"Thursday\",\"All\"],\"requestedMonths\":[\"June\",\"May\"],\"requestedDaysOfTheMonth\":[61402651,1747259032,58075104],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":2120323807,\"retryWindowInMinutes\":619762190,\"onFailureAction\":\"Start\"}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"uahokq\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"uxofshfphwpnulai\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"ywhslwkojpllndnp\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":false,\"provisioningState\":\"Succeeded\"},\"location\":\"gsnnf\",\"tags\":{\"rjvzuyt\":\"tefypococtfjgti\"},\"id\":\"rmlmuowo\",\"name\":\"bauiropi\",\"type\":\"nszonwpngaj\"}]}";
+            = "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Hibernate\",\"startTime\":\"2021-08-17T01:17:47Z\",\"endTime\":\"2021-08-18T01:37:27Z\",\"schedule\":{\"scheduledTime\":\"o\",\"timeZone\":\"vcjkgd\",\"requestedWeekDays\":[\"Tuesday\",\"Monday\",\"Thursday\",\"Tuesday\"],\"requestedMonths\":[\"October\",\"October\"],\"requestedDaysOfTheMonth\":[492529805,1936242759,1282322640,1416773611],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":271162273,\"retryWindowInMinutes\":1046719550,\"onFailureAction\":\"Hibernate\"}},\"deadlineType\":\"CompleteBy\"},\"notificationSettings\":[{\"destination\":\"rbuhhlky\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"rogtuwkf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"sysidfvclglxnf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"busqogsfi\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":false,\"provisioningState\":\"Canceled\"},\"location\":\"ujtjiqxfz\",\"tags\":{\"penuy\":\"ttvwkpqh\"},\"id\":\"bqeqqekewvnqvcd\",\"name\":\"guaucmfdjwnla\",\"type\":\"punj\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -41,26 +41,26 @@ public final class ScheduledActionsListMockTests {
 
         PagedIterable<ScheduledAction> response = manager.scheduledActions().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("gsnnf", response.iterator().next().location());
-        Assertions.assertEquals("tefypococtfjgti", response.iterator().next().tags().get("rjvzuyt"));
+        Assertions.assertEquals("ujtjiqxfz", response.iterator().next().location());
+        Assertions.assertEquals("ttvwkpqh", response.iterator().next().tags().get("penuy"));
         Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE_SCALE_SET,
             response.iterator().next().properties().resourceType());
-        Assertions.assertEquals(ScheduledActionType.DEALLOCATE, response.iterator().next().properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-24T12:41:38Z"),
+        Assertions.assertEquals(ScheduledActionType.HIBERNATE, response.iterator().next().properties().actionType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-17T01:17:47Z"),
             response.iterator().next().properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-16T19:01:07Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-18T01:37:27Z"),
             response.iterator().next().properties().endTime());
-        Assertions.assertEquals("xz", response.iterator().next().properties().schedule().scheduledTime());
-        Assertions.assertEquals("azttaboidvmfq", response.iterator().next().properties().schedule().timeZone());
-        Assertions.assertEquals(WeekDay.SATURDAY,
+        Assertions.assertEquals("o", response.iterator().next().properties().schedule().scheduledTime());
+        Assertions.assertEquals("vcjkgd", response.iterator().next().properties().schedule().timeZone());
+        Assertions.assertEquals(WeekDay.TUESDAY,
             response.iterator().next().properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.JUNE,
+        Assertions.assertEquals(Month.OCTOBER,
             response.iterator().next().properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(61402651,
+        Assertions.assertEquals(492529805,
             response.iterator().next().properties().schedule().requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(2120323807,
+        Assertions.assertEquals(271162273,
             response.iterator().next().properties().schedule().executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(619762190,
+        Assertions.assertEquals(1046719550,
             response.iterator()
                 .next()
                 .properties()
@@ -68,17 +68,17 @@ public final class ScheduledActionsListMockTests {
                 .executionParameters()
                 .retryPolicy()
                 .retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.START,
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE,
             response.iterator().next().properties().schedule().executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT,
+        Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY,
             response.iterator().next().properties().schedule().deadlineType());
-        Assertions.assertEquals("uahokq",
+        Assertions.assertEquals("rbuhhlky",
             response.iterator().next().properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL,
             response.iterator().next().properties().notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US,
             response.iterator().next().properties().notificationSettings().get(0).language());
-        Assertions.assertTrue(response.iterator().next().properties().notificationSettings().get(0).disabled());
+        Assertions.assertFalse(response.iterator().next().properties().notificationSettings().get(0).disabled());
         Assertions.assertFalse(response.iterator().next().properties().disabled());
     }
 }

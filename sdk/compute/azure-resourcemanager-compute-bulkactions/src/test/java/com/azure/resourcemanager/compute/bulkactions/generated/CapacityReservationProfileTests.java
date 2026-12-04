@@ -12,17 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class CapacityReservationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CapacityReservationProfile model
-            = BinaryData.fromString("{\"capacityReservationGroup\":{\"id\":\"ztppriolxorjalto\"}}")
-                .toObject(CapacityReservationProfile.class);
-        Assertions.assertEquals("ztppriolxorjalto", model.capacityReservationGroup().id());
+        CapacityReservationProfile model = BinaryData.fromString("{\"capacityReservationGroup\":{\"id\":\"oaongbjc\"}}")
+            .toObject(CapacityReservationProfile.class);
+        Assertions.assertEquals("oaongbjc", model.capacityReservationGroup().id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapacityReservationProfile model = new CapacityReservationProfile()
-            .withCapacityReservationGroup(new SubResource().withId("ztppriolxorjalto"));
+        CapacityReservationProfile model
+            = new CapacityReservationProfile().withCapacityReservationGroup(new SubResource().withId("oaongbjc"));
         model = BinaryData.fromObject(model).toObject(CapacityReservationProfile.class);
-        Assertions.assertEquals("ztppriolxorjalto", model.capacityReservationGroup().id());
+        Assertions.assertEquals("oaongbjc", model.capacityReservationGroup().id());
     }
 }

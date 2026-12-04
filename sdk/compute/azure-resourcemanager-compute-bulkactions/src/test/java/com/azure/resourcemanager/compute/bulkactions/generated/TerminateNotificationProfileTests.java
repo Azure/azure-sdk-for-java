@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Assertions;
 public final class TerminateNotificationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TerminateNotificationProfile model = BinaryData.fromString("{\"notBeforeTimeout\":\"zpof\",\"enable\":false}")
+        TerminateNotificationProfile model = BinaryData.fromString("{\"notBeforeTimeout\":\"rvtp\",\"enable\":true}")
             .toObject(TerminateNotificationProfile.class);
-        Assertions.assertEquals("zpof", model.notBeforeTimeout());
-        Assertions.assertFalse(model.enable());
+        Assertions.assertEquals("rvtp", model.notBeforeTimeout());
+        Assertions.assertTrue(model.enable());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TerminateNotificationProfile model
-            = new TerminateNotificationProfile().withNotBeforeTimeout("zpof").withEnable(false);
+            = new TerminateNotificationProfile().withNotBeforeTimeout("rvtp").withEnable(true);
         model = BinaryData.fromObject(model).toObject(TerminateNotificationProfile.class);
-        Assertions.assertEquals("zpof", model.notBeforeTimeout());
-        Assertions.assertFalse(model.enable());
+        Assertions.assertEquals("rvtp", model.notBeforeTimeout());
+        Assertions.assertTrue(model.enable());
     }
 }

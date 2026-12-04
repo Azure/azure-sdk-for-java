@@ -12,13 +12,13 @@ public final class QuotaUsageInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaUsageInner model = BinaryData.fromString(
-            "{\"name\":{\"value\":\"dasvfl\",\"localizedValue\":\"bxcudchx\"},\"limit\":2167042291845318263,\"unit\":\"ldforobwj\",\"currentValue\":4290584533577092293,\"id\":\"fhfovv\"}")
+            "{\"name\":{\"value\":\"hlfbcgwgc\",\"localizedValue\":\"xoe\"},\"limit\":811842344850344017,\"unit\":\"ipnwj\",\"currentValue\":4979439350309627274,\"id\":\"afcba\"}")
             .toObject(QuotaUsageInner.class);
-        Assertions.assertEquals("dasvfl", model.name().value());
-        Assertions.assertEquals("bxcudchx", model.name().localizedValue());
-        Assertions.assertEquals(2167042291845318263L, model.limit());
-        Assertions.assertEquals("ldforobwj", model.unit());
-        Assertions.assertEquals(4290584533577092293L, model.currentValue());
-        Assertions.assertEquals("fhfovv", model.id());
+        Assertions.assertEquals("hlfbcgwgc", model.name().value());
+        Assertions.assertEquals("xoe", model.name().localizedValue());
+        Assertions.assertEquals(811842344850344017L, model.limit());
+        Assertions.assertEquals("ipnwj", model.unit());
+        Assertions.assertEquals(4979439350309627274L, model.currentValue());
+        Assertions.assertEquals("afcba", model.id());
     }
 }

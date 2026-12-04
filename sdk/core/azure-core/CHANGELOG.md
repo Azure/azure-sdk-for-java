@@ -1,12 +1,81 @@
 # Release History
 
-## 1.60.0-beta.1 (Unreleased)
+## 1.62.0 (2026-12-02)
+
+### Features Added
+
+- Added `HttpProtocolVersion` for configuring the maximum HTTP protocol version in HTTP client builders.
+- Added `HttpClientOptions.getMaximumHttpVersion` and `setMaximumHttpVersion` for transport-independent HTTP protocol
+  configuration. An unset or cleared maximum preserves the selected transport's existing default.
+- Added the `AZURE_NON_PROXY_PARSER_VERSION` environment variable and system property to opt in to corrected
+  `ProxyOptions` non-proxy host matching. ([#51341](https://github.com/Azure/azure-sdk-for-java/issues/51341)) The
+  default, `1`, keeps the current matching, and `2` will become the default in a future release. Version `2` applies to
+  `setNonProxyHosts`, `http.nonProxyHosts`, `http.proxy.non-proxy-hosts`, and `NO_PROXY`. With it:
+  - `storage1*` no longer matches `storage2.example.com`, and `10.*` no longer matches `100.64.0.1`.
+  - `192.168.` no longer matches `192.1689.0.1`.
+  - `.example.com` matches `example.com` and its subdomains, but not `badexample.com`.
+  - Bracketed IPv6 addresses such as `[::1]` are matched literally instead of as a regex character class.
+
+### Bugs Fixed
+
+- Fixed `RetryPolicy` synchronous retry backoff not restoring the thread's interrupt status after catching
+  `InterruptedException`, which caused callers to silently lose the interruption signal.
+- Fixed `FluxUtil.toFluxByteBuffer` emitting each partial read backed by an array of the full chunk size, which caused
+  consumers that retain the emitted buffers, such as uploads from an `InputStream` returning small reads, to use many
+  times more memory than the data read and fail with `OutOfMemoryError`. Emitted buffers are now sized to the data
+  read.
+- Fixed `ProxyOptions` throwing `StringIndexOutOfBoundsException` for non-proxy hosts such as `.*`.
+
+### Other Changes
+
+- Added an internal `Context` key, `azure-stream-response-body`, that lets a client library opt in to the
+  asynchronous `RestProxy` streaming a `BinaryData` response body as it's consumed instead of buffering it, matching
+  the synchronous `RestProxy`. For such calls, the HTTP tracing span ends when the body has been consumed, fails, or
+  is cancelled. Default behavior is unchanged.
+- Added package-private multi-release implementations for hexadecimal formatting on Java 17 and later, and
+  range-based numeric parsing and direct Cleaner registration on Java 11 and later, retaining Java 8 fallbacks.
+- Added multi-release implementations for bulk `BinaryData` stream operations on Java 11 and later and
+  position-preserving `ByteBuffer` copies on Java 13 and later, retaining Java 8 fallbacks. Stream operations preserve
+  `ByteArrayInputStream`, `FileInputStream`, and `FileOutputStream` subclass overrides, including through wrapped inputs,
+  and limit direct heap-buffer writes to 8 KiB.
+
+#### Dependency Updates
+
+- Upgraded Jackson from `2.18.11` to `2.18.12`.
+- Upgraded `reactor-core` from `3.8.7` to `3.8.9`.
+
+## 1.61.0 (2026-10-27)
+
+### Bugs Fixed
+
+- Fixed concurrent or cancelled `PollerFlux` subscriptions busy-waiting for activation. Pending activation is now
+  shared without blocking, and successful activation is reused even when its first subscriber cancels.
+- Fixed asynchronous channel and file writes blocking producer threads. Writes now use completion handlers,
+  preserve partial writes, copy producer-owned buffers before returning from `onNext`, and stop requesting source
+  data when cancelled.
+- Fixed HTTP timeout resolution, including `HttpClientOptions`, to prefer explicit values, then builder-specific
+  configuration, then global configuration, and finally SDK defaults. Global timeouts are resolved when needed rather
+  than cached at class initialization, and nonpositive timeout values disable the timeout. Global timeout settings
+  continue to apply when using older HTTP transport versions.
+- Fixed `AccessTokenCache` and `SimpleTokenCache` leaving concurrent callers waiting forever when the caller that was
+  refreshing the token was cancelled, for example by a timeout. Waiting callers now retry the token acquisition when
+  the refresh they waited on ends without a token, including when `SimpleTokenCache`'s token supplier completes empty.
+- Fixed streaming of `InputStream`-backed response bodies to emit partial reads without waiting for the response to
+  complete.
+- Fixed virtual-thread carrier starvation during synchronous paging, which could deadlock token acquisition on Java 21
+  when authentication uses the shared executor.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded Reactor from `3.7.19` to `3.8.7`.
+
+## 1.60.0 (2026-09-29)
 
 ### Features Added
 
 - Added `CloseableIterableStream<T>` for resource-backed iteration with deterministic cleanup.
-
-### Breaking Changes
 
 ### Bugs Fixed
 
@@ -20,6 +89,8 @@
   ([#50215](https://github.com/Azure/azure-sdk-for-java/issues/50215))
 
 ### Other Changes
+
+#### Dependency Updates
 
 - Upgraded Jackson from `2.18.9` to `2.18.11`.
 

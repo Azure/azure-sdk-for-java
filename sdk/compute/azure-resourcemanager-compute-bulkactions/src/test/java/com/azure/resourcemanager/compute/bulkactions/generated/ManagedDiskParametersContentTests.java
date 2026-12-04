@@ -16,30 +16,30 @@ public final class ManagedDiskParametersContentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedDiskParametersContent model = BinaryData.fromString(
-            "{\"storageAccountType\":\"StandardSSD_ZRS\",\"diskEncryptionSet\":{\"id\":\"smtxpsieb\"},\"securityProfile\":{\"securityEncryptionType\":\"VMGuestStateOnly\",\"diskEncryptionSet\":{\"id\":\"sapskr\"}},\"id\":\"mhjjdhtldwkyzx\"}")
+            "{\"storageAccountType\":\"StandardSSD_ZRS\",\"diskEncryptionSet\":{\"id\":\"wfudwpzntxhdzhl\"},\"securityProfile\":{\"securityEncryptionType\":\"NonPersistedTPM\",\"diskEncryptionSet\":{\"id\":\"kfrlhrxsbky\"}},\"id\":\"ycanuzbpzkafku\"}")
             .toObject(ManagedDiskParametersContent.class);
-        Assertions.assertEquals("mhjjdhtldwkyzx", model.id());
+        Assertions.assertEquals("ycanuzbpzkafku", model.id());
         Assertions.assertEquals(StorageAccountTypes.STANDARD_SSD_ZRS, model.storageAccountType());
-        Assertions.assertEquals("smtxpsieb", model.diskEncryptionSet().id());
-        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
+        Assertions.assertEquals("wfudwpzntxhdzhl", model.diskEncryptionSet().id());
+        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
             model.securityProfile().securityEncryptionType());
-        Assertions.assertEquals("sapskr", model.securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("kfrlhrxsbky", model.securityProfile().diskEncryptionSet().id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedDiskParametersContent model = new ManagedDiskParametersContent().withId("mhjjdhtldwkyzx")
+        ManagedDiskParametersContent model = new ManagedDiskParametersContent().withId("ycanuzbpzkafku")
             .withStorageAccountType(StorageAccountTypes.STANDARD_SSD_ZRS)
-            .withDiskEncryptionSet(new DiskEncryptionSetParametersContent().withId("smtxpsieb"))
+            .withDiskEncryptionSet(new DiskEncryptionSetParametersContent().withId("wfudwpzntxhdzhl"))
             .withSecurityProfile(
-                new VMDiskSecurityProfile().withSecurityEncryptionType(SecurityEncryptionTypes.VMGUEST_STATE_ONLY)
-                    .withDiskEncryptionSet(new DiskEncryptionSetParametersContent().withId("sapskr")));
+                new VMDiskSecurityProfile().withSecurityEncryptionType(SecurityEncryptionTypes.NON_PERSISTED_TPM)
+                    .withDiskEncryptionSet(new DiskEncryptionSetParametersContent().withId("kfrlhrxsbky")));
         model = BinaryData.fromObject(model).toObject(ManagedDiskParametersContent.class);
-        Assertions.assertEquals("mhjjdhtldwkyzx", model.id());
+        Assertions.assertEquals("ycanuzbpzkafku", model.id());
         Assertions.assertEquals(StorageAccountTypes.STANDARD_SSD_ZRS, model.storageAccountType());
-        Assertions.assertEquals("smtxpsieb", model.diskEncryptionSet().id());
-        Assertions.assertEquals(SecurityEncryptionTypes.VMGUEST_STATE_ONLY,
+        Assertions.assertEquals("wfudwpzntxhdzhl", model.diskEncryptionSet().id());
+        Assertions.assertEquals(SecurityEncryptionTypes.NON_PERSISTED_TPM,
             model.securityProfile().securityEncryptionType());
-        Assertions.assertEquals("sapskr", model.securityProfile().diskEncryptionSet().id());
+        Assertions.assertEquals("kfrlhrxsbky", model.securityProfile().diskEncryptionSet().id());
     }
 }

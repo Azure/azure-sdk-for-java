@@ -30,7 +30,7 @@ public final class ScheduledActionsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Hibernate\",\"startTime\":\"2021-06-06T09:04:02Z\",\"endTime\":\"2021-11-12T19:35:08Z\",\"schedule\":{\"scheduledTime\":\"yjibuzphdugne\",\"timeZone\":\"knpgoxgjiuq\",\"requestedWeekDays\":[\"Thursday\",\"All\",\"Monday\"],\"requestedMonths\":[\"March\",\"April\"],\"requestedDaysOfTheMonth\":[95705489,775560662,1063877777],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":231532907,\"retryWindowInMinutes\":2094415920,\"onFailureAction\":\"Hibernate\"}},\"deadlineType\":\"CompleteBy\"},\"notificationSettings\":[{\"destination\":\"qylkmqpzoyhlf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"cloxo\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"jipnwj\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"afcba\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}],\"disabled\":true,\"provisioningState\":\"Updating\"},\"location\":\"jwpfilkm\",\"tags\":{\"iauogphuartv\":\"olvdnd\",\"mnxhkxjqirwrweo\":\"iukyefchnmna\"},\"id\":\"xffi\",\"name\":\"hx\",\"type\":\"rsnewmozqvbubqma\"}]}";
+            = "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachine\",\"actionType\":\"Deallocate\",\"startTime\":\"2021-07-05T07:48:33Z\",\"endTime\":\"2021-04-25T15:22:17Z\",\"schedule\":{\"scheduledTime\":\"sxjb\",\"timeZone\":\"qehgpd\",\"requestedWeekDays\":[\"Sunday\",\"Sunday\",\"Sunday\"],\"requestedMonths\":[\"August\",\"March\"],\"requestedDaysOfTheMonth\":[146690608],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1751850154,\"retryWindowInMinutes\":612007503,\"onFailureAction\":\"Create\"}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"wgfmx\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"jbgdlfgtdysnaquf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"q\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"rwd\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}],\"disabled\":true,\"provisioningState\":\"Updating\"},\"location\":\"iunjxdf\",\"tags\":{\"eg\":\"tkw\",\"uooqjagmdit\":\"amlbnseqacjjvpil\"},\"id\":\"ueio\",\"name\":\"kjbsah\",\"type\":\"tdtpdelqacslmo\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -40,28 +40,27 @@ public final class ScheduledActionsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<ScheduledAction> response
-            = manager.scheduledActions().listByResourceGroup("cvclxynpdk", com.azure.core.util.Context.NONE);
+            = manager.scheduledActions().listByResourceGroup("njlx", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jwpfilkm", response.iterator().next().location());
-        Assertions.assertEquals("olvdnd", response.iterator().next().tags().get("iauogphuartv"));
-        Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE_SCALE_SET,
-            response.iterator().next().properties().resourceType());
-        Assertions.assertEquals(ScheduledActionType.HIBERNATE, response.iterator().next().properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-06T09:04:02Z"),
+        Assertions.assertEquals("iunjxdf", response.iterator().next().location());
+        Assertions.assertEquals("tkw", response.iterator().next().tags().get("eg"));
+        Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE, response.iterator().next().properties().resourceType());
+        Assertions.assertEquals(ScheduledActionType.DEALLOCATE, response.iterator().next().properties().actionType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-05T07:48:33Z"),
             response.iterator().next().properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-12T19:35:08Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-25T15:22:17Z"),
             response.iterator().next().properties().endTime());
-        Assertions.assertEquals("yjibuzphdugne", response.iterator().next().properties().schedule().scheduledTime());
-        Assertions.assertEquals("knpgoxgjiuq", response.iterator().next().properties().schedule().timeZone());
-        Assertions.assertEquals(WeekDay.THURSDAY,
+        Assertions.assertEquals("sxjb", response.iterator().next().properties().schedule().scheduledTime());
+        Assertions.assertEquals("qehgpd", response.iterator().next().properties().schedule().timeZone());
+        Assertions.assertEquals(WeekDay.SUNDAY,
             response.iterator().next().properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.MARCH,
+        Assertions.assertEquals(Month.AUGUST,
             response.iterator().next().properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(95705489,
+        Assertions.assertEquals(146690608,
             response.iterator().next().properties().schedule().requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(231532907,
+        Assertions.assertEquals(1751850154,
             response.iterator().next().properties().schedule().executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(2094415920,
+        Assertions.assertEquals(612007503,
             response.iterator()
                 .next()
                 .properties()
@@ -69,11 +68,11 @@ public final class ScheduledActionsListByResourceGroupMockTests {
                 .executionParameters()
                 .retryPolicy()
                 .retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE,
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.CREATE,
             response.iterator().next().properties().schedule().executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY,
+        Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT,
             response.iterator().next().properties().schedule().deadlineType());
-        Assertions.assertEquals("qylkmqpzoyhlf",
+        Assertions.assertEquals("wgfmx",
             response.iterator().next().properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL,
             response.iterator().next().properties().notificationSettings().get(0).type());

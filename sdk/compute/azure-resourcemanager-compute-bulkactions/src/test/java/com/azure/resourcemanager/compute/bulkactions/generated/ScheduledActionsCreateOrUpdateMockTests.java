@@ -37,7 +37,7 @@ public final class ScheduledActionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"resourceType\":\"VirtualMachine\",\"actionType\":\"Deallocate\",\"startTime\":\"2021-08-07T02:06:49Z\",\"endTime\":\"2021-11-26T15:07:11Z\",\"schedule\":{\"scheduledTime\":\"tprwnw\",\"timeZone\":\"roevyt\",\"requestedWeekDays\":[\"Wednesday\",\"Saturday\",\"All\"],\"requestedMonths\":[\"February\"],\"requestedDaysOfTheMonth\":[1321738154],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1686558929,\"retryWindowInMinutes\":1770972558,\"onFailureAction\":\"Start\"}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"izrxklob\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":true,\"provisioningState\":\"Succeeded\"},\"location\":\"mv\",\"tags\":{\"ohrdddt\":\"xzopjhbzxl\"},\"id\":\"gxqbawpcb\",\"name\":\"nzqcy\",\"type\":\"napqo\"}";
+            = "{\"properties\":{\"resourceType\":\"VirtualMachine\",\"actionType\":\"Start\",\"startTime\":\"2021-08-18T06:32:28Z\",\"endTime\":\"2021-03-13T23:48:24Z\",\"schedule\":{\"scheduledTime\":\"srrm\",\"timeZone\":\"ucsofldpuviyf\",\"requestedWeekDays\":[\"Wednesday\",\"Saturday\",\"Thursday\"],\"requestedMonths\":[\"August\",\"February\"],\"requestedDaysOfTheMonth\":[1666898106,940913743,1151276724],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1952994933,\"retryWindowInMinutes\":1071465525,\"onFailureAction\":\"Create\"}},\"deadlineType\":\"CompleteBy\"},\"notificationSettings\":[{\"destination\":\"fbsfarfsiow\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"qpvwgfst\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"izmdksa\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"uqvoxmycjimryv\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":false,\"provisioningState\":\"Succeeded\"},\"location\":\"w\",\"tags\":{\"cbvopwndyqleallk\":\"dsxwefoh\"},\"id\":\"mtkhlowkxxpvbr\",\"name\":\"fjmzsyzfho\",\"type\":\"lhikcyychunsj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -47,55 +47,60 @@ public final class ScheduledActionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ScheduledAction response = manager.scheduledActions()
-            .define("ntacn")
-            .withRegion("khminqcymc")
-            .withExistingResourceGroup("zjzoywjxhpdul")
-            .withTags(mapOf("nvudbchaqdtvqecr", "nbdxxewun"))
+            .define("p")
+            .withRegion("bpav")
+            .withExistingResourceGroup("qbawpcbbnzqcykn")
+            .withTags(mapOf("gahxkumasjcaa", "fppdbwnu", "ehqepvufhbzehe", "fdmmcpug"))
             .withProperties(new ScheduledActionProperties().withResourceType(ResourceType.VIRTUAL_MACHINE)
                 .withActionType(ScheduledActionType.HIBERNATE)
-                .withStartTime(OffsetDateTime.parse("2020-12-27T20:17:23Z"))
-                .withEndTime(OffsetDateTime.parse("2021-05-28T12:53:15Z"))
-                .withSchedule(new ScheduledActionsSchedule().withScheduledTime("uevrhrljyoogwxhn")
-                    .withTimeZone("duugwbsre")
-                    .withRequestedWeekDays(Arrays.asList(WeekDay.MONDAY, WeekDay.FRIDAY, WeekDay.SATURDAY))
-                    .withRequestedMonths(Arrays.asList(Month.JANUARY, Month.MAY, Month.MAY, Month.JANUARY))
-                    .withRequestedDaysOfTheMonth(Arrays.asList(1102967023, 1701983547, 1757158898, 1867886432))
+                .withStartTime(OffsetDateTime.parse("2021-07-22T15:12:48Z"))
+                .withEndTime(OffsetDateTime.parse("2021-04-01T15:17:48Z"))
+                .withSchedule(new ScheduledActionsSchedule().withScheduledTime("dhzbdybwwgb")
+                    .withTimeZone("vibidmhmwffpl")
+                    .withRequestedWeekDays(Arrays.asList(WeekDay.SUNDAY))
+                    .withRequestedMonths(Arrays.asList(Month.MARCH))
+                    .withRequestedDaysOfTheMonth(Arrays.asList(2065822308, 1400103281, 368767030, 643996998))
                     .withExecutionParameters(new ScheduledActionsExecutionParameters()
-                        .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(1176945822)
-                            .withRetryWindowInMinutes(1958015579)
-                            .withOnFailureAction(ScheduledActionsResourceOperationType.DEALLOCATE)))
+                        .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(1995436037)
+                            .withRetryWindowInMinutes(429676827)
+                            .withOnFailureAction(ScheduledActionsResourceOperationType.CREATE)))
                     .withDeadlineType(ScheduledActionsDeadlineType.INITIATE_AT))
-                .withNotificationSettings(Arrays.asList(new NotificationProperties().withDestination("devjb")
-                    .withType(NotificationType.EMAIL)
-                    .withLanguage(Language.EN_US)
-                    .withDisabled(true)))
+                .withNotificationSettings(Arrays.asList(
+                    new NotificationProperties().withDestination("haim")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(true),
+                    new NotificationProperties().withDestination("qboshbra")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(true)))
                 .withDisabled(false))
             .create();
 
-        Assertions.assertEquals("mv", response.location());
-        Assertions.assertEquals("xzopjhbzxl", response.tags().get("ohrdddt"));
+        Assertions.assertEquals("w", response.location());
+        Assertions.assertEquals("dsxwefoh", response.tags().get("cbvopwndyqleallk"));
         Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE, response.properties().resourceType());
-        Assertions.assertEquals(ScheduledActionType.DEALLOCATE, response.properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-07T02:06:49Z"), response.properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-26T15:07:11Z"), response.properties().endTime());
-        Assertions.assertEquals("tprwnw", response.properties().schedule().scheduledTime());
-        Assertions.assertEquals("roevyt", response.properties().schedule().timeZone());
+        Assertions.assertEquals(ScheduledActionType.START, response.properties().actionType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-18T06:32:28Z"), response.properties().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-13T23:48:24Z"), response.properties().endTime());
+        Assertions.assertEquals("srrm", response.properties().schedule().scheduledTime());
+        Assertions.assertEquals("ucsofldpuviyf", response.properties().schedule().timeZone());
         Assertions.assertEquals(WeekDay.WEDNESDAY, response.properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.FEBRUARY, response.properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(1321738154, response.properties().schedule().requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(1686558929,
+        Assertions.assertEquals(Month.AUGUST, response.properties().schedule().requestedMonths().get(0));
+        Assertions.assertEquals(1666898106, response.properties().schedule().requestedDaysOfTheMonth().get(0));
+        Assertions.assertEquals(1952994933,
             response.properties().schedule().executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1770972558,
+        Assertions.assertEquals(1071465525,
             response.properties().schedule().executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.START,
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.CREATE,
             response.properties().schedule().executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT,
+        Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY,
             response.properties().schedule().deadlineType());
-        Assertions.assertEquals("izrxklob", response.properties().notificationSettings().get(0).destination());
+        Assertions.assertEquals("fbsfarfsiow", response.properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, response.properties().notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, response.properties().notificationSettings().get(0).language());
         Assertions.assertTrue(response.properties().notificationSettings().get(0).disabled());
-        Assertions.assertTrue(response.properties().disabled());
+        Assertions.assertFalse(response.properties().disabled());
     }
 
     // Use "Map.of" if available

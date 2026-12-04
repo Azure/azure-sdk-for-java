@@ -45,41 +45,40 @@ public final class ScheduledActionsUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.scheduledActions()
-            .update("xqpswok", "vkhlggdhbemz",
-                new ScheduledActionUpdate()
-                    .withTags(mapOf("wiwtglxxhl", "sz", "gjsxv", "fpgpicrmnzhrgm", "qgvriibakcla", "qcbfrmbodths"))
+            .update("oc", "ctfjgtixr",
+                new ScheduledActionUpdate().withTags(mapOf("uowolbauiropi", "uyturml"))
                     .withProperties(
                         new ScheduledActionUpdateProperties().withResourceType(ResourceType.VIRTUAL_MACHINE_SCALE_SET)
-                            .withActionType(ScheduledActionType.START)
-                            .withStartTime(OffsetDateTime.parse("2021-08-16T17:49Z"))
-                            .withEndTime(OffsetDateTime.parse("2021-07-14T22:56:45Z"))
-                            .withSchedule(new ScheduledActionsScheduleUpdate().withScheduledTime("lwvsgm")
-                                .withTimeZone("hqf")
-                                .withRequestedWeekDays(Arrays.asList(WeekDay.TUESDAY, WeekDay.SUNDAY))
-                                .withRequestedMonths(Arrays.asList(Month.ALL, Month.ALL, Month.NOVEMBER, Month.OCTOBER))
-                                .withRequestedDaysOfTheMonth(Arrays.asList(1501794203, 1281920058))
+                            .withActionType(ScheduledActionType.HIBERNATE)
+                            .withStartTime(OffsetDateTime.parse("2020-12-28T01:53:54Z"))
+                            .withEndTime(OffsetDateTime.parse("2021-02-20T02:06:19Z"))
+                            .withSchedule(new ScheduledActionsScheduleUpdate().withScheduledTime("innixjawrtmjfj")
+                                .withTimeZone("ccxlzhcoxovnek")
+                                .withRequestedWeekDays(Arrays.asList(WeekDay.ALL, WeekDay.WEDNESDAY))
+                                .withRequestedMonths(Arrays.asList(Month.JUNE, Month.JANUARY, Month.MAY))
+                                .withRequestedDaysOfTheMonth(Arrays.asList(1290692047, 325685122))
                                 .withExecutionParameters(new ScheduledActionsExecutionParameters()
-                                    .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(2043134547)
-                                        .withRetryWindowInMinutes(656291257)
+                                    .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(306742442)
+                                        .withRetryWindowInMinutes(1479706729)
                                         .withOnFailureAction(ScheduledActionsResourceOperationType.HIBERNATE)))
                                 .withDeadlineType(ScheduledActionsDeadlineType.INITIATE_AT))
                             .withNotificationSettings(Arrays.asList(
-                                new NotificationProperties().withDestination("iattgplu")
+                                new NotificationProperties().withDestination("gepuslvyjtc")
+                                    .withType(NotificationType.EMAIL)
+                                    .withLanguage(Language.EN_US)
+                                    .withDisabled(false),
+                                new NotificationProperties().withDestination("s")
                                     .withType(NotificationType.EMAIL)
                                     .withLanguage(Language.EN_US)
                                     .withDisabled(true),
-                                new NotificationProperties().withDestination("ng")
+                                new NotificationProperties().withDestination("fuughtuqfec")
                                     .withType(NotificationType.EMAIL)
                                     .withLanguage(Language.EN_US)
                                     .withDisabled(true),
-                                new NotificationProperties().withDestination("kzcug")
+                                new NotificationProperties().withDestination("tuhxuicb")
                                     .withType(NotificationType.EMAIL)
                                     .withLanguage(Language.EN_US)
-                                    .withDisabled(true),
-                                new NotificationProperties().withDestination("lmzqwmvtxnjmx")
-                                    .withType(NotificationType.EMAIL)
-                                    .withLanguage(Language.EN_US)
-                                    .withDisabled(false)))
+                                    .withDisabled(true)))
                             .withDisabled(false)),
                 com.azure.core.util.Context.NONE);
 

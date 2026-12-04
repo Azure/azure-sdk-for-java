@@ -14,21 +14,21 @@ public final class NetworkInterfaceReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterfaceReference model = BinaryData
-            .fromString("{\"properties\":{\"primary\":false,\"deleteOption\":\"Detach\"},\"id\":\"qbuaceopzfqr\"}")
+            .fromString("{\"properties\":{\"primary\":true,\"deleteOption\":\"Delete\"},\"id\":\"szhedplvw\"}")
             .toObject(NetworkInterfaceReference.class);
-        Assertions.assertEquals("qbuaceopzfqr", model.id());
-        Assertions.assertFalse(model.properties().primary());
-        Assertions.assertEquals(DeleteOptions.DETACH, model.properties().deleteOption());
+        Assertions.assertEquals("szhedplvw", model.id());
+        Assertions.assertTrue(model.properties().primary());
+        Assertions.assertEquals(DeleteOptions.DELETE, model.properties().deleteOption());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkInterfaceReference model = new NetworkInterfaceReference().withId("qbuaceopzfqr")
+        NetworkInterfaceReference model = new NetworkInterfaceReference().withId("szhedplvw")
             .withProperties(
-                new NetworkInterfaceReferenceProperties().withPrimary(false).withDeleteOption(DeleteOptions.DETACH));
+                new NetworkInterfaceReferenceProperties().withPrimary(true).withDeleteOption(DeleteOptions.DELETE));
         model = BinaryData.fromObject(model).toObject(NetworkInterfaceReference.class);
-        Assertions.assertEquals("qbuaceopzfqr", model.id());
-        Assertions.assertFalse(model.properties().primary());
-        Assertions.assertEquals(DeleteOptions.DETACH, model.properties().deleteOption());
+        Assertions.assertEquals("szhedplvw", model.id());
+        Assertions.assertTrue(model.properties().primary());
+        Assertions.assertEquals(DeleteOptions.DELETE, model.properties().deleteOption());
     }
 }

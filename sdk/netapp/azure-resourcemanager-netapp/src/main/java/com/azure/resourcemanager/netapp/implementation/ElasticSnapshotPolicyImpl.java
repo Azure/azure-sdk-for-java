@@ -93,10 +93,7 @@ public final class ElasticSnapshotPolicyImpl
     }
 
     public ElasticSnapshotPolicy create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .createOrUpdate(resourceGroupName, accountName, snapshotPolicyName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticSnapshotPolicy create(Context context) {
@@ -118,10 +115,7 @@ public final class ElasticSnapshotPolicyImpl
     }
 
     public ElasticSnapshotPolicy apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .update(resourceGroupName, accountName, snapshotPolicyName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticSnapshotPolicy apply(Context context) {
@@ -135,18 +129,19 @@ public final class ElasticSnapshotPolicyImpl
         com.azure.resourcemanager.netapp.NetAppFilesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.accountName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticAccounts");
-        this.snapshotPolicyName
-            = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "elasticSnapshotPolicies");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
+            "resourceGroupName");
+        this.accountName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
+            "accountName");
+        this.snapshotPolicyName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticSnapshotPolicies/{snapshotPolicyName}",
+            "snapshotPolicyName");
     }
 
     public ElasticSnapshotPolicy refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticSnapshotPolicies()
-            .getWithResponse(resourceGroupName, accountName, snapshotPolicyName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticSnapshotPolicy refresh(Context context) {

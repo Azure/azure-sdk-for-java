@@ -20,33 +20,34 @@ public final class ScheduledActionListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledActionListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Hibernate\",\"startTime\":\"2021-01-19T01:18:02Z\",\"endTime\":\"2021-11-11T16:06:55Z\",\"schedule\":{\"scheduledTime\":\"chvcyyysfgdo\",\"timeZone\":\"cubiipuipw\",\"requestedWeekDays\":[\"Wednesday\",\"Thursday\",\"Thursday\"],\"requestedMonths\":[\"October\",\"May\",\"November\"],\"requestedDaysOfTheMonth\":[353254435],\"executionParameters\":{\"retryPolicy\":{}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"m\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"mblrrilbywd\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}],\"disabled\":true,\"provisioningState\":\"Deleting\"},\"location\":\"scjfnyns\",\"tags\":{\"byowbblgyavutp\":\"jizdvoqyt\"},\"id\":\"hjoxo\",\"name\":\"smsks\",\"type\":\"pi\"},{\"properties\":{\"resourceType\":\"VirtualMachine\",\"actionType\":\"Start\",\"startTime\":\"2020-12-20T07:29Z\",\"endTime\":\"2021-07-09T23:22:27Z\",\"schedule\":{\"scheduledTime\":\"kcgxxlxsffgcvi\",\"timeZone\":\"qzdwlvwlyoup\",\"requestedWeekDays\":[\"All\",\"Monday\",\"Tuesday\",\"Thursday\"],\"requestedMonths\":[\"April\",\"December\",\"August\"],\"requestedDaysOfTheMonth\":[189265374,370188648,774378949],\"executionParameters\":{\"retryPolicy\":{}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"fttsttk\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"qactxtgzukxitmmq\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"x\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"xcpjuisavokqdzf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}],\"disabled\":false,\"provisioningState\":\"Deleting\"},\"location\":\"ttbaj\",\"tags\":{\"opidkqqfkuv\":\"tnwxy\",\"rxkpmloazuruoc\":\"cxkdmligovi\",\"bfhjxakvvjgsl\":\"goorbteo\"},\"id\":\"r\",\"name\":\"il\",\"type\":\"yw\"}],\"nextLink\":\"kgkxn\"}")
+            "{\"value\":[{\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Hibernate\",\"startTime\":\"2021-01-21T08:14:08Z\",\"endTime\":\"2021-02-11T17:19:22Z\",\"schedule\":{\"scheduledTime\":\"lapzwyrp\",\"timeZone\":\"ogtqxepnylbf\",\"requestedWeekDays\":[\"Tuesday\",\"Tuesday\",\"All\"],\"requestedMonths\":[\"December\",\"September\",\"February\",\"June\"],\"requestedDaysOfTheMonth\":[811442311,1407902982,541182731],\"executionParameters\":{\"retryPolicy\":{}},\"deadlineType\":\"InitiateAt\"},\"notificationSettings\":[{\"destination\":\"owuxrkjpvdwx\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"vwzjbhyz\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":true,\"provisioningState\":\"Succeeded\"},\"location\":\"negvmnvuqe\",\"tags\":{\"est\":\"dspastjbkkdmfl\"},\"id\":\"jlxr\",\"name\":\"ilozapeewchpxlk\",\"type\":\"wk\"}],\"nextLink\":\"iycslevuf\"}")
             .toObject(ScheduledActionListResult.class);
-        Assertions.assertEquals("scjfnyns", model.value().get(0).location());
-        Assertions.assertEquals("jizdvoqyt", model.value().get(0).tags().get("byowbblgyavutp"));
+        Assertions.assertEquals("negvmnvuqe", model.value().get(0).location());
+        Assertions.assertEquals("dspastjbkkdmfl", model.value().get(0).tags().get("est"));
         Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE_SCALE_SET,
             model.value().get(0).properties().resourceType());
         Assertions.assertEquals(ScheduledActionType.HIBERNATE, model.value().get(0).properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-19T01:18:02Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-21T08:14:08Z"),
             model.value().get(0).properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-11T16:06:55Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-11T17:19:22Z"),
             model.value().get(0).properties().endTime());
-        Assertions.assertEquals("chvcyyysfgdo", model.value().get(0).properties().schedule().scheduledTime());
-        Assertions.assertEquals("cubiipuipw", model.value().get(0).properties().schedule().timeZone());
-        Assertions.assertEquals(WeekDay.WEDNESDAY,
+        Assertions.assertEquals("lapzwyrp", model.value().get(0).properties().schedule().scheduledTime());
+        Assertions.assertEquals("ogtqxepnylbf", model.value().get(0).properties().schedule().timeZone());
+        Assertions.assertEquals(WeekDay.TUESDAY,
             model.value().get(0).properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.OCTOBER, model.value().get(0).properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(353254435,
+        Assertions.assertEquals(Month.DECEMBER, model.value().get(0).properties().schedule().requestedMonths().get(0));
+        Assertions.assertEquals(811442311,
             model.value().get(0).properties().schedule().requestedDaysOfTheMonth().get(0));
         Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT,
             model.value().get(0).properties().schedule().deadlineType());
-        Assertions.assertEquals("m", model.value().get(0).properties().notificationSettings().get(0).destination());
+        Assertions.assertEquals("owuxrkjpvdwx",
+            model.value().get(0).properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL,
             model.value().get(0).properties().notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US,
             model.value().get(0).properties().notificationSettings().get(0).language());
-        Assertions.assertFalse(model.value().get(0).properties().notificationSettings().get(0).disabled());
+        Assertions.assertTrue(model.value().get(0).properties().notificationSettings().get(0).disabled());
         Assertions.assertTrue(model.value().get(0).properties().disabled());
-        Assertions.assertEquals("kgkxn", model.nextLink());
+        Assertions.assertEquals("iycslevuf", model.nextLink());
     }
 }
