@@ -21,6 +21,7 @@ public final class FileSystemItemProperties {
     private Boolean hasLegalHold;
     private String encryptionScope;
     private Boolean encryptionScopeOverridePrevented;
+    private Boolean hasBlobLevelImmutableStorage;
 
     /**
      * Creates a new instance of {@link FileSystemItemProperties}.
@@ -232,6 +233,28 @@ public final class FileSystemItemProperties {
      */
     public FileSystemItemProperties setEncryptionScopeOverridePrevented(Boolean encryptionScopeOverridePrevented) {
         this.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
+        return this;
+    }
+
+    /**
+     * Get the hasBlobLevelImmutableStorage property: Indicates whether blob level immutable storage is enabled on this
+     * file system. Only returned for hierarchical namespace enabled accounts.
+     *
+     * @return the hasBlobLevelImmutableStorage value.
+     */
+    public Boolean hasBlobLevelImmutableStorage() {
+        return this.hasBlobLevelImmutableStorage;
+    }
+
+    /**
+     * Set the hasBlobLevelImmutableStorage property: Indicates whether blob level immutable storage is enabled on this
+     * file system. Only returned for hierarchical namespace enabled accounts.
+     *
+     * @param hasBlobLevelImmutableStorage the hasBlobLevelImmutableStorage value to set.
+     * @return the FileSystemItemProperties object itself.
+     */
+    public FileSystemItemProperties setHasBlobLevelImmutableStorage(Boolean hasBlobLevelImmutableStorage) {
+        this.hasBlobLevelImmutableStorage = hasBlobLevelImmutableStorage;
         return this;
     }
 }

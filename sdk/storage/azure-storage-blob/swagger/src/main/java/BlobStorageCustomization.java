@@ -87,6 +87,22 @@ public class BlobStorageCustomization extends Customization {
 
                 clazz.getMethodsByName("setEncryptionScopeOverridePrevented")
                     .forEach(method -> method.getParameter(0).setType("boolean"));
+
+                // Blob level immutable storage is only surfaced publicly through DataLake, so hide it here and expose
+                // it to DataLake through BlobContainerItemPropertiesHelper.
+                clazz.getMethodsByName("isBlobLevelImmutableStorageEnabled")
+                    .forEach(method -> method.setModifiers(Modifier.Keyword.PRIVATE));
+                clazz.getMethodsByName("setIsBlobLevelImmutableStorageEnabled").forEach(MethodDeclaration::remove);
+
+                ast.addImport("com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper");
+                clazz.getMembers().addFirst(StaticJavaParser.parseBodyDeclaration("static {"
+                    + "BlobContainerItemPropertiesHelper.setAccessor("
+                    + "    new BlobContainerItemPropertiesHelper.BlobContainerItemPropertiesAccessor() {"
+                    + "    @Override"
+                    + "    public Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {"
+                    + "        return properties.isBlobLevelImmutableStorageEnabled();"
+                    + "    }"
+                    + "}); }"));
             }));
 
         // Block - Generator
