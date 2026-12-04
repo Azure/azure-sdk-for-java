@@ -146,7 +146,7 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     protected static final int CONTROL_PLANE_TIMEOUT = 3 * TIMEOUT;
     protected static final int FEED_TIMEOUT = 40000;
     protected static final int SETUP_TIMEOUT = 300_000;
-    protected static final int SHUTDOWN_TIMEOUT = 24000;
+    protected static final int SHUTDOWN_TIMEOUT = 60_000;
 
     private static final int SHARED_SUITE_SETUP_TIMEOUT = 2_400_000;
 
@@ -2054,18 +2054,23 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     static protected void safeDeleteDatabase(CosmosAsyncDatabase database) {
         if (database != null) {
+            boolean deletedOrMissing = false;
             try {
                 retryOnTransientResourceDeleteFailure(database.delete()).block();
+                deletedOrMissing = true;
             } catch (Exception e) {
                 CosmosException cosmosException = getCosmosException(e);
                 if (cosmosException != null
                     && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
                     logger.info("Database {} does not exist anymore.", database.getId());
+                    deletedOrMissing = true;
                 } else {
                     logger.error("Failed to delete database {}", database.getId(), e);
                 }
             } finally {
-                CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                }
             }
         }
     }
