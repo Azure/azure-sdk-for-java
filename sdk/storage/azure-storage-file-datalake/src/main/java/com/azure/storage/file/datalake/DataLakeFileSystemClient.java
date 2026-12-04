@@ -609,7 +609,7 @@ public class DataLakeFileSystemClient {
         return DataLakeImplUtils.returnOrConvertException(() -> {
             Response<BlobContainerProperties> response
                 = blobContainerClient.getPropertiesWithResponse(leaseId, timeout, context);
-            return new SimpleResponse<>(response, Transforms.toFileSystemProperties(response.getValue()));
+            return new SimpleResponse<>(response, Transforms.toFileSystemProperties(response));
         }, LOGGER);
     }
 

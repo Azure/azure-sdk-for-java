@@ -629,7 +629,7 @@ public class DataLakeFileSystemAsyncClient {
     public Mono<Response<FileSystemProperties>> getPropertiesWithResponse(String leaseId) {
         return blobContainerAsyncClient.getPropertiesWithResponse(leaseId)
             .onErrorMap(DataLakeImplUtils::transformBlobStorageException)
-            .map(response -> new SimpleResponse<>(response, Transforms.toFileSystemProperties(response.getValue())));
+            .map(response -> new SimpleResponse<>(response, Transforms.toFileSystemProperties(response)));
     }
 
     /**

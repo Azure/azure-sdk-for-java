@@ -21,7 +21,7 @@ public final class FileSystemItemProperties {
     private Boolean hasLegalHold;
     private String encryptionScope;
     private Boolean encryptionScopeOverridePrevented;
-    private Boolean blobLevelImmutableStorageEnabled;
+    private Boolean hasBlobLevelImmutableStorage;
 
     /**
      * Creates a new instance of {@link FileSystemItemProperties}.
@@ -237,24 +237,24 @@ public final class FileSystemItemProperties {
     }
 
     /**
-     * Get the blobLevelImmutableStorageEnabled property: Indicates whether blob level immutable storage is enabled on
-     * this file system.
+     * Get the hasBlobLevelImmutableStorage property: Indicates whether blob level immutable storage is enabled on this
+     * file system. Only returned for hierarchical namespace enabled accounts.
      *
-     * @return the blobLevelImmutableStorageEnabled value.
+     * @return the hasBlobLevelImmutableStorage value.
      */
-    public Boolean isBlobLevelImmutableStorageEnabled() {
-        return this.blobLevelImmutableStorageEnabled;
+    public Boolean hasBlobLevelImmutableStorage() {
+        return this.hasBlobLevelImmutableStorage;
     }
 
     /**
-     * Set the blobLevelImmutableStorageEnabled property: Indicates whether blob level immutable storage is enabled on
-     * this file system.
+     * Set the hasBlobLevelImmutableStorage property: Indicates whether blob level immutable storage is enabled on this
+     * file system. Only returned for hierarchical namespace enabled accounts.
      *
-     * @param blobLevelImmutableStorageEnabled the blobLevelImmutableStorageEnabled value to set.
+     * @param hasBlobLevelImmutableStorage the hasBlobLevelImmutableStorage value to set.
      * @return the FileSystemItemProperties object itself.
      */
-    public FileSystemItemProperties setBlobLevelImmutableStorageEnabled(Boolean blobLevelImmutableStorageEnabled) {
-        this.blobLevelImmutableStorageEnabled = blobLevelImmutableStorageEnabled;
+    public FileSystemItemProperties setHasBlobLevelImmutableStorage(Boolean hasBlobLevelImmutableStorage) {
+        this.hasBlobLevelImmutableStorage = hasBlobLevelImmutableStorage;
         return this;
     }
 }
