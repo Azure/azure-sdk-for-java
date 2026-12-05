@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -66,21 +65,14 @@ public final class AccountKeyMetadata implements JsonSerializable<AccountKeyMeta
      * @throws IOException If an error occurs while reading the AccountKeyMetadata.
      */
     public static AccountKeyMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountKeyMetadata deserializedAccountKeyMetadata = new AccountKeyMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountKeyMetadata::new, (deserializedAccountKeyMetadata, fieldName, reader) -> {
                 if ("generationTime".equals(fieldName)) {
                     deserializedAccountKeyMetadata.generationTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountKeyMetadata;
-        });
+            });
     }
 }

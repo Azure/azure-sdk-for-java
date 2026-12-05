@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.databasewatcher.implementation;
 
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.databasewatcher.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,14 +23,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.databasewatcher.fluent.HealthValidationsClient;
@@ -144,6 +145,8 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a HealthValidation.
      * 
@@ -158,11 +161,9 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HealthValidationInner>> getWithResponseAsync(String resourceGroupName, String watcherName,
         String healthValidationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -187,9 +188,8 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HealthValidationInner> getWithResponse(String resourceGroupName, String watcherName,
         String healthValidationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, watcherName, healthValidationName, accept, context);
+            resourceGroupName, watcherName, healthValidationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -212,13 +212,12 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HealthValidationInner>> listByParentSinglePageAsync(String resourceGroupName,
         String watcherName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context))
-            .<PagedResponse<HealthValidationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, watcherName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -242,21 +241,6 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param watcherName The database watcher name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a HealthValidation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HealthValidationInner> listByParentSinglePage(String resourceGroupName, String watcherName) {
-        return listByParentSinglePage(resourceGroupName, watcherName, Context.NONE);
-    }
-
-    /**
-     * List HealthValidation resources by Watcher.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param watcherName The database watcher name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -266,12 +250,10 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HealthValidationInner> listByParentSinglePage(String resourceGroupName, String watcherName,
         Context context) {
-        final String accept = "application/json";
         Response<HealthValidationListResult> res
             = service.listByParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, watcherName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -303,11 +285,9 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startValidationWithResponseAsync(String resourceGroupName,
         String watcherName, String healthValidationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.startValidation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.startValidation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -344,9 +324,9 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startValidationWithResponse(String resourceGroupName, String watcherName,
         String healthValidationName, Context context) {
-        final String accept = "application/json";
         return service.startValidationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, watcherName, healthValidationName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -434,12 +414,10 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HealthValidationInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HealthValidationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -468,10 +446,8 @@ public final class HealthValidationsClientImpl implements HealthValidationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HealthValidationInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<HealthValidationListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

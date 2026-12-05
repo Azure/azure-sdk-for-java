@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,14 +23,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dataprotection.fluent.DeletedBackupInstancesClient;
@@ -142,6 +143,8 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a deleted backup instance with name in a backup vault.
      * 
@@ -157,11 +160,9 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeletedBackupInstanceResourceInner>> getWithResponseAsync(String resourceGroupName,
         String vaultName, String backupInstanceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, backupInstanceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, backupInstanceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -186,9 +187,8 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeletedBackupInstanceResourceInner> getWithResponse(String resourceGroupName, String vaultName,
         String backupInstanceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, backupInstanceName, accept, context);
+            resourceGroupName, vaultName, backupInstanceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -212,13 +212,12 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedBackupInstanceResourceInner>> listSinglePageAsync(String resourceGroupName,
         String vaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .<PagedResponse<DeletedBackupInstanceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, vaultName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -242,22 +241,6 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param vaultName The name of the backup vault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deleted backup instances belonging to a backup vault along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeletedBackupInstanceResourceInner> listSinglePage(String resourceGroupName,
-        String vaultName) {
-        return listSinglePage(resourceGroupName, vaultName, Context.NONE);
-    }
-
-    /**
-     * Gets deleted backup instances belonging to a backup vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the backup vault.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -267,12 +250,10 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedBackupInstanceResourceInner> listSinglePage(String resourceGroupName, String vaultName,
         Context context) {
-        final String accept = "application/json";
         Response<DeletedBackupInstanceResourceList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, vaultName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -303,10 +284,10 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> undeleteWithResponseAsync(String resourceGroupName, String vaultName,
         String backupInstanceName) {
-        return FluxUtil
-            .withContext(context -> service.undelete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, backupInstanceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.undelete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, backupInstanceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -421,11 +402,10 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedBackupInstanceResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeletedBackupInstanceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -454,10 +434,8 @@ public final class DeletedBackupInstancesClientImpl implements DeletedBackupInst
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedBackupInstanceResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeletedBackupInstanceResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

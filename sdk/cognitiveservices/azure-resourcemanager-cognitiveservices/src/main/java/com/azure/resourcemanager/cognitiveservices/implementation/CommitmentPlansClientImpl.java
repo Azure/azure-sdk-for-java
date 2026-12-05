@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.CommitmentPlansClient;
@@ -413,6 +414,8 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified commitmentPlans associated with the Cognitive Services account.
      * 
@@ -428,11 +431,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CommitmentPlanInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String commitmentPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -458,9 +459,8 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CommitmentPlanInner> getWithResponse(String resourceGroupName, String accountName,
         String commitmentPlanName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, commitmentPlanName, accept, context);
+            resourceGroupName, accountName, commitmentPlanName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -485,13 +485,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CommitmentPlanInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String commitmentPlanName, CommitmentPlanInner commitmentPlan) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, contentType,
-                accept, commitmentPlan, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, APPLICATION_JSON,
+            APPLICATION_JSON, commitmentPlan, context), () -> this.client.getContext());
     }
 
     /**
@@ -517,11 +513,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CommitmentPlanInner> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String commitmentPlanName, CommitmentPlanInner commitmentPlan, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, contentType, accept,
-            commitmentPlan, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, APPLICATION_JSON,
+            APPLICATION_JSON, commitmentPlan, context);
     }
 
     @Override
@@ -546,10 +540,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String commitmentPlanName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, commitmentPlanName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -665,13 +659,12 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listSinglePageAsync(String resourceGroupName, String accountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -696,21 +689,6 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the commitmentPlans associated with the Cognitive Services account along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommitmentPlanInner> listSinglePage(String resourceGroupName, String accountName) {
-        return listSinglePage(resourceGroupName, accountName, Context.NONE);
-    }
-
-    /**
-     * Gets the commitmentPlans associated with the Cognitive Services account.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -720,12 +698,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listSinglePage(String resourceGroupName, String accountName,
         Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -755,11 +731,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CommitmentPlanInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String commitmentPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -782,9 +757,8 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CommitmentPlanInner> getByResourceGroupWithResponse(String resourceGroupName,
         String commitmentPlanName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -808,13 +782,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdatePlanWithResponseAsync(String resourceGroupName,
         String commitmentPlanName, CommitmentPlanInner commitmentPlan) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdatePlan(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, contentType, accept,
-                commitmentPlan, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdatePlan(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            commitmentPlan, context), () -> this.client.getContext());
     }
 
     /**
@@ -849,11 +819,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdatePlanWithResponse(String resourceGroupName, String commitmentPlanName,
         CommitmentPlanInner commitmentPlan, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdatePlanSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, contentType, accept, commitmentPlan,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            commitmentPlan, context);
     }
 
     /**
@@ -941,13 +909,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updatePlanWithResponseAsync(String resourceGroupName,
         String commitmentPlanName, PatchResourceTagsAndSku commitmentPlan) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updatePlan(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, contentType, accept,
-                commitmentPlan, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updatePlan(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            commitmentPlan, context), () -> this.client.getContext());
     }
 
     /**
@@ -982,11 +946,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updatePlanWithResponse(String resourceGroupName, String commitmentPlanName,
         PatchResourceTagsAndSku commitmentPlan, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updatePlanSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, contentType, accept, commitmentPlan,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            commitmentPlan, context);
     }
 
     /**
@@ -1072,10 +1034,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deletePlanWithResponseAsync(String resourceGroupName,
         String commitmentPlanName) {
-        return FluxUtil
-            .withContext(context -> service.deletePlan(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deletePlan(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1183,13 +1145,12 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1211,20 +1172,6 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      * Returns all the resources of a particular type belonging to a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services accounts operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommitmentPlanInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Returns all the resources of a particular type belonging to a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1234,11 +1181,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1264,13 +1209,12 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listPlansBySubscriptionSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPlansBySubscription(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPlansBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1289,18 +1233,6 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     /**
      * Returns all the resources of a particular type belonging to a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of cognitive services accounts operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommitmentPlanInner> listPlansBySubscriptionSinglePage() {
-        return listPlansBySubscriptionSinglePage(Context.NONE);
-    }
-
-    /**
-     * Returns all the resources of a particular type belonging to a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1309,11 +1241,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listPlansBySubscriptionSinglePage(Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res = service.listPlansBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1345,12 +1275,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CommitmentPlanAccountAssociationInner>> getAssociationWithResponseAsync(
         String resourceGroupName, String commitmentPlanName, String commitmentPlanAssociationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAssociation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAssociation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1376,10 +1303,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CommitmentPlanAccountAssociationInner> getAssociationWithResponse(String resourceGroupName,
         String commitmentPlanName, String commitmentPlanAssociationName, Context context) {
-        final String accept = "application/json";
         return service.getAssociationSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1407,13 +1333,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateAssociationWithResponseAsync(String resourceGroupName,
         String commitmentPlanName, String commitmentPlanAssociationName,
         CommitmentPlanAccountAssociationInner association) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateAssociation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName,
-                commitmentPlanAssociationName, contentType, accept, association, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateAssociation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName,
+            commitmentPlanAssociationName, APPLICATION_JSON, APPLICATION_JSON, association, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1455,11 +1378,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     private Response<BinaryData> createOrUpdateAssociationWithResponse(String resourceGroupName,
         String commitmentPlanName, String commitmentPlanAssociationName,
         CommitmentPlanAccountAssociationInner association, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateAssociationSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
-            contentType, accept, association, context);
+            APPLICATION_JSON, APPLICATION_JSON, association, context);
     }
 
     /**
@@ -1561,11 +1482,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteAssociationWithResponseAsync(String resourceGroupName,
         String commitmentPlanName, String commitmentPlanAssociationName) {
-        return FluxUtil
-            .withContext(context -> service.deleteAssociation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteAssociation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, commitmentPlanAssociationName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1694,13 +1613,12 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanAccountAssociationInner>>
         listAssociationsSinglePageAsync(String resourceGroupName, String commitmentPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssociations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, accept, context))
-            .<PagedResponse<CommitmentPlanAccountAssociationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAssociations(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1725,22 +1643,6 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param commitmentPlanName The name of the commitmentPlan associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the associations of the Cognitive Services commitment plan along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CommitmentPlanAccountAssociationInner> listAssociationsSinglePage(String resourceGroupName,
-        String commitmentPlanName) {
-        return listAssociationsSinglePage(resourceGroupName, commitmentPlanName, Context.NONE);
-    }
-
-    /**
-     * Gets the associations of the Cognitive Services commitment plan.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param commitmentPlanName The name of the commitmentPlan associated with the Cognitive Services Account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1750,12 +1652,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanAccountAssociationInner> listAssociationsSinglePage(String resourceGroupName,
         String commitmentPlanName, Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanAccountAssociationListResult> res
             = service.listAssociationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, commitmentPlanName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1785,11 +1685,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1818,11 +1717,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1837,13 +1734,11 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listPlansByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPlansByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPlansByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1873,11 +1768,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listPlansByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res
-            = service.listPlansByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listPlansByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1892,13 +1785,11 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanInner>> listPlansBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listPlansBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommitmentPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPlansBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1927,11 +1818,9 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanInner> listPlansBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanListResult> res
-            = service.listPlansBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listPlansBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1947,12 +1836,10 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CommitmentPlanAccountAssociationInner>>
         listAssociationsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAssociationsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CommitmentPlanAccountAssociationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAssociationsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1982,10 +1869,8 @@ public final class CommitmentPlansClientImpl implements CommitmentPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CommitmentPlanAccountAssociationInner> listAssociationsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<CommitmentPlanAccountAssociationListResult> res
-            = service.listAssociationsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAssociationsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

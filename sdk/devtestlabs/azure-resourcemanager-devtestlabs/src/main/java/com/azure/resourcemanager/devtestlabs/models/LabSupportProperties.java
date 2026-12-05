@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class LabSupportProperties implements JsonSerializable<LabSupportPr
      * @throws IOException If an error occurs while reading the LabSupportProperties.
      */
     public static LabSupportProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabSupportProperties deserializedLabSupportProperties = new LabSupportProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabSupportProperties::new, (deserializedLabSupportProperties, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedLabSupportProperties.enabled = EnableStatus.fromString(reader.getString());
                 } else if ("markdown".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class LabSupportProperties implements JsonSerializable<LabSupportPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabSupportProperties;
-        });
+            });
     }
 }

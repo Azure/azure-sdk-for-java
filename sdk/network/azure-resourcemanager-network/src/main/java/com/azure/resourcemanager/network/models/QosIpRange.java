@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class QosIpRange implements JsonSerializable<QosIpRange> {
      * @throws IOException If an error occurs while reading the QosIpRange.
      */
     public static QosIpRange fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QosIpRange deserializedQosIpRange = new QosIpRange();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QosIpRange::new, (deserializedQosIpRange, fieldName, reader) -> {
                 if ("startIP".equals(fieldName)) {
                     deserializedQosIpRange.startIp = reader.getString();
                 } else if ("endIP".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class QosIpRange implements JsonSerializable<QosIpRange> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQosIpRange;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -180,12 +179,8 @@ public final class AzureKeyVaultKms implements JsonSerializable<AzureKeyVaultKms
      * @throws IOException If an error occurs while reading the AzureKeyVaultKms.
      */
     public static AzureKeyVaultKms fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureKeyVaultKms deserializedAzureKeyVaultKms = new AzureKeyVaultKms();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureKeyVaultKms::new, (deserializedAzureKeyVaultKms, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedAzureKeyVaultKms.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("keyId".equals(fieldName)) {
@@ -198,9 +193,6 @@ public final class AzureKeyVaultKms implements JsonSerializable<AzureKeyVaultKms
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureKeyVaultKms;
-        });
+            });
     }
 }

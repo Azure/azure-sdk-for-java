@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.newrelicobservability.models.FilteringTag;
 import com.azure.resourcemanager.newrelicobservability.models.SendMetricsStatus;
@@ -121,12 +120,8 @@ public final class MetricRulesInner implements JsonSerializable<MetricRulesInner
      * @throws IOException If an error occurs while reading the MetricRulesInner.
      */
     public static MetricRulesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricRulesInner deserializedMetricRulesInner = new MetricRulesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils
+            .readObject(jsonReader, MetricRulesInner::new, (deserializedMetricRulesInner, fieldName, reader) -> {
                 if ("sendMetrics".equals(fieldName)) {
                     deserializedMetricRulesInner.sendMetrics = SendMetricsStatus.fromString(reader.getString());
                 } else if ("filteringTags".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class MetricRulesInner implements JsonSerializable<MetricRulesInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricRulesInner;
-        });
+            });
     }
 }

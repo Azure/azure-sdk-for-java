@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcomplianceautomation.implementation;
 
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.ProviderActionsClient;
@@ -168,6 +169,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
             @BodyParam("application/json") ListInUseStorageAccountsRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Check if the given name is available for a report.
      * 
@@ -180,12 +183,9 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -206,10 +206,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner>
         checkNameAvailabilityWithResponse(CheckNameAvailabilityRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -230,12 +228,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetCollectionCountResponseInner>>
         getCollectionCountWithResponseAsync(GetCollectionCountRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCollectionCount(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCollectionCount(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -256,10 +250,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetCollectionCountResponseInner> getCollectionCountWithResponse(GetCollectionCountRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.getCollectionCountSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.getCollectionCountSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -280,12 +272,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetOverviewStatusResponseInner>>
         getOverviewStatusWithResponseAsync(GetOverviewStatusRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOverviewStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOverviewStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -306,10 +294,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetOverviewStatusResponseInner> getOverviewStatusWithResponse(GetOverviewStatusRequest body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.getOverviewStatusSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.getOverviewStatusSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -329,12 +315,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> onboardWithResponseAsync(OnboardRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.onboard(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.onboard(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -363,10 +345,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> onboardWithResponse(OnboardRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.onboardSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept, body,
-            context);
+        return service.onboardSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -437,12 +417,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> triggerEvaluationWithResponseAsync(TriggerEvaluationRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.triggerEvaluation(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.triggerEvaluation(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -471,10 +447,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerEvaluationWithResponse(TriggerEvaluationRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.triggerEvaluationSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.triggerEvaluationSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -550,12 +524,9 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListInUseStorageAccountsResponseInner>>
         listInUseStorageAccountsWithResponseAsync(ListInUseStorageAccountsRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listInUseStorageAccounts(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listInUseStorageAccounts(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -577,10 +548,8 @@ public final class ProviderActionsClientImpl implements ProviderActionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListInUseStorageAccountsResponseInner>
         listInUseStorageAccountsWithResponse(ListInUseStorageAccountsRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.listInUseStorageAccountsSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, body, context);
+        return service.listInUseStorageAccountsSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override

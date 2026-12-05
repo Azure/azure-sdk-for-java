@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -88,13 +87,9 @@ public final class CapacityReservationGroupInstanceView
      * @throws IOException If an error occurs while reading the CapacityReservationGroupInstanceView.
      */
     public static CapacityReservationGroupInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityReservationGroupInstanceView deserializedCapacityReservationGroupInstanceView
-                = new CapacityReservationGroupInstanceView();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityReservationGroupInstanceView::new,
+            (deserializedCapacityReservationGroupInstanceView, fieldName, reader) -> {
                 if ("capacityReservations".equals(fieldName)) {
                     List<CapacityReservationInstanceViewWithName> capacityReservations
                         = reader.readArray(reader1 -> CapacityReservationInstanceViewWithName.fromJson(reader1));
@@ -106,9 +101,6 @@ public final class CapacityReservationGroupInstanceView
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityReservationGroupInstanceView;
-        });
+            });
     }
 }

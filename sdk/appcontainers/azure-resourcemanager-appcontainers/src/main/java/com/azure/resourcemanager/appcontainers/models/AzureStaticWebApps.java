@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class AzureStaticWebApps implements JsonSerializable<AzureStaticWeb
      * @throws IOException If an error occurs while reading the AzureStaticWebApps.
      */
     public static AzureStaticWebApps fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureStaticWebApps deserializedAzureStaticWebApps = new AzureStaticWebApps();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureStaticWebApps::new, (deserializedAzureStaticWebApps, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedAzureStaticWebApps.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("registration".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class AzureStaticWebApps implements JsonSerializable<AzureStaticWeb
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureStaticWebApps;
-        });
+            });
     }
 }

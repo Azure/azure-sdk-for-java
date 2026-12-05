@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managedops.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class DesiredConfigurationUpdate implements JsonSerializable<Desire
      * @throws IOException If an error occurs while reading the DesiredConfigurationUpdate.
      */
     public static DesiredConfigurationUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DesiredConfigurationUpdate deserializedDesiredConfigurationUpdate = new DesiredConfigurationUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managedops.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DesiredConfigurationUpdate::new, (deserializedDesiredConfigurationUpdate, fieldName, reader) -> {
                 if ("defenderForServers".equals(fieldName)) {
                     deserializedDesiredConfigurationUpdate.defenderForServers
                         = DesiredEnablementState.fromString(reader.getString());
@@ -110,9 +105,6 @@ public final class DesiredConfigurationUpdate implements JsonSerializable<Desire
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDesiredConfigurationUpdate;
-        });
+            });
     }
 }

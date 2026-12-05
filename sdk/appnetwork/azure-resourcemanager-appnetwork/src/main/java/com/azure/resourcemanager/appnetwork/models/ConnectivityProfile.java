@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appnetwork.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
      * @throws IOException If an error occurs while reading the ConnectivityProfile.
      */
     public static ConnectivityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectivityProfile deserializedConnectivityProfile = new ConnectivityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectivityProfile::new, (deserializedConnectivityProfile, fieldName, reader) -> {
                 if ("eastWestGateway".equals(fieldName)) {
                     deserializedConnectivityProfile.eastWestGateway = EastWestGatewayProfile.fromJson(reader);
                 } else if ("privateConnect".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectivityProfile;
-        });
+            });
     }
 }
