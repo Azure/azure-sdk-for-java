@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.oracledatabase.fluent.GiVersionsClient;
 import com.azure.resourcemanager.oracledatabase.fluent.models.GiVersionInner;
 import com.azure.resourcemanager.oracledatabase.implementation.models.GiVersionListResult;
@@ -118,6 +119,8 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a GiVersion.
      * 
@@ -130,11 +133,10 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GiVersionInner>> getWithResponseAsync(String location, String giversionname) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, giversionname, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, giversionname, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -155,9 +157,8 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GiVersionInner> getWithResponse(String location, String giversionname, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, giversionname, accept, context);
+            location, giversionname, APPLICATION_JSON, context);
     }
 
     @Override
@@ -182,13 +183,12 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GiVersionInner>> listByLocationSinglePageAsync(String location, SystemShapes shape,
         String zone, String shapeAttribute) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, accept, context))
-            .<PagedResponse<GiVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByLocation(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, shape, zone, shapeAttribute, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -207,13 +207,12 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
     private Mono<PagedResponse<GiVersionInner>> listByLocationSinglePageAsync(String location, SystemShapes shape,
         String zone) {
         final String shapeAttribute = null;
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, accept, context))
-            .<PagedResponse<GiVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByLocation(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, shape, zone, shapeAttribute, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,24 +276,6 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
      * @param shape If provided, filters the results for the given shape.
      * @param zone Filters the result for the given Azure Availability Zone.
      * @param shapeAttribute Filters the result for the given Shape Attribute, such as BLOCK_STORAGE or SMART_STORAGE.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GiVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GiVersionInner> listByLocationSinglePage(String location, SystemShapes shape, String zone,
-        String shapeAttribute) {
-        return listByLocationSinglePage(location, shape, zone, shapeAttribute, Context.NONE);
-    }
-
-    /**
-     * List GiVersion resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param shape If provided, filters the results for the given shape.
-     * @param zone Filters the result for the given Azure Availability Zone.
-     * @param shapeAttribute Filters the result for the given Shape Attribute, such as BLOCK_STORAGE or SMART_STORAGE.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -304,12 +285,10 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GiVersionInner> listByLocationSinglePage(String location, SystemShapes shape, String zone,
         String shapeAttribute, Context context) {
-        final String accept = "application/json";
         Response<GiVersionListResult> res
             = service.listByLocationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -328,12 +307,10 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
     private PagedResponse<GiVersionInner> listByLocationSinglePage(String location, SystemShapes shape, String zone,
         Context context) {
         final String shapeAttribute = null;
-        final String accept = "application/json";
         Response<GiVersionListResult> res
             = service.listByLocationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), location, shape, zone, shapeAttribute, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -373,12 +350,10 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GiVersionInner>> listByLocationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GiVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -407,10 +382,8 @@ public final class GiVersionsClientImpl implements GiVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GiVersionInner> listByLocationNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<GiVersionListResult> res
-            = service.listByLocationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByLocationNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

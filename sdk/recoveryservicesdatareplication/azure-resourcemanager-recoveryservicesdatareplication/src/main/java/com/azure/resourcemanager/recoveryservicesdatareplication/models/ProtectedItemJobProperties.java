@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -140,12 +139,9 @@ public final class ProtectedItemJobProperties implements JsonSerializable<Protec
      * @throws IOException If an error occurs while reading the ProtectedItemJobProperties.
      */
     public static ProtectedItemJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProtectedItemJobProperties deserializedProtectedItemJobProperties = new ProtectedItemJobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ProtectedItemJobProperties::new,
+            (deserializedProtectedItemJobProperties, fieldName, reader) -> {
                 if ("scenarioName".equals(fieldName)) {
                     deserializedProtectedItemJobProperties.scenarioName = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -165,9 +161,6 @@ public final class ProtectedItemJobProperties implements JsonSerializable<Protec
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProtectedItemJobProperties;
-        });
+            });
     }
 }

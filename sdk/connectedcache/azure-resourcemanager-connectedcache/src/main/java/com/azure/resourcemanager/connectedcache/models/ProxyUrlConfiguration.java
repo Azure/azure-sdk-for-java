@@ -7,7 +7,6 @@ package com.azure.resourcemanager.connectedcache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,20 +68,13 @@ public final class ProxyUrlConfiguration implements JsonSerializable<ProxyUrlCon
      * @throws IOException If an error occurs while reading the ProxyUrlConfiguration.
      */
     public static ProxyUrlConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProxyUrlConfiguration deserializedProxyUrlConfiguration = new ProxyUrlConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.connectedcache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProxyUrlConfiguration::new, (deserializedProxyUrlConfiguration, fieldName, reader) -> {
                 if ("proxyUrl".equals(fieldName)) {
                     deserializedProxyUrlConfiguration.proxyUrl = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProxyUrlConfiguration;
-        });
+            });
     }
 }

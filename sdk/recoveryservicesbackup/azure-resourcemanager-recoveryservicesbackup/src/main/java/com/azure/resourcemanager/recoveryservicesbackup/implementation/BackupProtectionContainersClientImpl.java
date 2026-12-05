@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupProtectionContainersClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.ProtectionContainerResourceInner;
 import com.azure.resourcemanager.recoveryservicesbackup.implementation.models.ProtectionContainerResourceList;
@@ -99,6 +100,8 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the containers registered to Recovery Services Vault.
      * 
@@ -114,13 +117,12 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectionContainerResourceInner>> listSinglePageAsync(String vaultName,
         String resourceGroupName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), vaultName,
-                resourceGroupName, this.client.getSubscriptionId(), filter, accept, context))
-            .<PagedResponse<ProtectionContainerResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), vaultName, resourceGroupName,
+                    this.client.getSubscriptionId(), filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -164,23 +166,6 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
      * @param vaultName The name of the recovery services vault.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param filter OData filter options.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ProtectionContainer resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProtectionContainerResourceInner> listSinglePage(String vaultName, String resourceGroupName,
-        String filter) {
-        return listSinglePage(vaultName, resourceGroupName, filter, Context.NONE);
-    }
-
-    /**
-     * Lists the containers registered to Recovery Services Vault.
-     * 
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param filter OData filter options.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -190,12 +175,10 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectionContainerResourceInner> listSinglePage(String vaultName, String resourceGroupName,
         String filter, Context context) {
-        final String accept = "application/json";
         Response<ProtectionContainerResourceList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), vaultName, resourceGroupName,
-                this.client.getSubscriptionId(), filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -225,11 +208,10 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectionContainerResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProtectionContainerResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -258,10 +240,8 @@ public final class BackupProtectionContainersClientImpl implements BackupProtect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectionContainerResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProtectionContainerResourceList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

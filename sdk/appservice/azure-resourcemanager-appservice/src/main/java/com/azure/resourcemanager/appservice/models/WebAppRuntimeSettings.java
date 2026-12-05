@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -202,12 +201,8 @@ public final class WebAppRuntimeSettings implements JsonSerializable<WebAppRunti
      * @throws IOException If an error occurs while reading the WebAppRuntimeSettings.
      */
     public static WebAppRuntimeSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WebAppRuntimeSettings deserializedWebAppRuntimeSettings = new WebAppRuntimeSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WebAppRuntimeSettings::new, (deserializedWebAppRuntimeSettings, fieldName, reader) -> {
                 if ("runtimeVersion".equals(fieldName)) {
                     deserializedWebAppRuntimeSettings.runtimeVersion = reader.getString();
                 } else if ("remoteDebuggingSupported".equals(fieldName)) {
@@ -235,9 +230,6 @@ public final class WebAppRuntimeSettings implements JsonSerializable<WebAppRunti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWebAppRuntimeSettings;
-        });
+            });
     }
 }

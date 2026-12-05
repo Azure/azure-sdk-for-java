@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.WorkspaceManagerMembersClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.WorkspaceManagerMemberInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.WorkspaceManagerMembersList;
@@ -160,6 +161,8 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a workspace manager member.
      * 
@@ -174,12 +177,9 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceManagerMemberInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String workspaceManagerMemberName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -204,9 +204,8 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceManagerMemberInner> getWithResponse(String resourceGroupName, String workspaceName,
         String workspaceManagerMemberName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, workspaceManagerMemberName, accept, context);
+            resourceGroupName, workspaceName, workspaceManagerMemberName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -231,13 +230,9 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceManagerMemberInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String workspaceManagerMemberName, WorkspaceManagerMemberInner workspaceManagerMember) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName,
-                contentType, accept, workspaceManagerMember, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceManagerMember, context), () -> this.client.getContext());
     }
 
     /**
@@ -264,11 +259,9 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     public Response<WorkspaceManagerMemberInner> createOrUpdateWithResponse(String resourceGroupName,
         String workspaceName, String workspaceManagerMemberName, WorkspaceManagerMemberInner workspaceManagerMember,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName, contentType,
-            accept, workspaceManagerMember, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceManagerMember, context);
     }
 
     @Override
@@ -293,10 +286,10 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String workspaceManagerMemberName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerMemberName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -349,14 +342,12 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceManagerMemberInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName, String orderby, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, orderby, top, skipToken, accept,
-                context))
-            .<PagedResponse<WorkspaceManagerMemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, orderby, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -412,28 +403,6 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
      * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
      * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
      * a starting point to use for subsequent calls. Optional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all workspace manager members that exist for the given Sentinel workspace manager along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkspaceManagerMemberInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String orderby, Integer top, String skipToken) {
-        return listSinglePage(resourceGroupName, workspaceName, orderby, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Gets all workspace manager members that exist for the given Sentinel workspace manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -444,12 +413,10 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceManagerMemberInner> listSinglePage(String resourceGroupName, String workspaceName,
         String orderby, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceManagerMembersList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, orderby, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, orderby, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -482,11 +449,10 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceManagerMemberInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceManagerMemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -517,10 +483,8 @@ public final class WorkspaceManagerMembersClientImpl implements WorkspaceManager
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceManagerMemberInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceManagerMembersList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

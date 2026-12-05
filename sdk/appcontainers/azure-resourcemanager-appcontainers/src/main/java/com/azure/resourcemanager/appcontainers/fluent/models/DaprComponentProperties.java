@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.DaprComponentProvisioningState;
 import com.azure.resourcemanager.appcontainers.models.DaprMetadata;
@@ -280,12 +279,8 @@ public final class DaprComponentProperties implements JsonSerializable<DaprCompo
      * @throws IOException If an error occurs while reading the DaprComponentProperties.
      */
     public static DaprComponentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DaprComponentProperties deserializedDaprComponentProperties = new DaprComponentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DaprComponentProperties::new, (deserializedDaprComponentProperties, fieldName, reader) -> {
                 if ("componentType".equals(fieldName)) {
                     deserializedDaprComponentProperties.componentType = reader.getString();
                 } else if ("version".equals(fieldName)) {
@@ -313,9 +308,6 @@ public final class DaprComponentProperties implements JsonSerializable<DaprCompo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDaprComponentProperties;
-        });
+            });
     }
 }

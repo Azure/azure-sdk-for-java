@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ExpressRouteFailoverLinkType;
 import com.azure.resourcemanager.network.models.ExpressRouteLinkFailoverRouteList;
@@ -215,13 +214,9 @@ public final class ExpressRouteLinkFailoverSingleTestDetailsInner
      * @throws IOException If an error occurs while reading the ExpressRouteLinkFailoverSingleTestDetailsInner.
      */
     public static ExpressRouteLinkFailoverSingleTestDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteLinkFailoverSingleTestDetailsInner deserializedExpressRouteLinkFailoverSingleTestDetailsInner
-                = new ExpressRouteLinkFailoverSingleTestDetailsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteLinkFailoverSingleTestDetailsInner::new,
+            (deserializedExpressRouteLinkFailoverSingleTestDetailsInner, fieldName, reader) -> {
                 if ("startTimeUtc".equals(fieldName)) {
                     deserializedExpressRouteLinkFailoverSingleTestDetailsInner.startTimeUtc = reader.getString();
                 } else if ("endTimeUtc".equals(fieldName)) {
@@ -254,9 +249,6 @@ public final class ExpressRouteLinkFailoverSingleTestDetailsInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteLinkFailoverSingleTestDetailsInner;
-        });
+            });
     }
 }

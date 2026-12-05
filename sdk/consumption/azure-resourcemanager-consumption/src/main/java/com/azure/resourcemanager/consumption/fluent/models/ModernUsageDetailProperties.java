@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.models.PricingModelType;
 import java.io.IOException;
@@ -1108,12 +1107,8 @@ public final class ModernUsageDetailProperties implements JsonSerializable<Moder
      * @throws IOException If an error occurs while reading the ModernUsageDetailProperties.
      */
     public static ModernUsageDetailProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModernUsageDetailProperties deserializedModernUsageDetailProperties = new ModernUsageDetailProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModernUsageDetailProperties::new, (deserializedModernUsageDetailProperties, fieldName, reader) -> {
                 if ("billingAccountId".equals(fieldName)) {
                     deserializedModernUsageDetailProperties.billingAccountId = reader.getString();
                 } else if ("effectivePrice".equals(fieldName)) {
@@ -1281,9 +1276,6 @@ public final class ModernUsageDetailProperties implements JsonSerializable<Moder
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModernUsageDetailProperties;
-        });
+            });
     }
 }

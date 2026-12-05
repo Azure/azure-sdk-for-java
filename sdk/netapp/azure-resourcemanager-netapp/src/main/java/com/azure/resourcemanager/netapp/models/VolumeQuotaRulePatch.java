@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.fluent.models.VolumeQuotaRulesProperties;
 import java.io.IOException;
@@ -176,12 +175,8 @@ public final class VolumeQuotaRulePatch implements JsonSerializable<VolumeQuotaR
      * @throws IOException If an error occurs while reading the VolumeQuotaRulePatch.
      */
     public static VolumeQuotaRulePatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeQuotaRulePatch deserializedVolumeQuotaRulePatch = new VolumeQuotaRulePatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeQuotaRulePatch::new, (deserializedVolumeQuotaRulePatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedVolumeQuotaRulePatch.tags = tags;
@@ -190,9 +185,6 @@ public final class VolumeQuotaRulePatch implements JsonSerializable<VolumeQuotaR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeQuotaRulePatch;
-        });
+            });
     }
 }

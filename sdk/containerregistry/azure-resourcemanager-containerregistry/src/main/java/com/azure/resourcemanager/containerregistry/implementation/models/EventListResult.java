@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.EventInner;
 import java.io.IOException;
@@ -85,12 +84,8 @@ public final class EventListResult implements JsonSerializable<EventListResult> 
      * @throws IOException If an error occurs while reading the EventListResult.
      */
     public static EventListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventListResult deserializedEventListResult = new EventListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventListResult::new, (deserializedEventListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<EventInner> value = reader.readArray(reader1 -> EventInner.fromJson(reader1));
                     deserializedEventListResult.value = value;
@@ -99,9 +94,6 @@ public final class EventListResult implements JsonSerializable<EventListResult> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventListResult;
-        });
+            });
     }
 }

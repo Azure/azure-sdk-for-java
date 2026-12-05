@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -280,12 +279,8 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
      * @throws IOException If an error occurs while reading the MaintenanceProperties.
      */
     public static MaintenanceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceProperties deserializedMaintenanceProperties = new MaintenanceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceProperties::new, (deserializedMaintenanceProperties, fieldName, reader) -> {
                 if ("component".equals(fieldName)) {
                     deserializedMaintenanceProperties.component = MaintenanceType.fromString(reader.getString());
                 } else if ("displayName".equals(fieldName)) {
@@ -326,9 +321,6 @@ public final class MaintenanceProperties implements JsonSerializable<Maintenance
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceProperties;
-        });
+            });
     }
 }

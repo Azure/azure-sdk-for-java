@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.models.AutoExportStatusType;
 import java.io.IOException;
@@ -268,13 +267,8 @@ public final class AutoExportJobPropertiesStatus implements JsonSerializable<Aut
      * @throws IOException If an error occurs while reading the AutoExportJobPropertiesStatus.
      */
     public static AutoExportJobPropertiesStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutoExportJobPropertiesStatus deserializedAutoExportJobPropertiesStatus
-                = new AutoExportJobPropertiesStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutoExportJobPropertiesStatus::new, (deserializedAutoExportJobPropertiesStatus, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedAutoExportJobPropertiesStatus.state
                         = AutoExportStatusType.fromString(reader.getString());
@@ -321,9 +315,6 @@ public final class AutoExportJobPropertiesStatus implements JsonSerializable<Aut
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutoExportJobPropertiesStatus;
-        });
+            });
     }
 }

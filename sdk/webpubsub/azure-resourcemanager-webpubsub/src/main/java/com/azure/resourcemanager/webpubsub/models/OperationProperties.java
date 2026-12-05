@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -55,20 +54,13 @@ public final class OperationProperties implements JsonSerializable<OperationProp
      * @throws IOException If an error occurs while reading the OperationProperties.
      */
     public static OperationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationProperties deserializedOperationProperties = new OperationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationProperties::new, (deserializedOperationProperties, fieldName, reader) -> {
                 if ("serviceSpecification".equals(fieldName)) {
                     deserializedOperationProperties.serviceSpecification = ServiceSpecification.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationProperties;
-        });
+            });
     }
 }

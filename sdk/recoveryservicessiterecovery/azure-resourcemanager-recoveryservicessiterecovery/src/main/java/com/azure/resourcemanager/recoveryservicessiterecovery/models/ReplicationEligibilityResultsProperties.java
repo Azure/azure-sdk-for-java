@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -82,13 +81,9 @@ public final class ReplicationEligibilityResultsProperties
      * @throws IOException If an error occurs while reading the ReplicationEligibilityResultsProperties.
      */
     public static ReplicationEligibilityResultsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationEligibilityResultsProperties deserializedReplicationEligibilityResultsProperties
-                = new ReplicationEligibilityResultsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ReplicationEligibilityResultsProperties::new,
+            (deserializedReplicationEligibilityResultsProperties, fieldName, reader) -> {
                 if ("clientRequestId".equals(fieldName)) {
                     deserializedReplicationEligibilityResultsProperties.clientRequestId = reader.getString();
                 } else if ("errors".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class ReplicationEligibilityResultsProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationEligibilityResultsProperties;
-        });
+            });
     }
 }

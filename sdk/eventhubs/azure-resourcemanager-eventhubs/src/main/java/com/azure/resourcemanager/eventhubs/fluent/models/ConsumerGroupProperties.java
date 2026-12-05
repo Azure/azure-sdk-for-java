@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -110,12 +109,8 @@ public final class ConsumerGroupProperties implements JsonSerializable<ConsumerG
      * @throws IOException If an error occurs while reading the ConsumerGroupProperties.
      */
     public static ConsumerGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConsumerGroupProperties deserializedConsumerGroupProperties = new ConsumerGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConsumerGroupProperties::new, (deserializedConsumerGroupProperties, fieldName, reader) -> {
                 if ("createdAt".equals(fieldName)) {
                     deserializedConsumerGroupProperties.createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -127,9 +122,6 @@ public final class ConsumerGroupProperties implements JsonSerializable<ConsumerG
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConsumerGroupProperties;
-        });
+            });
     }
 }

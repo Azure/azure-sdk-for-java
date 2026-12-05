@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cloudhealth.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class EntityAlerts implements JsonSerializable<EntityAlerts> {
      * @throws IOException If an error occurs while reading the EntityAlerts.
      */
     public static EntityAlerts fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityAlerts deserializedEntityAlerts = new EntityAlerts();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cloudhealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityAlerts::new, (deserializedEntityAlerts, fieldName, reader) -> {
                 if ("unhealthy".equals(fieldName)) {
                     deserializedEntityAlerts.unhealthy = AlertConfiguration.fromJson(reader);
                 } else if ("degraded".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class EntityAlerts implements JsonSerializable<EntityAlerts> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityAlerts;
-        });
+            });
     }
 }

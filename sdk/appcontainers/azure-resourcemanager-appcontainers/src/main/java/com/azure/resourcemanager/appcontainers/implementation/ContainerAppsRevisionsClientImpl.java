@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,11 +23,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcontainers.fluent.ContainerAppsRevisionsClient;
 import com.azure.resourcemanager.appcontainers.fluent.models.RevisionInner;
 import com.azure.resourcemanager.appcontainers.implementation.models.RevisionCollection;
@@ -180,6 +181,8 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a revision of a Container App.
      * 
@@ -194,11 +197,9 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RevisionInner>> getRevisionWithResponseAsync(String resourceGroupName,
         String containerAppName, String revisionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getRevision(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getRevision(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -223,9 +224,9 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RevisionInner> getRevisionWithResponse(String resourceGroupName, String containerAppName,
         String revisionName, Context context) {
-        final String accept = "application/json";
         return service.getRevisionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -249,13 +250,12 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RevisionInner>> listRevisionsSinglePageAsync(String resourceGroupName,
         String containerAppName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRevisions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter, accept, context))
-            .<PagedResponse<RevisionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listRevisions(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, containerAppName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -299,23 +299,6 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param containerAppName Name of the Container App.
      * @param filter The filter to apply on the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Revisions for a given Container App along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RevisionInner> listRevisionsSinglePage(String resourceGroupName, String containerAppName,
-        String filter) {
-        return listRevisionsSinglePage(resourceGroupName, containerAppName, filter, Context.NONE);
-    }
-
-    /**
-     * Get the Revisions for a given Container App.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param containerAppName Name of the Container App.
-     * @param filter The filter to apply on the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -325,12 +308,10 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RevisionInner> listRevisionsSinglePage(String resourceGroupName, String containerAppName,
         String filter, Context context) {
-        final String accept = "application/json";
-        Response<RevisionCollection> res
-            = service.listRevisionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<RevisionCollection> res = service.listRevisionsSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, containerAppName, filter,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -362,10 +343,10 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> activateRevisionWithResponseAsync(String resourceGroupName, String containerAppName,
         String revisionName) {
-        return FluxUtil
-            .withContext(context -> service.activateRevision(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.activateRevision(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -413,10 +394,10 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deactivateRevisionWithResponseAsync(String resourceGroupName, String containerAppName,
         String revisionName) {
-        return FluxUtil
-            .withContext(context -> service.deactivateRevision(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deactivateRevision(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -464,10 +445,10 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> restartRevisionWithResponseAsync(String resourceGroupName, String containerAppName,
         String revisionName) {
-        return FluxUtil
-            .withContext(context -> service.restartRevision(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restartRevision(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, containerAppName, revisionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -515,12 +496,10 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RevisionInner>> listRevisionsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRevisionsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RevisionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listRevisionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -553,10 +532,8 @@ public final class ContainerAppsRevisionsClientImpl implements ContainerAppsRevi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RevisionInner> listRevisionsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RevisionCollection> res
-            = service.listRevisionsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listRevisionsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

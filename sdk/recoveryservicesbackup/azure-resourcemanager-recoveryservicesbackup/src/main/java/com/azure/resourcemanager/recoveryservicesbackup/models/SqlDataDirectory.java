@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class SqlDataDirectory implements JsonSerializable<SqlDataDirectory
      * @throws IOException If an error occurs while reading the SqlDataDirectory.
      */
     public static SqlDataDirectory fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SqlDataDirectory deserializedSqlDataDirectory = new SqlDataDirectory();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SqlDataDirectory::new, (deserializedSqlDataDirectory, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedSqlDataDirectory.type = SqlDataDirectoryType.fromString(reader.getString());
                 } else if ("path".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class SqlDataDirectory implements JsonSerializable<SqlDataDirectory
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSqlDataDirectory;
-        });
+            });
     }
 }

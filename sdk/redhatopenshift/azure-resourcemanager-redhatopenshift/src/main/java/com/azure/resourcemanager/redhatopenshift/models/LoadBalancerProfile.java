@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -81,12 +80,8 @@ public final class LoadBalancerProfile implements JsonSerializable<LoadBalancerP
      * @throws IOException If an error occurs while reading the LoadBalancerProfile.
      */
     public static LoadBalancerProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoadBalancerProfile deserializedLoadBalancerProfile = new LoadBalancerProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoadBalancerProfile::new, (deserializedLoadBalancerProfile, fieldName, reader) -> {
                 if ("managedOutboundIps".equals(fieldName)) {
                     deserializedLoadBalancerProfile.managedOutboundIps = ManagedOutboundIPs.fromJson(reader);
                 } else if ("effectiveOutboundIps".equals(fieldName)) {
@@ -96,9 +91,6 @@ public final class LoadBalancerProfile implements JsonSerializable<LoadBalancerP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoadBalancerProfile;
-        });
+            });
     }
 }
