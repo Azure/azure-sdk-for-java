@@ -12,48 +12,31 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingUp
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingUpdateProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeIdentityProfileUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeNetworkProfile;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 
 public final class RuntimeBindingUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeBindingUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"jbasvmsmjqulngs\":\"eofjaeqjh\"},\"properties\":{\"identityProfile\":{\"executionIdentity\":{\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"gc\",\"egressMode\":\"CustomerManaged\"}}}")
+            "{\"properties\":{\"identityProfile\":{\"executionIdentity\":{\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"qfbow\",\"egressMode\":\"CustomerManaged\"}}}")
             .toObject(RuntimeBindingUpdate.class);
-        Assertions.assertEquals("eofjaeqjh", model.tags().get("jbasvmsmjqulngs"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("gc", model.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals("qfbow", model.properties().networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.properties().networkProfile().egressMode());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RuntimeBindingUpdate model = new RuntimeBindingUpdate().withTags(mapOf("jbasvmsmjqulngs", "eofjaeqjh"))
-            .withProperties(new RuntimeBindingUpdateProperties()
-                .withIdentityProfile(new RuntimeIdentityProfileUpdate().withExecutionIdentity(
-                    new ExecutionIdentityUpdate().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-                .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("gc")
-                    .withEgressMode(EgressMode.CUSTOMER_MANAGED)));
+        RuntimeBindingUpdate model = new RuntimeBindingUpdate().withProperties(new RuntimeBindingUpdateProperties()
+            .withIdentityProfile(new RuntimeIdentityProfileUpdate()
+                .withExecutionIdentity(new ExecutionIdentityUpdate().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
+            .withNetworkProfile(
+                new RuntimeNetworkProfile().withSubnetResourceId("qfbow").withEgressMode(EgressMode.CUSTOMER_MANAGED)));
         model = BinaryData.fromObject(model).toObject(RuntimeBindingUpdate.class);
-        Assertions.assertEquals("eofjaeqjh", model.tags().get("jbasvmsmjqulngs"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             model.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("gc", model.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals("qfbow", model.properties().networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, model.properties().networkProfile().egressMode());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
     }
 }
