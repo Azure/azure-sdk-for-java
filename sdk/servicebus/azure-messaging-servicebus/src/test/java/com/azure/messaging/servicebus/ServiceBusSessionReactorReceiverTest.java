@@ -4,7 +4,10 @@
 package com.azure.messaging.servicebus;
 
 import com.azure.core.amqp.AmqpEndpointState;
+import com.azure.core.amqp.implementation.MessageSerializer;
+import com.azure.core.util.BinaryData;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.messaging.servicebus.implementation.ServiceBusManagementNode;
 import com.azure.messaging.servicebus.implementation.ServiceBusReceiveLink;
 import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusTracer;
 import org.apache.qpid.proton.message.Message;
@@ -12,6 +15,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -25,11 +31,12 @@ import reactor.test.publisher.TestPublisher;
 
 import java.time.Duration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -133,8 +140,8 @@ public class ServiceBusSessionReactorReceiverTest {
             StepVerifier.create(messages)
                 .then(() -> messagePublisher.next(message0, message1))
                 .then(messagePublisher::complete)
-                .assertNext(m -> assertEquals(message0, m))
-                .assertNext(m -> assertEquals(message1, m))
+                .assertNext(m -> assertSessionMessage(m, message0, receiver))
+                .assertNext(m -> assertSessionMessage(m, message1, receiver))
                 .expectComplete()
                 .verify(Duration.ofSeconds(5));
         } finally {
@@ -162,8 +169,8 @@ public class ServiceBusSessionReactorReceiverTest {
             final Flux<AmqpEndpointState> states = receiver.getEndpointStates();
             StepVerifier.create(messages.takeUntilOther(states.then()))
                 .then(() -> messagePublisher.next(message0, message1))
-                .assertNext(m -> assertEquals(message0, m))
-                .assertNext(m -> assertEquals(message1, m))
+                .assertNext(m -> assertSessionMessage(m, message0, receiver))
+                .assertNext(m -> assertSessionMessage(m, message1, receiver))
                 .expectComplete()
                 .verify(Duration.ofSeconds(15));
         } finally {
@@ -193,5 +200,95 @@ public class ServiceBusSessionReactorReceiverTest {
         } finally {
             receiver.dispose();
         }
+    }
+
+    private static void assertSessionMessage(Message actual, Message expected,
+        ServiceBusSessionReactorReceiver receiver) {
+        final ServiceBusSessionReactorReceiver.SessionMessage envelope
+            = (ServiceBusSessionReactorReceiver.SessionMessage) actual;
+        final MessageSerializer serializer = mock(MessageSerializer.class);
+        final ServiceBusReceivedMessage deserialized = new ServiceBusReceivedMessage(BinaryData.fromString("data"));
+        when(serializer.deserialize(expected, ServiceBusReceivedMessage.class)).thenReturn(deserialized);
+        assertSame(expected, envelope.message);
+        assertSame(deserialized, envelope.deserialize(serializer));
+        assertSame(receiver, deserialized.getSessionLink());
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "true,dispose", "false,dispose", "true,close", "false,close", "true,remote", "false,remote" })
+    void sessionStateRejectsClosureBeforeSubscription(boolean read, String lifecycle) {
+        final ServiceBusManagementNode management = mock(ServiceBusManagementNode.class);
+        final ServiceBusSessionAcquirer.Session session = mock(ServiceBusSessionAcquirer.Session.class);
+        when(session.getId()).thenReturn(SESSION_ID);
+        when(session.getLink()).thenReturn(sessionLink);
+        when(session.getSessionManagement()).thenReturn(Mono.just(management));
+        when(session.beginLockRenew(any(ServiceBusTracer.class), any(Duration.class))).thenReturn(Disposables.single());
+        final ServiceBusSessionReactorReceiver receiver = new ServiceBusSessionReactorReceiver(LOGGER,
+            new ServiceBusTracer(null, NAMESPACE, ENTITY_PATH), session, null, Duration.ofSeconds(1));
+        final Mono<?> operation = read ? receiver.getSessionState() : receiver.setSessionState(null);
+        try {
+            if ("dispose".equals(lifecycle)) {
+                receiver.dispose();
+            } else if ("close".equals(lifecycle)) {
+                receiver.closeAsync().block(Duration.ofSeconds(1));
+            } else {
+                when(sessionLink.isDisposed()).thenReturn(true);
+            }
+            StepVerifier.create(operation).expectError(IllegalStateException.class).verify(Duration.ofSeconds(1));
+            verify(management, never()).getSessionState(any(), any());
+            verify(management, never()).setSessionState(any(), any(), any());
+        } finally {
+            receiver.dispose();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void sessionStateRejectsClosureWhileResolvingManagement(boolean read) {
+        final TestPublisher<ServiceBusManagementNode> managementPublisher = TestPublisher.createCold();
+        final ServiceBusManagementNode management = mock(ServiceBusManagementNode.class);
+        final ServiceBusSessionReactorReceiver receiver = sessionStateReceiver(managementPublisher.mono());
+        try {
+            final Mono<?> operation = read ? receiver.getSessionState() : receiver.setSessionState(null);
+            StepVerifier.create(operation)
+                .then(receiver::dispose)
+                .then(() -> managementPublisher.next(management))
+                .expectError(IllegalStateException.class)
+                .verify(Duration.ofSeconds(1));
+            verify(management, never()).getSessionState(any(), any());
+            verify(management, never()).setSessionState(any(), any(), any());
+        } finally {
+            receiver.dispose();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void sessionStatePreservesEmptyReadAndClear(boolean read) {
+        final ServiceBusManagementNode management = mock(ServiceBusManagementNode.class);
+        when(management.getSessionState(SESSION_ID, LINK_NAME)).thenReturn(Mono.empty());
+        when(management.setSessionState(SESSION_ID, null, LINK_NAME)).thenReturn(Mono.empty());
+        final ServiceBusSessionReactorReceiver receiver = sessionStateReceiver(Mono.just(management));
+        try {
+            final Mono<?> operation = read ? receiver.getSessionState() : receiver.setSessionState(null);
+            StepVerifier.create(operation).verifyComplete();
+            if (read) {
+                verify(management).getSessionState(SESSION_ID, LINK_NAME);
+            } else {
+                verify(management).setSessionState(SESSION_ID, null, LINK_NAME);
+            }
+        } finally {
+            receiver.dispose();
+        }
+    }
+
+    private ServiceBusSessionReactorReceiver sessionStateReceiver(Mono<ServiceBusManagementNode> management) {
+        final ServiceBusSessionAcquirer.Session session = mock(ServiceBusSessionAcquirer.Session.class);
+        when(session.getId()).thenReturn(SESSION_ID);
+        when(session.getLink()).thenReturn(sessionLink);
+        when(session.getSessionManagement()).thenReturn(management);
+        when(session.beginLockRenew(any(ServiceBusTracer.class), any(Duration.class))).thenReturn(Disposables.single());
+        return new ServiceBusSessionReactorReceiver(LOGGER, new ServiceBusTracer(null, NAMESPACE, ENTITY_PATH), session,
+            null, Duration.ofSeconds(1));
     }
 }

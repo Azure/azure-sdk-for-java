@@ -8,6 +8,7 @@ import com.azure.core.amqp.AmqpSession;
 import com.azure.core.amqp.AmqpTransaction;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.implementation.CreditFlowMode;
+import com.azure.core.amqp.implementation.AmqpReceiveLink;
 import com.azure.core.amqp.implementation.MessageFlux;
 import com.azure.core.amqp.implementation.MessageSerializer;
 import com.azure.core.amqp.implementation.RequestResponseChannelClosedException;
@@ -712,6 +713,25 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
     }
 
     /**
+     * Gets the state of the session that delivered the given {@code message}. Unlike {@link #getSessionState()}, this
+     * targets the message's own session id rather than the receiver's bound session id, so it is correct for a session
+     * processor whose receiver is not bound to a single session. For a non-session receiver the underlying operation
+     * fails with an {@link IllegalStateException}. Package-private; invoked by {@link ServiceBusReceivedMessageContext}.
+     *
+     * @param message the message whose session state to read.
+     * @return the session state, or an empty Mono if no state is set for the session.
+     */
+    Mono<byte[]> getSessionState(ServiceBusReceivedMessage message) {
+        return Mono.defer(() -> {
+            final AmqpReceiveLink sessionLink = message.getSessionLink();
+            if (sessionLink == null || sessionLink.isDisposed() || sessionLink.getLinkName() == null) {
+                return sessionNotActiveError(message.getSessionId());
+            }
+            return getSessionState(message.getSessionId(), sessionLink.getLinkName());
+        });
+    }
+
+    /**
      * Reads the next active message without changing the state of the receiver or the message source. The first call to
      * {@code peek()} fetches the first active message for this receiver. Each subsequent call fetches the subsequent
      * message in the entity.
@@ -1402,6 +1422,27 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
     }
 
     /**
+     * Sets the state of the session that delivered the given {@code message}. Unlike {@link #setSessionState(byte[])},
+     * this targets the message's own session id rather than the receiver's bound session id, so it is correct for a
+     * session processor whose receiver is not bound to a single session. For a non-session receiver the underlying
+     * operation fails with an {@link IllegalStateException}. Package-private; invoked by
+     * {@link ServiceBusReceivedMessageContext}.
+     *
+     * @param message the message whose session state to set.
+     * @param sessionState the state to set on the session, or {@code null} to clear it.
+     * @return a Mono that completes when the session state is set.
+     */
+    Mono<Void> setSessionState(ServiceBusReceivedMessage message, byte[] sessionState) {
+        return Mono.defer(() -> {
+            final AmqpReceiveLink sessionLink = message.getSessionLink();
+            if (sessionLink == null || sessionLink.isDisposed() || sessionLink.getLinkName() == null) {
+                return sessionNotActiveError(message.getSessionId());
+            }
+            return setSessionState(message.getSessionId(), sessionState, sessionLink.getLinkName());
+        });
+    }
+
+    /**
      * Starts a new service side transaction. The {@link ServiceBusTransactionContext transaction context} should be
      * passed to all operations that needs to be in this transaction.
      *
@@ -1961,14 +2002,24 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
     }
 
     private Mono<Void> setSessionState(String sessionId, byte[] sessionState) {
+        return setSessionState(sessionId, sessionState, null);
+    }
+
+    private Mono<Void> setSessionState(String sessionId, byte[] sessionState, String expectedLinkName) {
         if (isDisposed.get()) {
             return monoError(LOGGER,
                 new IllegalStateException(String.format(INVALID_OPERATION_DISPOSED_RECEIVER, "setSessionState")));
         } else if (!isSessionEnabled) {
             return monoError(LOGGER, new IllegalStateException("Cannot set session state on a non-session receiver."));
+        } else if (sessionId == null || sessionId.isEmpty()) {
+            return monoError(LOGGER,
+                new IllegalStateException("Cannot set session state because the session id is null or empty."));
         }
         assert sessionManager != null; // guaranteed to be non-null when isSessionEnabled is true.
         final String linkName = sessionManager.getLinkName(sessionId);
+        if (expectedLinkName != null && !expectedLinkName.equals(linkName)) {
+            return sessionNotActiveError(sessionId);
+        }
 
         return tracer
             .traceMono("ServiceBus.setSessionState",
@@ -1978,17 +2029,27 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
     }
 
     private Mono<byte[]> getSessionState(String sessionId) {
+        return getSessionState(sessionId, null);
+    }
+
+    private Mono<byte[]> getSessionState(String sessionId, String expectedLinkName) {
         if (isDisposed.get()) {
             return monoError(LOGGER,
                 new IllegalStateException(String.format(INVALID_OPERATION_DISPOSED_RECEIVER, "getSessionState")));
         } else if (!isSessionEnabled) {
             return monoError(LOGGER, new IllegalStateException("Cannot get session state on a non-session receiver."));
+        } else if (sessionId == null || sessionId.isEmpty()) {
+            return monoError(LOGGER,
+                new IllegalStateException("Cannot get session state because the session id is null or empty."));
         }
         assert sessionManager != null; // guaranteed to be non-null when isSessionEnabled is true.
         final String linkName = sessionManager.getLinkName(sessionId);
+        if (expectedLinkName != null && !expectedLinkName.equals(linkName)) {
+            return sessionNotActiveError(sessionId);
+        }
 
         return tracer
-            .traceMono("ServiceBus.setSessionState",
+            .traceMono("ServiceBus.getSessionState",
                 connectionProcessor.flatMap(connection -> connection.getManagementNode(entityPath, entityType))
                     .flatMap(channel -> channel.getSessionState(sessionId, linkName)))
             .onErrorMap((err) -> mapError(err, ServiceBusErrorSource.RECEIVE));
@@ -1996,6 +2057,13 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
 
     ServiceBusReceiverInstrumentation getInstrumentation() {
         return instrumentation;
+    }
+
+    private <T> Mono<T> sessionNotActiveError(String sessionId) {
+        return monoError(LOGGER,
+            new IllegalStateException(String.format(
+                "Cannot access session state; the session '%s' that delivered the message is no longer active.",
+                sessionId)));
     }
 
     /**
