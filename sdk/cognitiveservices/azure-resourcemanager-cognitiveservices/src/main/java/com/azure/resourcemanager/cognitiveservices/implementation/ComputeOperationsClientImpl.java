@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.ComputeOperationsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ComputeOperationStatusInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class ComputeOperationsClientImpl implements ComputeOperationsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the status of a compute operation.
      * 
@@ -88,11 +91,10 @@ public final class ComputeOperationsClientImpl implements ComputeOperationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComputeOperationStatusInner>> getWithResponseAsync(String location, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -113,9 +115,8 @@ public final class ComputeOperationsClientImpl implements ComputeOperationsClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComputeOperationStatusInner> getWithResponse(String location, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, operationId, accept, context);
+            location, operationId, APPLICATION_JSON, context);
     }
 
     @Override

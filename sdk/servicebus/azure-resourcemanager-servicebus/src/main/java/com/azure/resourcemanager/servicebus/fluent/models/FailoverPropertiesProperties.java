@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,21 +77,14 @@ public final class FailoverPropertiesProperties implements JsonSerializable<Fail
      * @throws IOException If an error occurs while reading the FailoverPropertiesProperties.
      */
     public static FailoverPropertiesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FailoverPropertiesProperties deserializedFailoverPropertiesProperties = new FailoverPropertiesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FailoverPropertiesProperties::new, (deserializedFailoverPropertiesProperties, fieldName, reader) -> {
                 if ("IsSafeFailover".equals(fieldName)) {
                     deserializedFailoverPropertiesProperties.isSafeFailover
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFailoverPropertiesProperties;
-        });
+            });
     }
 }

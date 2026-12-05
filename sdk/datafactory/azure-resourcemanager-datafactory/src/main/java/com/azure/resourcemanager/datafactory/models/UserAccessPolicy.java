@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -180,12 +179,8 @@ public final class UserAccessPolicy implements JsonSerializable<UserAccessPolicy
      * @throws IOException If an error occurs while reading the UserAccessPolicy.
      */
     public static UserAccessPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserAccessPolicy deserializedUserAccessPolicy = new UserAccessPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserAccessPolicy::new, (deserializedUserAccessPolicy, fieldName, reader) -> {
                 if ("permissions".equals(fieldName)) {
                     deserializedUserAccessPolicy.permissions = reader.getString();
                 } else if ("accessResourcePath".equals(fieldName)) {
@@ -199,9 +194,6 @@ public final class UserAccessPolicy implements JsonSerializable<UserAccessPolicy
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserAccessPolicy;
-        });
+            });
     }
 }

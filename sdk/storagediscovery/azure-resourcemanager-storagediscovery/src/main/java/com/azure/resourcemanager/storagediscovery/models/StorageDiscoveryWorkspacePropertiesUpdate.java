@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagediscovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -173,13 +172,9 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
      * @throws IOException If an error occurs while reading the StorageDiscoveryWorkspacePropertiesUpdate.
      */
     public static StorageDiscoveryWorkspacePropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageDiscoveryWorkspacePropertiesUpdate deserializedStorageDiscoveryWorkspacePropertiesUpdate
-                = new StorageDiscoveryWorkspacePropertiesUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagediscovery.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageDiscoveryWorkspacePropertiesUpdate::new,
+            (deserializedStorageDiscoveryWorkspacePropertiesUpdate, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedStorageDiscoveryWorkspacePropertiesUpdate.sku
                         = StorageDiscoverySku.fromString(reader.getString());
@@ -198,9 +193,6 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageDiscoveryWorkspacePropertiesUpdate;
-        });
+            });
     }
 }

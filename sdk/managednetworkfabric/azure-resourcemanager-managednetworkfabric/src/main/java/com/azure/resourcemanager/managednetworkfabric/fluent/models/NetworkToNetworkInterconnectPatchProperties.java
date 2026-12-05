@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.ExportRoutePolicyInformationPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.ImportRoutePolicyInformationPatch;
@@ -288,13 +287,9 @@ public final class NetworkToNetworkInterconnectPatchProperties
      * @throws IOException If an error occurs while reading the NetworkToNetworkInterconnectPatchProperties.
      */
     public static NetworkToNetworkInterconnectPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkToNetworkInterconnectPatchProperties deserializedNetworkToNetworkInterconnectPatchProperties
-                = new NetworkToNetworkInterconnectPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkToNetworkInterconnectPatchProperties::new,
+            (deserializedNetworkToNetworkInterconnectPatchProperties, fieldName, reader) -> {
                 if ("layer2Configuration".equals(fieldName)) {
                     deserializedNetworkToNetworkInterconnectPatchProperties.layer2Configuration
                         = Layer2ConfigurationPatch.fromJson(reader);
@@ -323,9 +318,6 @@ public final class NetworkToNetworkInterconnectPatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkToNetworkInterconnectPatchProperties;
-        });
+            });
     }
 }

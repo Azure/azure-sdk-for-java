@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class ManagedDisk implements JsonSerializable<ManagedDisk> {
      * @throws IOException If an error occurs while reading the ManagedDisk.
      */
     public static ManagedDisk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedDisk deserializedManagedDisk = new ManagedDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedDisk::new, (deserializedManagedDisk, fieldName, reader) -> {
                 if ("storageAccountType".equals(fieldName)) {
                     deserializedManagedDisk.storageAccountType = StorageAccountType.fromString(reader.getString());
                 } else if ("securityProfile".equals(fieldName)) {
@@ -160,9 +155,6 @@ public final class ManagedDisk implements JsonSerializable<ManagedDisk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedDisk;
-        });
+            });
     }
 }
