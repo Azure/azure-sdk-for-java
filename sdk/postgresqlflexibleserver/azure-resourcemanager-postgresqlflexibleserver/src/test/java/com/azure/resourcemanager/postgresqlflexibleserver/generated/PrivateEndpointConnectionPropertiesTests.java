@@ -15,12 +15,12 @@ public final class PrivateEndpointConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionProperties model = BinaryData.fromString(
-            "{\"groupIds\":[\"isxyawjoyaqcslyj\",\"kiidzyex\",\"nelixhnrztfo\",\"hb\"],\"privateEndpoint\":{\"id\":\"nalaulppg\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"napnyiropuhpigv\",\"actionsRequired\":\"ylgqgitxmedjvcsl\"},\"provisioningState\":\"Creating\"}")
+            "{\"groupIds\":[\"uzgwyzmhtx\"],\"privateEndpoint\":{\"id\":\"mtsavjcbpwxqp\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"ftguv\",\"actionsRequired\":\"uhprwmdyvxqt\"},\"provisioningState\":\"Creating\"}")
             .toObject(PrivateEndpointConnectionProperties.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("napnyiropuhpigv", model.privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("ylgqgitxmedjvcsl", model.privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("ftguv", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("uhprwmdyvxqt", model.privateLinkServiceConnectionState().actionsRequired());
     }
 
     @org.junit.jupiter.api.Test
@@ -29,12 +29,12 @@ public final class PrivateEndpointConnectionPropertiesTests {
             = new PrivateEndpointConnectionProperties().withPrivateEndpoint(new PrivateEndpoint())
                 .withPrivateLinkServiceConnectionState(
                     new PrivateLinkServiceConnectionState().withStatus(PrivateEndpointServiceConnectionStatus.PENDING)
-                        .withDescription("napnyiropuhpigv")
-                        .withActionsRequired("ylgqgitxmedjvcsl"));
+                        .withDescription("ftguv")
+                        .withActionsRequired("uhprwmdyvxqt"));
         model = BinaryData.fromObject(model).toObject(PrivateEndpointConnectionProperties.class);
         Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("napnyiropuhpigv", model.privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("ylgqgitxmedjvcsl", model.privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("ftguv", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("uhprwmdyvxqt", model.privateLinkServiceConnectionState().actionsRequired());
     }
 }

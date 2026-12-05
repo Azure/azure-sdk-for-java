@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,13 +83,9 @@ public final class IsolatedVmAttestationConfiguration implements JsonSerializabl
      * @throws IOException If an error occurs while reading the IsolatedVmAttestationConfiguration.
      */
     public static IsolatedVmAttestationConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IsolatedVmAttestationConfiguration deserializedIsolatedVmAttestationConfiguration
-                = new IsolatedVmAttestationConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IsolatedVmAttestationConfiguration::new,
+            (deserializedIsolatedVmAttestationConfiguration, fieldName, reader) -> {
                 if ("attestationResourceId".equals(fieldName)) {
                     deserializedIsolatedVmAttestationConfiguration.attestationResourceId = reader.getString();
                 } else if ("relyingPartyServiceEndpoint".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class IsolatedVmAttestationConfiguration implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIsolatedVmAttestationConfiguration;
-        });
+            });
     }
 }

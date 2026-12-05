@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.IotSecuritySolutionsAnalyticsAggregatedAlertsClient;
 import com.azure.resourcemanager.security.fluent.models.IoTSecurityAggregatedAlertInner;
 import com.azure.resourcemanager.security.implementation.models.IoTSecurityAggregatedAlertList;
@@ -102,6 +104,22 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE = "2019-08-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Use this method to get a single the aggregated alert of yours IoT Security solution. This aggregation is
      * performed by alert name.
@@ -118,31 +136,22 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IoTSecurityAggregatedAlertInner>> getWithResponseAsync(String resourceGroupName,
         String solutionName, String aggregatedAlertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
+        if ((validationError = validateNotNull(aggregatedAlertName, "aggregatedAlertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (aggregatedAlertName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter aggregatedAlertName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, solutionName, aggregatedAlertName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, solutionName, aggregatedAlertName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -162,30 +171,23 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IoTSecurityAggregatedAlertInner>> getWithResponseAsync(String resourceGroupName,
         String solutionName, String aggregatedAlertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
+        if ((validationError = validateNotNull(aggregatedAlertName, "aggregatedAlertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (aggregatedAlertName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter aggregatedAlertName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            solutionName, aggregatedAlertName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, solutionName, aggregatedAlertName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -207,37 +209,14 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Use this method to get a single the aggregated alert of yours IoT Security solution. This aggregation is
-     * performed by alert name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @param aggregatedAlertName Identifier of the aggregated alert.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Solution Aggregated Alert information along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IoTSecurityAggregatedAlertInner> getWithResponse(String resourceGroupName, String solutionName,
         String aggregatedAlertName, Context context) {
         return getWithResponseAsync(resourceGroupName, solutionName, aggregatedAlertName, context).block();
     }
 
-    /**
-     * Use this method to get a single the aggregated alert of yours IoT Security solution. This aggregation is
-     * performed by alert name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @param aggregatedAlertName Identifier of the aggregated alert.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security Solution Aggregated Alert information.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IoTSecurityAggregatedAlertInner get(String resourceGroupName, String solutionName,
         String aggregatedAlertName) {
@@ -259,29 +238,22 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IoTSecurityAggregatedAlertInner>> listSinglePageAsync(String resourceGroupName,
         String solutionName, Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, solutionName, top, accept, context))
-            .<PagedResponse<IoTSecurityAggregatedAlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, solutionName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -300,29 +272,21 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IoTSecurityAggregatedAlertInner>> listSinglePageAsync(String resourceGroupName,
         String solutionName, Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                solutionName, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, solutionName, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -379,34 +343,14 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Use this method to get the aggregated alert list of yours IoT Security solution.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of IoT Security solution aggregated alert data as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IoTSecurityAggregatedAlertInner> list(String resourceGroupName, String solutionName) {
         final Integer top = null;
         return new PagedIterable<>(listAsync(resourceGroupName, solutionName, top));
     }
 
-    /**
-     * Use this method to get the aggregated alert list of yours IoT Security solution.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @param top Number of results to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of IoT Security solution aggregated alert data as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IoTSecurityAggregatedAlertInner> list(String resourceGroupName, String solutionName,
         Integer top, Context context) {
@@ -427,30 +371,23 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> dismissWithResponseAsync(String resourceGroupName, String solutionName,
         String aggregatedAlertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
+        if ((validationError = validateNotNull(aggregatedAlertName, "aggregatedAlertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (aggregatedAlertName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter aggregatedAlertName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
-        return FluxUtil
-            .withContext(context -> service.dismiss(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, solutionName, aggregatedAlertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.dismiss(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, solutionName, aggregatedAlertName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -468,29 +405,22 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> dismissWithResponseAsync(String resourceGroupName, String solutionName,
         String aggregatedAlertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(solutionName, "solutionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (solutionName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter solutionName is required and cannot be null."));
+        if ((validationError = validateNotNull(aggregatedAlertName, "aggregatedAlertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (aggregatedAlertName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter aggregatedAlertName is required and cannot be null."));
-        }
-        final String apiVersion = "2019-08-01";
         context = this.client.mergeContext(context);
-        return service.dismiss(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, solutionName, aggregatedAlertName, context);
+        return service.dismiss(this.client.getEndpoint(), TWO_ZERO_ONE_NINE_ZERO_EIGHT_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, solutionName, aggregatedAlertName, context);
     }
 
     /**
@@ -510,34 +440,14 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Use this method to dismiss an aggregated IoT Security Solution Alert.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @param aggregatedAlertName Identifier of the aggregated alert.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> dismissWithResponse(String resourceGroupName, String solutionName, String aggregatedAlertName,
         Context context) {
         return dismissWithResponseAsync(resourceGroupName, solutionName, aggregatedAlertName, context).block();
     }
 
-    /**
-     * Use this method to dismiss an aggregated IoT Security Solution Alert.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param solutionName The name of the IoT Security solution.
-     * @param aggregatedAlertName Identifier of the aggregated alert.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void dismiss(String resourceGroupName, String solutionName, String aggregatedAlertName) {
         dismissWithResponse(resourceGroupName, solutionName, aggregatedAlertName, Context.NONE);
@@ -555,18 +465,17 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IoTSecurityAggregatedAlertInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IoTSecurityAggregatedAlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -583,17 +492,15 @@ public final class IotSecuritySolutionsAnalyticsAggregatedAlertsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IoTSecurityAggregatedAlertInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

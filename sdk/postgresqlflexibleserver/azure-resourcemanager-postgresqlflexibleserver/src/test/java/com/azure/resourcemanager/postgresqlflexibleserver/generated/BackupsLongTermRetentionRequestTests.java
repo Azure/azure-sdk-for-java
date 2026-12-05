@@ -14,21 +14,20 @@ import org.junit.jupiter.api.Assertions;
 public final class BackupsLongTermRetentionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BackupsLongTermRetentionRequest model = BinaryData
-            .fromString(
-                "{\"targetDetails\":{\"sasUriList\":[\"poekrsgsgb\"]},\"backupSettings\":{\"backupName\":\"huzqgn\"}}")
+        BackupsLongTermRetentionRequest model = BinaryData.fromString(
+            "{\"targetDetails\":{\"sasUriList\":[\"zsrzpgepq\",\"yb\"]},\"backupSettings\":{\"backupName\":\"wwpgdakchzyvlixq\"}}")
             .toObject(BackupsLongTermRetentionRequest.class);
-        Assertions.assertEquals("huzqgn", model.backupSettings().backupName());
-        Assertions.assertEquals("poekrsgsgb", model.targetDetails().sasUriList().get(0));
+        Assertions.assertEquals("wwpgdakchzyvlixq", model.backupSettings().backupName());
+        Assertions.assertEquals("zsrzpgepq", model.targetDetails().sasUriList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupsLongTermRetentionRequest model
-            = new BackupsLongTermRetentionRequest().withBackupSettings(new BackupSettings().withBackupName("huzqgn"))
-                .withTargetDetails(new BackupStoreDetails().withSasUriList(Arrays.asList("poekrsgsgb")));
+        BackupsLongTermRetentionRequest model = new BackupsLongTermRetentionRequest()
+            .withBackupSettings(new BackupSettings().withBackupName("wwpgdakchzyvlixq"))
+            .withTargetDetails(new BackupStoreDetails().withSasUriList(Arrays.asList("zsrzpgepq", "yb")));
         model = BinaryData.fromObject(model).toObject(BackupsLongTermRetentionRequest.class);
-        Assertions.assertEquals("huzqgn", model.backupSettings().backupName());
-        Assertions.assertEquals("poekrsgsgb", model.targetDetails().sasUriList().get(0));
+        Assertions.assertEquals("wwpgdakchzyvlixq", model.backupSettings().backupName());
+        Assertions.assertEquals("zsrzpgepq", model.targetDetails().sasUriList().get(0));
     }
 }

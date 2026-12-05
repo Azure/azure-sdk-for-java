@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class MessageCountDetails implements JsonSerializable<MessageCountD
      * @throws IOException If an error occurs while reading the MessageCountDetails.
      */
     public static MessageCountDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MessageCountDetails deserializedMessageCountDetails = new MessageCountDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MessageCountDetails::new, (deserializedMessageCountDetails, fieldName, reader) -> {
                 if ("activeMessageCount".equals(fieldName)) {
                     deserializedMessageCountDetails.activeMessageCount = reader.getNullable(JsonReader::getLong);
                 } else if ("deadLetterMessageCount".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class MessageCountDetails implements JsonSerializable<MessageCountD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMessageCountDetails;
-        });
+            });
     }
 }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.SecurityUserRulesClient;
@@ -127,56 +129,48 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a security user rule along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SecurityUserRuleInner>> getWithResponseAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkManagerName, configurationName, ruleCollectionName, ruleName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
+            ruleCollectionName, ruleName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -197,53 +191,32 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
     private Mono<Response<SecurityUserRuleInner>> getWithResponseAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkManagerName, configurationName, ruleCollectionName, ruleName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
+            ruleCollectionName, ruleName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a security user rule on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityUserRuleInner> getAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName) {
@@ -251,20 +224,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a security user rule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityUserRuleInner> getWithResponse(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, Context context) {
@@ -272,19 +232,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleName, context).block();
     }
 
-    /**
-     * Gets a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a security user rule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityUserRuleInner get(String resourceGroupName, String networkManagerName, String configurationName,
         String ruleCollectionName, String ruleName) {
@@ -292,65 +240,40 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param securityUserRule The security user rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network security user rule along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SecurityUserRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName,
         SecurityUserRuleInner securityUserRule) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (securityUserRule == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityUserRule is required and cannot be null."));
+        if ((validationError = validateNotNull(securityUserRule, "securityUserRule")) != null) {
+            return Mono.error(validationError);
         } else {
             securityUserRule.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
-                ruleCollectionName, ruleName, contentType, accept, securityUserRule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ruleCollectionName, ruleName, APPLICATION_JSON, APPLICATION_JSON, securityUserRule, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -372,62 +295,37 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
     private Mono<Response<SecurityUserRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName,
         SecurityUserRuleInner securityUserRule, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (securityUserRule == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityUserRule is required and cannot be null."));
+        if ((validationError = validateNotNull(securityUserRule, "securityUserRule")) != null) {
+            return Mono.error(validationError);
         } else {
             securityUserRule.validate();
         }
-        final String apiVersion = "2026-01-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkManagerName, configurationName, ruleCollectionName, ruleName, contentType, accept,
-            securityUserRule, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
+            ruleCollectionName, ruleName, APPLICATION_JSON, APPLICATION_JSON, securityUserRule, context);
     }
 
-    /**
-     * Creates or updates a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param securityUserRule The security user rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network security user rule on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SecurityUserRuleInner> createOrUpdateAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, SecurityUserRuleInner securityUserRule) {
@@ -435,21 +333,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleCollectionName, ruleName, securityUserRule).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param securityUserRule The security user rule to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network security user rule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityUserRuleInner> createOrUpdateWithResponse(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName,
@@ -458,20 +342,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleCollectionName, ruleName, securityUserRule, context).block();
     }
 
-    /**
-     * Creates or updates a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param securityUserRule The security user rule to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network security user rule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityUserRuleInner createOrUpdate(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, SecurityUserRuleInner securityUserRule) {
@@ -479,57 +350,32 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleName, securityUserRule, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param force Deletes the resource even if it is part of a deployed configuration. If the configuration has been
-     * deployed, the service will do a cleanup deployment in the background, prior to the delete.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, Boolean force) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
-                ruleCollectionName, ruleName, force, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
+            ruleCollectionName, ruleName, force, context), () -> this.client.getContext());
     }
 
     /**
@@ -552,54 +398,32 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, String ruleName, Boolean force,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkManagerName, configurationName, ruleCollectionName, ruleName, force, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, configurationName,
+            ruleCollectionName, ruleName, force, context);
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param force Deletes the resource even if it is part of a deployed configuration. If the configuration has been
-     * deployed, the service will do a cleanup deployment in the background, prior to the delete.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, Boolean force) {
@@ -609,19 +433,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             this.client.getContext());
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName) {
@@ -658,19 +470,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             context);
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName) {
@@ -681,22 +481,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             .getSyncPoller();
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param force Deletes the resource even if it is part of a deployed configuration. If the configuration has been
-     * deployed, the service will do a cleanup deployment in the background, prior to the delete.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, String ruleName, Boolean force, Context context) {
@@ -706,21 +491,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             .getSyncPoller();
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param force Deletes the resource even if it is part of a deployed configuration. If the configuration has been
-     * deployed, the service will do a cleanup deployment in the background, prior to the delete.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkManagerName, String configurationName,
         String ruleCollectionName, String ruleName, Boolean force) {
@@ -728,19 +499,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             force).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkManagerName, String configurationName,
         String ruleCollectionName, String ruleName) {
@@ -772,18 +531,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             force, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String configurationName,
         String ruleCollectionName, String ruleName) {
@@ -792,21 +540,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             .block();
     }
 
-    /**
-     * Deletes a security user rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param ruleName The name of the rule.
-     * @param force Deletes the resource even if it is part of a deployed configuration. If the configuration has been
-     * deployed, the service will do a cleanup deployment in the background, prior to the delete.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String configurationName,
         String ruleCollectionName, String ruleName, Boolean force, Context context) {
@@ -835,39 +569,29 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityUserRuleInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, Integer top, String skipToken) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkManagerName, configurationName, ruleCollectionName, top, skipToken, accept,
-                context))
-            .<PagedResponse<SecurityUserRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, networkManagerName, configurationName, ruleCollectionName, top, skipToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -893,57 +617,31 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
     private Mono<PagedResponse<SecurityUserRuleInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String configurationName, String ruleCollectionName, Integer top, String skipToken,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(configurationName, "configurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (configurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter configurationName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleCollectionName, "ruleCollectionName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleCollectionName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleCollectionName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                networkManagerName, configurationName, ruleCollectionName, top, skipToken, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, networkManagerName, configurationName, ruleCollectionName, top, skipToken,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists all Security User Rules in a rule collection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param top An optional query parameter which specifies the maximum number of records to be returned by the
-     * server.
-     * @param skipToken SkipToken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skipToken parameter that specifies
-     * a starting point to use for subsequent calls.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecurityUserRule list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SecurityUserRuleInner> listAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, Integer top, String skipToken) {
@@ -951,18 +649,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleCollectionName, top, skipToken), nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists all Security User Rules in a rule collection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecurityUserRule list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<SecurityUserRuleInner> listAsync(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName) {
@@ -997,18 +684,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             ruleCollectionName, top, skipToken, context), nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists all Security User Rules in a rule collection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecurityUserRule list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityUserRuleInner> list(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName) {
@@ -1018,24 +694,7 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
             listAsync(resourceGroupName, networkManagerName, configurationName, ruleCollectionName, top, skipToken));
     }
 
-    /**
-     * Lists all Security User Rules in a rule collection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param configurationName The name of the network manager Security Configuration.
-     * @param ruleCollectionName The name of the network manager security Configuration rule collection.
-     * @param top An optional query parameter which specifies the maximum number of records to be returned by the
-     * server.
-     * @param skipToken SkipToken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skipToken parameter that specifies
-     * a starting point to use for subsequent calls.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SecurityUserRule list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityUserRuleInner> list(String resourceGroupName, String networkManagerName,
         String configurationName, String ruleCollectionName, Integer top, String skipToken, Context context) {
@@ -1055,18 +714,17 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityUserRuleInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityUserRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1082,17 +740,15 @@ public final class SecurityUserRulesClientImpl implements SecurityUserRulesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityUserRuleInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

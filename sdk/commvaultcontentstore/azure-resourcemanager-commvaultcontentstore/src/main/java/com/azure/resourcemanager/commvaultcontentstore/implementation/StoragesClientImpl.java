@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.commvaultcontentstore.implementation;
 
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -13,6 +16,7 @@ import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
 import com.azure.core.annotation.HostParam;
 import com.azure.core.annotation.PathParam;
+import com.azure.core.annotation.Post;
 import com.azure.core.annotation.Put;
 import com.azure.core.annotation.QueryParam;
 import com.azure.core.annotation.ReturnType;
@@ -22,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.StoragesClient;
@@ -151,6 +153,66 @@ public final class StoragesClientImpl implements StoragesClient {
             Context context);
 
         @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/enableComplianceLock")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<StorageInner>> enableComplianceLock(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/enableComplianceLock")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<StorageInner> enableComplianceLockSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/disableComplianceLock")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<StorageInner>> disableComplianceLock(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/disableComplianceLock")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<StorageInner> disableComplianceLockSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/refresh")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<StorageInner>> refresh(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Commvault.ContentStore/cloudAccounts/{cloudAccountName}/storages/{storageName}/refresh")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<StorageInner> refreshSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName,
+            @PathParam("cloudAccountName") String cloudAccountName, @PathParam("storageName") String storageName,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -167,6 +229,8 @@ public final class StoragesClientImpl implements StoragesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Storage.
      * 
@@ -181,11 +245,9 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StorageInner>> getWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String storageName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -205,37 +267,15 @@ public final class StoragesClientImpl implements StoragesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Storage along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StorageInner> getWithResponse(String resourceGroupName, String cloudAccountName, String storageName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudAccountName, storageName, accept, context);
+            resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Storage.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageInner get(String resourceGroupName, String cloudAccountName, String storageName) {
         return getWithResponse(resourceGroupName, cloudAccountName, storageName, Context.NONE).getValue();
@@ -256,13 +296,9 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String storageName, StorageInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -280,11 +316,7 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudAccountName,
         String storageName, StorageInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, cloudAccountName, storageName, resource, Context.NONE);
     }
 
     /**
@@ -303,11 +335,9 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String cloudAccountName,
         String storageName, StorageInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -331,40 +361,14 @@ public final class StoragesClientImpl implements StoragesClient {
             StorageInner.class, StorageInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Commvault Storage Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageInner>, StorageInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudAccountName, String storageName, StorageInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, cloudAccountName, storageName, resource);
-        return this.client.<StorageInner, StorageInner>getLroResult(response, StorageInner.class, StorageInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, cloudAccountName, storageName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Commvault Storage Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageInner>, StorageInner> beginCreateOrUpdate(String resourceGroupName,
         String cloudAccountName, String storageName, StorageInner resource, Context context) {
@@ -393,42 +397,19 @@ public final class StoragesClientImpl implements StoragesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Storage Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageInner createOrUpdate(String resourceGroupName, String cloudAccountName, String storageName,
         StorageInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, cloudAccountName, storageName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, cloudAccountName, storageName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Storage Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageInner createOrUpdate(String resourceGroupName, String cloudAccountName, String storageName,
         StorageInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, cloudAccountName, storageName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, cloudAccountName, storageName, resource, context));
     }
 
     /**
@@ -445,10 +426,10 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String storageName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -465,8 +446,7 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String cloudAccountName,
         String storageName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, cloudAccountName, storageName, Context.NONE);
     }
 
     /**
@@ -508,36 +488,14 @@ public final class StoragesClientImpl implements StoragesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudAccountName,
         String storageName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, cloudAccountName, storageName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, cloudAccountName, storageName, Context.NONE);
     }
 
-    /**
-     * Delete a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudAccountName,
         String storageName, Context context) {
@@ -562,35 +520,16 @@ public final class StoragesClientImpl implements StoragesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudAccountName, String storageName) {
-        beginDelete(resourceGroupName, cloudAccountName, storageName).getFinalResult();
+        delete(resourceGroupName, cloudAccountName, storageName, Context.NONE);
     }
 
-    /**
-     * Delete a Storage.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param storageName Name of the Storage resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudAccountName, String storageName, Context context) {
-        beginDelete(resourceGroupName, cloudAccountName, storageName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, cloudAccountName, storageName, context));
     }
 
     /**
@@ -607,13 +546,12 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageInner>> listByCloudAccountSinglePageAsync(String resourceGroupName,
         String cloudAccountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCloudAccount(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context))
-            .<PagedResponse<StorageInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCloudAccount(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -637,27 +575,6 @@ public final class StoragesClientImpl implements StoragesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Storage list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StorageInner> listByCloudAccountSinglePage(String resourceGroupName,
-        String cloudAccountName) {
-        final String accept = "application/json";
-        Response<StorageListResult> res
-            = service.listByCloudAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Storage resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -667,46 +584,187 @@ public final class StoragesClientImpl implements StoragesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageInner> listByCloudAccountSinglePage(String resourceGroupName, String cloudAccountName,
         Context context) {
-        final String accept = "application/json";
         Response<StorageListResult> res
             = service.listByCloudAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Storage resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Storage list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageInner> listByCloudAccount(String resourceGroupName, String cloudAccountName) {
-        return new PagedIterable<>(() -> listByCloudAccountSinglePage(resourceGroupName, cloudAccountName),
-            nextLink -> listByCloudAccountNextSinglePage(nextLink));
+        return listByCloudAccount(resourceGroupName, cloudAccountName, Context.NONE);
     }
 
-    /**
-     * List Storage resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Storage list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageInner> listByCloudAccount(String resourceGroupName, String cloudAccountName,
         Context context) {
         return new PagedIterable<>(() -> listByCloudAccountSinglePage(resourceGroupName, cloudAccountName, context),
             nextLink -> listByCloudAccountNextSinglePage(nextLink, context));
+    }
+
+    /**
+     * Enable compliance lock on the storage. Synchronous operation.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<StorageInner>> enableComplianceLockWithResponseAsync(String resourceGroupName,
+        String cloudAccountName, String storageName) {
+        return withContext(context -> service.enableComplianceLock(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudAccountName,
+            storageName, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Enable compliance lock on the storage. Synchronous operation.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<StorageInner> enableComplianceLockAsync(String resourceGroupName, String cloudAccountName,
+        String storageName) {
+        return enableComplianceLockWithResponseAsync(resourceGroupName, cloudAccountName, storageName)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<StorageInner> enableComplianceLockWithResponse(String resourceGroupName, String cloudAccountName,
+        String storageName, Context context) {
+        return service.enableComplianceLockSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public StorageInner enableComplianceLock(String resourceGroupName, String cloudAccountName, String storageName) {
+        return enableComplianceLockWithResponse(resourceGroupName, cloudAccountName, storageName, Context.NONE)
+            .getValue();
+    }
+
+    /**
+     * Disable compliance lock on the storage. Initiates an out-of-band multi-person authorization (MPA) email approval
+     * workflow on the partner side. The storage compliance lock status transitions to 'DisablementPending' immediately;
+     * once the MPA approval completes, the status becomes 'Disabled' (observable via the refresh action).
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<StorageInner>> disableComplianceLockWithResponseAsync(String resourceGroupName,
+        String cloudAccountName, String storageName) {
+        return withContext(context -> service.disableComplianceLock(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, cloudAccountName,
+            storageName, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Disable compliance lock on the storage. Initiates an out-of-band multi-person authorization (MPA) email approval
+     * workflow on the partner side. The storage compliance lock status transitions to 'DisablementPending' immediately;
+     * once the MPA approval completes, the status becomes 'Disabled' (observable via the refresh action).
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<StorageInner> disableComplianceLockAsync(String resourceGroupName, String cloudAccountName,
+        String storageName) {
+        return disableComplianceLockWithResponseAsync(resourceGroupName, cloudAccountName, storageName)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<StorageInner> disableComplianceLockWithResponse(String resourceGroupName, String cloudAccountName,
+        String storageName, Context context) {
+        return service.disableComplianceLockSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public StorageInner disableComplianceLock(String resourceGroupName, String cloudAccountName, String storageName) {
+        return disableComplianceLockWithResponse(resourceGroupName, cloudAccountName, storageName, Context.NONE)
+            .getValue();
+    }
+
+    /**
+     * Refresh storage state from partner. Fetches latest compliance lock status from Commvault and updates the ARM
+     * resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<StorageInner>> refreshWithResponseAsync(String resourceGroupName, String cloudAccountName,
+        String storageName) {
+        return withContext(context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
+    }
+
+    /**
+     * Refresh storage state from partner. Fetches latest compliance lock status from Commvault and updates the ARM
+     * resource.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param cloudAccountName Name of the Cloud Account resource.
+     * @param storageName Name of the Storage resource.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Commvault Storage Resource on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<StorageInner> refreshAsync(String resourceGroupName, String cloudAccountName, String storageName) {
+        return refreshWithResponseAsync(resourceGroupName, cloudAccountName, storageName)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<StorageInner> refreshWithResponse(String resourceGroupName, String cloudAccountName,
+        String storageName, Context context) {
+        return service.refreshSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, storageName, APPLICATION_JSON,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public StorageInner refresh(String resourceGroupName, String cloudAccountName, String storageName) {
+        return refreshWithResponse(resourceGroupName, cloudAccountName, storageName, Context.NONE).getValue();
     }
 
     /**
@@ -721,13 +779,10 @@ public final class StoragesClientImpl implements StoragesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageInner>> listByCloudAccountNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCloudAccountNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StorageInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCloudAccountNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -741,11 +796,7 @@ public final class StoragesClientImpl implements StoragesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageInner> listByCloudAccountNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<StorageListResult> res
-            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByCloudAccountNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -760,10 +811,8 @@ public final class StoragesClientImpl implements StoragesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageInner> listByCloudAccountNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StorageListResult> res
-            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

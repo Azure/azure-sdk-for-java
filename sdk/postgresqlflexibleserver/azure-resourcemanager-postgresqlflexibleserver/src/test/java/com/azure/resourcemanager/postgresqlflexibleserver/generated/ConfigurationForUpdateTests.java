@@ -12,17 +12,17 @@ public final class ConfigurationForUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfigurationForUpdate model = BinaryData.fromString(
-            "{\"properties\":{\"value\":\"glkfg\",\"description\":\"dneu\",\"defaultValue\":\"fphsdyhtozfikdow\",\"dataType\":\"Boolean\",\"allowedValues\":\"v\",\"source\":\"xclvit\",\"isDynamicConfig\":true,\"isReadOnly\":false,\"isConfigPendingRestart\":false,\"unit\":\"ggbhcohfwds\",\"documentationLink\":\"ka\"}}")
+            "{\"properties\":{\"value\":\"wab\",\"description\":\"tshhszhedp\",\"defaultValue\":\"wiwubm\",\"dataType\":\"Boolean\",\"allowedValues\":\"sldnkwwtppjflcxo\",\"source\":\"okonzmnsikvmkqz\",\"isDynamicConfig\":false,\"isReadOnly\":false,\"isConfigPendingRestart\":false,\"unit\":\"zxmhhvhgu\",\"documentationLink\":\"odkwobd\"}}")
             .toObject(ConfigurationForUpdate.class);
-        Assertions.assertEquals("glkfg", model.value());
-        Assertions.assertEquals("xclvit", model.source());
+        Assertions.assertEquals("wab", model.value());
+        Assertions.assertEquals("okonzmnsikvmkqz", model.source());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConfigurationForUpdate model = new ConfigurationForUpdate().withValue("glkfg").withSource("xclvit");
+        ConfigurationForUpdate model = new ConfigurationForUpdate().withValue("wab").withSource("okonzmnsikvmkqz");
         model = BinaryData.fromObject(model).toObject(ConfigurationForUpdate.class);
-        Assertions.assertEquals("glkfg", model.value());
-        Assertions.assertEquals("xclvit", model.source());
+        Assertions.assertEquals("wab", model.value());
+        Assertions.assertEquals("okonzmnsikvmkqz", model.source());
     }
 }

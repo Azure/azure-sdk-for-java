@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservicesdatareplication.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.EmailConfigurationsClient;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.EmailConfigurationModelInner;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.models.EmailConfigurationModelListResult;
@@ -139,6 +140,8 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the details of the alert configuration setting.
      * 
@@ -154,11 +157,9 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EmailConfigurationModelInner>> getWithResponseAsync(String resourceGroupName,
         String vaultName, String emailConfigurationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -179,37 +180,15 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the details of the alert configuration setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param emailConfigurationName The email configuration name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the alert configuration setting along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EmailConfigurationModelInner> getWithResponse(String resourceGroupName, String vaultName,
         String emailConfigurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, emailConfigurationName, accept, context);
+            resourceGroupName, vaultName, emailConfigurationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the details of the alert configuration setting.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param emailConfigurationName The email configuration name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the alert configuration setting.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EmailConfigurationModelInner get(String resourceGroupName, String vaultName, String emailConfigurationName) {
         return getWithResponse(resourceGroupName, vaultName, emailConfigurationName, Context.NONE).getValue();
@@ -230,13 +209,9 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EmailConfigurationModelInner>> createWithResponseAsync(String resourceGroupName,
         String vaultName, String emailConfigurationName, EmailConfigurationModelInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -258,41 +233,16 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates an alert configuration setting for the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param emailConfigurationName The email configuration name.
-     * @param resource EmailConfiguration model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return email configuration model along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EmailConfigurationModelInner> createWithResponse(String resourceGroupName, String vaultName,
         String emailConfigurationName, EmailConfigurationModelInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, emailConfigurationName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Creates an alert configuration setting for the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param emailConfigurationName The email configuration name.
-     * @param resource EmailConfiguration model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return email configuration model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EmailConfigurationModelInner create(String resourceGroupName, String vaultName,
         String emailConfigurationName, EmailConfigurationModelInner resource) {
@@ -314,13 +264,12 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EmailConfigurationModelInner>> listSinglePageAsync(String resourceGroupName,
         String vaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .<PagedResponse<EmailConfigurationModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, vaultName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,26 +294,6 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param vaultName The vault name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of alert configuration settings for the given vault along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EmailConfigurationModelInner> listSinglePage(String resourceGroupName, String vaultName) {
-        final String accept = "application/json";
-        Response<EmailConfigurationModelListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of alert configuration settings for the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -374,43 +303,19 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EmailConfigurationModelInner> listSinglePage(String resourceGroupName, String vaultName,
         Context context) {
-        final String accept = "application/json";
         Response<EmailConfigurationModelListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, vaultName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of alert configuration settings for the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of alert configuration settings for the given vault as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EmailConfigurationModelInner> list(String resourceGroupName, String vaultName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, vaultName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, vaultName, Context.NONE);
     }
 
-    /**
-     * Gets the list of alert configuration settings for the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of alert configuration settings for the given vault as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EmailConfigurationModelInner> list(String resourceGroupName, String vaultName,
         Context context) {
@@ -430,11 +335,10 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EmailConfigurationModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EmailConfigurationModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -448,11 +352,7 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EmailConfigurationModelInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EmailConfigurationModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -467,10 +367,8 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EmailConfigurationModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EmailConfigurationModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

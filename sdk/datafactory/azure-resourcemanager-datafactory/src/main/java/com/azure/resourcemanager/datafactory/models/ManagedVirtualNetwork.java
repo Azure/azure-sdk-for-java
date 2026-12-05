@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -100,28 +99,19 @@ public final class ManagedVirtualNetwork implements JsonSerializable<ManagedVirt
      * @throws IOException If an error occurs while reading the ManagedVirtualNetwork.
      */
     public static ManagedVirtualNetwork fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedVirtualNetwork deserializedManagedVirtualNetwork = new ManagedVirtualNetwork();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedVirtualNetwork::new, (deserializedManagedVirtualNetwork, fieldName, reader) -> {
                 if ("vNetId".equals(fieldName)) {
                     deserializedManagedVirtualNetwork.vNetId = reader.getString();
                 } else if ("alias".equals(fieldName)) {
                     deserializedManagedVirtualNetwork.alias = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedManagedVirtualNetwork.additionalProperties == null) {
+                        deserializedManagedVirtualNetwork.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedManagedVirtualNetwork.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedManagedVirtualNetwork.additionalProperties = additionalProperties;
-
-            return deserializedManagedVirtualNetwork;
-        });
+            });
     }
 }

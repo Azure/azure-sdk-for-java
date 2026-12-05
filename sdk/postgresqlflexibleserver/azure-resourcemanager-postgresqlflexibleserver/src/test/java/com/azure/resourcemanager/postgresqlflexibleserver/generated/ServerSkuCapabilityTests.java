@@ -11,7 +11,7 @@ public final class ServerSkuCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServerSkuCapability model = BinaryData.fromString(
-            "{\"name\":\"ypfcvlerchpqbmf\",\"vCores\":546695443,\"supportedIops\":1406562797,\"supportedMemoryPerVcoreMb\":8640705401011653724,\"supportedZones\":[\"xsspuunnoxyhk\",\"g\",\"ddrihpf\",\"oqcaaewdaomdj\"],\"supportedHaMode\":[\"ZoneRedundant\",\"SameZone\"],\"supportedFeatures\":[{\"name\":\"brm\",\"status\":\"Disabled\"},{\"name\":\"vsiykzkdncjdxon\",\"status\":\"Disabled\"},{\"name\":\"gculap\",\"status\":\"Enabled\"},{\"name\":\"pgogtqxepny\",\"status\":\"Enabled\"}],\"securityProfile\":\"ajlyjtlvofqzhv\",\"status\":\"Available\",\"reason\":\"yfm\"}")
+            "{\"name\":\"iqtgdqoh\",\"vCores\":1207101773,\"supportedIops\":951220413,\"supportedMemoryPerVcoreMb\":3457196053454711683,\"supportedZones\":[\"tpwb\",\"a\",\"llibphbqzmizak\"],\"supportedHaMode\":[\"Disabled\",\"SameZone\",\"ZoneRedundant\"],\"supportedFeatures\":[{\"name\":\"jzhajoy\",\"status\":\"Disabled\"},{\"name\":\"muoyxprimr\",\"status\":\"Enabled\"}],\"securityProfile\":\"eecjmeis\",\"status\":\"Available\",\"reason\":\"asylwx\"}")
             .toObject(ServerSkuCapability.class);
     }
 }

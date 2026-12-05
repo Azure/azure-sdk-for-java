@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -76,13 +75,8 @@ public final class RestoreJobRecoveryPointDetails implements JsonSerializable<Re
      * @throws IOException If an error occurs while reading the RestoreJobRecoveryPointDetails.
      */
     public static RestoreJobRecoveryPointDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestoreJobRecoveryPointDetails deserializedRestoreJobRecoveryPointDetails
-                = new RestoreJobRecoveryPointDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestoreJobRecoveryPointDetails::new, (deserializedRestoreJobRecoveryPointDetails, fieldName, reader) -> {
                 if ("recoveryPointID".equals(fieldName)) {
                     deserializedRestoreJobRecoveryPointDetails.recoveryPointId = reader.getString();
                 } else if ("recoveryPointTime".equals(fieldName)) {
@@ -91,9 +85,6 @@ public final class RestoreJobRecoveryPointDetails implements JsonSerializable<Re
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestoreJobRecoveryPointDetails;
-        });
+            });
     }
 }

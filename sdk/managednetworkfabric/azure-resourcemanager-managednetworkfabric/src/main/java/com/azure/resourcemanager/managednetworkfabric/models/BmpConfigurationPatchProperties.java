@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -361,13 +360,8 @@ public final class BmpConfigurationPatchProperties implements JsonSerializable<B
      * @throws IOException If an error occurs while reading the BmpConfigurationPatchProperties.
      */
     public static BmpConfigurationPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BmpConfigurationPatchProperties deserializedBmpConfigurationPatchProperties
-                = new BmpConfigurationPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BmpConfigurationPatchProperties::new, (deserializedBmpConfigurationPatchProperties, fieldName, reader) -> {
                 if ("stationConfigurationState".equals(fieldName)) {
                     deserializedBmpConfigurationPatchProperties.stationConfigurationState
                         = StationConfigurationState.fromString(reader.getString());
@@ -403,9 +397,6 @@ public final class BmpConfigurationPatchProperties implements JsonSerializable<B
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBmpConfigurationPatchProperties;
-        });
+            });
     }
 }

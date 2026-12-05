@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computeschedule.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,11 @@ public final class RetryPolicy implements JsonSerializable<RetryPolicy> {
      * Retry window in minutes for user request
      */
     private Integer retryWindowInMinutes;
+
+    /*
+     * Action to take on failure
+     */
+    private ResourceOperationType onFailureAction;
 
     /**
      * Creates an instance of RetryPolicy class.
@@ -73,6 +77,26 @@ public final class RetryPolicy implements JsonSerializable<RetryPolicy> {
     }
 
     /**
+     * Get the onFailureAction property: Action to take on failure.
+     * 
+     * @return the onFailureAction value.
+     */
+    public ResourceOperationType onFailureAction() {
+        return this.onFailureAction;
+    }
+
+    /**
+     * Set the onFailureAction property: Action to take on failure.
+     * 
+     * @param onFailureAction the onFailureAction value to set.
+     * @return the RetryPolicy object itself.
+     */
+    public RetryPolicy withOnFailureAction(ResourceOperationType onFailureAction) {
+        this.onFailureAction = onFailureAction;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -80,6 +104,8 @@ public final class RetryPolicy implements JsonSerializable<RetryPolicy> {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("retryCount", this.retryCount);
         jsonWriter.writeNumberField("retryWindowInMinutes", this.retryWindowInMinutes);
+        jsonWriter.writeStringField("onFailureAction",
+            this.onFailureAction == null ? null : this.onFailureAction.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -92,22 +118,17 @@ public final class RetryPolicy implements JsonSerializable<RetryPolicy> {
      * @throws IOException If an error occurs while reading the RetryPolicy.
      */
     public static RetryPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RetryPolicy deserializedRetryPolicy = new RetryPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computeschedule.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RetryPolicy::new, (deserializedRetryPolicy, fieldName, reader) -> {
                 if ("retryCount".equals(fieldName)) {
                     deserializedRetryPolicy.retryCount = reader.getNullable(JsonReader::getInt);
                 } else if ("retryWindowInMinutes".equals(fieldName)) {
                     deserializedRetryPolicy.retryWindowInMinutes = reader.getNullable(JsonReader::getInt);
+                } else if ("onFailureAction".equals(fieldName)) {
+                    deserializedRetryPolicy.onFailureAction = ResourceOperationType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRetryPolicy;
-        });
+            });
     }
 }

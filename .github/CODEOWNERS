@@ -73,7 +73,7 @@
 
 # ServiceLabel: %OpenTelemetry
 # AzureSdkOwners:                                                  @jonathangiles
-# ServiceOwners:                                                   @trask @ramthi @jeanbisutti @harsimar @rajkumar-rangaraj @xiang17
+# ServiceOwners:                                                   @trask @ramthi @harsimar @rajkumar-rangaraj @xiang17
 
 # PRLabel: %Azure.Core
 /sdk/parents/                                                      @alzimmermsft @jonathangiles @Azure/azure-java-sdk
@@ -85,21 +85,18 @@
 # Client Libraries
 ####################
 
-# PRLabel: %AgriFood
-/sdk/agrifood/                                                     @Azure/azure-java-sdk
-
 # PRLabel: %AI
-/sdk/ai/                                                           @dargilco @glecaros @glharper @jpalvarezl @kaylieee @rhurey @Azure/azure-java-sdk
+/sdk/ai/                                                           @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %AI Agents
-/sdk/ai/azure-ai-agents/                                           @dargilco @glecaros @glharper @jpalvarezl @kaylieee @rhurey @Azure/azure-java-sdk
-/sdk/ai/azure-ai-agents-persistent/                                @dargilco @glecaros @jpalvarezl @kaylieee @Azure/azure-java-sdk
+/sdk/ai/azure-ai-agents/                                           @Azure/ai-foundry-devex @Azure/azure-java-sdk
+/sdk/ai/azure-ai-agents-persistent/                                @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %AI Projects
-/sdk/ai/azure-ai-projects/                                         @dargilco @glharper @glecaros @jpalvarezl @kaylieee @rhurey @Azure/azure-java-sdk
+/sdk/ai/azure-ai-projects/                                         @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %AI Model Inference
-/sdk/ai/azure-ai-inference/                                        @dargilco @glharper @Azure/azure-java-sdk
+/sdk/ai/azure-ai-inference/                                        @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %App Configuration
 /sdk/appconfiguration/                                             @alzimmermsft @avanigupta @mrm9084 @nroutray @yuanqu72 @Azure/azure-java-sdk
@@ -183,9 +180,6 @@
 # AzureSdkOwners:                                                  @alzimmermsft @jonathangiles @vcolin7
 # ServiceLabel: %clientcore
 
-# PRLabel: %Cognitive - Anomaly Detector
-/sdk/anomalydetector/                                              @mengaims @Azure/azure-java-sdk
-
 # ServiceLabel: %Cognitive - Anomaly Detector
 # ServiceOwners:                                                   @bowgong @yingqunpku
 
@@ -230,9 +224,6 @@
 
 # PRLabel: %Communication - Call Automation
 /sdk/communication/azure-communication-callautomation/             @fhaghbin-msft @juntuchen-msft @minwoolee-msft @v-dharmarajv @Azure/azure-java-sdk
-
-# PRLabel: %Communication - Calling Server
-/sdk/communication/azure-communication-callingserver/              @minwoolee-msft @Azure/azure-java-sdk
 
 # PRLabel: %Communication - Chat
 /sdk/communication/azure-communication-chat/                       @ankitarorabit @Azure/azure-sdk-communication-code-reviewers @minnieliu @Azure/azure-java-sdk
@@ -287,7 +278,7 @@
 /sdk/containerservice/                                             @elvazhu521 @FumingZhang @Azure/azure-java-sdk
 
 # PRLabel: %Cosmos
-/sdk/cosmos/                                                       @Azure/azure-cosmos-java-sdk-connectors @kirankumarkolli @Azure/azure-java-sdk
+/sdk/cosmos/                                                       @Azure/azure-cosmos-sdk @kirankumarkolli
 
 # ServiceLabel: %Cosmos
 # ServiceOwners:                                                   @kushagraThapar @pjohari-ms @TheovanKraay
@@ -369,9 +360,6 @@
 # ServiceLabel: %Load Testing
 # AzureSdkOwners:                                                   @Harshan01 @mitsha-microsoft @ninallam @prativen
 
-# PRLabel: %Models Repository
-/sdk/modelsrepository/                                             @abhipsaMisra @andyk-ms @brycewang-microsoft @digimaun @timtay-microsoft @Azure/azure-java-sdk
-
 # PRLabel: %Monitor
 /sdk/monitor/azure-monitor-ingestion*/                             @Azure/azure-sdk-write-monitor-data-plane @jairmyree @Azure/azure-java-sdk
 
@@ -392,34 +380,34 @@
 # ServiceOwners:                                                   @AzmonActionG @AzmonAlerts @AzMonEssential @AzmonLogA @dadunl @SameergMS
 
 # PRLabel: %Monitor - Autoconfigure
-/sdk/monitor/azure-monitor-opentelemetry-autoconfigure/            @harsimar @jeanbisutti @rajkumar-rangaraj @ramthi @trask @xiang17 @Azure/azure-java-sdk
+/sdk/monitor/azure-monitor-opentelemetry-autoconfigure/            @harsimar @rajkumar-rangaraj @ramthi @trask @xiang17 @Azure/azure-java-sdk
 
 # PRLabel: %Monitor - Autoconfigure
-/sdk/monitor/azure-monitor-opentelemetry-exporter/                 @harsimar @jeanbisutti @ramthi @trask @Azure/azure-java-sdk
+/sdk/monitor/azure-monitor-opentelemetry-exporter/                 @harsimar @ramthi @trask @Azure/azure-java-sdk
 
 # PRLabel: %Monitor - Spring
-/sdk/spring/spring-cloud-azure-starter-monitor-test                @harsimar @jeanbisutti @moarychan @dingmeng-xue @rajkumar-rangaraj @ramthi @domainname @trask @xiang17 @Azure/azure-java-sdk
+/sdk/spring/spring-cloud-azure-starter-monitor-test                @harsimar @moarychan @dingmeng-xue @rajkumar-rangaraj @ramthi @domainname @trask @xiang17 @Azure/azure-java-sdk
 
 # PRLabel: %Monitor - Spring
-/sdk/spring/spring-cloud-azure-starter-monitor                     @harsimar @jeanbisutti @moarychan @dingmeng-xue @rajkumar-rangaraj @ramthi @domainname @trask @xiang17 @Azure/azure-java-sdk
+/sdk/spring/spring-cloud-azure-starter-monitor                     @harsimar @moarychan @dingmeng-xue @rajkumar-rangaraj @ramthi @domainname @trask @xiang17 @Azure/azure-java-sdk
 
-# AzureSdkOwners:                                                  @harsimar @jeanbisutti @rajkumar-rangaraj @ramthi @trask @xiang17
+# AzureSdkOwners:                                                  @harsimar @rajkumar-rangaraj @ramthi @trask @xiang17
 # ServiceLabel: %Monitor - Spring
 
 # PRLabel: %Online Experimentation
 /sdk/onlineexperimentation/                                        @Azure/azure-sdk-write-onlineexperimentation @Azure/azure-java-sdk
 
 # PRLabel: %OpenAI
-/sdk/openai/azure-ai-openai-assistants/                            @jpalvarezl @Azure/azure-java-sdk
+/sdk/openai/azure-ai-openai-assistants/                            @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %OpenAI
-/sdk/openai/azure-ai-openai-realtime/                              @jpalvarezl @Azure/azure-java-sdk
+/sdk/openai/azure-ai-openai-realtime/                              @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %OpenAI
-/sdk/openai/azure-ai-openai-stainless/                             @jpalvarezl @Azure/azure-java-sdk
+/sdk/openai/azure-ai-openai-stainless/                             @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %OpenAI
-/sdk/openai/azure-ai-openai/                                       @jpalvarezl @Azure/azure-java-sdk
+/sdk/openai/azure-ai-openai/                                       @Azure/ai-foundry-devex @Azure/azure-java-sdk
 
 # PRLabel: %Operator Nexus - Network Cloud
 /sdk/networkcloud/                                                 @Azure/azure-sdk-write-networkcloud @Azure/azure-java-sdk
@@ -453,15 +441,15 @@
 # ServiceOwners:                                                   @efrainretana @lc48t @mattgotteiner
 
 # PRLabel: %Service Bus
-/sdk/servicebus/                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @Azure/azure-java-sdk
+/sdk/servicebus/                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @Azure/azure-java-sdk @pranz1996
 
 # PRLabel: %Service Bus %Track 1
-/sdk/servicebus/microsoft-azure-servicebus/                        @EldertGrootenboer @skarri-microsoft @j7nw4r @vinaysurya @Azure/azure-java-sdk
+/sdk/servicebus/microsoft-azure-servicebus/                        @EldertGrootenboer @skarri-microsoft @j7nw4r @vinaysurya @Azure/azure-java-sdk @pranz1996
 
 # ServiceLabel: %Service Bus
-# ServiceOwners:                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r
+# ServiceOwners:                                                   @EldertGrootenboer @skarri-microsoft @j7nw4r @pranz1996
 
-# AzureSdkOwners:                                                  @EldertGrootenboer @skarri-microsoft @j7nw4r
+# AzureSdkOwners:                                                  @EldertGrootenboer @skarri-microsoft @j7nw4r @pranz1996
 # ServiceLabel: %Service Bus %Track 1
 
 # PRLabel: %Speech Transcription
@@ -493,6 +481,9 @@
 
 # PRLabel: %Voice Live
 /sdk/voicelive/                                                    @amber-yujueWang @emilyjiji @pankopon @rhurey @xitzhang @Azure/azure-java-sdk
+
+# PRLabel: %WebPubSub
+/sdk/webpubsub/azure-messaging-webpubsub-chat/                     @chenkennt @JialinXin @vicancy @Y-Sindo @Azure/azure-java-sdk
 
 # PRLabel: %WebPubSub
 /sdk/webpubsub/azure-messaging-webpubsub-client/                   @chenkennt @vicancy @zackliu @Azure/azure-java-sdk
@@ -960,11 +951,13 @@
 # ######## Eng Sys ########
 
 /eng/                                                              @raych1 @praveenkuttappan
+/eng/emitter-package.json                                          @alzimmermsft @weidongxu-microsoft
+/eng/emitter-package-lock.json                                     @alzimmermsft @weidongxu-microsoft
 /eng/automation/                                                   @weidongxu-microsoft @haolingdong-msft @XiaofeiCao @arthurma1978 @raych1
 /eng/bomgenerator/                                                 @vcolin7 @alzimmermsft @jonathangiles @Azure/azure-java-sdk
 /eng/code-quality-reports/                                         @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /eng/lintingconfigs/                                               @JonathanGiles @alzimmermsft @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
-/eng/common/                                                       @Azure/azure-sdk-eng
+/eng/common/                                                       @Azure/azure-sdk-eng @Azure/azure-sdk-sync-approvers
 /eng/versioning/                                                   @alzimmermsft @g2vinay @Azure/azure-java-sdk
 /eng/versioning/external_dependencies.txt                          @alzimmermsft @g2vinay @jonathangiles @domainname @dingmeng-xue @moarychan @Azure/azure-java-sdk
 /.github/                                                          @Azure/azure-java-sdk
@@ -978,7 +971,6 @@
 /eng/versioning/version_client.txt
 
 # Add owners for notifications for specific pipelines
-/eng/pipelines/aggregate-reports.yml                               @alzimmermsft @jonathangiles @Azure/azure-java-sdk
 /eng/common/pipelines/codeowners-linter.yml                        @alzimmermsft @Azure/azure-java-sdk
 /eng/pipelines/docindex.yml                                        @danieljurek @raych1
 

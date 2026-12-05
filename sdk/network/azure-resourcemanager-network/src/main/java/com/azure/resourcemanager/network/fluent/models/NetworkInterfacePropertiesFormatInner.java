@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.NetworkInterfaceAuxiliaryMode;
 import com.azure.resourcemanager.network.models.NetworkInterfaceAuxiliarySku;
@@ -59,6 +58,11 @@ public final class NetworkInterfacePropertiesFormatInner
      * The MAC address of the network interface.
      */
     private String macAddress;
+
+    /*
+     * The index of the physical network adapter.
+     */
+    private Integer networkAdapterIndex;
 
     /*
      * Whether this is a primary network interface on a virtual machine.
@@ -243,6 +247,26 @@ public final class NetworkInterfacePropertiesFormatInner
      */
     public String macAddress() {
         return this.macAddress;
+    }
+
+    /**
+     * Get the networkAdapterIndex property: The index of the physical network adapter.
+     * 
+     * @return the networkAdapterIndex value.
+     */
+    public Integer networkAdapterIndex() {
+        return this.networkAdapterIndex;
+    }
+
+    /**
+     * Set the networkAdapterIndex property: The index of the physical network adapter.
+     * 
+     * @param networkAdapterIndex the networkAdapterIndex value to set.
+     * @return the NetworkInterfacePropertiesFormatInner object itself.
+     */
+    public NetworkInterfacePropertiesFormatInner withNetworkAdapterIndex(Integer networkAdapterIndex) {
+        this.networkAdapterIndex = networkAdapterIndex;
+        return this;
     }
 
     /**
@@ -529,6 +553,7 @@ public final class NetworkInterfacePropertiesFormatInner
         jsonWriter.writeArrayField("ipConfigurations", this.ipConfigurations,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("dnsSettings", this.dnsSettings);
+        jsonWriter.writeNumberField("networkAdapterIndex", this.networkAdapterIndex);
         jsonWriter.writeBooleanField("enableAcceleratedNetworking", this.enableAcceleratedNetworking);
         jsonWriter.writeBooleanField("disableTcpStateTracking", this.disableTcpStateTracking);
         jsonWriter.writeBooleanField("enableIPForwarding", this.enableIpForwarding);
@@ -551,13 +576,9 @@ public final class NetworkInterfacePropertiesFormatInner
      * @throws IOException If an error occurs while reading the NetworkInterfacePropertiesFormatInner.
      */
     public static NetworkInterfacePropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkInterfacePropertiesFormatInner deserializedNetworkInterfacePropertiesFormatInner
-                = new NetworkInterfacePropertiesFormatInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkInterfacePropertiesFormatInner::new,
+            (deserializedNetworkInterfacePropertiesFormatInner, fieldName, reader) -> {
                 if ("virtualMachine".equals(fieldName)) {
                     deserializedNetworkInterfacePropertiesFormatInner.virtualMachine = SubResource.fromJson(reader);
                 } else if ("networkSecurityGroup".equals(fieldName)) {
@@ -579,6 +600,9 @@ public final class NetworkInterfacePropertiesFormatInner
                         = NetworkInterfaceDnsSettings.fromJson(reader);
                 } else if ("macAddress".equals(fieldName)) {
                     deserializedNetworkInterfacePropertiesFormatInner.macAddress = reader.getString();
+                } else if ("networkAdapterIndex".equals(fieldName)) {
+                    deserializedNetworkInterfacePropertiesFormatInner.networkAdapterIndex
+                        = reader.getNullable(JsonReader::getInt);
                 } else if ("primary".equals(fieldName)) {
                     deserializedNetworkInterfacePropertiesFormatInner.primary
                         = reader.getNullable(JsonReader::getBoolean);
@@ -627,9 +651,6 @@ public final class NetworkInterfacePropertiesFormatInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkInterfacePropertiesFormatInner;
-        });
+            });
     }
 }

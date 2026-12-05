@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -79,13 +78,9 @@ public final class AcsEmailDeliveryReportStatusDetails
      */
     @Generated
     public static AcsEmailDeliveryReportStatusDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsEmailDeliveryReportStatusDetails deserializedAcsEmailDeliveryReportStatusDetails
-                = new AcsEmailDeliveryReportStatusDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsEmailDeliveryReportStatusDetails::new,
+            (deserializedAcsEmailDeliveryReportStatusDetails, fieldName, reader) -> {
                 if ("statusMessage".equals(fieldName)) {
                     deserializedAcsEmailDeliveryReportStatusDetails.statusMessage = reader.getString();
                 } else if ("recipientMailServerHostName".equals(fieldName)) {
@@ -93,9 +88,6 @@ public final class AcsEmailDeliveryReportStatusDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAcsEmailDeliveryReportStatusDetails;
-        });
+            });
     }
 }

@@ -11,17 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ElasticVolumeSnapshotPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ElasticVolumeSnapshotProperties model
-            = BinaryData.fromString("{\"snapshotPolicyResourceId\":\"hdqazkmtgguwp\"}")
-                .toObject(ElasticVolumeSnapshotProperties.class);
-        Assertions.assertEquals("hdqazkmtgguwp", model.snapshotPolicyResourceId());
+        ElasticVolumeSnapshotProperties model = BinaryData.fromString("{\"snapshotPolicyResourceId\":\"libph\"}")
+            .toObject(ElasticVolumeSnapshotProperties.class);
+        Assertions.assertEquals("libph", model.snapshotPolicyResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticVolumeSnapshotProperties model
-            = new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("hdqazkmtgguwp");
+            = new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("libph");
         model = BinaryData.fromObject(model).toObject(ElasticVolumeSnapshotProperties.class);
-        Assertions.assertEquals("hdqazkmtgguwp", model.snapshotPolicyResourceId());
+        Assertions.assertEquals("libph", model.snapshotPolicyResourceId());
     }
 }

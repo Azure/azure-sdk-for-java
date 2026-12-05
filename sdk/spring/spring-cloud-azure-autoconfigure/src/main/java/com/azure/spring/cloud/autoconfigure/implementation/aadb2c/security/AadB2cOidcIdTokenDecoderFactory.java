@@ -3,6 +3,7 @@
 
 package com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security;
 
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.OidcJwkSetDecoderFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.AadB2cTrustedIssuerRepository;
@@ -13,17 +14,18 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestOperations;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * A factory that provides a {@link JwtDecoder} used for {@link OidcIdToken} signature verification and claim validation.
@@ -35,7 +37,7 @@ import java.util.List;
  */
 public class AadB2cOidcIdTokenDecoderFactory implements JwtDecoderFactory<ClientRegistration> {
 
-    private final RestOperations restOperations;
+    private final Function<String, NimbusJwtDecoder> decoderFactory;
 
     private final AadB2cProperties properties;
 
@@ -44,10 +46,26 @@ public class AadB2cOidcIdTokenDecoderFactory implements JwtDecoderFactory<Client
      * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.
      * @param properties The AAD B2C properties used to build the ID token validators.
      */
+    @SuppressWarnings("removal")
     public AadB2cOidcIdTokenDecoderFactory(RestOperations restOperations, AadB2cProperties properties) {
-        Assert.notNull(restOperations, "restOperations cannot be null");
+        this(OidcJwkSetDecoderFactory.withRestOperations(restOperations), properties);
+    }
+
+    /**
+     * Creates an ID-token decoder factory that retrieves each registration's JWK set with {@link RestClient}.
+     *
+     * @param restClient the client used for JWK set requests
+     * @param properties the B2C authentication properties
+     * @return the configured decoder factory
+     */
+    public static AadB2cOidcIdTokenDecoderFactory withRestClient(RestClient restClient, AadB2cProperties properties) {
+        return new AadB2cOidcIdTokenDecoderFactory(OidcJwkSetDecoderFactory.withRestClient(restClient), properties);
+    }
+
+    private AadB2cOidcIdTokenDecoderFactory(Function<String, NimbusJwtDecoder> decoderFactory,
+        AadB2cProperties properties) {
         Assert.notNull(properties, "properties cannot be null");
-        this.restOperations = restOperations;
+        this.decoderFactory = decoderFactory;
         this.properties = properties;
     }
 
@@ -62,11 +80,7 @@ public class AadB2cOidcIdTokenDecoderFactory implements JwtDecoderFactory<Client
                     null);
             throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());
         }
-        NimbusJwtDecoder decoder = NimbusJwtDecoder
-                .withJwkSetUri(jwkSetUri)
-                .jwsAlgorithm(SignatureAlgorithm.RS256)
-                .restOperations(restOperations)
-                .build();
+        NimbusJwtDecoder decoder = decoderFactory.apply(jwkSetUri);
         decoder.setJwtValidator(createJwtValidator(clientRegistration));
         return decoder;
     }

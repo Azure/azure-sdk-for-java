@@ -10,9 +10,8 @@ import com.azure.resourcemanager.netapp.fluent.models.SnapshotProperties;
 public final class SnapshotPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SnapshotProperties model = BinaryData
-            .fromString(
-                "{\"snapshotId\":\"vpk\",\"created\":\"2021-07-30T07:38:12Z\",\"provisioningState\":\"vdrhvoo\"}")
+        SnapshotProperties model = BinaryData.fromString(
+            "{\"snapshotId\":\"xkgymareqnajxqu\",\"created\":\"2021-02-15T10:42:57Z\",\"provisioningState\":\"ycubeddgs\"}")
             .toObject(SnapshotProperties.class);
     }
 

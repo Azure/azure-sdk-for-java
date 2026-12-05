@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.ManagedInstanceDtcSecuritySettings;
 import com.azure.resourcemanager.sql.models.ProvisioningState;
@@ -38,6 +37,11 @@ public final class ManagedInstanceDtcProperties implements JsonSerializable<Mana
      * Host name dns suffix of managed instance DTC.
      */
     private String dtcHostNameDnsSuffix;
+
+    /*
+     * Status of FQDN of managed instance DTC. Toggling this setting might trigger a restart of the managed instance.
+     */
+    private Boolean fqdnEnabled;
 
     /*
      * Provisioning state of managed instance DTC.
@@ -120,6 +124,28 @@ public final class ManagedInstanceDtcProperties implements JsonSerializable<Mana
     }
 
     /**
+     * Get the fqdnEnabled property: Status of FQDN of managed instance DTC. Toggling this setting might trigger a
+     * restart of the managed instance.
+     * 
+     * @return the fqdnEnabled value.
+     */
+    public Boolean fqdnEnabled() {
+        return this.fqdnEnabled;
+    }
+
+    /**
+     * Set the fqdnEnabled property: Status of FQDN of managed instance DTC. Toggling this setting might trigger a
+     * restart of the managed instance.
+     * 
+     * @param fqdnEnabled the fqdnEnabled value to set.
+     * @return the ManagedInstanceDtcProperties object itself.
+     */
+    public ManagedInstanceDtcProperties withFqdnEnabled(Boolean fqdnEnabled) {
+        this.fqdnEnabled = fqdnEnabled;
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: Provisioning state of managed instance DTC.
      * 
      * @return the provisioningState value.
@@ -149,6 +175,7 @@ public final class ManagedInstanceDtcProperties implements JsonSerializable<Mana
         jsonWriter.writeJsonField("securitySettings", this.securitySettings);
         jsonWriter.writeArrayField("externalDnsSuffixSearchList", this.externalDnsSuffixSearchList,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeBooleanField("fqdnEnabled", this.fqdnEnabled);
         return jsonWriter.writeEndObject();
     }
 
@@ -161,12 +188,8 @@ public final class ManagedInstanceDtcProperties implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedInstanceDtcProperties.
      */
     public static ManagedInstanceDtcProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedInstanceDtcProperties deserializedManagedInstanceDtcProperties = new ManagedInstanceDtcProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedInstanceDtcProperties::new, (deserializedManagedInstanceDtcProperties, fieldName, reader) -> {
                 if ("dtcEnabled".equals(fieldName)) {
                     deserializedManagedInstanceDtcProperties.dtcEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("securitySettings".equals(fieldName)) {
@@ -177,15 +200,14 @@ public final class ManagedInstanceDtcProperties implements JsonSerializable<Mana
                     deserializedManagedInstanceDtcProperties.externalDnsSuffixSearchList = externalDnsSuffixSearchList;
                 } else if ("dtcHostNameDnsSuffix".equals(fieldName)) {
                     deserializedManagedInstanceDtcProperties.dtcHostNameDnsSuffix = reader.getString();
+                } else if ("fqdnEnabled".equals(fieldName)) {
+                    deserializedManagedInstanceDtcProperties.fqdnEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedManagedInstanceDtcProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedInstanceDtcProperties;
-        });
+            });
     }
 }

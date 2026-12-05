@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.search.documents.knowledgebases.models.KnowledgeSourceIngestionParameters;
 import java.io.IOException;
@@ -81,7 +80,6 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("ingestionParameters", this.ingestionParameters);
-        jsonWriter.writeJsonField("queryHints", this.queryHints);
         return jsonWriter.writeEndObject();
     }
 
@@ -95,56 +93,16 @@ public final class FileKnowledgeSourceParameters implements JsonSerializable<Fil
      */
     @Generated
     public static FileKnowledgeSourceParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileKnowledgeSourceParameters deserializedFileKnowledgeSourceParameters
-                = new FileKnowledgeSourceParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            FileKnowledgeSourceParameters::new, (deserializedFileKnowledgeSourceParameters, fieldName, reader) -> {
                 if ("ingestionParameters".equals(fieldName)) {
                     deserializedFileKnowledgeSourceParameters.ingestionParameters
                         = KnowledgeSourceIngestionParameters.fromJson(reader);
-                } else if ("queryHints".equals(fieldName)) {
-                    deserializedFileKnowledgeSourceParameters.queryHints
-                        = SearchIndexKnowledgeSourceQueryHints.fromJson(reader);
                 } else if ("createdResources".equals(fieldName)) {
                     deserializedFileKnowledgeSourceParameters.createdResources = CreatedResources.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileKnowledgeSourceParameters;
-        });
-    }
-
-    /*
-     * Default hints that guide query planning toward useful filters and boosts for this index-backed knowledge source.
-     * Request-time query hints replace these defaults as a complete object.
-     */
-    @Generated
-    private SearchIndexKnowledgeSourceQueryHints queryHints;
-
-    /**
-     * Get the queryHints property: Default hints that guide query planning toward useful filters and boosts for this
-     * index-backed knowledge source. Request-time query hints replace these defaults as a complete object.
-     *
-     * @return the queryHints value.
-     */
-    @Generated
-    public SearchIndexKnowledgeSourceQueryHints getQueryHints() {
-        return this.queryHints;
-    }
-
-    /**
-     * Set the queryHints property: Default hints that guide query planning toward useful filters and boosts for this
-     * index-backed knowledge source. Request-time query hints replace these defaults as a complete object.
-     *
-     * @param queryHints the queryHints value to set.
-     * @return the FileKnowledgeSourceParameters object itself.
-     */
-    @Generated
-    public FileKnowledgeSourceParameters setQueryHints(SearchIndexKnowledgeSourceQueryHints queryHints) {
-        this.queryHints = queryHints;
-        return this;
+            });
     }
 }

@@ -10,6 +10,8 @@
 
 ### Other Changes
 
+- Upgraded Jackson from `2.18.9` to `2.18.12`.
+
 ## 1.5.1 (2026-01-14)
 
 ### Other Changes

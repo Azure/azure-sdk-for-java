@@ -4,9 +4,14 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
+import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
+import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
 import com.azure.core.annotation.HostParam;
 import com.azure.core.annotation.PathParam;
@@ -16,19 +21,25 @@ import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceInterface;
 import com.azure.core.annotation.ServiceMethod;
 import com.azure.core.annotation.UnexpectedResponseExceptionType;
+import com.azure.core.http.rest.PagedFlux;
+import com.azure.core.http.rest.PagedIterable;
+import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.bulkactions.fluent.VirtualMachineBulkOperationsClient;
+import com.azure.resourcemanager.compute.bulkactions.fluent.models.AcknowledgeBulkOperationErrorsResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.CancelOperationsResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.DeallocateResourceOperationResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.DeleteResourceOperationResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.GetOperationStatusResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.HibernateResourceOperationResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.ReimageResourceOperationResponseInner;
+import com.azure.resourcemanager.compute.bulkactions.fluent.models.ResourceOperationInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.StartResourceOperationResponseInner;
+import com.azure.resourcemanager.compute.bulkactions.implementation.models.ListBulkOperationErrorsResponse;
+import com.azure.resourcemanager.compute.bulkactions.models.AcknowledgeBulkOperationErrorsRequest;
 import com.azure.resourcemanager.compute.bulkactions.models.CancelOperationsContent;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecuteDeallocateContent;
 import com.azure.resourcemanager.compute.bulkactions.models.ExecuteDeleteContent;
@@ -200,44 +211,98 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("location") String location,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") ExecuteReimageRequest requestBody, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/listBulkOperationErrors")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ListBulkOperationErrorsResponse>> bulkListOperationErrors(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("location") String location,
+            @QueryParam("lookbackInMinutes") Integer lookbackInMinutes, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/listBulkOperationErrors")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<ListBulkOperationErrorsResponse> bulkListOperationErrorsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("location") String location,
+            @QueryParam("lookbackInMinutes") Integer lookbackInMinutes, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/acknowledgeBulkOperationErrors")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<AcknowledgeBulkOperationErrorsResponseInner>> bulkAcknowledgeOperationErrors(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("location") String location,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") AcknowledgeBulkOperationErrorsRequest body, Context context);
+
+        @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/locations/{location}/acknowledgeBulkOperationErrors")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<AcknowledgeBulkOperationErrorsResponseInner> bulkAcknowledgeOperationErrorsSync(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("resourceGroupName") String resourceGroupName, @PathParam("location") String location,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") AcknowledgeBulkOperationErrorsRequest body, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ListBulkOperationErrorsResponse>> bulkListOperationErrorsNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<ListBulkOperationErrorsResponse> bulkListOperationErrorsNextSync(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
-     * BulkDeallocate: Execute deallocate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
+     * Deallocate one or more virtual machines. Bulk Actions begins processing the request immediately and returns a
+     * Bulk Action Operation Id for each virtual machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to deallocate and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a deallocate request along with {@link Response} on successful completion of
+     * @return the result of a bulk deallocate action along with {@link Response} on successful completion of
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeallocateResourceOperationResponseInner>> bulkDeallocateOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteDeallocateContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeallocateOperation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeallocateOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkDeallocate: Execute deallocate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
+     * Deallocate one or more virtual machines. Bulk Actions begins processing the request immediately and returns a
+     * Bulk Action Operation Id for each virtual machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to deallocate and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a deallocate request on successful completion of {@link Mono}.
+     * @return the result of a bulk deallocate action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<DeallocateResourceOperationResponseInner> bulkDeallocateOperationAsync(String resourceGroupName,
@@ -246,40 +311,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkDeallocate: Execute deallocate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a deallocate request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeallocateResourceOperationResponseInner> bulkDeallocateOperationWithResponse(
         String resourceGroupName, String location, ExecuteDeallocateContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkDeallocateOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkDeallocate: Execute deallocate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a deallocate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeallocateResourceOperationResponseInner bulkDeallocateOperation(String resourceGroupName, String location,
         ExecuteDeallocateContent requestBody) {
@@ -287,41 +328,39 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkHibernate: Execute hibernate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
+     * Hibernate one or more virtual machines that support hibernation. Bulk Actions begins processing the request
+     * immediately and returns a Bulk Action Operation Id for each virtual machine. Use the returned IDs to get
+     * operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to hibernate and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a Hibernate request along with {@link Response} on successful completion of
+     * @return the result of a bulk hibernate action along with {@link Response} on successful completion of
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HibernateResourceOperationResponseInner>> bulkHibernateOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteHibernateContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkHibernateOperation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkHibernateOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkHibernate: Execute hibernate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
+     * Hibernate one or more virtual machines that support hibernation. Bulk Actions begins processing the request
+     * immediately and returns a Bulk Action Operation Id for each virtual machine. Use the returned IDs to get
+     * operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to hibernate and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a Hibernate request on successful completion of {@link Mono}.
+     * @return the result of a bulk hibernate action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<HibernateResourceOperationResponseInner> bulkHibernateOperationAsync(String resourceGroupName,
@@ -330,40 +369,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkHibernate: Execute hibernate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a Hibernate request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HibernateResourceOperationResponseInner> bulkHibernateOperationWithResponse(
         String resourceGroupName, String location, ExecuteHibernateContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkHibernateOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkHibernate: Execute hibernate operation for a batch of virtual machines, this operation is triggered as soon
-     * as Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a Hibernate request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HibernateResourceOperationResponseInner bulkHibernateOperation(String resourceGroupName, String location,
         ExecuteHibernateContent requestBody) {
@@ -371,40 +386,36 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkStart: Execute start operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * Start one or more virtual machines. Bulk Actions begins processing the request immediately and returns a Bulk
+     * Action Operation Id for each virtual machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to start and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a start request along with {@link Response} on successful completion of {@link Mono}.
+     * @return the result of a bulk start action along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StartResourceOperationResponseInner>> bulkStartOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteStartContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkStartOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkStartOperation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkStart: Execute start operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * Start one or more virtual machines. Bulk Actions begins processing the request immediately and returns a Bulk
+     * Action Operation Id for each virtual machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to start and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a start request on successful completion of {@link Mono}.
+     * @return the result of a bulk start action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<StartResourceOperationResponseInner> bulkStartOperationAsync(String resourceGroupName, String location,
@@ -413,40 +424,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkStart: Execute start operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a start request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StartResourceOperationResponseInner> bulkStartOperationWithResponse(String resourceGroupName,
         String location, ExecuteStartContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkStartOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkStart: Execute start operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a start request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StartResourceOperationResponseInner bulkStartOperation(String resourceGroupName, String location,
         ExecuteStartContent requestBody) {
@@ -454,40 +441,38 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkDelete: Execute delete operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * Delete one or more virtual machines. This operation is destructive. Bulk Actions begins processing the request
+     * immediately and returns a Bulk Action Operation Id for each virtual machine. Use the returned IDs to get
+     * operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to delete and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a delete request along with {@link Response} on successful completion of {@link Mono}.
+     * @return the result of a bulk delete action along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeleteResourceOperationResponseInner>> bulkDeleteOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteDeleteContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeleteOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeleteOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkDelete: Execute delete operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * Delete one or more virtual machines. This operation is destructive. Bulk Actions begins processing the request
+     * immediately and returns a Bulk Action Operation Id for each virtual machine. Use the returned IDs to get
+     * operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to delete and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a delete request on successful completion of {@link Mono}.
+     * @return the result of a bulk delete action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<DeleteResourceOperationResponseInner> bulkDeleteOperationAsync(String resourceGroupName,
@@ -496,40 +481,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkDelete: Execute delete operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a delete request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeleteResourceOperationResponseInner> bulkDeleteOperationWithResponse(String resourceGroupName,
         String location, ExecuteDeleteContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkDeleteOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkDelete: Execute delete operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a delete request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeleteResourceOperationResponseInner bulkDeleteOperation(String resourceGroupName, String location,
         ExecuteDeleteContent requestBody) {
@@ -537,39 +498,38 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkGetOperationsStatus: Polling endpoint to read status of operations performed on virtual machines.
+     * Get the current status of one or more operations identified by their Bulk Action Operation Ids.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The Bulk Action Operation Ids that identify the operations for which current status should be
+     * returned.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a get operations status request along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return the current status of one or more operations identified by their Bulk Action Operation Ids along with
+     * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetOperationStatusResponseInner>> bulkGetOperationsStatusWithResponseAsync(
         String resourceGroupName, String location, GetOperationStatusContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkGetOperationsStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkGetOperationsStatus(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkGetOperationsStatus: Polling endpoint to read status of operations performed on virtual machines.
+     * Get the current status of one or more operations identified by their Bulk Action Operation Ids.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The Bulk Action Operation Ids that identify the operations for which current status should be
+     * returned.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a get operations status request on successful completion of {@link Mono}.
+     * @return the current status of one or more operations identified by their Bulk Action Operation Ids on successful
+     * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<GetOperationStatusResponseInner> bulkGetOperationsStatusAsync(String resourceGroupName,
@@ -578,38 +538,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkGetOperationsStatus: Polling endpoint to read status of operations performed on virtual machines.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a get operations status request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetOperationStatusResponseInner> bulkGetOperationsStatusWithResponse(String resourceGroupName,
         String location, GetOperationStatusContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkGetOperationsStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkGetOperationsStatus: Polling endpoint to read status of operations performed on virtual machines.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a get operations status request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GetOperationStatusResponseInner bulkGetOperationsStatus(String resourceGroupName, String location,
         GetOperationStatusContent requestBody) {
@@ -617,39 +555,37 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkCancelOperations: Cancel a previously submitted (start/deallocate/hibernate) request.
+     * Cancel one or more Bulk Actions operations by Bulk Action Operation Ids. Cancellation is best effort and work
+     * that has already completed is not reversed.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The Bulk Action Operation Ids that identify the operations to cancel.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a cancel operations request along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return the results of the cancellation requests along with {@link Response} on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CancelOperationsResponseInner>> bulkCancelOperationsWithResponseAsync(
         String resourceGroupName, String location, CancelOperationsContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkCancelOperations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkCancelOperations(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkCancelOperations: Cancel a previously submitted (start/deallocate/hibernate) request.
+     * Cancel one or more Bulk Actions operations by Bulk Action Operation Ids. Cancellation is best effort and work
+     * that has already completed is not reversed.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The Bulk Action Operation Ids that identify the operations to cancel.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a cancel operations request on successful completion of {@link Mono}.
+     * @return the results of the cancellation requests on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CancelOperationsResponseInner> bulkCancelOperationsAsync(String resourceGroupName, String location,
@@ -658,38 +594,16 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkCancelOperations: Cancel a previously submitted (start/deallocate/hibernate) request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a cancel operations request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CancelOperationsResponseInner> bulkCancelOperationsWithResponse(String resourceGroupName,
         String location, CancelOperationsContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkCancelOperationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkCancelOperations: Cancel a previously submitted (start/deallocate/hibernate) request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return this is the response from a cancel operations request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CancelOperationsResponseInner bulkCancelOperations(String resourceGroupName, String location,
         CancelOperationsContent requestBody) {
@@ -697,40 +611,42 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     }
 
     /**
-     * BulkReimage: Execute reimage operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * This feature is currently in preview.
+     * 
+     * Reimage one or more virtual machines. Reimaging is destructive and can replace operating system disk contents.
+     * Bulk Actions begins processing the request immediately and returns a Bulk Action Operation Id for each virtual
+     * machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to reimage and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a reimage request along with {@link Response} on successful completion of {@link Mono}.
+     * @return the result of a bulk reimage action along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReimageResourceOperationResponseInner>> bulkReimageOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteReimageRequest requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkReimageOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkReimageOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
-     * BulkReimage: Execute reimage operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
+     * This feature is currently in preview.
+     * 
+     * Reimage one or more virtual machines. Reimaging is destructive and can replace operating system disk contents.
+     * Bulk Actions begins processing the request immediately and returns a Bulk Action Operation Id for each virtual
+     * machine. Use the returned IDs to get operation status updates.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @param requestBody The request body.
+     * @param requestBody The virtual machines to reimage and the execution settings for the bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a reimage request on successful completion of {@link Mono}.
+     * @return the result of a bulk reimage action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ReimageResourceOperationResponseInner> bulkReimageOperationAsync(String resourceGroupName,
@@ -739,43 +655,225 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * BulkReimage: Execute reimage operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a reimage request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReimageResourceOperationResponseInner> bulkReimageOperationWithResponse(String resourceGroupName,
         String location, ExecuteReimageRequest requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkReimageOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
-    /**
-     * BulkReimage: Execute reimage operation for a batch of virtual machines, this operation is triggered as soon as
-     * Computeschedule receives it.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param requestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response from a reimage request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ReimageResourceOperationResponseInner bulkReimageOperation(String resourceGroupName, String location,
         ExecuteReimageRequest requestBody) {
         return bulkReimageOperationWithResponse(resourceGroupName, location, requestBody, Context.NONE).getValue();
+    }
+
+    /**
+     * List recent errors for operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @param lookbackInMinutes The number of minutes before the current time to include when listing bulk action
+     * errors.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ResourceOperationInner>> bulkListOperationErrorsSinglePageAsync(String resourceGroupName,
+        String location, Integer lookbackInMinutes) {
+        return withContext(
+            context -> service
+                .bulkListOperationErrors(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, location, lookbackInMinutes, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * List recent errors for operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @param lookbackInMinutes The number of minutes before the current time to include when listing bulk action
+     * errors.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<ResourceOperationInner> bulkListOperationErrorsAsync(String resourceGroupName, String location,
+        Integer lookbackInMinutes) {
+        return new PagedFlux<>(
+            () -> bulkListOperationErrorsSinglePageAsync(resourceGroupName, location, lookbackInMinutes),
+            nextLink -> bulkListOperationErrorsNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * List recent errors for operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    private PagedFlux<ResourceOperationInner> bulkListOperationErrorsAsync(String resourceGroupName, String location) {
+        final Integer lookbackInMinutes = null;
+        return new PagedFlux<>(
+            () -> bulkListOperationErrorsSinglePageAsync(resourceGroupName, location, lookbackInMinutes),
+            nextLink -> bulkListOperationErrorsNextSinglePageAsync(nextLink));
+    }
+
+    /**
+     * List recent errors for operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @param lookbackInMinutes The number of minutes before the current time to include when listing bulk action
+     * errors.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<ResourceOperationInner> bulkListOperationErrorsSinglePage(String resourceGroupName,
+        String location, Integer lookbackInMinutes, Context context) {
+        Response<ListBulkOperationErrorsResponse> res = service.bulkListOperationErrorsSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location,
+            lookbackInMinutes, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ResourceOperationInner> bulkListOperationErrors(String resourceGroupName, String location) {
+        final Integer lookbackInMinutes = null;
+        return bulkListOperationErrors(resourceGroupName, location, lookbackInMinutes, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<ResourceOperationInner> bulkListOperationErrors(String resourceGroupName, String location,
+        Integer lookbackInMinutes, Context context) {
+        return new PagedIterable<>(
+            () -> bulkListOperationErrorsSinglePage(resourceGroupName, location, lookbackInMinutes, context),
+            nextLink -> bulkListOperationErrorsNextSinglePage(nextLink, context));
+    }
+
+    /**
+     * Acknowledge errors for specified operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @param body The Bulk Action Operation Ids that identify operations for which errors should be acknowledged.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of acknowledging errors for specified operations along with {@link Response} on successful
+     * completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<AcknowledgeBulkOperationErrorsResponseInner>> bulkAcknowledgeOperationErrorsWithResponseAsync(
+        String resourceGroupName, String location, AcknowledgeBulkOperationErrorsRequest body) {
+        return withContext(context -> service.bulkAcknowledgeOperationErrors(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Acknowledge errors for specified operations in a resource group.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param location The location name.
+     * @param body The Bulk Action Operation Ids that identify operations for which errors should be acknowledged.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of acknowledging errors for specified operations on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<AcknowledgeBulkOperationErrorsResponseInner> bulkAcknowledgeOperationErrorsAsync(
+        String resourceGroupName, String location, AcknowledgeBulkOperationErrorsRequest body) {
+        return bulkAcknowledgeOperationErrorsWithResponseAsync(resourceGroupName, location, body)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<AcknowledgeBulkOperationErrorsResponseInner> bulkAcknowledgeOperationErrorsWithResponse(
+        String resourceGroupName, String location, AcknowledgeBulkOperationErrorsRequest body, Context context) {
+        return service.bulkAcknowledgeOperationErrorsSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public AcknowledgeBulkOperationErrorsResponseInner bulkAcknowledgeOperationErrors(String resourceGroupName,
+        String location, AcknowledgeBulkOperationErrorsRequest body) {
+        return bulkAcknowledgeOperationErrorsWithResponse(resourceGroupName, location, body, Context.NONE).getValue();
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<ResourceOperationInner>> bulkListOperationErrorsNextSinglePageAsync(String nextLink) {
+        return withContext(
+            context -> service
+                .bulkListOperationErrorsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<ResourceOperationInner> bulkListOperationErrorsNextSinglePage(String nextLink) {
+        return bulkListOperationErrorsNextSinglePage(nextLink, Context.NONE);
+    }
+
+    /**
+     * Get the next page of items.
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a paged list of recent bulk action errors along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<ResourceOperationInner> bulkListOperationErrorsNextSinglePage(String nextLink,
+        Context context) {
+        Response<ListBulkOperationErrorsResponse> res
+            = service.bulkListOperationErrorsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

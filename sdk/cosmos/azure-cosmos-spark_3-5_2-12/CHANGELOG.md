@@ -1,6 +1,6 @@
 ## Release History
 
-### 4.50.0-beta.1 (Unreleased)
+### 4.51.0-beta.1 (Unreleased)
 
 #### Features Added
 
@@ -8,7 +8,17 @@
 
 #### Bugs Fixed
 
+* Fixed Cosmos catalog-view metadata persistence to exclude credentials and unrecognized options from shared view repositories, and validate externally supplied authentication settings before creating views. - See [PR 51431](https://github.com/Azure/azure-sdk-for-java/pull/51431)
+
 #### Other Changes
+
+* Upgraded Micrometer from `1.15.1` to `1.15.12`.
+* Upgraded Jackson from `2.18.9` to `2.18.12`.
+
+### 4.50.0 (2026-09-22)
+
+#### Other Changes
+* Updated `azure-cosmos` to version `4.83.0`.
 
 ### 4.49.2 (2026-07-27)
 

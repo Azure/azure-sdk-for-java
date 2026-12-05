@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.network.fluent.models;
 
 import com.azure.core.annotation.Fluent;
+import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.VirtualNetworkApplianceIpConfiguration;
@@ -25,6 +25,11 @@ public final class VirtualNetworkAppliancePropertiesFormatInner
      * Bandwidth of the VirtualNetworkAppliance resource in Gbps.
      */
     private Double bandwidthInGbps;
+
+    /*
+     * The reference to the capacity provider resource.
+     */
+    private SubResource capacityProvider;
 
     /*
      * A list of IPConfigurations of the virtual network appliance.
@@ -74,6 +79,26 @@ public final class VirtualNetworkAppliancePropertiesFormatInner
      */
     public VirtualNetworkAppliancePropertiesFormatInner withBandwidthInGbps(Double bandwidthInGbps) {
         this.bandwidthInGbps = bandwidthInGbps;
+        return this;
+    }
+
+    /**
+     * Get the capacityProvider property: The reference to the capacity provider resource.
+     * 
+     * @return the capacityProvider value.
+     */
+    public SubResource capacityProvider() {
+        return this.capacityProvider;
+    }
+
+    /**
+     * Set the capacityProvider property: The reference to the capacity provider resource.
+     * 
+     * @param capacityProvider the capacityProvider value to set.
+     * @return the VirtualNetworkAppliancePropertiesFormatInner object itself.
+     */
+    public VirtualNetworkAppliancePropertiesFormatInner withCapacityProvider(SubResource capacityProvider) {
+        this.capacityProvider = capacityProvider;
         return this;
     }
 
@@ -168,6 +193,7 @@ public final class VirtualNetworkAppliancePropertiesFormatInner
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeNumberField("bandwidthInGbps", this.bandwidthInGbps);
+        jsonWriter.writeJsonField("capacityProvider", this.capacityProvider);
         jsonWriter.writeStringField("privateIPAddressVersion",
             this.privateIPAddressVersion == null ? null : this.privateIPAddressVersion.toString());
         jsonWriter.writeJsonField("subnet", this.subnet);
@@ -183,16 +209,15 @@ public final class VirtualNetworkAppliancePropertiesFormatInner
      * @throws IOException If an error occurs while reading the VirtualNetworkAppliancePropertiesFormatInner.
      */
     public static VirtualNetworkAppliancePropertiesFormatInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkAppliancePropertiesFormatInner deserializedVirtualNetworkAppliancePropertiesFormatInner
-                = new VirtualNetworkAppliancePropertiesFormatInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkAppliancePropertiesFormatInner::new,
+            (deserializedVirtualNetworkAppliancePropertiesFormatInner, fieldName, reader) -> {
                 if ("bandwidthInGbps".equals(fieldName)) {
                     deserializedVirtualNetworkAppliancePropertiesFormatInner.bandwidthInGbps
                         = reader.getNullable(JsonReader::getDouble);
+                } else if ("capacityProvider".equals(fieldName)) {
+                    deserializedVirtualNetworkAppliancePropertiesFormatInner.capacityProvider
+                        = SubResource.fromJson(reader);
                 } else if ("ipConfigurations".equals(fieldName)) {
                     List<VirtualNetworkApplianceIpConfiguration> ipConfigurations
                         = reader.readArray(reader1 -> VirtualNetworkApplianceIpConfiguration.fromJson(reader1));
@@ -210,9 +235,6 @@ public final class VirtualNetworkAppliancePropertiesFormatInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkAppliancePropertiesFormatInner;
-        });
+            });
     }
 }

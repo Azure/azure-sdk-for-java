@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.UpdatesClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.RecommendationInner;
 import com.azure.resourcemanager.securityinsights.models.RecommendationPatch;
@@ -78,6 +79,8 @@ public final class UpdatesClientImpl implements UpdatesClient {
             @BodyParam("application/json") RecommendationPatch recommendationPatch, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Patch a recommendation.
      * 
@@ -93,13 +96,9 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecommendationInner>> recommendationWithResponseAsync(String resourceGroupName,
         String workspaceName, String recommendationId, RecommendationPatch recommendationPatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recommendation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, contentType,
-                accept, recommendationPatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.recommendation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, APPLICATION_JSON,
+            APPLICATION_JSON, recommendationPatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -121,41 +120,16 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Patch a recommendation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param recommendationId Recommendation Id.
-     * @param recommendationPatch Recommendation Fields to Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recommendation object along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendationInner> recommendationWithResponse(String resourceGroupName, String workspaceName,
         String recommendationId, RecommendationPatch recommendationPatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.recommendationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, contentType, accept,
-            recommendationPatch, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, APPLICATION_JSON,
+            APPLICATION_JSON, recommendationPatch, context);
     }
 
-    /**
-     * Patch a recommendation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param recommendationId Recommendation Id.
-     * @param recommendationPatch Recommendation Fields to Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return recommendation object.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RecommendationInner recommendation(String resourceGroupName, String workspaceName, String recommendationId,
         RecommendationPatch recommendationPatch) {

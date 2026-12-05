@@ -8,13 +8,13 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AlwaysEncryptedEnclaveType;
 import com.azure.resourcemanager.sql.models.AvailabilityZoneType;
 import com.azure.resourcemanager.sql.models.ElasticPoolLicenseType;
 import com.azure.resourcemanager.sql.models.ElasticPoolPerDatabaseSettings;
 import com.azure.resourcemanager.sql.models.ElasticPoolState;
+import com.azure.resourcemanager.sql.models.Sku;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 
@@ -86,6 +86,11 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
      * Specifies the availability zone the pool's primary replica is pinned to.
      */
     private AvailabilityZoneType availabilityZone;
+
+    /*
+     * The name and tier of the current SKU.
+     */
+    private Sku currentSku;
 
     /**
      * Creates an instance of ElasticPoolProperties class.
@@ -322,6 +327,15 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
     }
 
     /**
+     * Get the currentSku property: The name and tier of the current SKU.
+     * 
+     * @return the currentSku value.
+     */
+    public Sku currentSku() {
+        return this.currentSku;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -329,6 +343,9 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
     public void validate() {
         if (perDatabaseSettings() != null) {
             perDatabaseSettings().validate();
+        }
+        if (currentSku() != null) {
+            currentSku().validate();
         }
     }
 
@@ -362,12 +379,8 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
      * @throws IOException If an error occurs while reading the ElasticPoolProperties.
      */
     public static ElasticPoolProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticPoolProperties deserializedElasticPoolProperties = new ElasticPoolProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticPoolProperties::new, (deserializedElasticPoolProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedElasticPoolProperties.state = ElasticPoolState.fromString(reader.getString());
                 } else if ("creationDate".equals(fieldName)) {
@@ -398,12 +411,11 @@ public final class ElasticPoolProperties implements JsonSerializable<ElasticPool
                 } else if ("availabilityZone".equals(fieldName)) {
                     deserializedElasticPoolProperties.availabilityZone
                         = AvailabilityZoneType.fromString(reader.getString());
+                } else if ("currentSku".equals(fieldName)) {
+                    deserializedElasticPoolProperties.currentSku = Sku.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticPoolProperties;
-        });
+            });
     }
 }

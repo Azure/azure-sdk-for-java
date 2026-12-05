@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -119,13 +118,8 @@ public final class CommonDynamicMatchConfiguration implements JsonSerializable<C
      * @throws IOException If an error occurs while reading the CommonDynamicMatchConfiguration.
      */
     public static CommonDynamicMatchConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommonDynamicMatchConfiguration deserializedCommonDynamicMatchConfiguration
-                = new CommonDynamicMatchConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommonDynamicMatchConfiguration::new, (deserializedCommonDynamicMatchConfiguration, fieldName, reader) -> {
                 if ("ipGroups".equals(fieldName)) {
                     List<IpGroupProperties> ipGroups = reader.readArray(reader1 -> IpGroupProperties.fromJson(reader1));
                     deserializedCommonDynamicMatchConfiguration.ipGroups = ipGroups;
@@ -140,9 +134,6 @@ public final class CommonDynamicMatchConfiguration implements JsonSerializable<C
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommonDynamicMatchConfiguration;
-        });
+            });
     }
 }

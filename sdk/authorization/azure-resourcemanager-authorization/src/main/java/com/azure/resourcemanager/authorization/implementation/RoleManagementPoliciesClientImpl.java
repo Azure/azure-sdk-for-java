@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.RoleManagementPoliciesClient;
 import com.azure.resourcemanager.authorization.fluent.models.RoleManagementPolicyInner;
 import com.azure.resourcemanager.authorization.implementation.models.RoleManagementPolicyListResult;
@@ -109,37 +111,31 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the specified role management policy for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified role management policy for a resource scope along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW = "2024-09-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleManagementPolicyInner>> getWithResponseAsync(String scope,
         String roleManagementPolicyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope, roleManagementPolicyName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope, roleManagementPolicyName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -157,107 +153,63 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleManagementPolicyInner>> getWithResponseAsync(String scope,
         String roleManagementPolicyName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, roleManagementPolicyName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+            roleManagementPolicyName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified role management policy for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified role management policy for a resource scope on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleManagementPolicyInner> getAsync(String scope, String roleManagementPolicyName) {
         return getWithResponseAsync(scope, roleManagementPolicyName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified role management policy for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified role management policy for a resource scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleManagementPolicyInner> getWithResponse(String scope, String roleManagementPolicyName,
         Context context) {
         return getWithResponseAsync(scope, roleManagementPolicyName, context).block();
     }
 
-    /**
-     * Get the specified role management policy for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified role management policy for a resource scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleManagementPolicyInner get(String scope, String roleManagementPolicyName) {
         return getWithResponse(scope, roleManagementPolicyName, Context.NONE).getValue();
     }
 
-    /**
-     * Update a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param parameters Parameters for the role management policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policy along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoleManagementPolicyInner>> updateWithResponseAsync(String scope,
         String roleManagementPolicyName, RoleManagementPolicyInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, scope,
-                roleManagementPolicyName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+                roleManagementPolicyName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -275,41 +227,27 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleManagementPolicyInner>> updateWithResponseAsync(String scope,
         String roleManagementPolicyName, RoleManagementPolicyInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, scope, roleManagementPolicyName, contentType,
-            accept, parameters, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+            roleManagementPolicyName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Update a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param parameters Parameters for the role management policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policy on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoleManagementPolicyInner> updateAsync(String scope, String roleManagementPolicyName,
         RoleManagementPolicyInner parameters) {
@@ -317,68 +255,36 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param parameters Parameters for the role management policy.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleManagementPolicyInner> updateWithResponse(String scope, String roleManagementPolicyName,
         RoleManagementPolicyInner parameters, Context context) {
         return updateWithResponseAsync(scope, roleManagementPolicyName, parameters, context).block();
     }
 
-    /**
-     * Update a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param parameters Parameters for the role management policy.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoleManagementPolicyInner update(String scope, String roleManagementPolicyName,
         RoleManagementPolicyInner parameters) {
         return updateWithResponse(scope, roleManagementPolicyName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Delete a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String scope, String roleManagementPolicyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        return FluxUtil.withContext(
-            context -> service.delete(this.client.getEndpoint(), apiVersion, scope, roleManagementPolicyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope, roleManagementPolicyName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -395,62 +301,34 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String roleManagementPolicyName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleManagementPolicyName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter roleManagementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleManagementPolicyName, "roleManagementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scope, roleManagementPolicyName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+            roleManagementPolicyName, context);
     }
 
-    /**
-     * Delete a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String scope, String roleManagementPolicyName) {
         return deleteWithResponseAsync(scope, roleManagementPolicyName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String scope, String roleManagementPolicyName, Context context) {
         return deleteWithResponseAsync(scope, roleManagementPolicyName, context).block();
     }
 
-    /**
-     * Delete a role management policy.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param roleManagementPolicyName The name (guid) of the role management policy to get.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String scope, String roleManagementPolicyName) {
         deleteWithResponse(scope, roleManagementPolicyName, Context.NONE);
@@ -468,20 +346,19 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleManagementPolicyInner>> listForScopeSinglePageAsync(String scope) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listForScope(this.client.getEndpoint(), apiVersion, scope, accept, context))
-            .<PagedResponse<RoleManagementPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -497,30 +374,21 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleManagementPolicyInner>> listForScopeSinglePageAsync(String scope, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2024-09-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScope(this.client.getEndpoint(), apiVersion, scope, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listForScope(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_NINE_ZERO_ONE_PREVIEW, scope,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets role management policies for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policies for a resource scope as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RoleManagementPolicyInner> listForScopeAsync(String scope) {
         return new PagedFlux<>(() -> listForScopeSinglePageAsync(scope),
@@ -543,30 +411,13 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
             nextLink -> listForScopeNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets role management policies for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policies for a resource scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleManagementPolicyInner> listForScope(String scope) {
         return new PagedIterable<>(listForScopeAsync(scope));
     }
 
-    /**
-     * Gets role management policies for a resource scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return role management policies for a resource scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoleManagementPolicyInner> listForScope(String scope, Context context) {
         return new PagedIterable<>(listForScopeAsync(scope, context));
@@ -584,19 +435,17 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleManagementPolicyInner>> listForScopeNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RoleManagementPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -613,17 +462,15 @@ public final class RoleManagementPoliciesClientImpl implements InnerSupportsDele
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoleManagementPolicyInner>> listForScopeNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listForScopeNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listForScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appservice.implementation;
 
+import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +22,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appservice.fluent.GlobalsClient;
 import com.azure.resourcemanager.appservice.fluent.models.DeletedSiteInner;
 import com.azure.resourcemanager.appservice.fluent.models.SnapshotInner;
@@ -84,38 +86,38 @@ public final class GlobalsClientImpl implements GlobalsClient {
             Context context);
     }
 
-    /**
-     * Get deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties3() {
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DeletedSiteInner>> getDeletedWebAppWithResponseAsync(String deletedSiteId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), deletedSiteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -135,110 +137,50 @@ public final class GlobalsClientImpl implements GlobalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeletedSiteInner>> getDeletedWebAppWithResponseAsync(String deletedSiteId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deletedSiteId, accept, context);
+            this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DeletedSiteInner> getDeletedWebAppAsync(String deletedSiteId) {
         return getDeletedWebAppWithResponseAsync(deletedSiteId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeletedSiteInner> getDeletedWebAppWithResponse(String deletedSiteId, Context context) {
         return getDeletedWebAppWithResponseAsync(deletedSiteId, context).block();
     }
 
-    /**
-     * Get deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deleted app for a subscription.
-     * 
-     * Description for Get deleted app for a subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeletedSiteInner getDeletedWebApp(String deletedSiteId) {
         return getDeletedWebAppWithResponse(deletedSiteId, Context.NONE).getValue();
     }
 
-    /**
-     * Get all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<SnapshotInner>>> getDeletedWebAppSnapshotsWithResponseAsync(String deletedSiteId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeletedWebAppSnapshots(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deletedSiteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDeletedWebAppSnapshots(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -259,115 +201,58 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<SnapshotInner>>> getDeletedWebAppSnapshotsWithResponseAsync(String deletedSiteId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getDeletedWebAppSnapshots(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deletedSiteId, accept, context);
+            this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<SnapshotInner>> getDeletedWebAppSnapshotsAsync(String deletedSiteId) {
         return getDeletedWebAppSnapshotsWithResponseAsync(deletedSiteId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<SnapshotInner>> getDeletedWebAppSnapshotsWithResponse(String deletedSiteId, Context context) {
         return getDeletedWebAppSnapshotsWithResponseAsync(deletedSiteId, context).block();
     }
 
-    /**
-     * Get all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription.
-     * 
-     * @param deletedSiteId The numeric ID of the deleted app, e.g. 12345.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all deleted apps for a subscription.
-     * 
-     * Description for Get all deleted apps for a subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<SnapshotInner> getDeletedWebAppSnapshots(String deletedSiteId) {
         return getDeletedWebAppSnapshotsWithResponse(deletedSiteId, Context.NONE).getValue();
     }
 
-    /**
-     * Gets an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId Operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> getSubscriptionOperationWithAsyncResponseWithResponseAsync(String location,
         String operationId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(),
-                this.client.getApiVersion(), location, operationId, this.client.getSubscriptionId(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(),
+                this.client.getApiVersion(), location, operationId, this.client.getSubscriptionId(), context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -389,77 +274,39 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> getSubscriptionOperationWithAsyncResponseWithResponseAsync(String location,
         String operationId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(), this.client.getApiVersion(),
             location, operationId, this.client.getSubscriptionId(), context);
     }
 
-    /**
-     * Gets an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId Operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> getSubscriptionOperationWithAsyncResponseAsync(String location, String operationId) {
         return getSubscriptionOperationWithAsyncResponseWithResponseAsync(location, operationId)
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Gets an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId Operation Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> getSubscriptionOperationWithAsyncResponseWithResponse(String location, String operationId,
         Context context) {
         return getSubscriptionOperationWithAsyncResponseWithResponseAsync(location, operationId, context).block();
     }
 
-    /**
-     * Gets an operation in a subscription and given region
-     * 
-     * Description for Gets an operation in a subscription and given region.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId Operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void getSubscriptionOperationWithAsyncResponse(String location, String operationId) {
         getSubscriptionOperationWithAsyncResponseWithResponse(location, operationId, Context.NONE);

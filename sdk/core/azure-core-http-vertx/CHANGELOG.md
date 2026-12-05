@@ -1,6 +1,72 @@
 # Release History
 
-## 1.2.0-beta.1 (Unreleased)
+## 1.5.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.4.0 (2026-12-02)
+
+### Features Added
+
+- Added `maximumHttpVersion` to select HTTP/1.1 or HTTP/2 with HTTP/1.1 fallback without changing defaults or mutating
+  caller-supplied Vert.x options.
+- Added support for `HttpClientOptions.setMaximumHttpVersion` through the HTTP client provider.
+- Added support for azure-core's `AZURE_NON_PROXY_PARSER_VERSION` setting. With version `2`, non-proxy hosts are
+  matched the same way as in the other HTTP clients, and the proxy is set on each request to a host that doesn't match
+  them. Version `1`, the default, still converts them to Vert.x's non-proxy host list, which can bypass the proxy for
+  the wrong hosts. For example, `10.*` bypasses the proxy for `100.64.0.1`, and entries without a wildcard are compared
+  case-sensitively.
+
+### Bugs Fixed
+
+- Fixed the `Expect: 100-continue` fallback wait starting before the request headers were written. Time the headers
+  spent reaching the wire, such as on the first request in a JVM, shortened the wait for `100 Continue` and could
+  cause the body to be sent before the service had a chance to answer.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+- Upgraded `vertx-codegen` and `vertx-core` from `4.5.35` to `4.5.36`.
+
+## 1.3.0 (2026-10-27)
+
+### Features Added
+
+- Added support for Vert.x 5.1.1 and 5.2 while retaining compatibility with Vert.x 4.5 and 5.0.
+
+### Bugs Fixed
+
+- Fixed HTTP/2 requests with an explicit `Host` header sending a conflicting URL-derived `:authority`. The override
+  now passes the `Host` value unchanged as `:authority` while the connection still uses the request URL.
+- Fixed streaming responses reading and buffering data without downstream demand. Cancelling response consumption
+  now resets the HTTP exchange without closing unrelated HTTP/2 streams.
+- Fixed timeout resolution to prefer explicit builder values, then builder-specific configuration, then global
+  configuration, and finally SDK defaults.
+- Fixed a bug where requests with a streaming body, such as `Flux<ByteBuffer>` or `InputStream`, would never be sent
+  when running with Vert.x 5.x.
+- Fixed response timeouts and request cancellation leaving HTTP exchanges active and occupying pooled connections,
+  including reset failures caused by incompatible method return types in Vert.x 5.x.
+- Fixed the SDK write timeout continuing to run after writing completed, incorrectly terminating slow responses.
+- Fixed excessive retention of canceled write-timeout tasks during streamed uploads with many small buffers.
+- Fixed `IllegalStateException: Result is already complete` being thrown when ending a streamed request body failed
+  after the request had already failed or completed, for example because the connection was closed.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to `1.61.0`.
+- Upgraded `vertx-codegen` and `vertx-core` from `4.5.32` to `4.5.35`.
+
+## 1.2.0 (2026-09-29)
 
 ### Features Added
 - Requests carrying the `Expect: 100-continue` header now perform the handshake: the headers are sent with
@@ -9,11 +75,11 @@
   If the service does not answer the expectation the body is sent after a one second fallback, so the request does
   not stall.
 
-### Breaking Changes
-
-### Bugs Fixed
-
 ### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.59.1` to `1.60.0`.
 
 ## 1.1.7 (2026-08-27)
 

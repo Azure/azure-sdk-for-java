@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dashboard.implementation;
 
+import static com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dashboard.fluent.ManagedPrivateEndpointsClient;
@@ -207,6 +208,8 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Refresh and sync managed private endpoints of a grafana resource to latest state.
      * 
@@ -219,10 +222,10 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> refreshWithResponseAsync(String resourceGroupName, String workspaceName) {
-        return FluxUtil
-            .withContext(context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.refresh(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -237,8 +240,7 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> refreshWithResponse(String resourceGroupName, String workspaceName) {
-        return service.refreshSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, Context.NONE);
+        return refreshWithResponse(resourceGroupName, workspaceName, Context.NONE);
     }
 
     /**
@@ -275,33 +277,13 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             this.client.getContext());
     }
 
-    /**
-     * Refresh and sync managed private endpoints of a grafana resource to latest state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRefresh(String resourceGroupName, String workspaceName) {
-        Response<BinaryData> response = refreshWithResponse(resourceGroupName, workspaceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginRefresh(resourceGroupName, workspaceName, Context.NONE);
     }
 
-    /**
-     * Refresh and sync managed private endpoints of a grafana resource to latest state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginRefresh(String resourceGroupName, String workspaceName,
         Context context) {
@@ -325,33 +307,16 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Refresh and sync managed private endpoints of a grafana resource to latest state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refresh(String resourceGroupName, String workspaceName) {
-        beginRefresh(resourceGroupName, workspaceName).getFinalResult();
+        refresh(resourceGroupName, workspaceName, Context.NONE);
     }
 
-    /**
-     * Refresh and sync managed private endpoints of a grafana resource to latest state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void refresh(String resourceGroupName, String workspaceName, Context context) {
-        beginRefresh(resourceGroupName, workspaceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginRefresh(resourceGroupName, workspaceName, context));
     }
 
     /**
@@ -369,12 +334,9 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManagedPrivateEndpointModelInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String managedPrivateEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -395,37 +357,15 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific managed private endpoint of a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific managed private endpoint of a grafana resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManagedPrivateEndpointModelInner> getWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, managedPrivateEndpointName, accept, context);
+            resourceGroupName, workspaceName, managedPrivateEndpointName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a specific managed private endpoint of a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific managed private endpoint of a grafana resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedPrivateEndpointModelInner get(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName) {
@@ -448,13 +388,9 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointModelInner requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
-                contentType, accept, requestBodyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, requestBodyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -472,11 +408,8 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointModelInner requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, contentType,
-            accept, requestBodyParameters, Context.NONE);
+        return createWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
     /**
@@ -495,11 +428,9 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointModelInner requestBodyParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, contentType,
-            accept, requestBodyParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, requestBodyParameters, context);
     }
 
     /**
@@ -525,41 +456,16 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             ManagedPrivateEndpointModelInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters The managed private endpoint to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedPrivateEndpointModelInner>, ManagedPrivateEndpointModelInner> beginCreate(
         String resourceGroupName, String workspaceName, String managedPrivateEndpointName,
         ManagedPrivateEndpointModelInner requestBodyParameters) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters);
-        return this.client.<ManagedPrivateEndpointModelInner, ManagedPrivateEndpointModelInner>getLroResult(response,
-            ManagedPrivateEndpointModelInner.class, ManagedPrivateEndpointModelInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
-    /**
-     * Create or update a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters The managed private endpoint to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedPrivateEndpointModelInner>, ManagedPrivateEndpointModelInner> beginCreate(
         String resourceGroupName, String workspaceName, String managedPrivateEndpointName,
@@ -590,43 +496,20 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters The managed private endpoint to be created or updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedPrivateEndpointModelInner create(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointModelInner requestBodyParameters) {
-        return beginCreate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters)
-            .getFinalResult();
+        return create(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
-    /**
-     * Create or update a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters The managed private endpoint to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedPrivateEndpointModelInner create(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointModelInner requestBodyParameters, Context context) {
-        return beginCreate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters, context));
     }
 
     /**
@@ -645,13 +528,9 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointUpdateParameters requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
-                contentType, accept, requestBodyParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, requestBodyParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -669,11 +548,8 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointUpdateParameters requestBodyParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, contentType,
-            accept, requestBodyParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
     /**
@@ -693,11 +569,9 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointUpdateParameters requestBodyParameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, contentType,
-            accept, requestBodyParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, requestBodyParameters, context);
     }
 
     /**
@@ -723,41 +597,16 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             ManagedPrivateEndpointModelInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a managed private endpoint for an existing grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters Properties that can be updated to an existing managed private endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedPrivateEndpointModelInner>, ManagedPrivateEndpointModelInner> beginUpdate(
         String resourceGroupName, String workspaceName, String managedPrivateEndpointName,
         ManagedPrivateEndpointUpdateParameters requestBodyParameters) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters);
-        return this.client.<ManagedPrivateEndpointModelInner, ManagedPrivateEndpointModelInner>getLroResult(response,
-            ManagedPrivateEndpointModelInner.class, ManagedPrivateEndpointModelInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
-    /**
-     * Update a managed private endpoint for an existing grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters Properties that can be updated to an existing managed private endpoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedPrivateEndpointModelInner>, ManagedPrivateEndpointModelInner> beginUpdate(
         String resourceGroupName, String workspaceName, String managedPrivateEndpointName,
@@ -788,44 +637,21 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a managed private endpoint for an existing grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters Properties that can be updated to an existing managed private endpoint.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedPrivateEndpointModelInner update(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointUpdateParameters requestBodyParameters) {
-        return beginUpdate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters)
-            .getFinalResult();
+        return update(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters,
+            Context.NONE);
     }
 
-    /**
-     * Update a managed private endpoint for an existing grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param requestBodyParameters Properties that can be updated to an existing managed private endpoint.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed private endpoint resource type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedPrivateEndpointModelInner update(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, ManagedPrivateEndpointUpdateParameters requestBodyParameters,
         Context context) {
-        return beginUpdate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, workspaceName, managedPrivateEndpointName, requestBodyParameters, context));
     }
 
     /**
@@ -842,10 +668,10 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -862,9 +688,7 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, managedPrivateEndpointName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName, Context.NONE);
     }
 
     /**
@@ -906,37 +730,14 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             this.client.getContext());
     }
 
-    /**
-     * Delete a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, workspaceName, managedPrivateEndpointName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, workspaceName, managedPrivateEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName,
         String managedPrivateEndpointName, Context context) {
@@ -962,36 +763,18 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String managedPrivateEndpointName) {
-        beginDelete(resourceGroupName, workspaceName, managedPrivateEndpointName).getFinalResult();
+        delete(resourceGroupName, workspaceName, managedPrivateEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a managed private endpoint for a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param managedPrivateEndpointName The managed private endpoint name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String managedPrivateEndpointName,
         Context context) {
-        beginDelete(resourceGroupName, workspaceName, managedPrivateEndpointName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, workspaceName, managedPrivateEndpointName, context));
     }
 
     /**
@@ -1008,13 +791,12 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedPrivateEndpointModelInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .<PagedResponse<ManagedPrivateEndpointModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1038,27 +820,6 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of managed private endpoints of a grafana resource along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedPrivateEndpointModelInner> listSinglePage(String resourceGroupName,
-        String workspaceName) {
-        final String accept = "application/json";
-        Response<ManagedPrivateEndpointModelListResponse> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all managed private endpoints of a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1068,43 +829,19 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedPrivateEndpointModelInner> listSinglePage(String resourceGroupName,
         String workspaceName, Context context) {
-        final String accept = "application/json";
         Response<ManagedPrivateEndpointModelListResponse> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all managed private endpoints of a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of managed private endpoints of a grafana resource as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedPrivateEndpointModelInner> list(String resourceGroupName, String workspaceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, Context.NONE);
     }
 
-    /**
-     * List all managed private endpoints of a grafana resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The workspace name of Azure Managed Grafana.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of managed private endpoints of a grafana resource as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedPrivateEndpointModelInner> list(String resourceGroupName, String workspaceName,
         Context context) {
@@ -1124,11 +861,10 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedPrivateEndpointModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedPrivateEndpointModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1142,11 +878,7 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedPrivateEndpointModelInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedPrivateEndpointModelListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1161,10 +893,8 @@ public final class ManagedPrivateEndpointsClientImpl implements ManagedPrivateEn
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedPrivateEndpointModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedPrivateEndpointModelListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

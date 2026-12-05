@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.KubernetesClusterFeaturesClient;
@@ -204,6 +205,8 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get properties of the provided the Kubernetes cluster feature.
      * 
@@ -219,10 +222,9 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KubernetesClusterFeatureInner>> getWithResponseAsync(String resourceGroupName,
         String kubernetesClusterName, String featureName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -243,37 +245,15 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get properties of the provided the Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of the provided the Kubernetes cluster feature along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KubernetesClusterFeatureInner> getWithResponse(String resourceGroupName,
         String kubernetesClusterName, String featureName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, kubernetesClusterName, featureName, accept, context);
+            resourceGroupName, kubernetesClusterName, featureName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get properties of the provided the Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of the provided the Kubernetes cluster feature.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public KubernetesClusterFeatureInner get(String resourceGroupName, String kubernetesClusterName,
         String featureName) {
@@ -301,13 +281,11 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String kubernetesClusterName, String featureName,
         KubernetesClusterFeatureInner kubernetesClusterFeatureParameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-                ifNoneMatch, contentType, accept, kubernetesClusterFeatureParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, kubernetesClusterFeatureParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -330,11 +308,8 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String kubernetesClusterName,
         String featureName, KubernetesClusterFeatureInner kubernetesClusterFeatureParameters, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-            ifNoneMatch, contentType, accept, kubernetesClusterFeatureParameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, kubernetesClusterName, featureName,
+            kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -358,11 +333,9 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String kubernetesClusterName,
         String featureName, KubernetesClusterFeatureInner kubernetesClusterFeatureParameters, String ifMatch,
         String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-            ifNoneMatch, contentType, accept, kubernetesClusterFeatureParameters, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, kubernetesClusterFeatureParameters, context);
     }
 
     /**
@@ -419,76 +392,18 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             this.client.getContext());
     }
 
-    /**
-     * Create a new Kubernetes cluster feature or update properties of the Kubernetes cluster feature if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param kubernetesClusterFeatureParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner> beginCreateOrUpdate(
-        String resourceGroupName, String kubernetesClusterName, String featureName,
-        KubernetesClusterFeatureInner kubernetesClusterFeatureParameters, String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, kubernetesClusterName,
-            featureName, kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch);
-        return this.client.<KubernetesClusterFeatureInner, KubernetesClusterFeatureInner>getLroResult(response,
-            KubernetesClusterFeatureInner.class, KubernetesClusterFeatureInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a new Kubernetes cluster feature or update properties of the Kubernetes cluster feature if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param kubernetesClusterFeatureParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner> beginCreateOrUpdate(
         String resourceGroupName, String kubernetesClusterName, String featureName,
         KubernetesClusterFeatureInner kubernetesClusterFeatureParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, kubernetesClusterName,
-            featureName, kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch);
-        return this.client.<KubernetesClusterFeatureInner, KubernetesClusterFeatureInner>getLroResult(response,
-            KubernetesClusterFeatureInner.class, KubernetesClusterFeatureInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, kubernetesClusterName, featureName,
+            kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Create a new Kubernetes cluster feature or update properties of the Kubernetes cluster feature if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param kubernetesClusterFeatureParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner> beginCreateOrUpdate(
         String resourceGroupName, String kubernetesClusterName, String featureName,
@@ -550,50 +465,23 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
                 .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a new Kubernetes cluster feature or update properties of the Kubernetes cluster feature if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param kubernetesClusterFeatureParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetesClusterFeature represents the feature of a Kubernetes cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public KubernetesClusterFeatureInner createOrUpdate(String resourceGroupName, String kubernetesClusterName,
         String featureName, KubernetesClusterFeatureInner kubernetesClusterFeatureParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, kubernetesClusterName, featureName,
-            kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch).getFinalResult();
+        return createOrUpdate(resourceGroupName, kubernetesClusterName, featureName, kubernetesClusterFeatureParameters,
+            ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Create a new Kubernetes cluster feature or update properties of the Kubernetes cluster feature if it exists.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param kubernetesClusterFeatureParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetesClusterFeature represents the feature of a Kubernetes cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public KubernetesClusterFeatureInner createOrUpdate(String resourceGroupName, String kubernetesClusterName,
         String featureName, KubernetesClusterFeatureInner kubernetesClusterFeatureParameters, String ifMatch,
         String ifNoneMatch, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, kubernetesClusterName, featureName,
-            kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, kubernetesClusterName,
+            featureName, kubernetesClusterFeatureParameters, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -617,12 +505,11 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String kubernetesClusterName, String featureName, String ifMatch, String ifNoneMatch,
         KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-                ifNoneMatch, accept, kubernetesClusterFeatureUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, kubernetesClusterFeatureUpdateParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -645,10 +532,8 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String kubernetesClusterName,
         String featureName, String ifMatch, String ifNoneMatch,
         KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters) {
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-            ifNoneMatch, accept, kubernetesClusterFeatureUpdateParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
+            kubernetesClusterFeatureUpdateParameters, Context.NONE);
     }
 
     /**
@@ -672,10 +557,9 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String kubernetesClusterName,
         String featureName, String ifMatch, String ifNoneMatch,
         KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-            ifNoneMatch, accept, kubernetesClusterFeatureUpdateParameters, context);
+            ifNoneMatch, APPLICATION_JSON, kubernetesClusterFeatureUpdateParameters, context);
     }
 
     /**
@@ -731,75 +615,18 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             this.client.getContext());
     }
 
-    /**
-     * Patch properties of the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param kubernetesClusterFeatureUpdateParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner> beginUpdate(
-        String resourceGroupName, String kubernetesClusterName, String featureName, String ifMatch, String ifNoneMatch,
-        KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, kubernetesClusterName, featureName,
-            ifMatch, ifNoneMatch, kubernetesClusterFeatureUpdateParameters);
-        return this.client.<KubernetesClusterFeatureInner, KubernetesClusterFeatureInner>getLroResult(response,
-            KubernetesClusterFeatureInner.class, KubernetesClusterFeatureInner.class, Context.NONE);
-    }
-
-    /**
-     * Patch properties of the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner>
         beginUpdate(String resourceGroupName, String kubernetesClusterName, String featureName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters = null;
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, kubernetesClusterName, featureName,
-            ifMatch, ifNoneMatch, kubernetesClusterFeatureUpdateParameters);
-        return this.client.<KubernetesClusterFeatureInner, KubernetesClusterFeatureInner>getLroResult(response,
-            KubernetesClusterFeatureInner.class, KubernetesClusterFeatureInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
+            kubernetesClusterFeatureUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Patch properties of the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param kubernetesClusterFeatureUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of kubernetesClusterFeature represents the feature of a Kubernetes
-     * cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<KubernetesClusterFeatureInner>, KubernetesClusterFeatureInner> beginUpdate(
         String resourceGroupName, String kubernetesClusterName, String featureName, String ifMatch, String ifNoneMatch,
@@ -857,50 +684,24 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             kubernetesClusterFeatureUpdateParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch properties of the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetesClusterFeature represents the feature of a Kubernetes cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public KubernetesClusterFeatureInner update(String resourceGroupName, String kubernetesClusterName,
         String featureName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters = null;
-        return beginUpdate(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
-            kubernetesClusterFeatureUpdateParameters).getFinalResult();
+        return update(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
+            kubernetesClusterFeatureUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Patch properties of the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param kubernetesClusterFeatureUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return kubernetesClusterFeature represents the feature of a Kubernetes cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public KubernetesClusterFeatureInner update(String resourceGroupName, String kubernetesClusterName,
         String featureName, String ifMatch, String ifNoneMatch,
         KubernetesClusterFeaturePatchParameters kubernetesClusterFeatureUpdateParameters, Context context) {
-        return beginUpdate(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
-            kubernetesClusterFeatureUpdateParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, kubernetesClusterName, featureName,
+            ifMatch, ifNoneMatch, kubernetesClusterFeatureUpdateParameters, context));
     }
 
     /**
@@ -921,11 +722,9 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String kubernetesClusterName, String featureName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-                ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
+            ifNoneMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -946,9 +745,8 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String kubernetesClusterName,
         String featureName, String ifMatch, String ifNoneMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, featureName, ifMatch,
-            ifNoneMatch, Context.NONE);
+        return deleteWithResponse(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
     /**
@@ -1021,66 +819,16 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             this.client.getContext());
     }
 
-    /**
-     * Delete the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String kubernetesClusterName,
-        String featureName, String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String kubernetesClusterName,
         String featureName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Delete the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String kubernetesClusterName,
         String featureName, String ifMatch, String ifNoneMatch, Context context) {
@@ -1130,43 +878,20 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String kubernetesClusterName, String featureName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        beginDelete(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch).getFinalResult();
+        delete(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Delete the provided Kubernetes cluster feature.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param featureName The name of the feature.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String kubernetesClusterName, String featureName, String ifMatch,
         String ifNoneMatch, Context context) {
-        beginDelete(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, kubernetesClusterName, featureName, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -1186,14 +911,13 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesClusterFeatureInner>> listByKubernetesClusterSinglePageAsync(
         String resourceGroupName, String kubernetesClusterName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByKubernetesCluster(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName,
-                top, skipToken, accept, context))
-            .<PagedResponse<KubernetesClusterFeatureInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByKubernetesCluster(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, top, skipToken,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1235,30 +959,6 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
         return new PagedFlux<>(
             () -> listByKubernetesClusterSinglePageAsync(resourceGroupName, kubernetesClusterName, top, skipToken),
             nextLink -> listByKubernetesClusterNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Get a list of features for the provided Kubernetes cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of features for the provided Kubernetes cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<KubernetesClusterFeatureInner> listByKubernetesClusterSinglePage(String resourceGroupName,
-        String kubernetesClusterName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<KubernetesClusterFeatureList> res = service.listByKubernetesClusterSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, top,
-            skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -1278,48 +978,22 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesClusterFeatureInner> listByKubernetesClusterSinglePage(String resourceGroupName,
         String kubernetesClusterName, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<KubernetesClusterFeatureList> res = service.listByKubernetesClusterSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, kubernetesClusterName, top,
-            skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a list of features for the provided Kubernetes cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of features for the provided Kubernetes cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<KubernetesClusterFeatureInner> listByKubernetesCluster(String resourceGroupName,
         String kubernetesClusterName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(
-            () -> listByKubernetesClusterSinglePage(resourceGroupName, kubernetesClusterName, top, skipToken),
-            nextLink -> listByKubernetesClusterNextSinglePage(nextLink));
+        return listByKubernetesCluster(resourceGroupName, kubernetesClusterName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Get a list of features for the provided Kubernetes cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param kubernetesClusterName The name of the Kubernetes cluster.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of features for the provided Kubernetes cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<KubernetesClusterFeatureInner> listByKubernetesCluster(String resourceGroupName,
         String kubernetesClusterName, Integer top, String skipToken, Context context) {
@@ -1341,13 +1015,11 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<KubernetesClusterFeatureInner>>
         listByKubernetesClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByKubernetesClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<KubernetesClusterFeatureInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByKubernetesClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1361,11 +1033,7 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesClusterFeatureInner> listByKubernetesClusterNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<KubernetesClusterFeatureList> res
-            = service.listByKubernetesClusterNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByKubernetesClusterNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1381,10 +1049,8 @@ public final class KubernetesClusterFeaturesClientImpl implements KubernetesClus
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<KubernetesClusterFeatureInner> listByKubernetesClusterNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<KubernetesClusterFeatureList> res
-            = service.listByKubernetesClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByKubernetesClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

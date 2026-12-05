@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicegroups.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -25,6 +24,11 @@ public final class ServiceGroupProperties implements JsonSerializable<ServiceGro
      * The display name of the serviceGroup. For example, ServiceGroupTest1
      */
     private String displayName;
+
+    /*
+     * The attributes of the serviceGroup.
+     */
+    private ServiceGroupAttributes attributes;
 
     /*
      * The details of the parent serviceGroup.
@@ -67,6 +71,26 @@ public final class ServiceGroupProperties implements JsonSerializable<ServiceGro
     }
 
     /**
+     * Get the attributes property: The attributes of the serviceGroup.
+     * 
+     * @return the attributes value.
+     */
+    public ServiceGroupAttributes attributes() {
+        return this.attributes;
+    }
+
+    /**
+     * Set the attributes property: The attributes of the serviceGroup.
+     * 
+     * @param attributes the attributes value to set.
+     * @return the ServiceGroupProperties object itself.
+     */
+    public ServiceGroupProperties withAttributes(ServiceGroupAttributes attributes) {
+        this.attributes = attributes;
+        return this;
+    }
+
+    /**
      * Get the parent property: The details of the parent serviceGroup.
      * 
      * @return the parent value.
@@ -93,6 +117,7 @@ public final class ServiceGroupProperties implements JsonSerializable<ServiceGro
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("displayName", this.displayName);
+        jsonWriter.writeJsonField("attributes", this.attributes);
         jsonWriter.writeJsonField("parent", this.parent);
         return jsonWriter.writeEndObject();
     }
@@ -106,25 +131,20 @@ public final class ServiceGroupProperties implements JsonSerializable<ServiceGro
      * @throws IOException If an error occurs while reading the ServiceGroupProperties.
      */
     public static ServiceGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceGroupProperties deserializedServiceGroupProperties = new ServiceGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicegroups.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceGroupProperties::new, (deserializedServiceGroupProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedServiceGroupProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("displayName".equals(fieldName)) {
                     deserializedServiceGroupProperties.displayName = reader.getString();
+                } else if ("attributes".equals(fieldName)) {
+                    deserializedServiceGroupProperties.attributes = ServiceGroupAttributes.fromJson(reader);
                 } else if ("parent".equals(fieldName)) {
                     deserializedServiceGroupProperties.parent = ParentServiceGroupProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceGroupProperties;
-        });
+            });
     }
 }

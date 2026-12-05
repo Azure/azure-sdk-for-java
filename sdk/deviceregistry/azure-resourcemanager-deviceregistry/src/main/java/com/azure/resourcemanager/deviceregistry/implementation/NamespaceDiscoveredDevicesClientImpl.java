@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.deviceregistry.implementation;
 
+import static com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.deviceregistry.fluent.NamespaceDiscoveredDevicesClient;
@@ -186,6 +187,8 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a NamespaceDiscoveredDevice.
      * 
@@ -200,10 +203,9 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NamespaceDiscoveredDeviceInner>> getWithResponseAsync(String resourceGroupName,
         String namespaceName, String discoveredDeviceName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -224,37 +226,15 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a NamespaceDiscoveredDevice along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NamespaceDiscoveredDeviceInner> getWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, discoveredDeviceName, accept, context);
+            resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a NamespaceDiscoveredDevice.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceDiscoveredDeviceInner get(String resourceGroupName, String namespaceName,
         String discoveredDeviceName) {
@@ -276,13 +256,9 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrReplaceWithResponseAsync(String resourceGroupName,
         String namespaceName, String discoveredDeviceName, NamespaceDiscoveredDeviceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -300,11 +276,8 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-            accept, resource, Context.NONE);
+        return createOrReplaceWithResponse(resourceGroupName, namespaceName, discoveredDeviceName, resource,
+            Context.NONE);
     }
 
     /**
@@ -323,11 +296,9 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -353,41 +324,15 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             this.client.getContext());
     }
 
-    /**
-     * Create a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NamespaceDiscoveredDeviceInner>, NamespaceDiscoveredDeviceInner> beginCreateOrReplace(
         String resourceGroupName, String namespaceName, String discoveredDeviceName,
         NamespaceDiscoveredDeviceInner resource) {
-        Response<BinaryData> response
-            = createOrReplaceWithResponse(resourceGroupName, namespaceName, discoveredDeviceName, resource);
-        return this.client.<NamespaceDiscoveredDeviceInner, NamespaceDiscoveredDeviceInner>getLroResult(response,
-            NamespaceDiscoveredDeviceInner.class, NamespaceDiscoveredDeviceInner.class, Context.NONE);
+        return beginCreateOrReplace(resourceGroupName, namespaceName, discoveredDeviceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NamespaceDiscoveredDeviceInner>, NamespaceDiscoveredDeviceInner> beginCreateOrReplace(
         String resourceGroupName, String namespaceName, String discoveredDeviceName,
@@ -417,42 +362,19 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceDiscoveredDeviceInner createOrReplace(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceInner resource) {
-        return beginCreateOrReplace(resourceGroupName, namespaceName, discoveredDeviceName, resource).getFinalResult();
+        return createOrReplace(resourceGroupName, namespaceName, discoveredDeviceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceDiscoveredDeviceInner createOrReplace(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceInner resource, Context context) {
-        return beginCreateOrReplace(resourceGroupName, namespaceName, discoveredDeviceName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrReplace(resourceGroupName, namespaceName, discoveredDeviceName, resource, context));
     }
 
     /**
@@ -470,13 +392,9 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -494,11 +412,7 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-            accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, namespaceName, discoveredDeviceName, properties, Context.NONE);
     }
 
     /**
@@ -517,11 +431,9 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -547,41 +459,15 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             this.client.getContext());
     }
 
-    /**
-     * Update a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NamespaceDiscoveredDeviceInner>, NamespaceDiscoveredDeviceInner> beginUpdate(
         String resourceGroupName, String namespaceName, String discoveredDeviceName,
         NamespaceDiscoveredDeviceUpdate properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, namespaceName, discoveredDeviceName, properties);
-        return this.client.<NamespaceDiscoveredDeviceInner, NamespaceDiscoveredDeviceInner>getLroResult(response,
-            NamespaceDiscoveredDeviceInner.class, NamespaceDiscoveredDeviceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, namespaceName, discoveredDeviceName, properties, Context.NONE);
     }
 
-    /**
-     * Update a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NamespaceDiscoveredDeviceInner>, NamespaceDiscoveredDeviceInner> beginUpdate(
         String resourceGroupName, String namespaceName, String discoveredDeviceName,
@@ -611,42 +497,19 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceDiscoveredDeviceInner update(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceUpdate properties) {
-        return beginUpdate(resourceGroupName, namespaceName, discoveredDeviceName, properties).getFinalResult();
+        return update(resourceGroupName, namespaceName, discoveredDeviceName, properties, Context.NONE);
     }
 
-    /**
-     * Update a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return discovered device definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NamespaceDiscoveredDeviceInner update(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, NamespaceDiscoveredDeviceUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, namespaceName, discoveredDeviceName, properties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, namespaceName, discoveredDeviceName, properties, context));
     }
 
     /**
@@ -663,10 +526,10 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String namespaceName,
         String discoveredDeviceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -683,8 +546,7 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String namespaceName,
         String discoveredDeviceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, discoveredDeviceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, namespaceName, discoveredDeviceName, Context.NONE);
     }
 
     /**
@@ -726,36 +588,14 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             this.client.getContext());
     }
 
-    /**
-     * Delete a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String namespaceName,
         String discoveredDeviceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, namespaceName, discoveredDeviceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, namespaceName, discoveredDeviceName, Context.NONE);
     }
 
-    /**
-     * Delete a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String namespaceName,
         String discoveredDeviceName, Context context) {
@@ -781,35 +621,17 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String namespaceName, String discoveredDeviceName) {
-        beginDelete(resourceGroupName, namespaceName, discoveredDeviceName).getFinalResult();
+        delete(resourceGroupName, namespaceName, discoveredDeviceName, Context.NONE);
     }
 
-    /**
-     * Delete a NamespaceDiscoveredDevice.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param discoveredDeviceName The name of the discovered device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String namespaceName, String discoveredDeviceName, Context context) {
-        beginDelete(resourceGroupName, namespaceName, discoveredDeviceName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, namespaceName, discoveredDeviceName, context));
     }
 
     /**
@@ -826,13 +648,12 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NamespaceDiscoveredDeviceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, String namespaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, context))
-            .<PagedResponse<NamespaceDiscoveredDeviceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, namespaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -857,27 +678,6 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param namespaceName The name of the namespace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NamespaceDiscoveredDevice list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NamespaceDiscoveredDeviceInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String namespaceName) {
-        final String accept = "application/json";
-        Response<NamespaceDiscoveredDeviceListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List NamespaceDiscoveredDevice resources by Namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -887,44 +687,20 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NamespaceDiscoveredDeviceInner> listByResourceGroupSinglePage(String resourceGroupName,
         String namespaceName, Context context) {
-        final String accept = "application/json";
         Response<NamespaceDiscoveredDeviceListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List NamespaceDiscoveredDevice resources by Namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NamespaceDiscoveredDevice list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NamespaceDiscoveredDeviceInner> listByResourceGroup(String resourceGroupName,
         String namespaceName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, namespaceName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, namespaceName, Context.NONE);
     }
 
-    /**
-     * List NamespaceDiscoveredDevice resources by Namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName The name of the namespace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NamespaceDiscoveredDevice list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NamespaceDiscoveredDeviceInner> listByResourceGroup(String resourceGroupName,
         String namespaceName, Context context) {
@@ -945,13 +721,10 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NamespaceDiscoveredDeviceInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NamespaceDiscoveredDeviceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -965,11 +738,7 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NamespaceDiscoveredDeviceInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NamespaceDiscoveredDeviceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -985,10 +754,8 @@ public final class NamespaceDiscoveredDevicesClientImpl implements NamespaceDisc
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NamespaceDiscoveredDeviceInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<NamespaceDiscoveredDeviceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

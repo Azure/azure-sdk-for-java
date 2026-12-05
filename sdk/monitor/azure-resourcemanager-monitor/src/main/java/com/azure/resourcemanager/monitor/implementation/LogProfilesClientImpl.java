@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.monitor.implementation;
 
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.fluent.LogProfilesClient;
 import com.azure.resourcemanager.monitor.fluent.models.LogProfileResourceInner;
 import com.azure.resourcemanager.monitor.implementation.models.LogProfileCollection;
@@ -117,34 +119,36 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE = "2016-03-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LogProfileResourceInner>> getWithResponseAsync(String logProfileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                logProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+                this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -159,103 +163,55 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogProfileResourceInner>> getWithResponseAsync(String logProfileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), logProfileName,
-            accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LogProfileResourceInner> getAsync(String logProfileName) {
         return getWithResponseAsync(logProfileName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogProfileResourceInner> getWithResponse(String logProfileName, Context context) {
         return getWithResponseAsync(logProfileName, context).block();
     }
 
-    /**
-     * Gets the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogProfileResourceInner get(String logProfileName) {
         return getWithResponse(logProfileName, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update a log profile in Azure Monitoring REST API.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LogProfileResourceInner>> createOrUpdateWithResponseAsync(String logProfileName,
         LogProfileResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2016-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), logProfileName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE, this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -272,40 +228,24 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogProfileResourceInner>> createOrUpdateWithResponseAsync(String logProfileName,
         LogProfileResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2016-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            logProfileName, contentType, accept, parameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Create or update a log profile in Azure Monitoring REST API.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LogProfileResourceInner> createOrUpdateAsync(String logProfileName,
         LogProfileResourceInner parameters) {
@@ -313,75 +253,38 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update a log profile in Azure Monitoring REST API.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param parameters Parameters supplied to the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogProfileResourceInner> createOrUpdateWithResponse(String logProfileName,
         LogProfileResourceInner parameters, Context context) {
         return createOrUpdateWithResponseAsync(logProfileName, parameters, context).block();
     }
 
-    /**
-     * Create or update a log profile in Azure Monitoring REST API.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param parameters Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogProfileResourceInner createOrUpdate(String logProfileName, LogProfileResourceInner parameters) {
         return createOrUpdateWithResponse(logProfileName, parameters, Context.NONE).getValue();
     }
 
-    /**
-     * Updates an existing LogProfilesResource. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param logProfilesResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LogProfileResourceInner>> updateWithResponseAsync(String logProfileName,
         LogProfileResourcePatch logProfilesResource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        if (logProfilesResource == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter logProfilesResource is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfilesResource, "logProfilesResource")) != null) {
+            return Mono.error(validationError);
         } else {
             logProfilesResource.validate();
         }
-        final String apiVersion = "2016-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), logProfileName, contentType, accept, logProfilesResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON, APPLICATION_JSON, logProfilesResource,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -398,41 +301,25 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LogProfileResourceInner>> updateWithResponseAsync(String logProfileName,
         LogProfileResourcePatch logProfilesResource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        if (logProfilesResource == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter logProfilesResource is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfilesResource, "logProfilesResource")) != null) {
+            return Mono.error(validationError);
         } else {
             logProfilesResource.validate();
         }
-        final String apiVersion = "2016-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), logProfileName,
-            contentType, accept, logProfilesResource, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, APPLICATION_JSON, APPLICATION_JSON, logProfilesResource,
+            context);
     }
 
-    /**
-     * Updates an existing LogProfilesResource. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param logProfilesResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<LogProfileResourceInner> updateAsync(String logProfileName,
         LogProfileResourcePatch logProfilesResource) {
@@ -440,65 +327,31 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates an existing LogProfilesResource. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param logProfilesResource Parameters supplied to the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LogProfileResourceInner> updateWithResponse(String logProfileName,
         LogProfileResourcePatch logProfilesResource, Context context) {
         return updateWithResponseAsync(logProfileName, logProfilesResource, context).block();
     }
 
-    /**
-     * Updates an existing LogProfilesResource. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param logProfilesResource Parameters supplied to the operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the log profile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LogProfileResourceInner update(String logProfileName, LogProfileResourcePatch logProfilesResource) {
         return updateWithResponse(logProfileName, logProfilesResource, Context.NONE).getValue();
     }
 
-    /**
-     * Deletes the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String logProfileName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), logProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, context), () -> this.client.getContext());
     }
 
     /**
@@ -513,60 +366,31 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String logProfileName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(logProfileName, "logProfileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (logProfileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter logProfileName is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), logProfileName,
-            context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE,
+            this.client.getSubscriptionId(), logProfileName, context);
     }
 
-    /**
-     * Deletes the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String logProfileName) {
         return deleteWithResponseAsync(logProfileName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String logProfileName, Context context) {
         return deleteWithResponseAsync(logProfileName, context).block();
     }
 
-    /**
-     * Deletes the log profile.
-     * 
-     * @param logProfileName The name of the log profile.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String logProfileName) {
         deleteWithResponse(logProfileName, Context.NONE);
@@ -582,22 +406,16 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogProfileResourceInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<LogProfileResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -612,29 +430,18 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogProfileResourceInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2016-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_SIX_ZERO_THREE_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List the log profiles.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of log profiles as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<LogProfileResourceInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listNextSinglePageAsync(nextLink));
@@ -655,27 +462,13 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List the log profiles.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of log profiles as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LogProfileResourceInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * List the log profiles.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents a collection of log profiles as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<LogProfileResourceInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -693,18 +486,17 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogProfileResourceInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LogProfileResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -720,17 +512,15 @@ public final class LogProfilesClientImpl implements LogProfilesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LogProfileResourceInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

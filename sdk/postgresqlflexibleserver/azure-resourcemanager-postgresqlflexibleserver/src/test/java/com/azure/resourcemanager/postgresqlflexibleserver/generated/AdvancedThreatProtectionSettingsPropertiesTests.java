@@ -13,7 +13,7 @@ public final class AdvancedThreatProtectionSettingsPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdvancedThreatProtectionSettingsProperties model
-            = BinaryData.fromString("{\"state\":\"Enabled\",\"creationTime\":\"2021-11-26T11:51:30Z\"}")
+            = BinaryData.fromString("{\"state\":\"Enabled\",\"creationTime\":\"2021-04-09T18:06:47Z\"}")
                 .toObject(AdvancedThreatProtectionSettingsProperties.class);
         Assertions.assertEquals(ThreatProtectionState.ENABLED, model.state());
     }

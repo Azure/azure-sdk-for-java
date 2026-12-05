@@ -7,23 +7,22 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
 
 /**
- * Reimage payload with common profile and per-resource overrides.
+ * The shared and per-virtual-machine configuration for a bulk reimage action.
  */
 @Fluent
 public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
     /*
-     * Common reimage profile applied to all resources unless overridden
+     * The reimage configuration applied to every virtual machine unless a per-virtual-machine override is provided.
      */
     private VirtualMachineReimageParameters baseProfile;
 
     /*
-     * Per-resource reimage overrides
+     * The reimage configuration overrides for individual virtual machines.
      */
     private List<ReimageResourceOverride> resourceOverrides;
 
@@ -34,7 +33,8 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
     }
 
     /**
-     * Get the baseProfile property: Common reimage profile applied to all resources unless overridden.
+     * Get the baseProfile property: The reimage configuration applied to every virtual machine unless a
+     * per-virtual-machine override is provided.
      * 
      * @return the baseProfile value.
      */
@@ -43,7 +43,8 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
     }
 
     /**
-     * Set the baseProfile property: Common reimage profile applied to all resources unless overridden.
+     * Set the baseProfile property: The reimage configuration applied to every virtual machine unless a
+     * per-virtual-machine override is provided.
      * 
      * @param baseProfile the baseProfile value to set.
      * @return the ReimagePayload object itself.
@@ -54,7 +55,7 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
     }
 
     /**
-     * Get the resourceOverrides property: Per-resource reimage overrides.
+     * Get the resourceOverrides property: The reimage configuration overrides for individual virtual machines.
      * 
      * @return the resourceOverrides value.
      */
@@ -63,7 +64,7 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
     }
 
     /**
-     * Set the resourceOverrides property: Per-resource reimage overrides.
+     * Set the resourceOverrides property: The reimage configuration overrides for individual virtual machines.
      * 
      * @param resourceOverrides the resourceOverrides value to set.
      * @return the ReimagePayload object itself.
@@ -94,12 +95,8 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
      * @throws IOException If an error occurs while reading the ReimagePayload.
      */
     public static ReimagePayload fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReimagePayload deserializedReimagePayload = new ReimagePayload();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReimagePayload::new, (deserializedReimagePayload, fieldName, reader) -> {
                 if ("baseProfile".equals(fieldName)) {
                     deserializedReimagePayload.baseProfile = VirtualMachineReimageParameters.fromJson(reader);
                 } else if ("resourceOverrides".equals(fieldName)) {
@@ -109,9 +106,6 @@ public final class ReimagePayload implements JsonSerializable<ReimagePayload> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReimagePayload;
-        });
+            });
     }
 }

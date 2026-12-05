@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -175,12 +174,8 @@ public final class ClusterUpdateStrategyPatch implements JsonSerializable<Cluste
      * @throws IOException If an error occurs while reading the ClusterUpdateStrategyPatch.
      */
     public static ClusterUpdateStrategyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterUpdateStrategyPatch deserializedClusterUpdateStrategyPatch = new ClusterUpdateStrategyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterUpdateStrategyPatch::new, (deserializedClusterUpdateStrategyPatch, fieldName, reader) -> {
                 if ("maxUnavailable".equals(fieldName)) {
                     deserializedClusterUpdateStrategyPatch.maxUnavailable = reader.getNullable(JsonReader::getLong);
                 } else if ("strategyType".equals(fieldName)) {
@@ -196,9 +191,6 @@ public final class ClusterUpdateStrategyPatch implements JsonSerializable<Cluste
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterUpdateStrategyPatch;
-        });
+            });
     }
 }

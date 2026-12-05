@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,12 @@ public final class ImageVersionSecurityProfile implements JsonSerializable<Image
      * Contains UEFI settings for the image version.
      */
     private GalleryImageVersionUefiSettings uefiSettings;
+
+    /*
+     * Specifies the secrets provisioning settings for the gallery image version. Used on create or update to configure
+     * secrets provisioning.
+     */
+    private SecretsProvisioningSettings secretsProvisioningSettings;
 
     /**
      * Creates an instance of ImageVersionSecurityProfile class.
@@ -48,6 +53,29 @@ public final class ImageVersionSecurityProfile implements JsonSerializable<Image
     }
 
     /**
+     * Get the secretsProvisioningSettings property: Specifies the secrets provisioning settings for the gallery image
+     * version. Used on create or update to configure secrets provisioning.
+     * 
+     * @return the secretsProvisioningSettings value.
+     */
+    public SecretsProvisioningSettings secretsProvisioningSettings() {
+        return this.secretsProvisioningSettings;
+    }
+
+    /**
+     * Set the secretsProvisioningSettings property: Specifies the secrets provisioning settings for the gallery image
+     * version. Used on create or update to configure secrets provisioning.
+     * 
+     * @param secretsProvisioningSettings the secretsProvisioningSettings value to set.
+     * @return the ImageVersionSecurityProfile object itself.
+     */
+    public ImageVersionSecurityProfile
+        withSecretsProvisioningSettings(SecretsProvisioningSettings secretsProvisioningSettings) {
+        this.secretsProvisioningSettings = secretsProvisioningSettings;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -55,6 +83,9 @@ public final class ImageVersionSecurityProfile implements JsonSerializable<Image
     public void validate() {
         if (uefiSettings() != null) {
             uefiSettings().validate();
+        }
+        if (secretsProvisioningSettings() != null) {
+            secretsProvisioningSettings().validate();
         }
     }
 
@@ -65,6 +96,7 @@ public final class ImageVersionSecurityProfile implements JsonSerializable<Image
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("uefiSettings", this.uefiSettings);
+        jsonWriter.writeJsonField("secretsProvisioningSettings", this.secretsProvisioningSettings);
         return jsonWriter.writeEndObject();
     }
 
@@ -77,21 +109,17 @@ public final class ImageVersionSecurityProfile implements JsonSerializable<Image
      * @throws IOException If an error occurs while reading the ImageVersionSecurityProfile.
      */
     public static ImageVersionSecurityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageVersionSecurityProfile deserializedImageVersionSecurityProfile = new ImageVersionSecurityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageVersionSecurityProfile::new, (deserializedImageVersionSecurityProfile, fieldName, reader) -> {
                 if ("uefiSettings".equals(fieldName)) {
                     deserializedImageVersionSecurityProfile.uefiSettings
                         = GalleryImageVersionUefiSettings.fromJson(reader);
+                } else if ("secretsProvisioningSettings".equals(fieldName)) {
+                    deserializedImageVersionSecurityProfile.secretsProvisioningSettings
+                        = SecretsProvisioningSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageVersionSecurityProfile;
-        });
+            });
     }
 }

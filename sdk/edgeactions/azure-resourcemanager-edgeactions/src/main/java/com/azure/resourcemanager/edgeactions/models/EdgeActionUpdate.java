@@ -7,7 +7,6 @@ package com.azure.resourcemanager.edgeactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -23,12 +22,14 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
     private EdgeActionPropertiesUpdate properties;
 
     /*
-     * The sku type of the edge action
+     * The SKU of the Edge Action. Do not include sku in PATCH requests; any supplied sku, including null or the
+     * existing value, is rejected.
      */
     private SkuTypeUpdate sku;
 
     /*
-     * Resource tags.
+     * Resource tags. For PATCH requests, omitted tags are preserved, an empty tags object clears all tags, and supplied
+     * tags replace the entire tag collection. Null tags are rejected.
      */
     private Map<String, String> tags;
 
@@ -59,7 +60,8 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
     }
 
     /**
-     * Get the sku property: The sku type of the edge action.
+     * Get the sku property: The SKU of the Edge Action. Do not include sku in PATCH requests; any supplied sku,
+     * including null or the existing value, is rejected.
      * 
      * @return the sku value.
      */
@@ -68,7 +70,8 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
     }
 
     /**
-     * Set the sku property: The sku type of the edge action.
+     * Set the sku property: The SKU of the Edge Action. Do not include sku in PATCH requests; any supplied sku,
+     * including null or the existing value, is rejected.
      * 
      * @param sku the sku value to set.
      * @return the EdgeActionUpdate object itself.
@@ -79,7 +82,8 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
     }
 
     /**
-     * Get the tags property: Resource tags.
+     * Get the tags property: Resource tags. For PATCH requests, omitted tags are preserved, an empty tags object clears
+     * all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @return the tags value.
      */
@@ -88,7 +92,8 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
     }
 
     /**
-     * Set the tags property: Resource tags.
+     * Set the tags property: Resource tags. For PATCH requests, omitted tags are preserved, an empty tags object clears
+     * all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param tags the tags value to set.
      * @return the EdgeActionUpdate object itself.
@@ -119,12 +124,8 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
      * @throws IOException If an error occurs while reading the EdgeActionUpdate.
      */
     public static EdgeActionUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeActionUpdate deserializedEdgeActionUpdate = new EdgeActionUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.edgeactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeActionUpdate::new, (deserializedEdgeActionUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedEdgeActionUpdate.properties = EdgeActionPropertiesUpdate.fromJson(reader);
                 } else if ("sku".equals(fieldName)) {
@@ -135,9 +136,6 @@ public final class EdgeActionUpdate implements JsonSerializable<EdgeActionUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeActionUpdate;
-        });
+            });
     }
 }

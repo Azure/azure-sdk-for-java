@@ -16,6 +16,7 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.test.SyncAsyncExtension;
+import com.azure.core.test.TestMode;
 import com.azure.core.test.annotation.SyncAsyncTest;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.DateTimeRfc1123;
@@ -39,6 +40,9 @@ public class SharedKeyTests extends BatchClientTestBase {
     @Override
     protected void beforeTest() {
         super.beforeTest();
+        if (getTestMode() == TestMode.PLAYBACK) {
+            batchClientBuilder.serviceVersion(BatchServiceVersion.V2025_06_01);
+        }
         AzureNamedKeyCredential sharedKeyCred = getSharedKeyCredentials();
         batchClientBuilder.credential(sharedKeyCred);
         batchClientWithSharedKey = batchClientBuilder.buildClient();

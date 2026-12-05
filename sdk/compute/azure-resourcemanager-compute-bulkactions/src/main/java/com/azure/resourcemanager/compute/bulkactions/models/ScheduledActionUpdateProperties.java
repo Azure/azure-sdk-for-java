@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -46,7 +45,7 @@ public final class ScheduledActionUpdateProperties implements JsonSerializable<S
     private ScheduledActionsScheduleUpdate schedule;
 
     /*
-     * Notification settings that apply to the scheduled action.
+     * Notification settings that apply to the recurring bulk action.
      */
     private List<NotificationProperties> notificationSettings;
 
@@ -162,7 +161,7 @@ public final class ScheduledActionUpdateProperties implements JsonSerializable<S
     }
 
     /**
-     * Get the notificationSettings property: Notification settings that apply to the scheduled action.
+     * Get the notificationSettings property: Notification settings that apply to the recurring bulk action.
      * 
      * @return the notificationSettings value.
      */
@@ -171,7 +170,7 @@ public final class ScheduledActionUpdateProperties implements JsonSerializable<S
     }
 
     /**
-     * Set the notificationSettings property: Notification settings that apply to the scheduled action.
+     * Set the notificationSettings property: Notification settings that apply to the recurring bulk action.
      * 
      * @param notificationSettings the notificationSettings value to set.
      * @return the ScheduledActionUpdateProperties object itself.
@@ -229,13 +228,8 @@ public final class ScheduledActionUpdateProperties implements JsonSerializable<S
      * @throws IOException If an error occurs while reading the ScheduledActionUpdateProperties.
      */
     public static ScheduledActionUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledActionUpdateProperties deserializedScheduledActionUpdateProperties
-                = new ScheduledActionUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledActionUpdateProperties::new, (deserializedScheduledActionUpdateProperties, fieldName, reader) -> {
                 if ("resourceType".equals(fieldName)) {
                     deserializedScheduledActionUpdateProperties.resourceType
                         = ResourceType.fromString(reader.getString());
@@ -260,9 +254,6 @@ public final class ScheduledActionUpdateProperties implements JsonSerializable<S
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledActionUpdateProperties;
-        });
+            });
     }
 }
