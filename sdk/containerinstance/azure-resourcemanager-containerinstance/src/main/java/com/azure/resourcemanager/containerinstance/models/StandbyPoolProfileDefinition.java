@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,12 +108,8 @@ public final class StandbyPoolProfileDefinition implements JsonSerializable<Stan
      * @throws IOException If an error occurs while reading the StandbyPoolProfileDefinition.
      */
     public static StandbyPoolProfileDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StandbyPoolProfileDefinition deserializedStandbyPoolProfileDefinition = new StandbyPoolProfileDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StandbyPoolProfileDefinition::new, (deserializedStandbyPoolProfileDefinition, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedStandbyPoolProfileDefinition.id = reader.getString();
                 } else if ("failContainerGroupCreateOnReuseFailure".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class StandbyPoolProfileDefinition implements JsonSerializable<Stan
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStandbyPoolProfileDefinition;
-        });
+            });
     }
 }

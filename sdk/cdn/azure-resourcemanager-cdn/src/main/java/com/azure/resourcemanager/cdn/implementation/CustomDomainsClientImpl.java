@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.CustomDomainsClient;
@@ -142,38 +144,43 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CustomDomainInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -194,32 +201,25 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CustomDomainInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, accept, context);
+            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -248,41 +248,30 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, CustomDomainParameters customDomainProperties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        if (customDomainProperties == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customDomainProperties is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainProperties, "customDomainProperties")) != null) {
+            return Mono.error(validationError);
         } else {
             customDomainProperties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
-                contentType, accept, customDomainProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, APPLICATION_JSON, customDomainProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -304,40 +293,31 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, CustomDomainParameters customDomainProperties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        if (customDomainProperties == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter customDomainProperties is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainProperties, "customDomainProperties")) != null) {
+            return Mono.error(validationError);
         } else {
             customDomainProperties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, contentType, accept, customDomainProperties,
-            context);
+            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, APPLICATION_JSON,
+            customDomainProperties, context);
     }
 
     @Override
@@ -451,34 +431,25 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -498,32 +469,25 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String endpointName, String customDomainName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, endpointName, customDomainName, accept, context);
+            resourceGroupName, profileName, endpointName, customDomainName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -633,31 +597,25 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointSinglePageAsync(String resourceGroupName,
         String profileName, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, accept, context))
-            .<PagedResponse<CustomDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -677,31 +635,24 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointSinglePageAsync(String resourceGroupName,
         String profileName, String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByEndpoint(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, endpointName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, endpointName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -751,34 +702,25 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> disableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -799,33 +741,26 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.disableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -930,37 +865,28 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     public Mono<Response<Flux<ByteBuffer>>> enableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
         CustomDomainHttpsParameters customDomainHttpsParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
         if (customDomainHttpsParameters != null) {
             customDomainHttpsParameters.validate();
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-                customDomainHttpsParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, customDomainHttpsParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -985,36 +911,29 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
     private Mono<Response<Flux<ByteBuffer>>> enableCustomHttpsWithResponseAsync(String resourceGroupName,
         String profileName, String endpointName, String customDomainName,
         CustomDomainHttpsParameters customDomainHttpsParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (customDomainName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter customDomainName is required and cannot be null."));
+        if ((validationError = validateNotNull(customDomainName, "customDomainName")) != null) {
+            return Mono.error(validationError);
         }
         if (customDomainHttpsParameters != null) {
             customDomainHttpsParameters.validate();
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.enableCustomHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName, accept,
-            customDomainHttpsParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, endpointName, customDomainName,
+            APPLICATION_JSON, customDomainHttpsParameters, context);
     }
 
     @Override
@@ -1162,19 +1081,17 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CustomDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1190,17 +1107,15 @@ public final class CustomDomainsClientImpl implements CustomDomainsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CustomDomainInner>> listByEndpointNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByEndpointNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

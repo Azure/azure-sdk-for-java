@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -135,13 +134,9 @@ public final class VaultSettingCreationInputProperties
      * @throws IOException If an error occurs while reading the VaultSettingCreationInputProperties.
      */
     public static VaultSettingCreationInputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultSettingCreationInputProperties deserializedVaultSettingCreationInputProperties
-                = new VaultSettingCreationInputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VaultSettingCreationInputProperties::new,
+            (deserializedVaultSettingCreationInputProperties, fieldName, reader) -> {
                 if ("migrationSolutionId".equals(fieldName)) {
                     deserializedVaultSettingCreationInputProperties.migrationSolutionId = reader.getString();
                 } else if ("vmwareToAzureProviderType".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class VaultSettingCreationInputProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultSettingCreationInputProperties;
-        });
+            });
     }
 }

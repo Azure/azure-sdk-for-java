@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.policy.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -220,12 +219,8 @@ public final class PolicyLogInfo implements JsonSerializable<PolicyLogInfo> {
      * @throws IOException If an error occurs while reading the PolicyLogInfo.
      */
     public static PolicyLogInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyLogInfo deserializedPolicyLogInfo = new PolicyLogInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyLogInfo::new, (deserializedPolicyLogInfo, fieldName, reader) -> {
                 if ("policyDefinitionId".equals(fieldName)) {
                     deserializedPolicyLogInfo.policyDefinitionId = reader.getString();
                 } else if ("policySetDefinitionId".equals(fieldName)) {
@@ -253,9 +248,6 @@ public final class PolicyLogInfo implements JsonSerializable<PolicyLogInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyLogInfo;
-        });
+            });
     }
 }

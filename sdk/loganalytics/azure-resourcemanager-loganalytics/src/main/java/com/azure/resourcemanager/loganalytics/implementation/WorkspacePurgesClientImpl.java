@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.loganalytics.implementation;
 
+import static com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.loganalytics.fluent.WorkspacePurgesClient;
 import com.azure.resourcemanager.loganalytics.fluent.models.WorkspacePurgeResponseInner;
 import com.azure.resourcemanager.loganalytics.fluent.models.WorkspacePurgeStatusResponseInner;
@@ -99,6 +100,8 @@ public final class WorkspacePurgesClientImpl implements WorkspacePurgesClient {
             @PathParam("purgeId") String purgeId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Purges data in an Log Analytics workspace by a set of user-defined filters.
      * 
@@ -121,12 +124,9 @@ public final class WorkspacePurgesClientImpl implements WorkspacePurgesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<WorkspacePurgesPurgeResponse> purgeWithResponseAsync(String resourceGroupName, String workspaceName,
         WorkspacePurgeBody body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.purge(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purge(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -159,10 +159,9 @@ public final class WorkspacePurgesClientImpl implements WorkspacePurgesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspacePurgesPurgeResponse purgeWithResponse(String resourceGroupName, String workspaceName,
         WorkspacePurgeBody body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.purgeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -186,11 +185,10 @@ public final class WorkspacePurgesClientImpl implements WorkspacePurgesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspacePurgeStatusResponseInner>> getPurgeStatusWithResponseAsync(String resourceGroupName,
         String workspaceName, String purgeId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getPurgeStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, purgeId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getPurgeStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, purgeId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -215,9 +213,8 @@ public final class WorkspacePurgesClientImpl implements WorkspacePurgesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspacePurgeStatusResponseInner> getPurgeStatusWithResponse(String resourceGroupName,
         String workspaceName, String purgeId, Context context) {
-        final String accept = "application/json";
         return service.getPurgeStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, purgeId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, purgeId, APPLICATION_JSON, context);
     }
 
     @Override

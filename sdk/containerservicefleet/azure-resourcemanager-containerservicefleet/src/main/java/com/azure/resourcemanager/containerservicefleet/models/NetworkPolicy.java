@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class NetworkPolicy implements JsonSerializable<NetworkPolicy> {
      * @throws IOException If an error occurs while reading the NetworkPolicy.
      */
     public static NetworkPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkPolicy deserializedNetworkPolicy = new NetworkPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, NetworkPolicy::new, (deserializedNetworkPolicy, fieldName, reader) -> {
                 if ("ingress".equals(fieldName)) {
                     deserializedNetworkPolicy.ingress = PolicyRule.fromString(reader.getString());
                 } else if ("egress".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class NetworkPolicy implements JsonSerializable<NetworkPolicy> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkPolicy;
-        });
+            });
     }
 }

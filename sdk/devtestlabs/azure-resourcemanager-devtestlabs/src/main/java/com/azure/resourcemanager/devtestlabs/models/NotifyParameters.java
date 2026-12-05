@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class NotifyParameters implements JsonSerializable<NotifyParameters
      * @throws IOException If an error occurs while reading the NotifyParameters.
      */
     public static NotifyParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NotifyParameters deserializedNotifyParameters = new NotifyParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NotifyParameters::new, (deserializedNotifyParameters, fieldName, reader) -> {
                 if ("eventName".equals(fieldName)) {
                     deserializedNotifyParameters.eventName
                         = NotificationChannelEventType.fromString(reader.getString());
@@ -106,9 +101,6 @@ public final class NotifyParameters implements JsonSerializable<NotifyParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNotifyParameters;
-        });
+            });
     }
 }

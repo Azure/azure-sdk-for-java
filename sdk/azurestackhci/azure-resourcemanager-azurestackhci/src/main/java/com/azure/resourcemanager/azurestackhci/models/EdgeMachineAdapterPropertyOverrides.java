@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -89,13 +88,9 @@ public final class EdgeMachineAdapterPropertyOverrides
      * @throws IOException If an error occurs while reading the EdgeMachineAdapterPropertyOverrides.
      */
     public static EdgeMachineAdapterPropertyOverrides fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineAdapterPropertyOverrides deserializedEdgeMachineAdapterPropertyOverrides
-                = new EdgeMachineAdapterPropertyOverrides();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineAdapterPropertyOverrides::new,
+            (deserializedEdgeMachineAdapterPropertyOverrides, fieldName, reader) -> {
                 if ("jumboPacket".equals(fieldName)) {
                     deserializedEdgeMachineAdapterPropertyOverrides.jumboPacket = reader.getString();
                 } else if ("networkDirect".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class EdgeMachineAdapterPropertyOverrides
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineAdapterPropertyOverrides;
-        });
+            });
     }
 }

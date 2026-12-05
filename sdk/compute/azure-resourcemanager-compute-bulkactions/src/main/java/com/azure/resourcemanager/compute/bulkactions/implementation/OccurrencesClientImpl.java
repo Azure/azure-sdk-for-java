@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.bulkactions.fluent.OccurrencesClient;
@@ -210,6 +211,8 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified occurrence.
      * 
@@ -225,11 +228,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OccurrenceInner>> getWithResponseAsync(String resourceGroupName, String scheduledActionName,
         String occurrenceId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -254,9 +255,8 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OccurrenceInner> getWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, scheduledActionName, occurrenceId, accept, context);
+            resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -280,14 +280,12 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceInner>> listByScheduledActionSinglePageAsync(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByScheduledAction(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context))
-            .<PagedResponse<OccurrenceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByScheduledAction(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -314,23 +312,6 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
      * only letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Occurrence list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OccurrenceInner> listByScheduledActionSinglePage(String resourceGroupName,
-        String scheduledActionName) {
-        return listByScheduledActionSinglePage(resourceGroupName, scheduledActionName, Context.NONE);
-    }
-
-    /**
-     * Lists occurrences for the specified recurring bulk action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
-     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -340,12 +321,10 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceInner> listByScheduledActionSinglePage(String resourceGroupName,
         String scheduledActionName, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceListResult> res
             = service.listByScheduledActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -379,13 +358,12 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceResourceInner>> listResourcesSinglePageAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context))
-            .<PagedResponse<OccurrenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listResources(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -415,24 +393,6 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
      * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OccurrenceResourceInner> listResourcesSinglePage(String resourceGroupName,
-        String scheduledActionName, String occurrenceId) {
-        return listResourcesSinglePage(resourceGroupName, scheduledActionName, occurrenceId, Context.NONE);
-    }
-
-    /**
-     * Lists resources for the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
-     * only letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -442,12 +402,10 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceResourceInner> listResourcesSinglePage(String resourceGroupName,
         String scheduledActionName, String occurrenceId, Context context) {
-        final String accept = "application/json";
-        Response<OccurrenceResourceListResponse> res
-            = service.listResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<OccurrenceResourceListResponse> res = service.listResourcesSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, scheduledActionName,
+            occurrenceId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -484,13 +442,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cancelWithResponseAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId, CancelOccurrenceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -531,11 +485,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, CancelOccurrenceRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.cancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -636,13 +588,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> delayWithResponseAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId, DelayRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delay(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delay(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -683,11 +631,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> delayWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, DelayRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.delaySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -781,13 +727,10 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceInner>> listByScheduledActionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByScheduledActionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OccurrenceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByScheduledActionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -816,11 +759,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceInner> listByScheduledActionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceListResult> res
-            = service.listByScheduledActionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByScheduledActionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -835,12 +776,10 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceResourceInner>> listResourcesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OccurrenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -869,10 +808,8 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceResourceInner> listResourcesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceResourceListResponse> res
-            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

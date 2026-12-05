@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -148,12 +147,8 @@ public final class NodeStateCounts implements JsonSerializable<NodeStateCounts> 
      * @throws IOException If an error occurs while reading the NodeStateCounts.
      */
     public static NodeStateCounts fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NodeStateCounts deserializedNodeStateCounts = new NodeStateCounts();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NodeStateCounts::new, (deserializedNodeStateCounts, fieldName, reader) -> {
                 if ("idleNodeCount".equals(fieldName)) {
                     deserializedNodeStateCounts.idleNodeCount = reader.getNullable(JsonReader::getInt);
                 } else if ("runningNodeCount".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class NodeStateCounts implements JsonSerializable<NodeStateCounts> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNodeStateCounts;
-        });
+            });
     }
 }

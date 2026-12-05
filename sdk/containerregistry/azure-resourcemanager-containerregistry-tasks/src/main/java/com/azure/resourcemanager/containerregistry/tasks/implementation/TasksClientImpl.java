@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerregistry.tasks.implementation;
 
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.TasksClient;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.TaskInner;
 import com.azure.resourcemanager.containerregistry.tasks.implementation.models.TaskListResult;
@@ -194,6 +195,8 @@ public final class TasksClientImpl implements TasksClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of a specified task.
      * 
@@ -208,11 +211,10 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskInner>> getWithResponseAsync(String resourceGroupName, String registryName,
         String taskName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -236,9 +238,8 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskInner> getWithResponse(String resourceGroupName, String registryName, String taskName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, registryName, taskName, accept, context);
+            resourceGroupName, registryName, taskName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -264,13 +265,9 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskInner>> createWithResponseAsync(String resourceGroupName, String registryName,
         String taskName, TaskInner taskCreateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, contentType, accept,
-                taskCreateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, taskCreateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,11 +294,9 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskInner> createWithResponse(String resourceGroupName, String registryName, String taskName,
         TaskInner taskCreateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, contentType, accept,
-            taskCreateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, taskCreateParameters, context);
     }
 
     @Override
@@ -329,13 +324,9 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskInner>> updateWithResponseAsync(String resourceGroupName, String registryName,
         String taskName, TaskUpdateParameters taskUpdateParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, contentType, accept,
-                taskUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, taskUpdateParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -362,11 +353,9 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskInner> updateWithResponse(String resourceGroupName, String registryName, String taskName,
         TaskUpdateParameters taskUpdateParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, contentType, accept,
-            taskUpdateParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, taskUpdateParameters, context);
     }
 
     @Override
@@ -391,10 +380,10 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String registryName,
         String taskName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -439,13 +428,12 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskInner>> listSinglePageAsync(String resourceGroupName, String registryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context))
-            .<PagedResponse<TaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, registryName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -469,21 +457,6 @@ public final class TasksClientImpl implements TasksClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param registryName The name of the Registry.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the collection of tasks along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TaskInner> listSinglePage(String resourceGroupName, String registryName) {
-        return listSinglePage(resourceGroupName, registryName, Context.NONE);
-    }
-
-    /**
-     * Lists all the tasks for a specified container registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the Registry.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -492,11 +465,9 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskInner> listSinglePage(String resourceGroupName, String registryName, Context context) {
-        final String accept = "application/json";
         Response<TaskListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -528,11 +499,10 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TaskInner>> getDetailsWithResponseAsync(String resourceGroupName, String registryName,
         String taskName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDetails(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDetails(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -557,9 +527,8 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TaskInner> getDetailsWithResponse(String resourceGroupName, String registryName, String taskName,
         Context context) {
-        final String accept = "application/json";
         return service.getDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, taskName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -579,11 +548,10 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TaskInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -612,9 +580,8 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TaskInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<TaskListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TaskListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

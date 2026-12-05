@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.quota.fluent.models.GroupQuotaUsagesBaseName;
 import java.io.IOException;
@@ -125,12 +124,8 @@ public final class GroupQuotaUsagesBase implements JsonSerializable<GroupQuotaUs
      * @throws IOException If an error occurs while reading the GroupQuotaUsagesBase.
      */
     public static GroupQuotaUsagesBase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GroupQuotaUsagesBase deserializedGroupQuotaUsagesBase = new GroupQuotaUsagesBase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GroupQuotaUsagesBase::new, (deserializedGroupQuotaUsagesBase, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedGroupQuotaUsagesBase.innerName = GroupQuotaUsagesBaseName.fromJson(reader);
                 } else if ("limit".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class GroupQuotaUsagesBase implements JsonSerializable<GroupQuotaUs
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGroupQuotaUsagesBase;
-        });
+            });
     }
 }

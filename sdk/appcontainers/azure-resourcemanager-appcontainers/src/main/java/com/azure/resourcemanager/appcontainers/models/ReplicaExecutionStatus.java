@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class ReplicaExecutionStatus implements JsonSerializable<ReplicaExe
      * @throws IOException If an error occurs while reading the ReplicaExecutionStatus.
      */
     public static ReplicaExecutionStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicaExecutionStatus deserializedReplicaExecutionStatus = new ReplicaExecutionStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicaExecutionStatus::new, (deserializedReplicaExecutionStatus, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedReplicaExecutionStatus.name = reader.getString();
                 } else if ("containers".equals(fieldName)) {
@@ -86,9 +81,6 @@ public final class ReplicaExecutionStatus implements JsonSerializable<ReplicaExe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicaExecutionStatus;
-        });
+            });
     }
 }
