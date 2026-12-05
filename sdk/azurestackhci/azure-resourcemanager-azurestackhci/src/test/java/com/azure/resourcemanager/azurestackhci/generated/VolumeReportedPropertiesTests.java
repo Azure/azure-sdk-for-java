@@ -11,7 +11,7 @@ public final class VolumeReportedPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeReportedProperties model = BinaryData.fromString(
-            "{\"partitionId\":\"ovt\",\"offsetInBytes\":8746079753488682103,\"name\":\"vfwjlo\",\"path\":\"ekfsrm\",\"parentDiskId\":\"klajvcfocz\",\"isBoot\":false,\"sizeInBytes\":\"jovtkwxnhwhhn\",\"sizeRemainingInBytes\":\"rzaaoee\",\"fileSystem\":\"mjenvjeatea\"}")
+            "{\"partitionId\":\"bbvaqdljnpetl\",\"offsetInBytes\":9135864868656219231,\"name\":\"tawevxehu\",\"path\":\"dxljzvdovbrble\",\"parentDiskId\":\"prdaqcc\",\"isBoot\":false,\"sizeInBytes\":\"nygdjccxwbpwyyk\",\"sizeRemainingInBytes\":\"gq\",\"fileSystem\":\"rzndasdnidmjqmvy\"}")
             .toObject(VolumeReportedProperties.class);
     }
 }

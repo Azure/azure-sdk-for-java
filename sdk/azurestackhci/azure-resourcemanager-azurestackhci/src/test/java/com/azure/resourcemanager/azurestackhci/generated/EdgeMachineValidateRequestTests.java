@@ -12,21 +12,20 @@ import org.junit.jupiter.api.Assertions;
 public final class EdgeMachineValidateRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EdgeMachineValidateRequest model = BinaryData
-            .fromString(
-                "{\"edgeMachineIds\":[\"obllmsnwgwimaan\",\"akhtmhobcyanrfvq\"],\"additionalInfo\":\"khgvoogxkfnao\"}")
+        EdgeMachineValidateRequest model = BinaryData.fromString(
+            "{\"edgeMachineIds\":[\"azhpabacoml\",\"otgkwsxnsrqorcg\",\"nmvceb\"],\"additionalInfo\":\"etqujxcxxq\"}")
             .toObject(EdgeMachineValidateRequest.class);
-        Assertions.assertEquals("obllmsnwgwimaan", model.edgeMachineIds().get(0));
-        Assertions.assertEquals("khgvoogxkfnao", model.additionalInfo());
+        Assertions.assertEquals("azhpabacoml", model.edgeMachineIds().get(0));
+        Assertions.assertEquals("etqujxcxxq", model.additionalInfo());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EdgeMachineValidateRequest model
-            = new EdgeMachineValidateRequest().withEdgeMachineIds(Arrays.asList("obllmsnwgwimaan", "akhtmhobcyanrfvq"))
-                .withAdditionalInfo("khgvoogxkfnao");
+        EdgeMachineValidateRequest model = new EdgeMachineValidateRequest()
+            .withEdgeMachineIds(Arrays.asList("azhpabacoml", "otgkwsxnsrqorcg", "nmvceb"))
+            .withAdditionalInfo("etqujxcxxq");
         model = BinaryData.fromObject(model).toObject(EdgeMachineValidateRequest.class);
-        Assertions.assertEquals("obllmsnwgwimaan", model.edgeMachineIds().get(0));
-        Assertions.assertEquals("khgvoogxkfnao", model.additionalInfo());
+        Assertions.assertEquals("azhpabacoml", model.edgeMachineIds().get(0));
+        Assertions.assertEquals("etqujxcxxq", model.additionalInfo());
     }
 }

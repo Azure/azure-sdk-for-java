@@ -14,11 +14,11 @@ public final class WifiConfigurationReportedPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WifiConfigurationReportedProperties model = BinaryData.fromString(
-            "{\"ssid\":\"lajamca\",\"authenticationType\":\"WPA2-Personal\",\"eapMethod\":\"EAP-TLS\",\"signalStrength\":1122530351,\"lastSuccessfulConnectionTimestamp\":\"rryklleynqan\",\"connectionState\":\"Disconnecting\",\"username\":\"glclwa\"}")
+            "{\"ssid\":\"xofwalzy\",\"authenticationType\":\"WPA3-Enterprise\",\"eapMethod\":\"EAP-FAST\",\"signalStrength\":2005513901,\"lastSuccessfulConnectionTimestamp\":\"e\",\"connectionState\":\"Connecting\",\"username\":\"eysf\"}")
             .toObject(WifiConfigurationReportedProperties.class);
-        Assertions.assertEquals("lajamca", model.ssid());
-        Assertions.assertEquals(AuthenticationType.WPA2_PERSONAL, model.authenticationType());
-        Assertions.assertEquals(EAPMethod.EAP_TLS, model.eapMethod());
-        Assertions.assertEquals("glclwa", model.username());
+        Assertions.assertEquals("xofwalzy", model.ssid());
+        Assertions.assertEquals(AuthenticationType.WPA3_ENTERPRISE, model.authenticationType());
+        Assertions.assertEquals(EAPMethod.EAP_FAST, model.eapMethod());
+        Assertions.assertEquals("eysf", model.username());
     }
 }

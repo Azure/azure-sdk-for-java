@@ -23,7 +23,7 @@ public final class EdgeMachineDeploymentSettingsListByEdgeMachineMockTests {
     @Test
     public void testListByEdgeMachine() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"deploymentConfiguration\":{\"version\":\"lpphcstmrycpana\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"SANISCSI\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"rin\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"zzxqbgqnzmzctbxz\",\"steps\":[{},{}]}}},\"id\":\"fpucvbdozw\",\"name\":\"sk\",\"type\":\"e\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"PartiallyConnected\",\"deploymentConfiguration\":{\"version\":\"kpsjldgnimq\",\"scaleUnits\":[{\"deploymentData\":{\"storageType\":\"SANISCSI\"}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"xjz\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"twqtkpd\",\"steps\":[{}]}}},\"id\":\"qoermgmgnddaxao\",\"name\":\"skhcmmmbi\",\"type\":\"ysehyybobf\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,9 +33,9 @@ public final class EdgeMachineDeploymentSettingsListByEdgeMachineMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EdgeMachineDeploymentSetting> response = manager.edgeMachineDeploymentSettings()
-            .listByEdgeMachine("ufakrxjjwnbrmdwt", "rnlsyiaanistc", com.azure.core.util.Context.NONE);
+            .listByEdgeMachine("sygaoymyckdp", "brxbmljrjyfjl", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("lpphcstmrycpana",
+        Assertions.assertEquals("kpsjldgnimq",
             response.iterator().next().properties().deploymentConfiguration().version());
         Assertions.assertEquals(NodeStorageType.SAN_ISCSI,
             response.iterator()

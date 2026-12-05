@@ -13,19 +13,19 @@ public final class LogCollectionRequestPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LogCollectionRequestProperties model
-            = BinaryData.fromString("{\"fromDate\":\"2021-01-25T18:04:58Z\",\"toDate\":\"2021-11-13T04:56:11Z\"}")
+            = BinaryData.fromString("{\"fromDate\":\"2021-11-15T07:15:49Z\",\"toDate\":\"2021-07-12T23:59:17Z\"}")
                 .toObject(LogCollectionRequestProperties.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-25T18:04:58Z"), model.fromDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-13T04:56:11Z"), model.toDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-15T07:15:49Z"), model.fromDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-12T23:59:17Z"), model.toDate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         LogCollectionRequestProperties model
-            = new LogCollectionRequestProperties().withFromDate(OffsetDateTime.parse("2021-01-25T18:04:58Z"))
-                .withToDate(OffsetDateTime.parse("2021-11-13T04:56:11Z"));
+            = new LogCollectionRequestProperties().withFromDate(OffsetDateTime.parse("2021-11-15T07:15:49Z"))
+                .withToDate(OffsetDateTime.parse("2021-07-12T23:59:17Z"));
         model = BinaryData.fromObject(model).toObject(LogCollectionRequestProperties.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-25T18:04:58Z"), model.fromDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-13T04:56:11Z"), model.toDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-15T07:15:49Z"), model.fromDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-12T23:59:17Z"), model.toDate());
     }
 }

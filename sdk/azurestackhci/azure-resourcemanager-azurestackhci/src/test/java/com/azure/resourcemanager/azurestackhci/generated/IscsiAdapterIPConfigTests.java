@@ -14,30 +14,28 @@ public final class IscsiAdapterIPConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IscsiAdapterIPConfig model = BinaryData.fromString(
-            "{\"networkAdapterName\":\"ynbkdnnyufxuzms\",\"vlanId\":1756231775,\"addressPrefix\":\"rbrnxh\",\"targetPortalAddresses\":[{\"ipAddress\":\"fikjkxaravwwu\",\"nextHop\":\"nje\"},{\"ipAddress\":\"htrxbozp\",\"nextHop\":\"cnwjzbqblxr\"},{\"ipAddress\":\"vdsvoqizawwsds\",\"nextHop\":\"gfhjxsawoo\"},{\"ipAddress\":\"ffhx\",\"nextHop\":\"kmwzrdqyoy\"}]}")
+            "{\"networkAdapterName\":\"vrj\",\"vlanId\":1638232155,\"addressPrefix\":\"tdofqvpbq\",\"targetPortalAddresses\":[{\"ipAddress\":\"psbqsbbmitaftaz\",\"nextHop\":\"xsvqlcqufyla\"},{\"ipAddress\":\"ow\",\"nextHop\":\"cjoyutehlkarvt\"}]}")
             .toObject(IscsiAdapterIPConfig.class);
-        Assertions.assertEquals("ynbkdnnyufxuzms", model.networkAdapterName());
-        Assertions.assertEquals(1756231775, model.vlanId());
-        Assertions.assertEquals("rbrnxh", model.addressPrefix());
-        Assertions.assertEquals("fikjkxaravwwu", model.targetPortalAddresses().get(0).ipAddress());
-        Assertions.assertEquals("nje", model.targetPortalAddresses().get(0).nextHop());
+        Assertions.assertEquals("vrj", model.networkAdapterName());
+        Assertions.assertEquals(1638232155, model.vlanId());
+        Assertions.assertEquals("tdofqvpbq", model.addressPrefix());
+        Assertions.assertEquals("psbqsbbmitaftaz", model.targetPortalAddresses().get(0).ipAddress());
+        Assertions.assertEquals("xsvqlcqufyla", model.targetPortalAddresses().get(0).nextHop());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IscsiAdapterIPConfig model = new IscsiAdapterIPConfig().withNetworkAdapterName("ynbkdnnyufxuzms")
-            .withVlanId(1756231775)
-            .withAddressPrefix("rbrnxh")
-            .withTargetPortalAddresses(
-                Arrays.asList(new IscsiTargetPortalAddress().withIpAddress("fikjkxaravwwu").withNextHop("nje"),
-                    new IscsiTargetPortalAddress().withIpAddress("htrxbozp").withNextHop("cnwjzbqblxr"),
-                    new IscsiTargetPortalAddress().withIpAddress("vdsvoqizawwsds").withNextHop("gfhjxsawoo"),
-                    new IscsiTargetPortalAddress().withIpAddress("ffhx").withNextHop("kmwzrdqyoy")));
+        IscsiAdapterIPConfig model = new IscsiAdapterIPConfig().withNetworkAdapterName("vrj")
+            .withVlanId(1638232155)
+            .withAddressPrefix("tdofqvpbq")
+            .withTargetPortalAddresses(Arrays.asList(
+                new IscsiTargetPortalAddress().withIpAddress("psbqsbbmitaftaz").withNextHop("xsvqlcqufyla"),
+                new IscsiTargetPortalAddress().withIpAddress("ow").withNextHop("cjoyutehlkarvt")));
         model = BinaryData.fromObject(model).toObject(IscsiAdapterIPConfig.class);
-        Assertions.assertEquals("ynbkdnnyufxuzms", model.networkAdapterName());
-        Assertions.assertEquals(1756231775, model.vlanId());
-        Assertions.assertEquals("rbrnxh", model.addressPrefix());
-        Assertions.assertEquals("fikjkxaravwwu", model.targetPortalAddresses().get(0).ipAddress());
-        Assertions.assertEquals("nje", model.targetPortalAddresses().get(0).nextHop());
+        Assertions.assertEquals("vrj", model.networkAdapterName());
+        Assertions.assertEquals(1638232155, model.vlanId());
+        Assertions.assertEquals("tdofqvpbq", model.addressPrefix());
+        Assertions.assertEquals("psbqsbbmitaftaz", model.targetPortalAddresses().get(0).ipAddress());
+        Assertions.assertEquals("xsvqlcqufyla", model.targetPortalAddresses().get(0).nextHop());
     }
 }

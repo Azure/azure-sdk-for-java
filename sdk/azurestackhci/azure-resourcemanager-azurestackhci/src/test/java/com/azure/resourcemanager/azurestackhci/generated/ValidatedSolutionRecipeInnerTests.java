@@ -12,47 +12,46 @@ public final class ValidatedSolutionRecipeInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeInner model = BinaryData.fromString(
-            "{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"ykycndzfqi\",\"version\":\"jreuykbbmn\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"ltbxoeeonqlnfw\"},{\"capabilityName\":\"y\"},{\"capabilityName\":\"mvqdbpbhfckdvez\"}],\"nodeCapabilities\":[{\"capabilityName\":\"cssbzhddu\"},{\"capabilityName\":\"bnqfblhk\"},{\"capabilityName\":\"lehpavawu\"},{\"capabilityName\":\"iqjtiogqgdmin\"}]},\"components\":[{\"name\":\"tteajohiygs\",\"type\":\"n\",\"requiredVersion\":\"n\",\"installOrder\":1292241455575202273,\"tags\":[\"kmktpvwxqcseh\"],\"payloads\":[{\"identifier\":\"hufmpq\",\"hash\":\"mqyjgy\",\"fileName\":\"zulo\",\"url\":\"saeuzanhsfnhsenw\"},{\"identifier\":\"hpzfngqj\",\"hash\":\"lidftujwjj\",\"fileName\":\"fwbeqrkuorh\",\"url\":\"ssruqnmdvhazcvj\"},{\"identifier\":\"tiq\",\"hash\":\"wbqerzwxiytxtd\",\"fileName\":\"ukvlb\",\"url\":\"ktg\"},{\"identifier\":\"styoua\",\"hash\":\"bewreswmowegmmut\",\"fileName\":\"yxey\",\"url\":\"uqi\"}],\"metadata\":{\"extensionType\":\"ii\",\"publisher\":\"spxlzde\",\"enableAutomaticUpgrade\":true,\"lcmUpdate\":false,\"catalog\":\"waiufanra\",\"ring\":\"fueqfrojs\",\"releaseTrain\":\"grhydk\",\"link\":\"ywezskiecafyg\",\"name\":\"xieqv\",\"expectedHash\":\"makli\",\"previewSource\":\"cahyhx\"}},{\"name\":\"lyb\",\"type\":\"awoijp\",\"requiredVersion\":\"tblxpkkwjdjodqhy\",\"installOrder\":3066440508113939798,\"tags\":[\"rem\"],\"payloads\":[{\"identifier\":\"lizhceumoqodkad\",\"hash\":\"pyi\",\"fileName\":\"ngqladywrx\",\"url\":\"hydt\"},{\"identifier\":\"uvvadswzsnu\",\"hash\":\"emlowuowhl\",\"fileName\":\"lnwy\",\"url\":\"mouvbl\"}],\"metadata\":{\"extensionType\":\"kzkltrfowt\",\"publisher\":\"rfmvlihcvjdrqcrj\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"kvhd\",\"ring\":\"wyojbfqzdkfnjyi\",\"releaseTrain\":\"afr\",\"link\":\"qxmbjroumzzn\",\"name\":\"l\",\"expectedHash\":\"rhuzgfxonjtpu\",\"previewSource\":\"l\"}},{\"name\":\"wpvtiotzbpdbol\",\"type\":\"gryfqiuasig\",\"requiredVersion\":\"wsocnequygdjbo\",\"installOrder\":4384071584198022994,\"tags\":[\"qjkqevadrmmwi\",\"awvcmjzkxiid\",\"scz\"],\"payloads\":[{\"identifier\":\"s\",\"hash\":\"oqiqazugamx\",\"fileName\":\"krrcoiisbamnpp\",\"url\":\"cekuz\"},{\"identifier\":\"dsbezaxyfu\",\"hash\":\"zxuizhyhnepkpe\",\"fileName\":\"iarxqiubxdukec\",\"url\":\"xdazv\"},{\"identifier\":\"hctmmkosz\",\"hash\":\"dblnsntrp\",\"fileName\":\"aqkiofkb\",\"url\":\"fmhklbnld\"},{\"identifier\":\"vcb\",\"hash\":\"hez\",\"fileName\":\"quwusq\",\"url\":\"utrpbr\"}],\"metadata\":{\"extensionType\":\"uuatvlmbjwcol\",\"publisher\":\"x\",\"enableAutomaticUpgrade\":true,\"lcmUpdate\":false,\"catalog\":\"cpahprzrvxhm\",\"ring\":\"hocn\",\"releaseTrain\":\"cmj\",\"link\":\"gxnoqrxtdis\",\"name\":\"evhdlmydid\",\"expectedHash\":\"epfwwt\",\"previewSource\":\"doesxxhmwcdb\"}}]},\"signature\":\"yo\"},\"id\":\"xkxhnegknjzrbhtm\",\"name\":\"plvukaobrlbpg\",\"type\":\"nbagnchj\"}")
+            "{\"properties\":{\"recipeContent\":{\"info\":{\"solutionType\":\"rerlniy\",\"version\":\"yl\"},\"capabilities\":{\"clusterCapabilities\":[{\"capabilityName\":\"xzutgqztwhghmupg\"},{\"capabilityName\":\"yjtcdxabbujftab\"}],\"nodeCapabilities\":[{\"capabilityName\":\"bbklqpxzuca\"},{\"capabilityName\":\"e\"},{\"capabilityName\":\"dwwnl\"},{\"capabilityName\":\"a\"}]},\"components\":[{\"name\":\"xud\",\"type\":\"nhgookrtalvnbw\",\"requiredVersion\":\"bemeluclvd\",\"installOrder\":5684269015401272989,\"tags\":[\"rdnqodxahhxhqf\",\"qnvzoqgyipemch\"],\"payloads\":[{\"identifier\":\"sczuejdtxptlghwz\",\"hash\":\"omew\",\"fileName\":\"j\",\"url\":\"tl\"}],\"metadata\":{\"extensionType\":\"qawmoaianc\",\"publisher\":\"vodrrslblxydkxr\",\"enableAutomaticUpgrade\":true,\"lcmUpdate\":true,\"catalog\":\"wkgfbqljnqkh\",\"ring\":\"h\",\"releaseTrain\":\"okulehurqlrqf\",\"link\":\"weyurkphyjd\",\"name\":\"av\",\"expectedHash\":\"qdbrxmrgc\",\"previewSource\":\"apx\"}},{\"name\":\"iyfjjkbajbuscg\",\"type\":\"uusioycblev\",\"requiredVersion\":\"clujyx\",\"installOrder\":3196974624985224674,\"tags\":[\"gsjgkzzlta\",\"hbzffovwmbjlzqs\",\"zpgvdwnapfd\"],\"payloads\":[{\"identifier\":\"wf\",\"hash\":\"ptnuwjtkschgc\",\"fileName\":\"qyhleseyq\",\"url\":\"hvyeldotj\"},{\"identifier\":\"dkwisw\",\"hash\":\"kukjtasb\",\"fileName\":\"wispkxk\",\"url\":\"txfkndlqvt\"},{\"identifier\":\"knvgmmbugtywat\",\"hash\":\"qaqkuea\",\"fileName\":\"groeshoyg\",\"url\":\"cbyfqxkf\"},{\"identifier\":\"oytehqpuvjm\",\"hash\":\"qm\",\"fileName\":\"dwckygroe\",\"url\":\"n\"}],\"metadata\":{\"extensionType\":\"jdjusk\",\"publisher\":\"req\",\"enableAutomaticUpgrade\":true,\"lcmUpdate\":true,\"catalog\":\"sfaq\",\"ring\":\"pl\",\"releaseTrain\":\"ysh\",\"link\":\"d\",\"name\":\"bxgkqusy\",\"expectedHash\":\"ptdacarvvl\",\"previewSource\":\"tymtpoiwenazer\"}}]},\"signature\":\"zrsq\"},\"id\":\"sxkdnwqapfgsdpc\",\"name\":\"essmzhhku\",\"type\":\"ip\"}")
             .toObject(ValidatedSolutionRecipeInner.class);
-        Assertions.assertEquals("ykycndzfqi", model.properties().recipeContent().info().solutionType());
-        Assertions.assertEquals("jreuykbbmn", model.properties().recipeContent().info().version());
-        Assertions.assertEquals("ltbxoeeonqlnfw",
+        Assertions.assertEquals("rerlniy", model.properties().recipeContent().info().solutionType());
+        Assertions.assertEquals("yl", model.properties().recipeContent().info().version());
+        Assertions.assertEquals("xzutgqztwhghmupg",
             model.properties().recipeContent().capabilities().clusterCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("cssbzhddu",
+        Assertions.assertEquals("bbklqpxzuca",
             model.properties().recipeContent().capabilities().nodeCapabilities().get(0).capabilityName());
-        Assertions.assertEquals("tteajohiygs", model.properties().recipeContent().components().get(0).name());
-        Assertions.assertEquals("n", model.properties().recipeContent().components().get(0).type());
-        Assertions.assertEquals("n", model.properties().recipeContent().components().get(0).requiredVersion());
-        Assertions.assertEquals(1292241455575202273L,
+        Assertions.assertEquals("xud", model.properties().recipeContent().components().get(0).name());
+        Assertions.assertEquals("nhgookrtalvnbw", model.properties().recipeContent().components().get(0).type());
+        Assertions.assertEquals("bemeluclvd", model.properties().recipeContent().components().get(0).requiredVersion());
+        Assertions.assertEquals(5684269015401272989L,
             model.properties().recipeContent().components().get(0).installOrder());
-        Assertions.assertEquals("kmktpvwxqcseh", model.properties().recipeContent().components().get(0).tags().get(0));
-        Assertions.assertEquals("hufmpq",
+        Assertions.assertEquals("rdnqodxahhxhqf", model.properties().recipeContent().components().get(0).tags().get(0));
+        Assertions.assertEquals("sczuejdtxptlghwz",
             model.properties().recipeContent().components().get(0).payloads().get(0).identifier());
-        Assertions.assertEquals("mqyjgy",
+        Assertions.assertEquals("omew",
             model.properties().recipeContent().components().get(0).payloads().get(0).hash());
-        Assertions.assertEquals("zulo",
+        Assertions.assertEquals("j",
             model.properties().recipeContent().components().get(0).payloads().get(0).fileName());
-        Assertions.assertEquals("saeuzanhsfnhsenw",
-            model.properties().recipeContent().components().get(0).payloads().get(0).url());
-        Assertions.assertEquals("ii",
+        Assertions.assertEquals("tl", model.properties().recipeContent().components().get(0).payloads().get(0).url());
+        Assertions.assertEquals("qawmoaianc",
             model.properties().recipeContent().components().get(0).metadata().extensionType());
-        Assertions.assertEquals("spxlzde",
+        Assertions.assertEquals("vodrrslblxydkxr",
             model.properties().recipeContent().components().get(0).metadata().publisher());
         Assertions
             .assertTrue(model.properties().recipeContent().components().get(0).metadata().enableAutomaticUpgrade());
-        Assertions.assertFalse(model.properties().recipeContent().components().get(0).metadata().lcmUpdate());
-        Assertions.assertEquals("waiufanra",
+        Assertions.assertTrue(model.properties().recipeContent().components().get(0).metadata().lcmUpdate());
+        Assertions.assertEquals("wkgfbqljnqkh",
             model.properties().recipeContent().components().get(0).metadata().catalog());
-        Assertions.assertEquals("fueqfrojs", model.properties().recipeContent().components().get(0).metadata().ring());
-        Assertions.assertEquals("grhydk",
+        Assertions.assertEquals("h", model.properties().recipeContent().components().get(0).metadata().ring());
+        Assertions.assertEquals("okulehurqlrqf",
             model.properties().recipeContent().components().get(0).metadata().releaseTrain());
-        Assertions.assertEquals("ywezskiecafyg",
+        Assertions.assertEquals("weyurkphyjd",
             model.properties().recipeContent().components().get(0).metadata().link());
-        Assertions.assertEquals("xieqv", model.properties().recipeContent().components().get(0).metadata().name());
-        Assertions.assertEquals("makli",
+        Assertions.assertEquals("av", model.properties().recipeContent().components().get(0).metadata().name());
+        Assertions.assertEquals("qdbrxmrgc",
             model.properties().recipeContent().components().get(0).metadata().expectedHash());
-        Assertions.assertEquals("cahyhx",
+        Assertions.assertEquals("apx",
             model.properties().recipeContent().components().get(0).metadata().previewSource());
-        Assertions.assertEquals("yo", model.properties().signature());
+        Assertions.assertEquals("zrsq", model.properties().signature());
     }
 }

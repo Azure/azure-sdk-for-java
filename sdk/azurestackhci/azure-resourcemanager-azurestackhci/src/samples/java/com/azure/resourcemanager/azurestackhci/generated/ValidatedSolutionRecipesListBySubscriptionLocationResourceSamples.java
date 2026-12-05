@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ValidatedSolutionRecipesListBySubscriptionLocationResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ValidatedSolutionRecipes_ListBySubscriptionLocationResource.json
+     * x-ms-original-file: 2027-01-01/ValidatedSolutionRecipes_ListBySubscriptionLocationResource.json
      */
     /**
      * Sample code: ValidatedSolutionRecipes_ListBySubscriptionLocationResource.

@@ -10,9 +10,8 @@ import com.azure.resourcemanager.azurestackhci.models.EdgeMachineAdapterProperty
 public final class EdgeMachineAdapterPropertyOverridesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EdgeMachineAdapterPropertyOverrides model = BinaryData
-            .fromString(
-                "{\"jumboPacket\":\"lrrskap\",\"networkDirect\":\"wie\",\"networkDirectTechnology\":\"uyader\"}")
+        EdgeMachineAdapterPropertyOverrides model = BinaryData.fromString(
+            "{\"jumboPacket\":\"ogdxwbsfpyxxtjlf\",\"networkDirect\":\"cominxojjluxx\",\"networkDirectTechnology\":\"ilz\"}")
             .toObject(EdgeMachineAdapterPropertyOverrides.class);
     }
 }

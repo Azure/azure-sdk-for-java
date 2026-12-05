@@ -22,7 +22,7 @@ public final class UpdateRunsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"DisableInProgress\",\"timeStarted\":\"2021-04-04T00:23:35Z\",\"lastUpdatedTime\":\"2021-10-04T01:37:36Z\",\"duration\":\"cnpxiema\",\"state\":\"Failed\",\"progress\":{\"name\":\"ek\",\"description\":\"n\",\"errorMessage\":\"rysgktfm\",\"status\":\"nqbblrtbofzgh\",\"startTimeUtc\":\"2021-10-17T17:29:58Z\",\"endTimeUtc\":\"2021-01-30T05:23:47Z\",\"lastUpdatedTimeUtc\":\"2021-04-23T14:39:45Z\",\"expectedExecutionTime\":\"ynohocqxug\",\"steps\":[{\"name\":\"d\",\"description\":\"rfbplvhmhu\",\"errorMessage\":\"sdjlzbdmdd\",\"status\":\"qe\",\"startTimeUtc\":\"2021-07-26T14:05:52Z\",\"endTimeUtc\":\"2021-09-16T06:56:04Z\",\"lastUpdatedTimeUtc\":\"2021-09-02T04:58:50Z\",\"expectedExecutionTime\":\"vp\",\"steps\":[{},{},{}]},{\"name\":\"rs\",\"description\":\"gclme\",\"errorMessage\":\"fjqzyhzydyvtuq\",\"status\":\"r\",\"startTimeUtc\":\"2021-05-22T22:09:58Z\",\"endTimeUtc\":\"2021-01-21T05:09:40Z\",\"lastUpdatedTimeUtc\":\"2021-06-24T13:20:38Z\",\"expectedExecutionTime\":\"igtvjxsocsvjekej\",\"steps\":[{},{},{}]}]}},\"location\":\"jdcwuzs\",\"id\":\"fyixe\",\"name\":\"masjnfgngxa\",\"type\":\"jeeyv\"}";
+            = "{\"properties\":{\"provisioningState\":\"PartiallyConnected\",\"timeStarted\":\"2021-10-09T10:46:12Z\",\"lastUpdatedTime\":\"2021-03-31T02:03:46Z\",\"duration\":\"kelmzpyqb\",\"state\":\"InProgress\",\"progress\":{\"name\":\"xhgsin\",\"description\":\"hpav\",\"errorMessage\":\"gvrvqrw\",\"status\":\"drwroq\",\"startTimeUtc\":\"2021-02-05T01:23:49Z\",\"endTimeUtc\":\"2021-02-03T20:16:39Z\",\"lastUpdatedTimeUtc\":\"2021-06-24T17:15:47Z\",\"expectedExecutionTime\":\"qqsarkyul\",\"steps\":[{\"name\":\"aasjqenhekza\",\"description\":\"geytlplslfc\",\"errorMessage\":\"dksuo\",\"status\":\"olkyqfnj\",\"startTimeUtc\":\"2021-11-09T13:02:04Z\",\"endTimeUtc\":\"2021-06-23T07:19:53Z\",\"lastUpdatedTimeUtc\":\"2021-12-02T06:03:21Z\",\"expectedExecutionTime\":\"fvmwunrtcsraw\",\"steps\":[{},{}]}]}},\"location\":\"fshmbydmvwnbuns\",\"id\":\"tevzshqykebm\",\"name\":\"sha\",\"type\":\"zc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,30 +32,31 @@ public final class UpdateRunsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UpdateRun response = manager.updateRuns()
-            .getWithResponse("bvejo", "soxovlznkleld", "qdlqqhntqrykkxak", "uuptii", com.azure.core.util.Context.NONE)
+            .getWithResponse("axfezraqsdd", "odkgxqfkyrxgmz", "eglwdzfsspfeg", "oksddkk",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("jdcwuzs", response.location());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-04T00:23:35Z"), response.timeStarted());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-04T01:37:36Z"), response.lastUpdatedTime());
-        Assertions.assertEquals("cnpxiema", response.duration());
-        Assertions.assertEquals(UpdateRunPropertiesState.FAILED, response.state());
-        Assertions.assertEquals("ek", response.namePropertiesName());
-        Assertions.assertEquals("n", response.description());
-        Assertions.assertEquals("rysgktfm", response.errorMessage());
-        Assertions.assertEquals("nqbblrtbofzgh", response.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-17T17:29:58Z"), response.startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-30T05:23:47Z"), response.endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-23T14:39:45Z"), response.lastUpdatedTimeUtc());
-        Assertions.assertEquals("ynohocqxug", response.expectedExecutionTime());
-        Assertions.assertEquals("d", response.steps().get(0).name());
-        Assertions.assertEquals("rfbplvhmhu", response.steps().get(0).description());
-        Assertions.assertEquals("sdjlzbdmdd", response.steps().get(0).errorMessage());
-        Assertions.assertEquals("qe", response.steps().get(0).status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-26T14:05:52Z"), response.steps().get(0).startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-16T06:56:04Z"), response.steps().get(0).endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-02T04:58:50Z"),
+        Assertions.assertEquals("fshmbydmvwnbuns", response.location());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-09T10:46:12Z"), response.timeStarted());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-31T02:03:46Z"), response.lastUpdatedTime());
+        Assertions.assertEquals("kelmzpyqb", response.duration());
+        Assertions.assertEquals(UpdateRunPropertiesState.IN_PROGRESS, response.state());
+        Assertions.assertEquals("xhgsin", response.namePropertiesName());
+        Assertions.assertEquals("hpav", response.description());
+        Assertions.assertEquals("gvrvqrw", response.errorMessage());
+        Assertions.assertEquals("drwroq", response.status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-05T01:23:49Z"), response.startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-03T20:16:39Z"), response.endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-24T17:15:47Z"), response.lastUpdatedTimeUtc());
+        Assertions.assertEquals("qqsarkyul", response.expectedExecutionTime());
+        Assertions.assertEquals("aasjqenhekza", response.steps().get(0).name());
+        Assertions.assertEquals("geytlplslfc", response.steps().get(0).description());
+        Assertions.assertEquals("dksuo", response.steps().get(0).errorMessage());
+        Assertions.assertEquals("olkyqfnj", response.steps().get(0).status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-09T13:02:04Z"), response.steps().get(0).startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-23T07:19:53Z"), response.steps().get(0).endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-12-02T06:03:21Z"),
             response.steps().get(0).lastUpdatedTimeUtc());
-        Assertions.assertEquals("vp", response.steps().get(0).expectedExecutionTime());
+        Assertions.assertEquals("fvmwunrtcsraw", response.steps().get(0).expectedExecutionTime());
     }
 }

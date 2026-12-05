@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachinesRefreshSecuritySettingsSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachines_RefreshSecuritySettings.json
+     * x-ms-original-file: 2027-01-01/EdgeMachines_RefreshSecuritySettings.json
      */
     /**
      * Sample code: Refresh edge machine security settings.

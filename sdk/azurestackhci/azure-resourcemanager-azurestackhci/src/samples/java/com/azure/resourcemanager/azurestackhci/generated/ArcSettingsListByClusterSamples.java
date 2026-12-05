@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ArcSettingsListByClusterSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListArcSettingsByCluster.json
+     * x-ms-original-file: 2027-01-01/ListArcSettingsByCluster.json
      */
     /**
      * Sample code: List ArcSetting resources by HCI Cluster.

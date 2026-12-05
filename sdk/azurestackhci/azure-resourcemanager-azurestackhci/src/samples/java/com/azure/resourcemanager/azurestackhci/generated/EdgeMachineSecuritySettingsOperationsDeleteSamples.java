@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineSecuritySettingsOperationsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineSecuritySettingsOperations_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineSecuritySettingsOperations_Delete.json
      */
     /**
      * Sample code: Delete edge machine security settings.

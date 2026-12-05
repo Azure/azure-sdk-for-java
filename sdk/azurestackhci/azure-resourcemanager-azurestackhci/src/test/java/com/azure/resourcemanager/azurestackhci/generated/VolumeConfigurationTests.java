@@ -12,14 +12,14 @@ public final class VolumeConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumeConfiguration model
-            = BinaryData.fromString("{\"reserved\":\"joxtdahne\"}").toObject(VolumeConfiguration.class);
-        Assertions.assertEquals("joxtdahne", model.reserved());
+            = BinaryData.fromString("{\"reserved\":\"rhlolmcnwepfg\"}").toObject(VolumeConfiguration.class);
+        Assertions.assertEquals("rhlolmcnwepfg", model.reserved());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumeConfiguration model = new VolumeConfiguration().withReserved("joxtdahne");
+        VolumeConfiguration model = new VolumeConfiguration().withReserved("rhlolmcnwepfg");
         model = BinaryData.fromObject(model).toObject(VolumeConfiguration.class);
-        Assertions.assertEquals("joxtdahne", model.reserved());
+        Assertions.assertEquals("rhlolmcnwepfg", model.reserved());
     }
 }

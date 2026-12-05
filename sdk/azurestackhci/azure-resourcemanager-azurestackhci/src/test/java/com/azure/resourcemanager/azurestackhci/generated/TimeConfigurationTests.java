@@ -12,21 +12,21 @@ public final class TimeConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TimeConfiguration model = BinaryData.fromString(
-            "{\"primaryTimeServer\":\"nojisgglmvok\",\"secondaryTimeServer\":\"uztjct\",\"timeZone\":\"pvbkaehxsmzyg\"}")
+            "{\"primaryTimeServer\":\"kaapezkiswqjmdg\",\"secondaryTimeServer\":\"yparybjufptbjc\",\"timeZone\":\"nciuiyqvldaswvpp\"}")
             .toObject(TimeConfiguration.class);
-        Assertions.assertEquals("nojisgglmvok", model.primaryTimeServer());
-        Assertions.assertEquals("uztjct", model.secondaryTimeServer());
-        Assertions.assertEquals("pvbkaehxsmzyg", model.timeZone());
+        Assertions.assertEquals("kaapezkiswqjmdg", model.primaryTimeServer());
+        Assertions.assertEquals("yparybjufptbjc", model.secondaryTimeServer());
+        Assertions.assertEquals("nciuiyqvldaswvpp", model.timeZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TimeConfiguration model = new TimeConfiguration().withPrimaryTimeServer("nojisgglmvok")
-            .withSecondaryTimeServer("uztjct")
-            .withTimeZone("pvbkaehxsmzyg");
+        TimeConfiguration model = new TimeConfiguration().withPrimaryTimeServer("kaapezkiswqjmdg")
+            .withSecondaryTimeServer("yparybjufptbjc")
+            .withTimeZone("nciuiyqvldaswvpp");
         model = BinaryData.fromObject(model).toObject(TimeConfiguration.class);
-        Assertions.assertEquals("nojisgglmvok", model.primaryTimeServer());
-        Assertions.assertEquals("uztjct", model.secondaryTimeServer());
-        Assertions.assertEquals("pvbkaehxsmzyg", model.timeZone());
+        Assertions.assertEquals("kaapezkiswqjmdg", model.primaryTimeServer());
+        Assertions.assertEquals("yparybjufptbjc", model.secondaryTimeServer());
+        Assertions.assertEquals("nciuiyqvldaswvpp", model.timeZone());
     }
 }

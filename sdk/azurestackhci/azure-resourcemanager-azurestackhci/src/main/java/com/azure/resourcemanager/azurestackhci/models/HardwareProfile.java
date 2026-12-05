@@ -55,6 +55,11 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
      */
     private Architecture architecture;
 
+    /*
+     * Number of logical (SMT/hyper-threaded) cores in the machine, synchronized from Arc Machine DetectedProperties.
+     */
+    private Long logicalCoreCount;
+
     /**
      * Creates an instance of HardwareProfile class.
      */
@@ -134,6 +139,16 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
     }
 
     /**
+     * Get the logicalCoreCount property: Number of logical (SMT/hyper-threaded) cores in the machine, synchronized from
+     * Arc Machine DetectedProperties.
+     * 
+     * @return the logicalCoreCount value.
+     */
+    public Long logicalCoreCount() {
+        return this.logicalCoreCount;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -169,6 +184,8 @@ public final class HardwareProfile implements JsonSerializable<HardwareProfile> 
                     deserializedHardwareProfile.processorType = reader.getString();
                 } else if ("architecture".equals(fieldName)) {
                     deserializedHardwareProfile.architecture = Architecture.fromString(reader.getString());
+                } else if ("logicalCoreCount".equals(fieldName)) {
+                    deserializedHardwareProfile.logicalCoreCount = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }

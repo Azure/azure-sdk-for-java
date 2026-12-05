@@ -12,24 +12,24 @@ public final class AddServerJobServerDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AddServerJobServerDetails model = BinaryData.fromString(
-            "{\"serverName\":\"bulnvgskjtoxjdz\",\"hostIpv4Address\":\"sjznvhx\",\"localAvailabilityZoneName\":\"mqipaydhfnzo\",\"serverResourceId\":\"xmtf\"}")
+            "{\"serverName\":\"okctgkppgkqzkc\",\"hostIpv4Address\":\"zmffngdyfcixrh\",\"localAvailabilityZoneName\":\"qvhoej\",\"serverResourceId\":\"oiutgwrmkahpq\"}")
             .toObject(AddServerJobServerDetails.class);
-        Assertions.assertEquals("bulnvgskjtoxjdz", model.serverName());
-        Assertions.assertEquals("sjznvhx", model.hostIpv4Address());
-        Assertions.assertEquals("mqipaydhfnzo", model.localAvailabilityZoneName());
-        Assertions.assertEquals("xmtf", model.serverResourceId());
+        Assertions.assertEquals("okctgkppgkqzkc", model.serverName());
+        Assertions.assertEquals("zmffngdyfcixrh", model.hostIpv4Address());
+        Assertions.assertEquals("qvhoej", model.localAvailabilityZoneName());
+        Assertions.assertEquals("oiutgwrmkahpq", model.serverResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AddServerJobServerDetails model = new AddServerJobServerDetails().withServerName("bulnvgskjtoxjdz")
-            .withHostIpv4Address("sjznvhx")
-            .withLocalAvailabilityZoneName("mqipaydhfnzo")
-            .withServerResourceId("xmtf");
+        AddServerJobServerDetails model = new AddServerJobServerDetails().withServerName("okctgkppgkqzkc")
+            .withHostIpv4Address("zmffngdyfcixrh")
+            .withLocalAvailabilityZoneName("qvhoej")
+            .withServerResourceId("oiutgwrmkahpq");
         model = BinaryData.fromObject(model).toObject(AddServerJobServerDetails.class);
-        Assertions.assertEquals("bulnvgskjtoxjdz", model.serverName());
-        Assertions.assertEquals("sjznvhx", model.hostIpv4Address());
-        Assertions.assertEquals("mqipaydhfnzo", model.localAvailabilityZoneName());
-        Assertions.assertEquals("xmtf", model.serverResourceId());
+        Assertions.assertEquals("okctgkppgkqzkc", model.serverName());
+        Assertions.assertEquals("zmffngdyfcixrh", model.hostIpv4Address());
+        Assertions.assertEquals("qvhoej", model.localAvailabilityZoneName());
+        Assertions.assertEquals("oiutgwrmkahpq", model.serverResourceId());
     }
 }

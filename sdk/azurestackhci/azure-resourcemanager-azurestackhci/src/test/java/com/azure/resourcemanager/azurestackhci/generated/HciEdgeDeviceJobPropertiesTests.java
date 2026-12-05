@@ -13,7 +13,7 @@ public final class HciEdgeDeviceJobPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciEdgeDeviceJobProperties model = BinaryData.fromString(
-            "{\"jobType\":\"HciEdgeDeviceJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Provisioning\",\"jobId\":\"f\",\"startTimeUtc\":\"2021-09-21T00:40:30Z\",\"endTimeUtc\":\"2021-01-07T15:46:38Z\",\"status\":\"ValidationSuccess\"}")
+            "{\"jobType\":\"HciEdgeDeviceJobProperties\",\"deploymentMode\":\"Validate\",\"provisioningState\":\"Deleted\",\"jobId\":\"ttezlw\",\"startTimeUtc\":\"2021-01-15T10:22:53Z\",\"endTimeUtc\":\"2021-10-31T02:18:42Z\",\"status\":\"DeploymentInProgress\"}")
             .toObject(HciEdgeDeviceJobProperties.class);
         Assertions.assertEquals(DeploymentMode.VALIDATE, model.deploymentMode());
     }
