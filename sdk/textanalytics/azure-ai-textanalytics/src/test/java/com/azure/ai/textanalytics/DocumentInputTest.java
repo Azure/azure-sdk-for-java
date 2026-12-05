@@ -519,6 +519,7 @@ public class DocumentInputTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInput() {
         Exception exception = assertThrows(NullPointerException.class,
@@ -530,6 +531,7 @@ public class DocumentInputTest {
      * Verifies that an {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputList() {
         Exception exception = assertThrows(IllegalArgumentException.class,
@@ -541,6 +543,7 @@ public class DocumentInputTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithLanguageHint() {
         Exception exception = assertThrows(NullPointerException.class,
@@ -552,6 +555,7 @@ public class DocumentInputTest {
      * Verifies that a {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputListWithLanguageHint() {
         Exception exception = assertThrows(IllegalArgumentException.class,
@@ -563,6 +567,7 @@ public class DocumentInputTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithLanguageHintAndRequestOptions() {
         Exception exception = assertThrows(NullPointerException.class, () -> client.analyzeSentimentBatch(null, "en",
@@ -574,6 +579,7 @@ public class DocumentInputTest {
      * Verifies that a {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputListWithLanguageHintAndRequestOptions() {
         Exception exception
@@ -586,6 +592,7 @@ public class DocumentInputTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions, Context)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithMaxOverload() {
         Exception exception
@@ -598,6 +605,7 @@ public class DocumentInputTest {
      * Verifies that a {@link IllegalArgumentException} is thrown when an empty list of {@link TextDocumentInput} is
      * given for {@link TextAnalyticsClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions, Context)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentEmptyInputListWithMaxOverload() {
         Exception exception = assertThrows(IllegalArgumentException.class,

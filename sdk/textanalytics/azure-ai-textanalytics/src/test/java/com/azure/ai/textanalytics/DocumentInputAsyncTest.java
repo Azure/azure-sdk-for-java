@@ -587,6 +587,7 @@ public class DocumentInputAsyncTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInput() {
         StepVerifier.create(client.analyzeSentimentBatch(null, null, new TextAnalyticsRequestOptions()))
@@ -600,6 +601,7 @@ public class DocumentInputAsyncTest {
      * Verifies that an {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputList() {
         StepVerifier
@@ -614,6 +616,7 @@ public class DocumentInputAsyncTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithLanguageHint() {
         StepVerifier.create(client.analyzeSentimentBatch(null, "en", new TextAnalyticsRequestOptions()))
@@ -627,6 +630,7 @@ public class DocumentInputAsyncTest {
      * Verifies that an {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputListWithLanguageHint() {
         StepVerifier
@@ -641,6 +645,7 @@ public class DocumentInputAsyncTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithLanguageHintAndRequestOptions() {
         StepVerifier
@@ -656,6 +661,7 @@ public class DocumentInputAsyncTest {
      * Verifies that an {@link IllegalArgumentException} is thrown when an empty list of documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatch(Iterable, String, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchEmptyInputListWithLanguageHintAndRequestOptions() {
         StepVerifier.create(client.analyzeSentimentBatch(Collections.emptyList(), "en",
@@ -669,6 +675,7 @@ public class DocumentInputAsyncTest {
      * Verifies that a {@link NullPointerException} is thrown when null documents is given for
      * {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentBatchNullInputWithMaxOverload() {
         StepVerifier.create(client.analyzeSentimentBatchWithResponse(null,
@@ -682,6 +689,7 @@ public class DocumentInputAsyncTest {
      * Verifies that an {@link IllegalArgumentException} is thrown when an empty list of {@link TextDocumentInput} is
      * given for {@link TextAnalyticsAsyncClient#analyzeSentimentBatchWithResponse(Iterable, TextAnalyticsRequestOptions)}
      */
+    @SuppressWarnings("deprecation")
     @Test
     public void analyzeSentimentEmptyInputListWithMaxOverload() {
         StepVerifier.create(client.analyzeSentimentBatchWithResponse(Collections.emptyList(),
