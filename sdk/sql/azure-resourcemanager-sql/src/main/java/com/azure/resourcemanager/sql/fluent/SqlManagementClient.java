@@ -89,6 +89,20 @@ public interface SqlManagementClient {
     DatabasesClient getDatabases();
 
     /**
+     * Gets the TopQueryStatisticsClient object to access its operations.
+     * 
+     * @return the TopQueryStatisticsClient object.
+     */
+    TopQueryStatisticsClient getTopQueryStatistics();
+
+    /**
+     * Gets the TopQueriesQueryTextsClient object to access its operations.
+     * 
+     * @return the TopQueriesQueryTextsClient object.
+     */
+    TopQueriesQueryTextsClient getTopQueriesQueryTexts();
+
+    /**
      * Gets the FirewallRulesClient object to access its operations.
      * 
      * @return the FirewallRulesClient object.
@@ -320,6 +334,13 @@ public interface SqlManagementClient {
     ManagedInstancesClient getManagedInstances();
 
     /**
+     * Gets the DistributedAvailabilityGroupsDatabaseOperationsClient object to access its operations.
+     * 
+     * @return the DistributedAvailabilityGroupsDatabaseOperationsClient object.
+     */
+    DistributedAvailabilityGroupsDatabaseOperationsClient getDistributedAvailabilityGroupsDatabaseOperations();
+
+    /**
      * Gets the ElasticPoolsClient object to access its operations.
      * 
      * @return the ElasticPoolsClient object.
@@ -346,6 +367,20 @@ public interface SqlManagementClient {
      * @return the FailoverGroupsClient object.
      */
     FailoverGroupsClient getFailoverGroups();
+
+    /**
+     * Gets the ReaderEndpointsClient object to access its operations.
+     * 
+     * @return the ReaderEndpointsClient object.
+     */
+    ReaderEndpointsClient getReaderEndpoints();
+
+    /**
+     * Gets the ReaderEndpointsListsClient object to access its operations.
+     * 
+     * @return the ReaderEndpointsListsClient object.
+     */
+    ReaderEndpointsListsClient getReaderEndpointsLists();
 
     /**
      * Gets the GeoBackupPoliciesClient object to access its operations.
@@ -467,6 +502,13 @@ public interface SqlManagementClient {
     LongTermRetentionManagedInstanceBackupsClient getLongTermRetentionManagedInstanceBackups();
 
     /**
+     * Gets the ManagedInstanceLongTermRetentionBackupsClient object to access its operations.
+     * 
+     * @return the ManagedInstanceLongTermRetentionBackupsClient object.
+     */
+    ManagedInstanceLongTermRetentionBackupsClient getManagedInstanceLongTermRetentionBackups();
+
+    /**
      * Gets the LongTermRetentionPoliciesClient object to access its operations.
      * 
      * @return the LongTermRetentionPoliciesClient object.
@@ -487,6 +529,37 @@ public interface SqlManagementClient {
      */
     ManagedRestorableDroppedDatabaseBackupShortTermRetentionPoliciesClient
         getManagedRestorableDroppedDatabaseBackupShortTermRetentionPolicies();
+
+    /**
+     * Gets the ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient object to access its
+     * operations.
+     * 
+     * @return the ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient object.
+     */
+    ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient
+        getManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPolicies();
+
+    /**
+     * Gets the RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient object.
+     */
+    RestorableDroppedManagedDatabasesFromDroppedManagedInstancesClient
+        getRestorableDroppedManagedDatabasesFromDroppedManagedInstances();
+
+    /**
+     * Gets the RestorableDroppedManagedDatabasesClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedDatabasesClient object.
+     */
+    RestorableDroppedManagedDatabasesClient getRestorableDroppedManagedDatabases();
+
+    /**
+     * Gets the RestorableDroppedManagedInstancesByLocationsClient object to access its operations.
+     * 
+     * @return the RestorableDroppedManagedInstancesByLocationsClient object.
+     */
+    RestorableDroppedManagedInstancesByLocationsClient getRestorableDroppedManagedInstancesByLocations();
 
     /**
      * Gets the ManagedDatabaseSecurityAlertPoliciesClient object to access its operations.
@@ -550,6 +623,13 @@ public interface SqlManagementClient {
      * @return the ManagedInstancePrivateEndpointConnectionsClient object.
      */
     ManagedInstancePrivateEndpointConnectionsClient getManagedInstancePrivateEndpointConnections();
+
+    /**
+     * Gets the ManagedInstanceServerProtectionSettingsOperationsClient object to access its operations.
+     * 
+     * @return the ManagedInstanceServerProtectionSettingsOperationsClient object.
+     */
+    ManagedInstanceServerProtectionSettingsOperationsClient getManagedInstanceServerProtectionSettingsOperations();
 
     /**
      * Gets the ManagedInstanceVulnerabilityAssessmentsClient object to access its operations.
@@ -622,13 +702,6 @@ public interface SqlManagementClient {
     RestorableDroppedDatabasesClient getRestorableDroppedDatabases();
 
     /**
-     * Gets the RestorableDroppedManagedDatabasesClient object to access its operations.
-     * 
-     * @return the RestorableDroppedManagedDatabasesClient object.
-     */
-    RestorableDroppedManagedDatabasesClient getRestorableDroppedManagedDatabases();
-
-    /**
      * Gets the ServerAzureADAdministratorsClient object to access its operations.
      * 
      * @return the ServerAzureADAdministratorsClient object.
@@ -676,6 +749,13 @@ public interface SqlManagementClient {
      * @return the ServerKeysClient object.
      */
     ServerKeysClient getServerKeys();
+
+    /**
+     * Gets the ServerProtectionSettingsOperationsClient object to access its operations.
+     * 
+     * @return the ServerProtectionSettingsOperationsClient object.
+     */
+    ServerProtectionSettingsOperationsClient getServerProtectionSettingsOperations();
 
     /**
      * Gets the ServerSecurityAlertPoliciesClient object to access its operations.
@@ -809,6 +889,13 @@ public interface SqlManagementClient {
      * @return the SynapseLinkWorkspacesClient object.
      */
     SynapseLinkWorkspacesClient getSynapseLinkWorkspaces();
+
+    /**
+     * Gets the TopQueriesOperationsClient object to access its operations.
+     * 
+     * @return the TopQueriesOperationsClient object.
+     */
+    TopQueriesOperationsClient getTopQueriesOperations();
 
     /**
      * Gets the ServerOperationsClient object to access its operations.

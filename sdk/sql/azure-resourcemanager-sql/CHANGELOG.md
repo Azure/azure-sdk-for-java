@@ -1,14 +1,103 @@
 # Release History
 
-## 2.56.0-beta.1 (Unreleased)
+## 2.56.0-beta.1 (2026-12-03)
 
-### Features Added
 
 ### Breaking Changes
 
-### Bugs Fixed
+#### `models.DataMaskingFunction` was modified
 
-### Other Changes
+* `models.DataMaskingFunction[] values()` -> `java.util.Collection values()`
+* `valueOf(java.lang.String)` was removed
+* `toString()` was removed
+
+#### `models.DataMaskingRuleState` was modified
+
+* `models.DataMaskingRuleState[] values()` -> `java.util.Collection values()`
+* `toString()` was removed
+* `valueOf(java.lang.String)` was removed
+
+#### `models.PrivateEndpointProvisioningState` was modified
+
+* `READY` was removed
+* `APPROVING` was removed
+* `DROPPING` was removed
+* `REJECTING` was removed
+
+### Features Added
+
+- Package API version: Microsoft.Sql to `2026-11-01-preview`.
+* `models.ManagedInstanceAdministratorPrincipalType` was added
+
+* `models.ReaderEndpointProvisioningState` was added
+
+* `models.ReaderEndpointPrimaryInfo` was added
+
+* `models.ServerProtectionSettingsProperties` was added
+
+* `models.RestorableDroppedManagedInstanceProperties` was added
+
+* `models.LinkModeType` was added
+
+* `models.ExecutionType` was added
+
+* `models.ImmutabilityStatus` was added
+
+* `models.DistributedAvailabilityGroupDatabaseOperationProperties` was added
+
+* `models.MetricQuery` was added
+
+* `models.DatabaseOperationType` was added
+
+* `models.QueryMetricIntervalDetails` was added
+
+* `models.BlockDropWhenImmutablePitrBackupInRetention` was added
+
+* `models.QueryMetrics` was added
+
+* `models.EndpointTrustedRootCertificateInfo` was added
+
+* `models.ReaderEndpointUpdate` was added
+
+* `models.ServerProtectionSettingsName` was added
+
+* `models.DataSyncParticipantUserAssignedIdentity` was added
+
+* `models.DataSyncParticipantIdentityType` was added
+
+* `models.QueryMetric` was added
+
+* `models.ExternalAdminStatus` was added
+
+* `models.DataSyncParticipantIdentity` was added
+
+#### `models.ElasticPoolUpdate` was modified
+
+* `currentSku()` was added
+
+#### `models.DataMaskingFunction` was modified
+
+* `DataMaskingFunction()` was added
+
+#### `models.DatabaseUpdate` was modified
+
+* `provisioningState()` was added
+
+#### `models.DataMaskingRuleState` was modified
+
+* `DataMaskingRuleState()` was added
+
+#### `models.ServerExternalAdministrator` was modified
+
+* `withStatus(models.ExternalAdminStatus)` was added
+* `status()` was added
+
+#### `models.PrivateEndpointProvisioningState` was modified
+
+* `IN_PROGRESS` was added
+* `CREATED` was added
+* `SUCCEEDED` was added
+* `CANCELED` was added
 
 ## 2.55.1 (2026-11-02)
 
