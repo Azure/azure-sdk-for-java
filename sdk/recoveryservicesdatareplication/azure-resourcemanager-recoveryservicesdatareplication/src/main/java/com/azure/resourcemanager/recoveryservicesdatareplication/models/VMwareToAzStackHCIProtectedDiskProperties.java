@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesdatareplication.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -238,13 +237,9 @@ public final class VMwareToAzStackHCIProtectedDiskProperties
      * @throws IOException If an error occurs while reading the VMwareToAzStackHCIProtectedDiskProperties.
      */
     public static VMwareToAzStackHCIProtectedDiskProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMwareToAzStackHCIProtectedDiskProperties deserializedVMwareToAzStackHCIProtectedDiskProperties
-                = new VMwareToAzStackHCIProtectedDiskProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VMwareToAzStackHCIProtectedDiskProperties::new,
+            (deserializedVMwareToAzStackHCIProtectedDiskProperties, fieldName, reader) -> {
                 if ("storageContainerId".equals(fieldName)) {
                     deserializedVMwareToAzStackHCIProtectedDiskProperties.storageContainerId = reader.getString();
                 } else if ("storageContainerLocalPath".equals(fieldName)) {
@@ -283,9 +278,6 @@ public final class VMwareToAzStackHCIProtectedDiskProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMwareToAzStackHCIProtectedDiskProperties;
-        });
+            });
     }
 }

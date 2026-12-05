@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,12 +108,8 @@ public final class ClusterSelectorTerm implements JsonSerializable<ClusterSelect
      * @throws IOException If an error occurs while reading the ClusterSelectorTerm.
      */
     public static ClusterSelectorTerm fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterSelectorTerm deserializedClusterSelectorTerm = new ClusterSelectorTerm();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ClusterSelectorTerm::new, (deserializedClusterSelectorTerm, fieldName, reader) -> {
                 if ("labelSelector".equals(fieldName)) {
                     deserializedClusterSelectorTerm.labelSelector = LabelSelector.fromJson(reader);
                 } else if ("propertySelector".equals(fieldName)) {
@@ -122,9 +117,6 @@ public final class ClusterSelectorTerm implements JsonSerializable<ClusterSelect
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterSelectorTerm;
-        });
+            });
     }
 }

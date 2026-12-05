@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -74,13 +73,9 @@ public final class IntegrationRuntimeOutboundNetworkDependenciesEndpoint
      */
     public static IntegrationRuntimeOutboundNetworkDependenciesEndpoint fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeOutboundNetworkDependenciesEndpoint deserializedIntegrationRuntimeOutboundNetworkDependenciesEndpoint
-                = new IntegrationRuntimeOutboundNetworkDependenciesEndpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeOutboundNetworkDependenciesEndpoint::new,
+            (deserializedIntegrationRuntimeOutboundNetworkDependenciesEndpoint, fieldName, reader) -> {
                 if ("domainName".equals(fieldName)) {
                     deserializedIntegrationRuntimeOutboundNetworkDependenciesEndpoint.domainName = reader.getString();
                 } else if ("endpointDetails".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class IntegrationRuntimeOutboundNetworkDependenciesEndpoint
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIntegrationRuntimeOutboundNetworkDependenciesEndpoint;
-        });
+            });
     }
 }

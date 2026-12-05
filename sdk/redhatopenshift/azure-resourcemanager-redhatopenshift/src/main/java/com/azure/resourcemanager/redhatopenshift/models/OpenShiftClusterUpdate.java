@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redhatopenshift.fluent.models.OpenShiftClusterProperties;
 import java.io.IOException;
@@ -350,12 +349,8 @@ public final class OpenShiftClusterUpdate implements JsonSerializable<OpenShiftC
      * @throws IOException If an error occurs while reading the OpenShiftClusterUpdate.
      */
     public static OpenShiftClusterUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OpenShiftClusterUpdate deserializedOpenShiftClusterUpdate = new OpenShiftClusterUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OpenShiftClusterUpdate::new, (deserializedOpenShiftClusterUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedOpenShiftClusterUpdate.tags = tags;
@@ -366,9 +361,6 @@ public final class OpenShiftClusterUpdate implements JsonSerializable<OpenShiftC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOpenShiftClusterUpdate;
-        });
+            });
     }
 }

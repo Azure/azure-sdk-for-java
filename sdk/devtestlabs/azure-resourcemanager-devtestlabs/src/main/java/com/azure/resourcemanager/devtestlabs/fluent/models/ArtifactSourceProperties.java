@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.EnableStatus;
 import com.azure.resourcemanager.devtestlabs.models.SourceControlType;
@@ -294,12 +293,8 @@ public final class ArtifactSourceProperties implements JsonSerializable<Artifact
      * @throws IOException If an error occurs while reading the ArtifactSourceProperties.
      */
     public static ArtifactSourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArtifactSourceProperties deserializedArtifactSourceProperties = new ArtifactSourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArtifactSourceProperties::new, (deserializedArtifactSourceProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedArtifactSourceProperties.displayName = reader.getString();
                 } else if ("uri".equals(fieldName)) {
@@ -326,9 +321,6 @@ public final class ArtifactSourceProperties implements JsonSerializable<Artifact
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArtifactSourceProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -157,12 +156,8 @@ public final class BgpSettings implements JsonSerializable<BgpSettings> {
      * @throws IOException If an error occurs while reading the BgpSettings.
      */
     public static BgpSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BgpSettings deserializedBgpSettings = new BgpSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BgpSettings::new, (deserializedBgpSettings, fieldName, reader) -> {
                 if ("asn".equals(fieldName)) {
                     deserializedBgpSettings.asn = reader.getNullable(JsonReader::getLong);
                 } else if ("bgpPeeringAddress".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class BgpSettings implements JsonSerializable<BgpSettings> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBgpSettings;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class ThirdPartyExtension implements JsonSerializable<ThirdPartyExt
      * @throws IOException If an error occurs while reading the ThirdPartyExtension.
      */
     public static ThirdPartyExtension fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ThirdPartyExtension deserializedThirdPartyExtension = new ThirdPartyExtension();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ThirdPartyExtension::new, (deserializedThirdPartyExtension, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedThirdPartyExtension.name = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedThirdPartyExtension;
-        });
+            });
     }
 }

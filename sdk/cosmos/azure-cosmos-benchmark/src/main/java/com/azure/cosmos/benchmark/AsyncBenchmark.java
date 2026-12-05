@@ -109,13 +109,13 @@ abstract class AsyncBenchmark<T> implements Benchmark {
                 .meterRegistry(micrometerRegistry)
                 .applyDiagnosticThresholdsForTransportLevelMeters(true)
                 .setEnabled(true);
-            telemetryConfig.metricsOptions(metricOptions);
+            telemetryConfig.metricsOptions(cfg.configureMetricsOptions(metricOptions));
         } else {
             telemetryConfig.metricsOptions(
-                new CosmosMicrometerMetricsOptions().meterRegistry(null));
+                cfg.configureMetricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(null)));
         }
 
-        benchmarkSpecificClientBuilder.clientTelemetryConfig(telemetryConfig);
+        benchmarkSpecificClientBuilder.clientTelemetryConfig(cfg.configureDiagnosticsSampling(telemetryConfig));
 
         if (cfg.getConnectionMode().equals(ConnectionMode.DIRECT)) {
             benchmarkSpecificClientBuilder = benchmarkSpecificClientBuilder.directMode(DirectConnectionConfig.getDefaultConfig());
@@ -308,6 +308,11 @@ abstract class AsyncBenchmark<T> implements Benchmark {
     }
 
     protected void init() {
+    }
+
+    @Override
+    public CosmosAsyncContainer faultInjectionContainer() {
+        return cosmosAsyncContainer;
     }
 
     public void shutdown() {

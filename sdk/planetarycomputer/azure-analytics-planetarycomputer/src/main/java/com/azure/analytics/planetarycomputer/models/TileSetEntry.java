@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -147,12 +146,8 @@ public final class TileSetEntry implements JsonSerializable<TileSetEntry> {
      */
     @Generated
     public static TileSetEntry fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TileSetEntry deserializedTileSetEntry = new TileSetEntry();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            TileSetEntry::new, (deserializedTileSetEntry, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedTileSetEntry.title = reader.getString();
                 } else if ("dataType".equals(fieldName)) {
@@ -169,9 +164,6 @@ public final class TileSetEntry implements JsonSerializable<TileSetEntry> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTileSetEntry;
-        });
+            });
     }
 }

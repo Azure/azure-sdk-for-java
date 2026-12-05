@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -337,13 +336,9 @@ public final class VMwareCbtProtectedDiskDetails implements JsonSerializable<VMw
      * @throws IOException If an error occurs while reading the VMwareCbtProtectedDiskDetails.
      */
     public static VMwareCbtProtectedDiskDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMwareCbtProtectedDiskDetails deserializedVMwareCbtProtectedDiskDetails
-                = new VMwareCbtProtectedDiskDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VMwareCbtProtectedDiskDetails::new,
+            (deserializedVMwareCbtProtectedDiskDetails, fieldName, reader) -> {
                 if ("diskId".equals(fieldName)) {
                     deserializedVMwareCbtProtectedDiskDetails.diskId = reader.getString();
                 } else if ("diskName".equals(fieldName)) {
@@ -390,9 +385,6 @@ public final class VMwareCbtProtectedDiskDetails implements JsonSerializable<VMw
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMwareCbtProtectedDiskDetails;
-        });
+            });
     }
 }

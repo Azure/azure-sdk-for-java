@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.keyvault.fluent.models.MhsmGeoReplicatedRegionInner;
 import java.io.IOException;
@@ -407,12 +406,8 @@ public final class ManagedHsmProperties implements JsonSerializable<ManagedHsmPr
      * @throws IOException If an error occurs while reading the ManagedHsmProperties.
      */
     public static ManagedHsmProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedHsmProperties deserializedManagedHsmProperties = new ManagedHsmProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedHsmProperties::new, (deserializedManagedHsmProperties, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedManagedHsmProperties.tenantId
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -456,9 +451,6 @@ public final class ManagedHsmProperties implements JsonSerializable<ManagedHsmPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedHsmProperties;
-        });
+            });
     }
 }
