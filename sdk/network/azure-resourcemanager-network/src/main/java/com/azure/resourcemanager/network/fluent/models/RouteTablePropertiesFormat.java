@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.DisablePeeringRoute;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -183,12 +182,8 @@ public final class RouteTablePropertiesFormat implements JsonSerializable<RouteT
      * @throws IOException If an error occurs while reading the RouteTablePropertiesFormat.
      */
     public static RouteTablePropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RouteTablePropertiesFormat deserializedRouteTablePropertiesFormat = new RouteTablePropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RouteTablePropertiesFormat::new, (deserializedRouteTablePropertiesFormat, fieldName, reader) -> {
                 if ("routes".equals(fieldName)) {
                     List<RouteInner> routes = reader.readArray(reader1 -> RouteInner.fromJson(reader1));
                     deserializedRouteTablePropertiesFormat.routes = routes;
@@ -209,9 +204,6 @@ public final class RouteTablePropertiesFormat implements JsonSerializable<RouteT
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRouteTablePropertiesFormat;
-        });
+            });
     }
 }

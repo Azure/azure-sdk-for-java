@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ActivateApplicationPackageParametersTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ActivateApplicationPackageParameters model = BinaryData.fromString("{\"format\":\"lpbuxwgipwhonowk\"}")
+        ActivateApplicationPackageParameters model = BinaryData.fromString("{\"format\":\"hcjrefovgmk\"}")
             .toObject(ActivateApplicationPackageParameters.class);
-        Assertions.assertEquals("lpbuxwgipwhonowk", model.format());
+        Assertions.assertEquals("hcjrefovgmk", model.format());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ActivateApplicationPackageParameters model
-            = new ActivateApplicationPackageParameters().withFormat("lpbuxwgipwhonowk");
+            = new ActivateApplicationPackageParameters().withFormat("hcjrefovgmk");
         model = BinaryData.fromObject(model).toObject(ActivateApplicationPackageParameters.class);
-        Assertions.assertEquals("lpbuxwgipwhonowk", model.format());
+        Assertions.assertEquals("hcjrefovgmk", model.format());
     }
 }

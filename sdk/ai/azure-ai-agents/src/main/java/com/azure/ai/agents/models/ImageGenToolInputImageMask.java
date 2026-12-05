@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,11 +101,8 @@ public final class ImageGenToolInputImageMask implements JsonSerializable<ImageG
      */
     @Generated
     public static ImageGenToolInputImageMask fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageGenToolInputImageMask deserializedImageGenToolInputImageMask = new ImageGenToolInputImageMask();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, ImageGenToolInputImageMask::new,
+            (deserializedImageGenToolInputImageMask, fieldName, reader) -> {
                 if ("image_url".equals(fieldName)) {
                     deserializedImageGenToolInputImageMask.imageUrl = reader.getString();
                 } else if ("file_id".equals(fieldName)) {
@@ -114,8 +110,6 @@ public final class ImageGenToolInputImageMask implements JsonSerializable<ImageG
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedImageGenToolInputImageMask;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.VaultExtendedInfoesClient;
 import com.azure.resourcemanager.recoveryservices.fluent.models.VaultExtendedInfoResourceInner;
 import reactor.core.publisher.Mono;
@@ -119,6 +120,8 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the vault extended info.
      * 
@@ -132,11 +135,10 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> getWithResponseAsync(String resourceGroupName,
         String vaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -158,9 +160,8 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> getWithResponse(String resourceGroupName, String vaultName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, accept, context);
+            resourceGroupName, vaultName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -183,13 +184,9 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
-                resourceResourceExtendedInfoDetails, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
+            resourceResourceExtendedInfoDetails, context), () -> this.client.getContext());
     }
 
     /**
@@ -214,10 +211,8 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
             resourceResourceExtendedInfoDetails, context);
     }
 
@@ -243,13 +238,9 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
-                resourceResourceExtendedInfoDetails, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
+            resourceResourceExtendedInfoDetails, context), () -> this.client.getContext());
     }
 
     /**
@@ -274,10 +265,8 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> updateWithResponse(String resourceGroupName, String vaultName,
         VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
             resourceResourceExtendedInfoDetails, context);
     }
 

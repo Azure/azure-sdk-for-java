@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.selfhelp.implementation;
 
+import static com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -26,7 +28,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.selfhelp.fluent.SolutionOperationsClient;
@@ -142,6 +143,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
             @BodyParam("application/json") SolutionWarmUpRequestBody solutionWarmUpRequestBody, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the solution using the applicable solutionResourceName while creating the solution.
      * 
@@ -155,11 +158,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionResourceInner>> getWithResponseAsync(String scope, String solutionResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                solutionResourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            solutionResourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -181,9 +181,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionResourceInner> getWithResponse(String scope, String solutionResourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, solutionResourceName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -213,11 +212,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String scope, String solutionResourceName,
         SolutionResourceInner solutionRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                solutionResourceName, accept, solutionRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            solutionResourceName, APPLICATION_JSON, solutionRequestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -266,9 +262,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String scope, String solutionResourceName,
         SolutionResourceInner solutionRequestBody, Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, solutionResourceName,
-            accept, solutionRequestBody, context);
+            APPLICATION_JSON, solutionRequestBody, context);
     }
 
     /**
@@ -325,30 +320,6 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
         return this.client.<SolutionResourceInner, SolutionResourceInner>getLroResult(mono,
             this.client.getHttpPipeline(), SolutionResourceInner.class, SolutionResourceInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Creates a solution for the specific Azure resource or subscription using the inputs ‘solutionId and
-     * requiredInputs’ from discovery solutions. &lt;br/&gt; Azure solutions comprise a comprehensive library of
-     * self-help resources that have been thoughtfully curated by Azure engineers to aid customers in resolving typical
-     * troubleshooting issues. These solutions encompass: &lt;br/&gt; (1.) Dynamic and context-aware diagnostics, guided
-     * troubleshooting wizards, and data visualizations. &lt;br/&gt; (2.) Rich instructional video tutorials and
-     * illustrative diagrams and images. &lt;br/&gt; (3.) Thoughtfully assembled textual troubleshooting instructions.
-     * &lt;br/&gt; All these components are seamlessly converged into unified solutions tailored to address a specific
-     * support problem area.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param solutionResourceName Solution resource Name.
-     * @param solutionRequestBody The required request body for this solution resource creation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of solution response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<SolutionResourceInner>, SolutionResourceInner> beginCreate(String scope,
-        String solutionResourceName, SolutionResourceInner solutionRequestBody) {
-        return beginCreate(scope, solutionResourceName, solutionRequestBody, Context.NONE);
     }
 
     @Override
@@ -446,11 +417,10 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String scope, String solutionResourceName,
         SolutionPatchRequestBody solutionPatchRequestBody) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                solutionResourceName, accept, solutionPatchRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                solutionResourceName, APPLICATION_JSON, solutionPatchRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -485,9 +455,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String scope, String solutionResourceName,
         SolutionPatchRequestBody solutionPatchRequestBody, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, solutionResourceName,
-            accept, solutionPatchRequestBody, context);
+            APPLICATION_JSON, solutionPatchRequestBody, context);
     }
 
     /**
@@ -530,23 +499,6 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
         return this.client.<SolutionResourceInner, SolutionResourceInner>getLroResult(mono,
             this.client.getHttpPipeline(), SolutionResourceInner.class, SolutionResourceInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Update the requiredInputs or additional information needed to execute the solution.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param solutionResourceName Solution resource Name.
-     * @param solutionPatchRequestBody The required request body for updating a solution resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of solution response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<SolutionResourceInner>, SolutionResourceInner> beginUpdate(String scope,
-        String solutionResourceName, SolutionPatchRequestBody solutionPatchRequestBody) {
-        return beginUpdate(scope, solutionResourceName, solutionPatchRequestBody, Context.NONE);
     }
 
     @Override
@@ -631,10 +583,8 @@ public final class SolutionOperationsClientImpl implements SolutionOperationsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> warmUpWithResponseAsync(String scope, String solutionResourceName,
         SolutionWarmUpRequestBody solutionWarmUpRequestBody) {
-        return FluxUtil
-            .withContext(context -> service.warmUp(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                solutionResourceName, solutionWarmUpRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.warmUp(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            solutionResourceName, solutionWarmUpRequestBody, context), () -> this.client.getContext());
     }
 
     /**

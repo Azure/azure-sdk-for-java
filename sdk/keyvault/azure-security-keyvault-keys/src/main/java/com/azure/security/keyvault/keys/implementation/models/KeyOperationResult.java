@@ -9,7 +9,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.Base64Url;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -139,12 +138,8 @@ public final class KeyOperationResult implements JsonSerializable<KeyOperationRe
      */
     @Generated
     public static KeyOperationResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyOperationResult deserializedKeyOperationResult = new KeyOperationResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.keys.implementation.ClientUtils.readObject(jsonReader,
+            KeyOperationResult::new, (deserializedKeyOperationResult, fieldName, reader) -> {
                 if ("kid".equals(fieldName)) {
                     deserializedKeyOperationResult.kid = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -162,9 +157,6 @@ public final class KeyOperationResult implements JsonSerializable<KeyOperationRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyOperationResult;
-        });
+            });
     }
 }

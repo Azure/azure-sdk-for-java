@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -87,12 +86,8 @@ public final class DeviceInterfaceProperties implements JsonSerializable<DeviceI
      * @throws IOException If an error occurs while reading the DeviceInterfaceProperties.
      */
     public static DeviceInterfaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceInterfaceProperties deserializedDeviceInterfaceProperties = new DeviceInterfaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceInterfaceProperties::new, (deserializedDeviceInterfaceProperties, fieldName, reader) -> {
                 if ("identifier".equals(fieldName)) {
                     deserializedDeviceInterfaceProperties.identifier = reader.getString();
                 } else if ("interfaceType".equals(fieldName)) {
@@ -104,9 +99,6 @@ public final class DeviceInterfaceProperties implements JsonSerializable<DeviceI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceInterfaceProperties;
-        });
+            });
     }
 }

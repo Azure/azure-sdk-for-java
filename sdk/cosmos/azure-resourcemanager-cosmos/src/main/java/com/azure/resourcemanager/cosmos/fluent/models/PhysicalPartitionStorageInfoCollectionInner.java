@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.models.PhysicalPartitionStorageInfo;
 import java.io.IOException;
@@ -68,13 +67,9 @@ public final class PhysicalPartitionStorageInfoCollectionInner
      * @throws IOException If an error occurs while reading the PhysicalPartitionStorageInfoCollectionInner.
      */
     public static PhysicalPartitionStorageInfoCollectionInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PhysicalPartitionStorageInfoCollectionInner deserializedPhysicalPartitionStorageInfoCollectionInner
-                = new PhysicalPartitionStorageInfoCollectionInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PhysicalPartitionStorageInfoCollectionInner::new,
+            (deserializedPhysicalPartitionStorageInfoCollectionInner, fieldName, reader) -> {
                 if ("physicalPartitionStorageInfoCollection".equals(fieldName)) {
                     List<PhysicalPartitionStorageInfo> physicalPartitionStorageInfoCollection
                         = reader.readArray(reader1 -> PhysicalPartitionStorageInfo.fromJson(reader1));
@@ -83,9 +78,6 @@ public final class PhysicalPartitionStorageInfoCollectionInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPhysicalPartitionStorageInfoCollectionInner;
-        });
+            });
     }
 }

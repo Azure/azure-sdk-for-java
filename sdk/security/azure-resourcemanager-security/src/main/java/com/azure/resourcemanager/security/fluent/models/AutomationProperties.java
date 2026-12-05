@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.AutomationAction;
 import com.azure.resourcemanager.security.models.AutomationScope;
@@ -202,12 +201,8 @@ public final class AutomationProperties implements JsonSerializable<AutomationPr
      * @throws IOException If an error occurs while reading the AutomationProperties.
      */
     public static AutomationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomationProperties deserializedAutomationProperties = new AutomationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomationProperties::new, (deserializedAutomationProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedAutomationProperties.description = reader.getString();
                 } else if ("isEnabled".equals(fieldName)) {
@@ -224,9 +219,6 @@ public final class AutomationProperties implements JsonSerializable<AutomationPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomationProperties;
-        });
+            });
     }
 }

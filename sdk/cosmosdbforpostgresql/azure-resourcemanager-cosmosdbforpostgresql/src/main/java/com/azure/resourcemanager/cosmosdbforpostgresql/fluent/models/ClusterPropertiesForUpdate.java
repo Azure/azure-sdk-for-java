@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmosdbforpostgresql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmosdbforpostgresql.models.MaintenanceWindow;
 import java.io.IOException;
@@ -457,12 +456,9 @@ public final class ClusterPropertiesForUpdate implements JsonSerializable<Cluste
      * @throws IOException If an error occurs while reading the ClusterPropertiesForUpdate.
      */
     public static ClusterPropertiesForUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterPropertiesForUpdate deserializedClusterPropertiesForUpdate = new ClusterPropertiesForUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmosdbforpostgresql.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ClusterPropertiesForUpdate::new,
+            (deserializedClusterPropertiesForUpdate, fieldName, reader) -> {
                 if ("administratorLoginPassword".equals(fieldName)) {
                     deserializedClusterPropertiesForUpdate.administratorLoginPassword = reader.getString();
                 } else if ("postgresqlVersion".equals(fieldName)) {
@@ -503,9 +499,6 @@ public final class ClusterPropertiesForUpdate implements JsonSerializable<Cluste
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterPropertiesForUpdate;
-        });
+            });
     }
 }

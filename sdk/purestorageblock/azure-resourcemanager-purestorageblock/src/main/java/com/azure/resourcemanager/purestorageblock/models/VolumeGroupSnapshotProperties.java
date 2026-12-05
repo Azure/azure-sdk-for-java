@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -157,13 +156,8 @@ public final class VolumeGroupSnapshotProperties implements JsonSerializable<Vol
      * @throws IOException If an error occurs while reading the VolumeGroupSnapshotProperties.
      */
     public static VolumeGroupSnapshotProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeGroupSnapshotProperties deserializedVolumeGroupSnapshotProperties
-                = new VolumeGroupSnapshotProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeGroupSnapshotProperties::new, (deserializedVolumeGroupSnapshotProperties, fieldName, reader) -> {
                 if ("sourceSnapshotResourceId".equals(fieldName)) {
                     deserializedVolumeGroupSnapshotProperties.sourceSnapshotResourceId = reader.getString();
                 } else if ("createdAt".equals(fieldName)) {
@@ -186,9 +180,6 @@ public final class VolumeGroupSnapshotProperties implements JsonSerializable<Vol
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeGroupSnapshotProperties;
-        });
+            });
     }
 }
