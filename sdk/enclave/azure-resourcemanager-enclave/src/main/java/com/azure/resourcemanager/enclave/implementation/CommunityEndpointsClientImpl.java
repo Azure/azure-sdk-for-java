@@ -1160,10 +1160,9 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> syncWithResponseAsync(String resourceGroupName, String communityName,
         String communityEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.sync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.sync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1198,9 +1197,8 @@ public final class CommunityEndpointsClientImpl implements CommunityEndpointsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> syncWithResponse(String resourceGroupName, String communityName,
         String communityEndpointName, Context context) {
-        final String accept = "application/json";
         return service.syncSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, communityName, communityEndpointName, accept, context);
+            resourceGroupName, communityName, communityEndpointName, APPLICATION_JSON, context);
     }
 
     /**
