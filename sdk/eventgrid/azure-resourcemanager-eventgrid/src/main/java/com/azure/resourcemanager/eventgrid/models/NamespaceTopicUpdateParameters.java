@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.fluent.models.NamespaceTopicUpdateParameterProperties;
 import java.io.IOException;
@@ -83,22 +82,14 @@ public final class NamespaceTopicUpdateParameters implements JsonSerializable<Na
      * @throws IOException If an error occurs while reading the NamespaceTopicUpdateParameters.
      */
     public static NamespaceTopicUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NamespaceTopicUpdateParameters deserializedNamespaceTopicUpdateParameters
-                = new NamespaceTopicUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NamespaceTopicUpdateParameters::new, (deserializedNamespaceTopicUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedNamespaceTopicUpdateParameters.innerProperties
                         = NamespaceTopicUpdateParameterProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNamespaceTopicUpdateParameters;
-        });
+            });
     }
 }

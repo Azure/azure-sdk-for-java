@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,12 +120,8 @@ public final class EventSubscriptionIdentity implements JsonSerializable<EventSu
      * @throws IOException If an error occurs while reading the EventSubscriptionIdentity.
      */
     public static EventSubscriptionIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventSubscriptionIdentity deserializedEventSubscriptionIdentity = new EventSubscriptionIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventSubscriptionIdentity::new, (deserializedEventSubscriptionIdentity, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedEventSubscriptionIdentity.type
                         = EventSubscriptionIdentityType.fromString(reader.getString());
@@ -138,9 +133,6 @@ public final class EventSubscriptionIdentity implements JsonSerializable<EventSu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventSubscriptionIdentity;
-        });
+            });
     }
 }

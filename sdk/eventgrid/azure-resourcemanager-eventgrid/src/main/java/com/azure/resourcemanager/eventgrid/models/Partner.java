@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -139,12 +138,8 @@ public final class Partner implements JsonSerializable<Partner> {
      * @throws IOException If an error occurs while reading the Partner.
      */
     public static Partner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Partner deserializedPartner = new Partner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Partner::new, (deserializedPartner, fieldName, reader) -> {
                 if ("partnerRegistrationImmutableId".equals(fieldName)) {
                     deserializedPartner.partnerRegistrationImmutableId = reader.getString();
                 } else if ("partnerName".equals(fieldName)) {
@@ -155,9 +150,6 @@ public final class Partner implements JsonSerializable<Partner> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartner;
-        });
+            });
     }
 }

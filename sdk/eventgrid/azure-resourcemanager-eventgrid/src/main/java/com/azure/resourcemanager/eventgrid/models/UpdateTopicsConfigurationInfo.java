@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,13 +66,8 @@ public final class UpdateTopicsConfigurationInfo implements JsonSerializable<Upd
      * @throws IOException If an error occurs while reading the UpdateTopicsConfigurationInfo.
      */
     public static UpdateTopicsConfigurationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateTopicsConfigurationInfo deserializedUpdateTopicsConfigurationInfo
-                = new UpdateTopicsConfigurationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateTopicsConfigurationInfo::new, (deserializedUpdateTopicsConfigurationInfo, fieldName, reader) -> {
                 if ("customDomains".equals(fieldName)) {
                     List<CustomDomainConfiguration> customDomains
                         = reader.readArray(reader1 -> CustomDomainConfiguration.fromJson(reader1));
@@ -81,9 +75,6 @@ public final class UpdateTopicsConfigurationInfo implements JsonSerializable<Upd
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateTopicsConfigurationInfo;
-        });
+            });
     }
 }

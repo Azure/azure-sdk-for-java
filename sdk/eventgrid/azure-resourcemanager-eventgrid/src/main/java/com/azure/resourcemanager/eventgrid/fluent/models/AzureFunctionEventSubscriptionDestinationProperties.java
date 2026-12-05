@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.DeliveryAttributeMapping;
 import java.io.IOException;
@@ -153,13 +152,9 @@ public final class AzureFunctionEventSubscriptionDestinationProperties
      */
     public static AzureFunctionEventSubscriptionDestinationProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureFunctionEventSubscriptionDestinationProperties deserializedAzureFunctionEventSubscriptionDestinationProperties
-                = new AzureFunctionEventSubscriptionDestinationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureFunctionEventSubscriptionDestinationProperties::new,
+            (deserializedAzureFunctionEventSubscriptionDestinationProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedAzureFunctionEventSubscriptionDestinationProperties.resourceId = reader.getString();
                 } else if ("maxEventsPerBatch".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class AzureFunctionEventSubscriptionDestinationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureFunctionEventSubscriptionDestinationProperties;
-        });
+            });
     }
 }

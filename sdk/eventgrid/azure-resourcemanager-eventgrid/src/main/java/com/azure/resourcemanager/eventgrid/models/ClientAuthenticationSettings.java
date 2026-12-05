@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -126,12 +125,8 @@ public final class ClientAuthenticationSettings implements JsonSerializable<Clie
      * @throws IOException If an error occurs while reading the ClientAuthenticationSettings.
      */
     public static ClientAuthenticationSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClientAuthenticationSettings deserializedClientAuthenticationSettings = new ClientAuthenticationSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClientAuthenticationSettings::new, (deserializedClientAuthenticationSettings, fieldName, reader) -> {
                 if ("alternativeAuthenticationNameSources".equals(fieldName)) {
                     List<AlternativeAuthenticationNameSource> alternativeAuthenticationNameSources = reader
                         .readArray(reader1 -> AlternativeAuthenticationNameSource.fromString(reader1.getString()));
@@ -146,9 +141,6 @@ public final class ClientAuthenticationSettings implements JsonSerializable<Clie
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClientAuthenticationSettings;
-        });
+            });
     }
 }

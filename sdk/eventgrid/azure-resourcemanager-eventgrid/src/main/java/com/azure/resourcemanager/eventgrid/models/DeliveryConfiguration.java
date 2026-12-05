@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class DeliveryConfiguration implements JsonSerializable<DeliveryCon
      * @throws IOException If an error occurs while reading the DeliveryConfiguration.
      */
     public static DeliveryConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeliveryConfiguration deserializedDeliveryConfiguration = new DeliveryConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeliveryConfiguration::new, (deserializedDeliveryConfiguration, fieldName, reader) -> {
                 if ("deliveryMode".equals(fieldName)) {
                     deserializedDeliveryConfiguration.deliveryMode = DeliveryMode.fromString(reader.getString());
                 } else if ("queue".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class DeliveryConfiguration implements JsonSerializable<DeliveryCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeliveryConfiguration;
-        });
+            });
     }
 }

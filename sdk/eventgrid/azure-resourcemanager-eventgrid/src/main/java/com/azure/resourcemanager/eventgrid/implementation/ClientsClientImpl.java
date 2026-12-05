@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.eventgrid.implementation;
 
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.eventgrid.fluent.ClientsClient;
@@ -163,6 +164,8 @@ public final class ClientsClientImpl implements ClientsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a client.
      * 
@@ -181,11 +184,9 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClientInner>> getWithResponseAsync(String resourceGroupName, String namespaceName,
         String clientName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -213,9 +214,8 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClientInner> getWithResponse(String resourceGroupName, String namespaceName, String clientName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, namespaceName, clientName, accept, context);
+            resourceGroupName, namespaceName, clientName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -241,13 +241,9 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String namespaceName, String clientName, ClientInner clientInfo) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, contentType, accept,
-                clientInfo, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, APPLICATION_JSON,
+            APPLICATION_JSON, clientInfo, context), () -> this.client.getContext());
     }
 
     /**
@@ -288,11 +284,9 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String namespaceName,
         String clientName, ClientInner clientInfo, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, contentType, accept,
-            clientInfo, context);
+            this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, APPLICATION_JSON,
+            APPLICATION_JSON, clientInfo, context);
     }
 
     /**
@@ -387,10 +381,10 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String namespaceName,
         String clientName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, namespaceName, clientName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -522,13 +516,11 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClientInner>> listByNamespaceSinglePageAsync(String resourceGroupName,
         String namespaceName, String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNamespace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, filter, top, accept, context))
-            .<PagedResponse<ClientInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByNamespace(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, namespaceName, filter, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -591,31 +583,6 @@ public final class ClientsClientImpl implements ClientsClient {
      * 'PATTERN-1'. The following is not a valid filter example: $filter=location eq 'westus'.
      * @param top The number of results to return per page for the list operation. Valid range for top parameter is 1 to
      * 100. If not specified, the default number of results to be returned is 20 items per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the List Client operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClientInner> listByNamespaceSinglePage(String resourceGroupName, String namespaceName,
-        String filter, Integer top) {
-        return listByNamespaceSinglePage(resourceGroupName, namespaceName, filter, top, Context.NONE);
-    }
-
-    /**
-     * List all permission bindings under a namespace.
-     * 
-     * Get all the permission bindings under a namespace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param namespaceName Name of the namespace.
-     * @param filter The query used to filter the search results using OData syntax. Filtering is permitted on the
-     * 'name' property only and with limited number of OData operations. These operations are: the 'contains' function
-     * as well as the following logical operations: not, and, or, eq (for equal), and ne (for not equal). No arithmetic
-     * operations are supported. The following is a valid filter example: $filter=contains(namE, 'PATTERN') and name ne
-     * 'PATTERN-1'. The following is not a valid filter example: $filter=location eq 'westus'.
-     * @param top The number of results to return per page for the list operation. Valid range for top parameter is 1 to
-     * 100. If not specified, the default number of results to be returned is 20 items per page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -625,12 +592,10 @@ public final class ClientsClientImpl implements ClientsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClientInner> listByNamespaceSinglePage(String resourceGroupName, String namespaceName,
         String filter, Integer top, Context context) {
-        final String accept = "application/json";
-        Response<ClientsListResult> res
-            = service.listByNamespaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, namespaceName, filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ClientsListResult> res = service.listByNamespaceSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, namespaceName, filter, top,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -664,12 +629,10 @@ public final class ClientsClientImpl implements ClientsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClientInner>> listByNamespaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNamespaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClientInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByNamespaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -702,10 +665,8 @@ public final class ClientsClientImpl implements ClientsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClientInner> listByNamespaceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ClientsListResult> res
-            = service.listByNamespaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByNamespaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

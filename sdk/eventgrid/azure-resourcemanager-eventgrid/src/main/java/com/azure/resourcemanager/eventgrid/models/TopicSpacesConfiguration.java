@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -287,12 +286,8 @@ public final class TopicSpacesConfiguration implements JsonSerializable<TopicSpa
      * @throws IOException If an error occurs while reading the TopicSpacesConfiguration.
      */
     public static TopicSpacesConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TopicSpacesConfiguration deserializedTopicSpacesConfiguration = new TopicSpacesConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TopicSpacesConfiguration::new, (deserializedTopicSpacesConfiguration, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedTopicSpacesConfiguration.state
                         = TopicSpacesConfigurationState.fromString(reader.getString());
@@ -320,9 +315,6 @@ public final class TopicSpacesConfiguration implements JsonSerializable<TopicSpa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTopicSpacesConfiguration;
-        });
+            });
     }
 }

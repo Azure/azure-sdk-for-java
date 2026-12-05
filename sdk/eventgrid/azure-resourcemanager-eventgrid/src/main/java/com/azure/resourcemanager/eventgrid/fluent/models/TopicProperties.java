@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.DataResidencyBoundary;
 import com.azure.resourcemanager.eventgrid.models.EventTypeInfo;
@@ -404,12 +403,8 @@ public final class TopicProperties implements JsonSerializable<TopicProperties> 
      * @throws IOException If an error occurs while reading the TopicProperties.
      */
     public static TopicProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TopicProperties deserializedTopicProperties = new TopicProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TopicProperties::new, (deserializedTopicProperties, fieldName, reader) -> {
                 if ("privateEndpointConnections".equals(fieldName)) {
                     List<PrivateEndpointConnectionInner> privateEndpointConnections
                         = reader.readArray(reader1 -> PrivateEndpointConnectionInner.fromJson(reader1));
@@ -447,9 +442,6 @@ public final class TopicProperties implements JsonSerializable<TopicProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTopicProperties;
-        });
+            });
     }
 }

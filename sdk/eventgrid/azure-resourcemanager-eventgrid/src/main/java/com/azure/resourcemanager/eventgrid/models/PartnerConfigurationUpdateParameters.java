@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.fluent.models.PartnerConfigurationUpdateParameterProperties;
 import java.io.IOException;
@@ -110,13 +109,9 @@ public final class PartnerConfigurationUpdateParameters
      * @throws IOException If an error occurs while reading the PartnerConfigurationUpdateParameters.
      */
     public static PartnerConfigurationUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartnerConfigurationUpdateParameters deserializedPartnerConfigurationUpdateParameters
-                = new PartnerConfigurationUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartnerConfigurationUpdateParameters::new,
+            (deserializedPartnerConfigurationUpdateParameters, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedPartnerConfigurationUpdateParameters.tags = tags;
@@ -126,9 +121,6 @@ public final class PartnerConfigurationUpdateParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartnerConfigurationUpdateParameters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.DataResidencyBoundary;
 import com.azure.resourcemanager.eventgrid.models.DomainProvisioningState;
@@ -469,12 +468,8 @@ public final class DomainProperties implements JsonSerializable<DomainProperties
      * @throws IOException If an error occurs while reading the DomainProperties.
      */
     public static DomainProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DomainProperties deserializedDomainProperties = new DomainProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DomainProperties::new, (deserializedDomainProperties, fieldName, reader) -> {
                 if ("privateEndpointConnections".equals(fieldName)) {
                     List<PrivateEndpointConnectionInner> privateEndpointConnections
                         = reader.readArray(reader1 -> PrivateEndpointConnectionInner.fromJson(reader1));
@@ -514,9 +509,6 @@ public final class DomainProperties implements JsonSerializable<DomainProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDomainProperties;
-        });
+            });
     }
 }

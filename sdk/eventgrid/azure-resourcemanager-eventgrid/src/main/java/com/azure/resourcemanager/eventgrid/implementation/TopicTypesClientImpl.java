@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.eventgrid.implementation;
 
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.eventgrid.fluent.TopicTypesClient;
 import com.azure.resourcemanager.eventgrid.fluent.models.EventTypeInner;
 import com.azure.resourcemanager.eventgrid.fluent.models.TopicTypeInfoInner;
@@ -141,6 +142,8 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a topic type.
      * 
@@ -156,11 +159,8 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TopicTypeInfoInner>> getWithResponseAsync(String topicTypeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), topicTypeName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), topicTypeName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -184,8 +184,8 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TopicTypeInfoInner> getWithResponse(String topicTypeName, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), topicTypeName, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), topicTypeName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -206,13 +206,10 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TopicTypeInfoInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .<PagedResponse<TopicTypeInfoInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -234,20 +231,6 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      * 
      * List all registered topic types.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the List Topic Types operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TopicTypeInfoInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List topic types.
-     * 
-     * List all registered topic types.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -256,11 +239,9 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TopicTypeInfoInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<TopicTypesListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -289,13 +270,12 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventTypeInner>> listEventTypesSinglePageAsync(String topicTypeName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listEventTypes(this.client.getEndpoint(), this.client.getApiVersion(),
-                topicTypeName, accept, context))
-            .<PagedResponse<EventTypeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listEventTypes(this.client.getEndpoint(), this.client.getApiVersion(), topicTypeName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -321,22 +301,6 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      * List event types for a topic type.
      * 
      * @param topicTypeName Name of the topic type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the List Event Types operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EventTypeInner> listEventTypesSinglePage(String topicTypeName) {
-        return listEventTypesSinglePage(topicTypeName, Context.NONE);
-    }
-
-    /**
-     * List event types.
-     * 
-     * List event types for a topic type.
-     * 
-     * @param topicTypeName Name of the topic type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -345,11 +309,9 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventTypeInner> listEventTypesSinglePage(String topicTypeName, Context context) {
-        final String accept = "application/json";
         Response<EventTypesListResult> res = service.listEventTypesSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), topicTypeName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), topicTypeName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -379,11 +341,10 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TopicTypeInfoInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TopicTypeInfoInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -416,10 +377,9 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TopicTypeInfoInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<TopicTypesListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<TopicTypesListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -436,12 +396,10 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventTypeInner>> listEventTypesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listEventTypesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EventTypeInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listEventTypesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -474,10 +432,8 @@ public final class TopicTypesClientImpl implements TopicTypesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventTypeInner> listEventTypesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EventTypesListResult> res
-            = service.listEventTypesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listEventTypesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

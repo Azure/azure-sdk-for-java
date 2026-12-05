@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.PartnerAuthorization;
 import com.azure.resourcemanager.eventgrid.models.PartnerConfigurationProvisioningState;
@@ -96,13 +95,8 @@ public final class PartnerConfigurationProperties implements JsonSerializable<Pa
      * @throws IOException If an error occurs while reading the PartnerConfigurationProperties.
      */
     public static PartnerConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartnerConfigurationProperties deserializedPartnerConfigurationProperties
-                = new PartnerConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartnerConfigurationProperties::new, (deserializedPartnerConfigurationProperties, fieldName, reader) -> {
                 if ("partnerAuthorization".equals(fieldName)) {
                     deserializedPartnerConfigurationProperties.partnerAuthorization
                         = PartnerAuthorization.fromJson(reader);
@@ -112,9 +106,6 @@ public final class PartnerConfigurationProperties implements JsonSerializable<Pa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartnerConfigurationProperties;
-        });
+            });
     }
 }

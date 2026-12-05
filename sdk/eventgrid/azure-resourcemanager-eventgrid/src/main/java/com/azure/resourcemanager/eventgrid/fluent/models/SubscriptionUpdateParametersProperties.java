@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.DeliveryConfiguration;
 import com.azure.resourcemanager.eventgrid.models.DeliverySchema;
@@ -183,13 +182,9 @@ public final class SubscriptionUpdateParametersProperties
      * @throws IOException If an error occurs while reading the SubscriptionUpdateParametersProperties.
      */
     public static SubscriptionUpdateParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionUpdateParametersProperties deserializedSubscriptionUpdateParametersProperties
-                = new SubscriptionUpdateParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriptionUpdateParametersProperties::new,
+            (deserializedSubscriptionUpdateParametersProperties, fieldName, reader) -> {
                 if ("deliveryConfiguration".equals(fieldName)) {
                     deserializedSubscriptionUpdateParametersProperties.deliveryConfiguration
                         = DeliveryConfiguration.fromJson(reader);
@@ -208,9 +203,6 @@ public final class SubscriptionUpdateParametersProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionUpdateParametersProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.eventgrid.implementation;
 
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.eventgrid.fluent.VerifiedPartnersClient;
 import com.azure.resourcemanager.eventgrid.fluent.models.VerifiedPartnerInner;
 import com.azure.resourcemanager.eventgrid.implementation.models.VerifiedPartnersListResult;
@@ -111,6 +112,8 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a verified partner.
      * 
@@ -126,11 +129,8 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VerifiedPartnerInner>> getWithResponseAsync(String verifiedPartnerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                verifiedPartnerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            verifiedPartnerName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -154,9 +154,8 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VerifiedPartnerInner> getWithResponse(String verifiedPartnerName, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), verifiedPartnerName, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), verifiedPartnerName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -185,13 +184,11 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VerifiedPartnerInner>> listSinglePageAsync(String filter, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), filter, top,
-                accept, context))
-            .<PagedResponse<VerifiedPartnerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), filter, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -244,28 +241,6 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      * 'PATTERN-1'. The following is not a valid filter example: $filter=location eq 'westus'.
      * @param top The number of results to return per page for the list operation. Valid range for top parameter is 1 to
      * 100. If not specified, the default number of results to be returned is 20 items per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the List Topic Types operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VerifiedPartnerInner> listSinglePage(String filter, Integer top) {
-        return listSinglePage(filter, top, Context.NONE);
-    }
-
-    /**
-     * List all verified partners.
-     * 
-     * Get a list of all verified partners.
-     * 
-     * @param filter The query used to filter the search results using OData syntax. Filtering is permitted on the
-     * 'name' property only and with limited number of OData operations. These operations are: the 'contains' function
-     * as well as the following logical operations: not, and, or, eq (for equal), and ne (for not equal). No arithmetic
-     * operations are supported. The following is a valid filter example: $filter=contains(namE, 'PATTERN') and name ne
-     * 'PATTERN-1'. The following is not a valid filter example: $filter=location eq 'westus'.
-     * @param top The number of results to return per page for the list operation. Valid range for top parameter is 1 to
-     * 100. If not specified, the default number of results to be returned is 20 items per page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -274,11 +249,9 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VerifiedPartnerInner> listSinglePage(String filter, Integer top, Context context) {
-        final String accept = "application/json";
-        Response<VerifiedPartnersListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), filter, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<VerifiedPartnersListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), filter, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -310,11 +283,10 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VerifiedPartnerInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VerifiedPartnerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -347,10 +319,8 @@ public final class VerifiedPartnersClientImpl implements VerifiedPartnersClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VerifiedPartnerInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<VerifiedPartnersListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

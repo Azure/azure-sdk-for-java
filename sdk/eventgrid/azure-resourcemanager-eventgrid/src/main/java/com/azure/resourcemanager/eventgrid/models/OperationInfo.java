@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class OperationInfo implements JsonSerializable<OperationInfo> {
      * @throws IOException If an error occurs while reading the OperationInfo.
      */
     public static OperationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationInfo deserializedOperationInfo = new OperationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationInfo::new, (deserializedOperationInfo, fieldName, reader) -> {
                 if ("provider".equals(fieldName)) {
                     deserializedOperationInfo.provider = reader.getString();
                 } else if ("resource".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class OperationInfo implements JsonSerializable<OperationInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationInfo;
-        });
+            });
     }
 }

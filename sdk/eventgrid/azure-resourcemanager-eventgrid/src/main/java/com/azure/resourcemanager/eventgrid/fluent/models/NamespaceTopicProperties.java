@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.EventInputSchema;
 import com.azure.resourcemanager.eventgrid.models.NamespaceTopicProvisioningState;
@@ -142,12 +141,8 @@ public final class NamespaceTopicProperties implements JsonSerializable<Namespac
      * @throws IOException If an error occurs while reading the NamespaceTopicProperties.
      */
     public static NamespaceTopicProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NamespaceTopicProperties deserializedNamespaceTopicProperties = new NamespaceTopicProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NamespaceTopicProperties::new, (deserializedNamespaceTopicProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedNamespaceTopicProperties.provisioningState
                         = NamespaceTopicProvisioningState.fromString(reader.getString());
@@ -160,9 +155,6 @@ public final class NamespaceTopicProperties implements JsonSerializable<Namespac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNamespaceTopicProperties;
-        });
+            });
     }
 }

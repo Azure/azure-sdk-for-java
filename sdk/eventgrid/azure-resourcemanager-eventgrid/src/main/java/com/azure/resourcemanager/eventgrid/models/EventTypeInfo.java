@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -106,12 +105,8 @@ public final class EventTypeInfo implements JsonSerializable<EventTypeInfo> {
      * @throws IOException If an error occurs while reading the EventTypeInfo.
      */
     public static EventTypeInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventTypeInfo deserializedEventTypeInfo = new EventTypeInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventTypeInfo::new, (deserializedEventTypeInfo, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedEventTypeInfo.kind = EventDefinitionKind.fromString(reader.getString());
                 } else if ("inlineEventTypes".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class EventTypeInfo implements JsonSerializable<EventTypeInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventTypeInfo;
-        });
+            });
     }
 }

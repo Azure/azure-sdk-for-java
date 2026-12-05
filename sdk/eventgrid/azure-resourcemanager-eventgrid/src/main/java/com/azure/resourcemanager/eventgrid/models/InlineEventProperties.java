@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class InlineEventProperties implements JsonSerializable<InlineEvent
      * @throws IOException If an error occurs while reading the InlineEventProperties.
      */
     public static InlineEventProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InlineEventProperties deserializedInlineEventProperties = new InlineEventProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InlineEventProperties::new, (deserializedInlineEventProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedInlineEventProperties.description = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class InlineEventProperties implements JsonSerializable<InlineEvent
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInlineEventProperties;
-        });
+            });
     }
 }

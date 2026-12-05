@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.PartnerDestinationActivationState;
 import com.azure.resourcemanager.eventgrid.models.PartnerDestinationProvisioningState;
@@ -226,12 +225,8 @@ public final class PartnerDestinationProperties implements JsonSerializable<Part
      * @throws IOException If an error occurs while reading the PartnerDestinationProperties.
      */
     public static PartnerDestinationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartnerDestinationProperties deserializedPartnerDestinationProperties = new PartnerDestinationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartnerDestinationProperties::new, (deserializedPartnerDestinationProperties, fieldName, reader) -> {
                 if ("partnerRegistrationImmutableId".equals(fieldName)) {
                     deserializedPartnerDestinationProperties.partnerRegistrationImmutableId = reader.getString();
                 } else if ("endpointServiceContext".equals(fieldName)) {
@@ -252,9 +247,6 @@ public final class PartnerDestinationProperties implements JsonSerializable<Part
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartnerDestinationProperties;
-        });
+            });
     }
 }

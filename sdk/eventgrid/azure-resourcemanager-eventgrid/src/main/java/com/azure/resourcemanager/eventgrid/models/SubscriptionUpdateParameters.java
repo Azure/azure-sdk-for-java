@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.fluent.models.SubscriptionUpdateParametersProperties;
 import java.io.IOException;
@@ -173,21 +172,14 @@ public final class SubscriptionUpdateParameters implements JsonSerializable<Subs
      * @throws IOException If an error occurs while reading the SubscriptionUpdateParameters.
      */
     public static SubscriptionUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SubscriptionUpdateParameters deserializedSubscriptionUpdateParameters = new SubscriptionUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SubscriptionUpdateParameters::new, (deserializedSubscriptionUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSubscriptionUpdateParameters.innerProperties
                         = SubscriptionUpdateParametersProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubscriptionUpdateParameters;
-        });
+            });
     }
 }

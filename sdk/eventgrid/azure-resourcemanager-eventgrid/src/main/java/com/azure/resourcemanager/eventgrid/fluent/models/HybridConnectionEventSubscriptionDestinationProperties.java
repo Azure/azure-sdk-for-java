@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.DeliveryAttributeMapping;
 import java.io.IOException;
@@ -100,13 +99,9 @@ public final class HybridConnectionEventSubscriptionDestinationProperties
      */
     public static HybridConnectionEventSubscriptionDestinationProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            HybridConnectionEventSubscriptionDestinationProperties deserializedHybridConnectionEventSubscriptionDestinationProperties
-                = new HybridConnectionEventSubscriptionDestinationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HybridConnectionEventSubscriptionDestinationProperties::new,
+            (deserializedHybridConnectionEventSubscriptionDestinationProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedHybridConnectionEventSubscriptionDestinationProperties.resourceId = reader.getString();
                 } else if ("deliveryAttributeMappings".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class HybridConnectionEventSubscriptionDestinationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHybridConnectionEventSubscriptionDestinationProperties;
-        });
+            });
     }
 }

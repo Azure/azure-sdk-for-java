@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -245,12 +244,8 @@ public final class PushInfo implements JsonSerializable<PushInfo> {
      * @throws IOException If an error occurs while reading the PushInfo.
      */
     public static PushInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PushInfo deserializedPushInfo = new PushInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PushInfo::new, (deserializedPushInfo, fieldName, reader) -> {
                 if ("maxDeliveryCount".equals(fieldName)) {
                     deserializedPushInfo.maxDeliveryCount = reader.getNullable(JsonReader::getInt);
                 } else if ("eventTimeToLive".equals(fieldName)) {
@@ -265,9 +260,6 @@ public final class PushInfo implements JsonSerializable<PushInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPushInfo;
-        });
+            });
     }
 }

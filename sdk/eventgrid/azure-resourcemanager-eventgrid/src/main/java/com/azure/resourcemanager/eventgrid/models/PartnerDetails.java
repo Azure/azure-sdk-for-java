@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,12 +89,8 @@ public final class PartnerDetails implements JsonSerializable<PartnerDetails> {
      * @throws IOException If an error occurs while reading the PartnerDetails.
      */
     public static PartnerDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartnerDetails deserializedPartnerDetails = new PartnerDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartnerDetails::new, (deserializedPartnerDetails, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedPartnerDetails.description = reader.getString();
                 } else if ("longDescription".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class PartnerDetails implements JsonSerializable<PartnerDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartnerDetails;
-        });
+            });
     }
 }

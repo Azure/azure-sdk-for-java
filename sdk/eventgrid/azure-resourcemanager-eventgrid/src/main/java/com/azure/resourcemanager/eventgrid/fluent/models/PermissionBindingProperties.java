@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventgrid.models.PermissionBindingProvisioningState;
 import com.azure.resourcemanager.eventgrid.models.PermissionType;
@@ -166,12 +165,8 @@ public final class PermissionBindingProperties implements JsonSerializable<Permi
      * @throws IOException If an error occurs while reading the PermissionBindingProperties.
      */
     public static PermissionBindingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PermissionBindingProperties deserializedPermissionBindingProperties = new PermissionBindingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PermissionBindingProperties::new, (deserializedPermissionBindingProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedPermissionBindingProperties.description = reader.getString();
                 } else if ("topicSpaceName".equals(fieldName)) {
@@ -186,9 +181,6 @@ public final class PermissionBindingProperties implements JsonSerializable<Permi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPermissionBindingProperties;
-        });
+            });
     }
 }

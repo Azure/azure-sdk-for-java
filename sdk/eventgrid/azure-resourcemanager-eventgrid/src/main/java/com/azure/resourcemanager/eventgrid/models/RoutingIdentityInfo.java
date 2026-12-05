@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventgrid.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class RoutingIdentityInfo implements JsonSerializable<RoutingIdenti
      * @throws IOException If an error occurs while reading the RoutingIdentityInfo.
      */
     public static RoutingIdentityInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingIdentityInfo deserializedRoutingIdentityInfo = new RoutingIdentityInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventgrid.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingIdentityInfo::new, (deserializedRoutingIdentityInfo, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedRoutingIdentityInfo.type = RoutingIdentityType.fromString(reader.getString());
                 } else if ("userAssignedIdentity".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class RoutingIdentityInfo implements JsonSerializable<RoutingIdenti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingIdentityInfo;
-        });
+            });
     }
 }
