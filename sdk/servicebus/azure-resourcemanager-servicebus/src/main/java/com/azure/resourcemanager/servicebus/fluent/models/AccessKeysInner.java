@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -147,12 +146,8 @@ public final class AccessKeysInner implements JsonSerializable<AccessKeysInner> 
      * @throws IOException If an error occurs while reading the AccessKeysInner.
      */
     public static AccessKeysInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessKeysInner deserializedAccessKeysInner = new AccessKeysInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessKeysInner::new, (deserializedAccessKeysInner, fieldName, reader) -> {
                 if ("primaryConnectionString".equals(fieldName)) {
                     deserializedAccessKeysInner.primaryConnectionString = reader.getString();
                 } else if ("secondaryConnectionString".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class AccessKeysInner implements JsonSerializable<AccessKeysInner> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessKeysInner;
-        });
+            });
     }
 }

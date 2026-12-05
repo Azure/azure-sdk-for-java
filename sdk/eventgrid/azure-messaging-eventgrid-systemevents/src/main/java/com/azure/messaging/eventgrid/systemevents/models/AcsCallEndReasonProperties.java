@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,12 +94,8 @@ public final class AcsCallEndReasonProperties implements JsonSerializable<AcsCal
      */
     @Generated
     public static AcsCallEndReasonProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsCallEndReasonProperties deserializedAcsCallEndReasonProperties = new AcsCallEndReasonProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsCallEndReasonProperties::new, (deserializedAcsCallEndReasonProperties, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedAcsCallEndReasonProperties.code = reader.getNullable(JsonReader::getInt);
                 } else if ("subCode".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class AcsCallEndReasonProperties implements JsonSerializable<AcsCal
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAcsCallEndReasonProperties;
-        });
+            });
     }
 }

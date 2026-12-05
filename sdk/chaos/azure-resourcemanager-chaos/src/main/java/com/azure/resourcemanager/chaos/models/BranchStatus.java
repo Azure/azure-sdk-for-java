@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,12 +96,8 @@ public final class BranchStatus implements JsonSerializable<BranchStatus> {
      * @throws IOException If an error occurs while reading the BranchStatus.
      */
     public static BranchStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BranchStatus deserializedBranchStatus = new BranchStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BranchStatus::new, (deserializedBranchStatus, fieldName, reader) -> {
                 if ("branchName".equals(fieldName)) {
                     deserializedBranchStatus.branchName = reader.getString();
                 } else if ("branchId".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class BranchStatus implements JsonSerializable<BranchStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBranchStatus;
-        });
+            });
     }
 }

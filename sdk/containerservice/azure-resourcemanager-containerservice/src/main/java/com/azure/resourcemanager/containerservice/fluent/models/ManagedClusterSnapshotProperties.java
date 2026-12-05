@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.CreationData;
 import com.azure.resourcemanager.containerservice.models.ManagedClusterPropertiesForSnapshot;
@@ -124,13 +123,9 @@ public final class ManagedClusterSnapshotProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ManagedClusterSnapshotProperties.
      */
     public static ManagedClusterSnapshotProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterSnapshotProperties deserializedManagedClusterSnapshotProperties
-                = new ManagedClusterSnapshotProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterSnapshotProperties::new,
+            (deserializedManagedClusterSnapshotProperties, fieldName, reader) -> {
                 if ("creationData".equals(fieldName)) {
                     deserializedManagedClusterSnapshotProperties.creationData = CreationData.fromJson(reader);
                 } else if ("snapshotType".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class ManagedClusterSnapshotProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterSnapshotProperties;
-        });
+            });
     }
 }

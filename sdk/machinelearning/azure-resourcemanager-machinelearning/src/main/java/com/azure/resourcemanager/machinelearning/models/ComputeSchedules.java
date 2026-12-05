@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,12 +67,8 @@ public final class ComputeSchedules implements JsonSerializable<ComputeSchedules
      * @throws IOException If an error occurs while reading the ComputeSchedules.
      */
     public static ComputeSchedules fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ComputeSchedules deserializedComputeSchedules = new ComputeSchedules();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ComputeSchedules::new, (deserializedComputeSchedules, fieldName, reader) -> {
                 if ("computeStartStop".equals(fieldName)) {
                     List<ComputeStartStopSchedule> computeStartStop
                         = reader.readArray(reader1 -> ComputeStartStopSchedule.fromJson(reader1));
@@ -81,9 +76,6 @@ public final class ComputeSchedules implements JsonSerializable<ComputeSchedules
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedComputeSchedules;
-        });
+            });
     }
 }

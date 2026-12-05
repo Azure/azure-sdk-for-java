@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class SbeCredentials implements JsonSerializable<SbeCredentials> {
      * @throws IOException If an error occurs while reading the SbeCredentials.
      */
     public static SbeCredentials fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SbeCredentials deserializedSbeCredentials = new SbeCredentials();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SbeCredentials::new, (deserializedSbeCredentials, fieldName, reader) -> {
                 if ("secretName".equals(fieldName)) {
                     deserializedSbeCredentials.secretName = reader.getString();
                 } else if ("eceSecretName".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class SbeCredentials implements JsonSerializable<SbeCredentials> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSbeCredentials;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -128,13 +127,8 @@ public final class AdditionalWorkspacesProperties implements JsonSerializable<Ad
      * @throws IOException If an error occurs while reading the AdditionalWorkspacesProperties.
      */
     public static AdditionalWorkspacesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdditionalWorkspacesProperties deserializedAdditionalWorkspacesProperties
-                = new AdditionalWorkspacesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdditionalWorkspacesProperties::new, (deserializedAdditionalWorkspacesProperties, fieldName, reader) -> {
                 if ("workspace".equals(fieldName)) {
                     deserializedAdditionalWorkspacesProperties.workspace = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -147,9 +141,6 @@ public final class AdditionalWorkspacesProperties implements JsonSerializable<Ad
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdditionalWorkspacesProperties;
-        });
+            });
     }
 }

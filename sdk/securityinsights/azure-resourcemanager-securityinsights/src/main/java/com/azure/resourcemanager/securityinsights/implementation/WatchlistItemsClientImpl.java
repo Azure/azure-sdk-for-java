@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.WatchlistItemsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.WatchlistItemInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.WatchlistItemList;
@@ -160,6 +161,8 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a watchlist item.
      * 
@@ -175,12 +178,9 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WatchlistItemInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String watchlistAlias, String watchlistItemId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -206,9 +206,8 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WatchlistItemInner> getWithResponse(String resourceGroupName, String workspaceName,
         String watchlistAlias, String watchlistItemId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, watchlistAlias, watchlistItemId, accept, context);
+            resourceGroupName, workspaceName, watchlistAlias, watchlistItemId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,13 +235,9 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WatchlistItemInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String watchlistAlias, String watchlistItemId, WatchlistItemInner watchlistItem) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
-                contentType, accept, watchlistItem, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
+            APPLICATION_JSON, APPLICATION_JSON, watchlistItem, context), () -> this.client.getContext());
     }
 
     /**
@@ -269,11 +264,9 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WatchlistItemInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String watchlistAlias, String watchlistItemId, WatchlistItemInner watchlistItem, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
-            contentType, accept, watchlistItem, context);
+            APPLICATION_JSON, APPLICATION_JSON, watchlistItem, context);
     }
 
     @Override
@@ -299,11 +292,9 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String watchlistAlias, String watchlistItemId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, watchlistItemId,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -357,14 +348,12 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WatchlistItemInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String watchlistAlias, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, watchlistAlias, skipToken, accept,
-                context))
-            .<PagedResponse<WatchlistItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, watchlistAlias, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -416,26 +405,6 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
      * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
      * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
      * a starting point to use for subsequent calls. Optional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all watchlist Items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WatchlistItemInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String watchlistAlias, String skipToken) {
-        return listSinglePage(resourceGroupName, workspaceName, watchlistAlias, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get all watchlist Items.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the monitor workspace.
-     * @param watchlistAlias The watchlist alias.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -445,12 +414,10 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WatchlistItemInner> listSinglePage(String resourceGroupName, String workspaceName,
         String watchlistAlias, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<WatchlistItemList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, watchlistAlias, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, watchlistAlias, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -481,11 +448,10 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WatchlistItemInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WatchlistItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -514,9 +480,8 @@ public final class WatchlistItemsClientImpl implements WatchlistItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WatchlistItemInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<WatchlistItemList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WatchlistItemList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

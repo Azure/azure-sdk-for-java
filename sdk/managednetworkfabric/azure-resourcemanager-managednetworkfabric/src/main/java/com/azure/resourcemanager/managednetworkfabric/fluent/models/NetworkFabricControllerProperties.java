@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.ControllerServices;
 import com.azure.resourcemanager.managednetworkfabric.models.ExpressRouteConnectionInformation;
@@ -368,13 +367,9 @@ public final class NetworkFabricControllerProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the NetworkFabricControllerProperties.
      */
     public static NetworkFabricControllerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkFabricControllerProperties deserializedNetworkFabricControllerProperties
-                = new NetworkFabricControllerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkFabricControllerProperties::new,
+            (deserializedNetworkFabricControllerProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedNetworkFabricControllerProperties.annotation = reader.getString();
                 } else if ("infrastructureExpressRouteConnections".equals(fieldName)) {
@@ -420,9 +415,6 @@ public final class NetworkFabricControllerProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkFabricControllerProperties;
-        });
+            });
     }
 }
