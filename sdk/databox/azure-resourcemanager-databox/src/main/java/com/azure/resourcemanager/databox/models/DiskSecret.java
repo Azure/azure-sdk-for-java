@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class DiskSecret implements JsonSerializable<DiskSecret> {
      * @throws IOException If an error occurs while reading the DiskSecret.
      */
     public static DiskSecret fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskSecret deserializedDiskSecret = new DiskSecret();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiskSecret::new, (deserializedDiskSecret, fieldName, reader) -> {
                 if ("diskSerialNumber".equals(fieldName)) {
                     deserializedDiskSecret.diskSerialNumber = reader.getString();
                 } else if ("bitLockerKey".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class DiskSecret implements JsonSerializable<DiskSecret> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskSecret;
-        });
+            });
     }
 }

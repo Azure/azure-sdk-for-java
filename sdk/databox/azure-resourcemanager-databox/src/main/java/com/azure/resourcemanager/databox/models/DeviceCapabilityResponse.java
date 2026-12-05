@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -56,12 +55,8 @@ public final class DeviceCapabilityResponse implements JsonSerializable<DeviceCa
      * @throws IOException If an error occurs while reading the DeviceCapabilityResponse.
      */
     public static DeviceCapabilityResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceCapabilityResponse deserializedDeviceCapabilityResponse = new DeviceCapabilityResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceCapabilityResponse::new, (deserializedDeviceCapabilityResponse, fieldName, reader) -> {
                 if ("deviceCapabilityDetails".equals(fieldName)) {
                     List<DeviceCapabilityDetails> deviceCapabilityDetails
                         = reader.readArray(reader1 -> DeviceCapabilityDetails.fromJson(reader1));
@@ -69,9 +64,6 @@ public final class DeviceCapabilityResponse implements JsonSerializable<DeviceCa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceCapabilityResponse;
-        });
+            });
     }
 }

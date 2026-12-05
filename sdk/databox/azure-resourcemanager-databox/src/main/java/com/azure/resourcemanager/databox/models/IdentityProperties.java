@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class IdentityProperties implements JsonSerializable<IdentityProper
      * @throws IOException If an error occurs while reading the IdentityProperties.
      */
     public static IdentityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityProperties deserializedIdentityProperties = new IdentityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentityProperties::new, (deserializedIdentityProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedIdentityProperties.type = reader.getString();
                 } else if ("userAssigned".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class IdentityProperties implements JsonSerializable<IdentityProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.databox.implementation;
 
+import static com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.databox.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.databox.models.MitigateJobRequest;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @BodyParam("application/json") MitigateJobRequest mitigateJobRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Request to mitigate for a given job.
      * 
@@ -94,11 +97,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> mitigateWithResponseAsync(String jobName, String resourceGroupName,
         MitigateJobRequest mitigateJobRequest) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.mitigate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, jobName, contentType, mitigateJobRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.mitigate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, jobName, APPLICATION_JSON, mitigateJobRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -123,9 +124,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> mitigateWithResponse(String jobName, String resourceGroupName,
         MitigateJobRequest mitigateJobRequest, Context context) {
-        final String contentType = "application/json";
         return service.mitigateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, jobName, contentType, mitigateJobRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, jobName, APPLICATION_JSON, mitigateJobRequest, context);
     }
 
     @Override

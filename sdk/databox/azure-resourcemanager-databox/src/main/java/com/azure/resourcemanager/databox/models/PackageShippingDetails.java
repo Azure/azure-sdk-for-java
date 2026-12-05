@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class PackageShippingDetails implements JsonSerializable<PackageShi
      * @throws IOException If an error occurs while reading the PackageShippingDetails.
      */
     public static PackageShippingDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PackageShippingDetails deserializedPackageShippingDetails = new PackageShippingDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PackageShippingDetails::new, (deserializedPackageShippingDetails, fieldName, reader) -> {
                 if ("trackingUrl".equals(fieldName)) {
                     deserializedPackageShippingDetails.trackingUrl = reader.getString();
                 } else if ("carrierName".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class PackageShippingDetails implements JsonSerializable<PackageShi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPackageShippingDetails;
-        });
+            });
     }
 }

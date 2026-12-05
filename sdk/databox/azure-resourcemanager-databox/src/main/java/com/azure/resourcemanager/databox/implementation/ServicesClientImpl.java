@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.databox.implementation;
 
+import static com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.databox.fluent.ServicesClient;
 import com.azure.resourcemanager.databox.fluent.models.AddressValidationOutputInner;
 import com.azure.resourcemanager.databox.fluent.models.RegionConfigurationResponseInner;
@@ -199,6 +200,8 @@ public final class ServicesClientImpl implements ServicesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * This API provides configuration details specific to given region/location at Subscription level.
      * 
@@ -213,12 +216,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RegionConfigurationResponseInner>> regionConfigurationWithResponseAsync(String location,
         RegionConfigurationRequest regionConfigurationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regionConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, regionConfigurationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.regionConfiguration(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON,
+            regionConfigurationRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -242,10 +242,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RegionConfigurationResponseInner> regionConfigurationWithResponse(String location,
         RegionConfigurationRequest regionConfigurationRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.regionConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, regionConfigurationRequest, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, regionConfigurationRequest,
+            context);
     }
 
     @Override
@@ -270,12 +269,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AddressValidationOutputInner>> validateAddressWithResponseAsync(String location,
         ValidateAddress validateAddress) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateAddress(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, validateAddress, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateAddress(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, validateAddress, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -299,10 +295,8 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AddressValidationOutputInner> validateAddressWithResponse(String location,
         ValidateAddress validateAddress, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateAddressSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, validateAddress, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, validateAddress, context);
     }
 
     @Override
@@ -325,12 +319,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidationResponseInner>> validateInputsWithResponseAsync(String location,
         ValidationRequest validationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateInputs(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, validationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateInputs(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, validationRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -353,10 +344,8 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidationResponseInner> validateInputsWithResponse(String location,
         ValidationRequest validationRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateInputsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, validationRequest, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, validationRequest, context);
     }
 
     @Override
@@ -380,14 +369,13 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuInformationInner>> listAvailableSkusByResourceGroupSinglePageAsync(
         String resourceGroupName, String location, AvailableSkuRequest availableSkuRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAvailableSkusByResourceGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, accept,
-                availableSkuRequest, context))
-            .<PagedResponse<SkuInformationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAvailableSkusByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, availableSkuRequest,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -415,24 +403,6 @@ public final class ServicesClientImpl implements ServicesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The name of the Azure region.
      * @param availableSkuRequest Filters for showing the available skus.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the available skus operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuInformationInner> listAvailableSkusByResourceGroupSinglePage(String resourceGroupName,
-        String location, AvailableSkuRequest availableSkuRequest) {
-        return listAvailableSkusByResourceGroupSinglePage(resourceGroupName, location, availableSkuRequest,
-            Context.NONE);
-    }
-
-    /**
-     * This method provides the list of available skus for the given subscription, resource group and location.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param availableSkuRequest Filters for showing the available skus.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -442,12 +412,10 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuInformationInner> listAvailableSkusByResourceGroupSinglePage(String resourceGroupName,
         String location, AvailableSkuRequest availableSkuRequest, Context context) {
-        final String accept = "application/json";
-        Response<AvailableSkusResult> res
-            = service.listAvailableSkusByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, accept, availableSkuRequest, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AvailableSkusResult> res = service.listAvailableSkusByResourceGroupSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            availableSkuRequest, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -481,13 +449,11 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RegionConfigurationResponseInner>> regionConfigurationByResourceGroupWithResponseAsync(
         String resourceGroupName, String location, RegionConfigurationRequest regionConfigurationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regionConfigurationByResourceGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, regionConfigurationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.regionConfigurationByResourceGroup(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location,
+                APPLICATION_JSON, APPLICATION_JSON, regionConfigurationRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -513,10 +479,8 @@ public final class ServicesClientImpl implements ServicesClient {
     public Response<RegionConfigurationResponseInner> regionConfigurationByResourceGroupWithResponse(
         String resourceGroupName, String location, RegionConfigurationRequest regionConfigurationRequest,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.regionConfigurationByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
             regionConfigurationRequest, context);
     }
 
@@ -543,13 +507,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidationResponseInner>> validateInputsByResourceGroupWithResponseAsync(
         String resourceGroupName, String location, ValidationRequest validationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateInputsByResourceGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, validationRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validateInputsByResourceGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, validationRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -574,11 +534,9 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidationResponseInner> validateInputsByResourceGroupWithResponse(String resourceGroupName,
         String location, ValidationRequest validationRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateInputsByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, validationRequest,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            validationRequest, context);
     }
 
     @Override
@@ -602,13 +560,11 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuInformationInner>>
         listAvailableSkusByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAvailableSkusByResourceGroupNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<SkuInformationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAvailableSkusByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -638,10 +594,8 @@ public final class ServicesClientImpl implements ServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuInformationInner> listAvailableSkusByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<AvailableSkusResult> res
-            = service.listAvailableSkusByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AvailableSkusResult> res = service.listAvailableSkusByResourceGroupNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

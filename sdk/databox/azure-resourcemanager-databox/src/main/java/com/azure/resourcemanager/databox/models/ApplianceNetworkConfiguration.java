@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,13 +67,8 @@ public final class ApplianceNetworkConfiguration implements JsonSerializable<App
      * @throws IOException If an error occurs while reading the ApplianceNetworkConfiguration.
      */
     public static ApplianceNetworkConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceNetworkConfiguration deserializedApplianceNetworkConfiguration
-                = new ApplianceNetworkConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceNetworkConfiguration::new, (deserializedApplianceNetworkConfiguration, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedApplianceNetworkConfiguration.name = reader.getString();
                 } else if ("macAddress".equals(fieldName)) {
@@ -82,9 +76,6 @@ public final class ApplianceNetworkConfiguration implements JsonSerializable<App
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceNetworkConfiguration;
-        });
+            });
     }
 }

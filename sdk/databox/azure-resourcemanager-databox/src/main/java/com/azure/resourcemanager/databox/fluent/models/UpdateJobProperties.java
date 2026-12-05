@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.databox.models.UpdateJobDetails;
 import java.io.IOException;
@@ -67,20 +66,13 @@ public final class UpdateJobProperties implements JsonSerializable<UpdateJobProp
      * @throws IOException If an error occurs while reading the UpdateJobProperties.
      */
     public static UpdateJobProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateJobProperties deserializedUpdateJobProperties = new UpdateJobProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateJobProperties::new, (deserializedUpdateJobProperties, fieldName, reader) -> {
                 if ("details".equals(fieldName)) {
                     deserializedUpdateJobProperties.details = UpdateJobDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateJobProperties;
-        });
+            });
     }
 }

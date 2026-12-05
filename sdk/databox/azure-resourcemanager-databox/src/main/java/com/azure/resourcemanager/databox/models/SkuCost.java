@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,12 +83,8 @@ public final class SkuCost implements JsonSerializable<SkuCost> {
      * @throws IOException If an error occurs while reading the SkuCost.
      */
     public static SkuCost fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuCost deserializedSkuCost = new SkuCost();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuCost::new, (deserializedSkuCost, fieldName, reader) -> {
                 if ("meterId".equals(fieldName)) {
                     deserializedSkuCost.meterId = reader.getString();
                 } else if ("meterType".equals(fieldName)) {
@@ -99,9 +94,6 @@ public final class SkuCost implements JsonSerializable<SkuCost> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuCost;
-        });
+            });
     }
 }

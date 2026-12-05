@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.databox.fluent.models.UpdateJobProperties;
 import java.io.IOException;
@@ -135,12 +134,8 @@ public final class JobResourceUpdateParameter implements JsonSerializable<JobRes
      * @throws IOException If an error occurs while reading the JobResourceUpdateParameter.
      */
     public static JobResourceUpdateParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobResourceUpdateParameter deserializedJobResourceUpdateParameter = new JobResourceUpdateParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobResourceUpdateParameter::new, (deserializedJobResourceUpdateParameter, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedJobResourceUpdateParameter.innerProperties = UpdateJobProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -151,9 +146,6 @@ public final class JobResourceUpdateParameter implements JsonSerializable<JobRes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobResourceUpdateParameter;
-        });
+            });
     }
 }

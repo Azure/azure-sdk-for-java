@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class TransportAvailabilityRequest implements JsonSerializable<Tran
      * @throws IOException If an error occurs while reading the TransportAvailabilityRequest.
      */
     public static TransportAvailabilityRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TransportAvailabilityRequest deserializedTransportAvailabilityRequest = new TransportAvailabilityRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TransportAvailabilityRequest::new, (deserializedTransportAvailabilityRequest, fieldName, reader) -> {
                 if ("skuName".equals(fieldName)) {
                     deserializedTransportAvailabilityRequest.skuName = SkuName.fromString(reader.getString());
                 } else if ("model".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class TransportAvailabilityRequest implements JsonSerializable<Tran
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTransportAvailabilityRequest;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databox.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.databox.models.DataLocationToServiceLocationMap;
 import com.azure.resourcemanager.databox.models.Sku;
@@ -161,12 +160,8 @@ public final class SkuInformationInner implements JsonSerializable<SkuInformatio
      * @throws IOException If an error occurs while reading the SkuInformationInner.
      */
     public static SkuInformationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuInformationInner deserializedSkuInformationInner = new SkuInformationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databox.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuInformationInner::new, (deserializedSkuInformationInner, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedSkuInformationInner.sku = Sku.fromJson(reader);
                 } else if ("enabled".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class SkuInformationInner implements JsonSerializable<SkuInformatio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuInformationInner;
-        });
+            });
     }
 }
