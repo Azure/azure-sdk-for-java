@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -156,12 +155,8 @@ public final class BatchNodeUserUpdateParameters implements JsonSerializable<Bat
      */
     @Generated
     public static BatchNodeUserUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchNodeUserUpdateParameters deserializedBatchNodeUserUpdateParameters
-                = new BatchNodeUserUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchNodeUserUpdateParameters::new, (deserializedBatchNodeUserUpdateParameters, fieldName, reader) -> {
                 if ("password".equals(fieldName)) {
                     deserializedBatchNodeUserUpdateParameters.password = reader.getString();
                 } else if ("expiryTime".equals(fieldName)) {
@@ -172,8 +167,6 @@ public final class BatchNodeUserUpdateParameters implements JsonSerializable<Bat
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchNodeUserUpdateParameters;
-        });
+            });
     }
 }

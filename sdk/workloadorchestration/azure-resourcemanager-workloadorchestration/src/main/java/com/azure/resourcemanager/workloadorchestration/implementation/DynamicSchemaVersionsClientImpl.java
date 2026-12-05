@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.DynamicSchemaVersionsClient;
@@ -195,6 +196,8 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Dynamic Schema Version Resource.
      * 
@@ -210,12 +213,9 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DynamicSchemaVersionInner>> getWithResponseAsync(String resourceGroupName, String schemaName,
         String dynamicSchemaName, String dynamicSchemaVersionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName,
-                dynamicSchemaVersionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -241,9 +241,8 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DynamicSchemaVersionInner> getWithResponse(String resourceGroupName, String schemaName,
         String dynamicSchemaName, String dynamicSchemaVersionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName, accept, context);
+            resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -271,13 +270,11 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String schemaName, String dynamicSchemaName, String dynamicSchemaVersionName,
         DynamicSchemaVersionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName,
-                dynamicSchemaVersionName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                dynamicSchemaVersionName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,11 +315,9 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schemaName,
         String dynamicSchemaName, String dynamicSchemaVersionName, DynamicSchemaVersionInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -423,13 +418,11 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     private Mono<Response<DynamicSchemaVersionInner>> updateWithResponseAsync(String resourceGroupName,
         String schemaName, String dynamicSchemaName, String dynamicSchemaVersionName,
         DynamicSchemaVersionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName,
-                dynamicSchemaVersionName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                dynamicSchemaVersionName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -457,11 +450,9 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     public Response<DynamicSchemaVersionInner> updateWithResponse(String resourceGroupName, String schemaName,
         String dynamicSchemaName, String dynamicSchemaVersionName, DynamicSchemaVersionInner properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -487,11 +478,9 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String schemaName,
         String dynamicSchemaName, String dynamicSchemaVersionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName,
-                dynamicSchemaVersionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, dynamicSchemaVersionName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -620,13 +609,13 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DynamicSchemaVersionInner>> listByDynamicSchemaSinglePageAsync(String resourceGroupName,
         String schemaName, String dynamicSchemaName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDynamicSchema(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, accept, context))
-            .<PagedResponse<DynamicSchemaVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDynamicSchema(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -654,23 +643,6 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param schemaName The name of the Schema.
      * @param dynamicSchemaName The name of the DynamicSchema.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DynamicSchemaVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DynamicSchemaVersionInner> listByDynamicSchemaSinglePage(String resourceGroupName,
-        String schemaName, String dynamicSchemaName) {
-        return listByDynamicSchemaSinglePage(resourceGroupName, schemaName, dynamicSchemaName, Context.NONE);
-    }
-
-    /**
-     * List by Dynamic Schema.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schemaName The name of the Schema.
-     * @param dynamicSchemaName The name of the DynamicSchema.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -680,12 +652,10 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DynamicSchemaVersionInner> listByDynamicSchemaSinglePage(String resourceGroupName,
         String schemaName, String dynamicSchemaName, Context context) {
-        final String accept = "application/json";
-        Response<DynamicSchemaVersionListResult> res
-            = service.listByDynamicSchemaSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schemaName, dynamicSchemaName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DynamicSchemaVersionListResult> res = service.listByDynamicSchemaSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schemaName,
+            dynamicSchemaName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -716,13 +686,10 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DynamicSchemaVersionInner>> listByDynamicSchemaNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByDynamicSchemaNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DynamicSchemaVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByDynamicSchemaNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -752,10 +719,8 @@ public final class DynamicSchemaVersionsClientImpl implements DynamicSchemaVersi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DynamicSchemaVersionInner> listByDynamicSchemaNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DynamicSchemaVersionListResult> res
-            = service.listByDynamicSchemaNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByDynamicSchemaNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

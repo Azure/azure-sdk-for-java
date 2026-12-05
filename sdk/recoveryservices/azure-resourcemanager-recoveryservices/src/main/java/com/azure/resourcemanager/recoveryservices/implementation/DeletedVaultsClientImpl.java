@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservices.fluent.DeletedVaultsClient;
@@ -159,6 +160,8 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List deleted vaults in a subscription.
      * 
@@ -171,13 +174,12 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedVaultInner>> listBySubscriptionIdSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionId(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<DeletedVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionId(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -199,20 +201,6 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      * List deleted vaults in a subscription.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response model for a list of DeletedVaults along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeletedVaultInner> listBySubscriptionIdSinglePage(String location) {
-        return listBySubscriptionIdSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * List deleted vaults in a subscription.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -221,11 +209,9 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedVaultInner> listBySubscriptionIdSinglePage(String location, Context context) {
-        final String accept = "application/json";
         Response<DeletedVaultList> res = service.listBySubscriptionIdSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -253,11 +239,10 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeletedVaultInner>> getWithResponseAsync(String location, String deletedVaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, deletedVaultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, deletedVaultName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,9 +263,8 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeletedVaultInner> getWithResponse(String location, String deletedVaultName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, deletedVaultName, accept, context);
+            location, deletedVaultName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -304,12 +288,9 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> undeleteWithResponseAsync(String location, String deletedVaultName,
         DeletedVaultUndeleteInput body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.undelete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, deletedVaultName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.undelete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, deletedVaultName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -344,10 +325,9 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> undeleteWithResponse(String location, String deletedVaultName,
         DeletedVaultUndeleteInput body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.undeleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, deletedVaultName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), location, deletedVaultName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -428,11 +408,10 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationResourceInner>> getOperationStatusWithResponseAsync(String location,
         String deletedVaultName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, deletedVaultName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, deletedVaultName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -457,9 +436,8 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationResourceInner> getOperationStatusWithResponse(String location, String deletedVaultName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, deletedVaultName, operationId, accept, context);
+            this.client.getSubscriptionId(), location, deletedVaultName, operationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -480,13 +458,10 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedVaultInner>> listBySubscriptionIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeletedVaultInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -515,10 +490,8 @@ public final class DeletedVaultsClientImpl implements DeletedVaultsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedVaultInner> listBySubscriptionIdNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeletedVaultList> res
-            = service.listBySubscriptionIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionIdNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

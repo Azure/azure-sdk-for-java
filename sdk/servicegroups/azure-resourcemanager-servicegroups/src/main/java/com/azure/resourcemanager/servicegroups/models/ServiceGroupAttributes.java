@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicegroups.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,20 +67,13 @@ public final class ServiceGroupAttributes implements JsonSerializable<ServiceGro
      * @throws IOException If an error occurs while reading the ServiceGroupAttributes.
      */
     public static ServiceGroupAttributes fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceGroupAttributes deserializedServiceGroupAttributes = new ServiceGroupAttributes();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicegroups.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceGroupAttributes::new, (deserializedServiceGroupAttributes, fieldName, reader) -> {
                 if ("criticality".equals(fieldName)) {
                     deserializedServiceGroupAttributes.criticality = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceGroupAttributes;
-        });
+            });
     }
 }

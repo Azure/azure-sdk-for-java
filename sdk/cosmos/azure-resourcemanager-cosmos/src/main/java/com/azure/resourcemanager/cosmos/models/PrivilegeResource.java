@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class PrivilegeResource implements JsonSerializable<PrivilegeResour
      * @throws IOException If an error occurs while reading the PrivilegeResource.
      */
     public static PrivilegeResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivilegeResource deserializedPrivilegeResource = new PrivilegeResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivilegeResource::new, (deserializedPrivilegeResource, fieldName, reader) -> {
                 if ("db".equals(fieldName)) {
                     deserializedPrivilegeResource.db = reader.getString();
                 } else if ("collection".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class PrivilegeResource implements JsonSerializable<PrivilegeResour
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivilegeResource;
-        });
+            });
     }
 }

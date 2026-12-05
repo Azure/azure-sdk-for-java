@@ -2013,6 +2013,15 @@ public final class DatasImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String IMAGE_PNG = "image/png";
+
+    private static final String IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY
+        = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
+
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Matrix Definition
      * 
@@ -2095,9 +2104,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileMatrixDefinitionsWithResponseAsync(String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTileMatrixDefinitions(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), tileMatrixSetId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), tileMatrixSetId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2181,9 +2189,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileMatrixDefinitionsWithResponse(String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTileMatrixDefinitionsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), tileMatrixSetId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), tileMatrixSetId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2209,9 +2217,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileMatricesWithResponseAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTileMatrices(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2237,9 +2244,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileMatricesWithResponse(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTileMatricesSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2281,9 +2287,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getClassMapLegendWithResponseAsync(String classmapName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getClassMapLegend(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), classmapName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), classmapName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2323,9 +2328,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getClassMapLegendWithResponse(String classmapName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getClassMapLegendSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            classmapName, accept, requestOptions, Context.NONE);
+            classmapName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2391,9 +2395,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getIntervalLegendWithResponseAsync(String classmapName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getIntervalLegend(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), classmapName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), classmapName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2458,9 +2461,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getIntervalLegendWithResponse(String classmapName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getIntervalLegendSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            classmapName, accept, requestOptions, Context.NONE);
+            classmapName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2506,9 +2508,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getLegendWithResponseAsync(String colorMapName, RequestOptions requestOptions) {
-        final String accept = "image/png";
         return FluxUtil.withContext(context -> service.getLegend(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), colorMapName, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), colorMapName, IMAGE_PNG, requestOptions, context));
     }
 
     /**
@@ -2554,9 +2555,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getLegendWithResponse(String colorMapName, RequestOptions requestOptions) {
-        final String accept = "image/png";
         return service.getLegendSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            colorMapName, accept, requestOptions, Context.NONE);
+            colorMapName, IMAGE_PNG, requestOptions, Context.NONE);
     }
 
     /**
@@ -2654,11 +2654,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> registerMosaicsSearchWithResponseAsync(BinaryData registerMosaicsSearchRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.registerMosaicsSearch(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, registerMosaicsSearchRequest,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON,
+            registerMosaicsSearchRequest, requestOptions, context));
     }
 
     /**
@@ -2756,11 +2754,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> registerMosaicsSearchWithResponse(BinaryData registerMosaicsSearchRequest,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.registerMosaicsSearchSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), contentType, accept, registerMosaicsSearchRequest,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, APPLICATION_JSON,
+            registerMosaicsSearchRequest, requestOptions, Context.NONE);
     }
 
     /**
@@ -2844,9 +2840,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTilesetsWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getTilesets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getTilesets(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2929,9 +2925,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTilesetsWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTilesetsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3021,10 +3016,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTilesetMetadataWithResponseAsync(String collectionId, String itemId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTilesetMetadata(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -3113,9 +3107,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTilesetMetadataWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTilesetMetadataSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, tileMatrixSetId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, tileMatrixSetId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3245,11 +3238,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileWithTmsWithResponseAsync(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
-        return FluxUtil.withContext(
-            context -> service.getTileWithTms(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, tileMatrixSetId, z, x, y, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getTileWithTms(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -3379,10 +3371,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileWithTmsWithResponse(String collectionId, String itemId, String tileMatrixSetId,
         double z, double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileWithTmsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, tileMatrixSetId, z, x, y, accept, requestOptions, Context.NONE);
+            collectionId, itemId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3511,11 +3503,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileWithTmsByFormatWithResponseAsync(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileWithTmsByFormat(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, format,
-            accept, requestOptions, context));
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -3644,11 +3635,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileWithTmsByFormatWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileWithTmsByFormatSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, format,
-            accept, requestOptions, Context.NONE);
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -3777,10 +3767,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileWithTmsByScaleWithResponseAsync(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileWithTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -3910,10 +3899,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileWithTmsByScaleWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileWithTmsByScaleSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -4043,11 +4031,10 @@ public final class DatasImpl {
     public Mono<Response<BinaryData>> getTileWithTmsByScaleAndFormatWithResponseAsync(String collectionId,
         String itemId, String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileWithTmsByScaleAndFormat(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale, format,
-            accept, requestOptions, context));
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -4176,11 +4163,10 @@ public final class DatasImpl {
     public Response<BinaryData> getTileWithTmsByScaleAndFormatWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileWithTmsByScaleAndFormatSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, z, x, y, scale, format,
-            accept, requestOptions, Context.NONE);
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4314,11 +4300,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileNoTmsWithResponseAsync(String collectionId, String itemId, double z,
         double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
-        return FluxUtil.withContext(
-            context -> service.getTileNoTms(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, z, x, y, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getTileNoTms(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -4452,10 +4437,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileNoTmsWithResponse(String collectionId, String itemId, double z, double x,
         double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileNoTmsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, z, x, y, accept, requestOptions, Context.NONE);
+            collectionId, itemId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4588,11 +4573,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileNoTmsByFormatWithResponseAsync(String collectionId, String itemId,
         double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileNoTmsByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, format, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -4725,10 +4709,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileNoTmsByFormatWithResponse(String collectionId, String itemId, double z, double x,
         double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileNoTmsByFormatSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, z, x, y, format, accept, requestOptions, Context.NONE);
+            collectionId, itemId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4861,11 +4845,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileNoTmsByScaleWithResponseAsync(String collectionId, String itemId, double z,
         double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileNoTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -4998,10 +4981,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileNoTmsByScaleWithResponse(String collectionId, String itemId, double z, double x,
         double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileNoTmsByScaleSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, z, x, y, scale, accept, requestOptions, Context.NONE);
+            collectionId, itemId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -5133,10 +5116,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTileNoTmsByScaleAndFormatWithResponseAsync(String collectionId, String itemId,
         double z, double x, double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getTileNoTmsByScaleAndFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -5269,10 +5251,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTileNoTmsByScaleAndFormatWithResponse(String collectionId, String itemId, double z,
         double x, double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getTileNoTmsByScaleAndFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -5415,12 +5396,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropFeatureWithResponseAsync(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
-        return FluxUtil.withContext(
-            context -> service.cropFeature(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.cropFeature(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -5562,11 +5541,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropFeatureWithResponse(String collectionId, String itemId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropFeatureSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5707,12 +5685,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropFeatureByFormatWithResponseAsync(String collectionId, String itemId,
         String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropFeatureByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, format, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -5853,11 +5829,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropFeatureByFormatWithResponse(String collectionId, String itemId, String format,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropFeatureByFormatSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, format, contentType, accept, body, requestOptions, Context.NONE);
+            collectionId, itemId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -5998,12 +5973,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropFeatureWidthByHeightWithResponseAsync(String collectionId, String itemId,
         int width, int height, String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropFeatureWidthByHeight(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, width, height, format, contentType,
-            accept, body, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -6144,12 +6117,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropFeatureWidthByHeightWithResponse(String collectionId, String itemId, int width,
         int height, String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropFeatureWidthByHeightSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, width, height, format, contentType,
-            accept, body, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -6211,9 +6182,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemBoundsWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getItemBounds(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getItemBounds(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6274,9 +6245,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemBoundsWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemBoundsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6379,9 +6349,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemInfoWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getItemInfo(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getItemInfo(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -6484,9 +6454,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemInfoWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemInfoSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6601,9 +6570,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemInfoGeoJsonWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemInfoGeoJson(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -6717,9 +6686,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemInfoGeoJsonWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemInfoGeoJsonSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -6778,9 +6746,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemAvailableAssetsWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemAvailableAssets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -6839,9 +6807,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemAvailableAssetsWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemAvailableAssetsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -6970,9 +6938,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemAssetStatisticsWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemAssetStatistics(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -7101,9 +7069,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemAssetStatisticsWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemAssetStatisticsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -7230,9 +7198,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemStatisticsWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemStatistics(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -7359,9 +7327,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemStatisticsWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemStatisticsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7524,11 +7491,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemFeatureStatisticsWithResponseAsync(String collectionId, String itemId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemFeatureStatistics(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, APPLICATION_JSON,
+            body, requestOptions, context));
     }
 
     /**
@@ -7690,11 +7655,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemFeatureStatisticsWithResponse(String collectionId, String itemId,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getItemFeatureStatisticsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, contentType, accept, body,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_JSON, APPLICATION_JSON,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -7854,9 +7817,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemTileJsonWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getItemTileJson(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getItemTileJson(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+                collectionId, itemId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -8015,9 +7978,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemTileJsonWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemTileJsonSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -8173,10 +8135,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemTileJsonWithTmsWithResponseAsync(String collectionId, String itemId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getItemTileJsonWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -8331,10 +8292,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemTileJsonWithTmsWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemTileJsonWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -8464,9 +8424,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemWmtsCapabilitiesWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getItemWmtsCapabilities(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_XML, requestOptions,
+            context));
     }
 
     /**
@@ -8596,9 +8556,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemWmtsCapabilitiesWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getItemWmtsCapabilitiesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, APPLICATION_XML, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -8724,10 +8684,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemWmtsCapabilitiesWithTmsWithResponseAsync(String collectionId,
         String itemId, String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getItemWmtsCapabilitiesWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, APPLICATION_XML,
+            requestOptions, context));
     }
 
     /**
@@ -8853,10 +8812,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemWmtsCapabilitiesWithTmsWithResponse(String collectionId, String itemId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getItemWmtsCapabilitiesWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, tileMatrixSetId, APPLICATION_XML,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -8944,10 +8902,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemPointWithResponseAsync(String collectionId, String itemId,
         double longitude, double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getItemPoint(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, longitude, latitude, accept, requestOptions, context));
+                collectionId, itemId, longitude, latitude, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -9035,9 +8992,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemPointWithResponse(String collectionId, String itemId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getItemPointSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, longitude, latitude, accept, requestOptions, Context.NONE);
+            collectionId, itemId, longitude, latitude, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -9157,10 +9113,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemPreviewWithResponseAsync(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getItemPreview(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -9280,10 +9236,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemPreviewWithResponse(String collectionId, String itemId,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getItemPreviewSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, accept, requestOptions, Context.NONE);
+            collectionId, itemId,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -9402,11 +9358,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemPreviewWithFormatWithResponseAsync(String collectionId, String itemId,
         String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getItemPreviewWithFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, format, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -9525,11 +9480,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemPreviewWithFormatWithResponse(String collectionId, String itemId, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getItemPreviewWithFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, itemId, format, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -9654,11 +9608,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getItemBboxCropWithResponseAsync(String collectionId, String itemId, double minx,
         double miny, double maxx, double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
-        return FluxUtil.withContext(
-            context -> service.getItemBboxCrop(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                collectionId, itemId, minx, miny, maxx, maxy, format, accept, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getItemBboxCrop(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), collectionId, itemId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -9783,10 +9736,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getItemBboxCropWithResponse(String collectionId, String itemId, double minx,
         double miny, double maxx, double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getItemBboxCropSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, itemId, minx, miny, maxx, maxy, format, accept, requestOptions, Context.NONE);
+            collectionId, itemId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -9912,11 +9865,11 @@ public final class DatasImpl {
     public Mono<Response<BinaryData>> getItemBboxCropWithDimensionsWithResponseAsync(String collectionId, String itemId,
         double minx, double miny, double maxx, double maxy, int width, int height, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getItemBboxCropWithDimensions(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, minx, miny, maxx, maxy, width, height,
-            format, accept, requestOptions, context));
+            format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -10042,11 +9995,11 @@ public final class DatasImpl {
     public Response<BinaryData> getItemBboxCropWithDimensionsWithResponse(String collectionId, String itemId,
         double minx, double miny, double maxx, double maxy, int width, int height, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getItemBboxCropWithDimensionsSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, itemId, minx, miny, maxx, maxy, width, height,
-            format, accept, requestOptions, Context.NONE);
+            format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -10133,9 +10086,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTilesetsWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionTilesets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -10220,9 +10172,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTilesetsWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionTilesetsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -10315,10 +10266,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTilesetMetadataWithResponseAsync(String collectionId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionTilesetMetadata(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -10410,10 +10360,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTilesetMetadataWithResponse(String collectionId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionTilesetMetadataSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -10559,12 +10508,11 @@ public final class DatasImpl {
     public Mono<Response<BinaryData>> getCollectionTileWithTmsByScaleAndFormatWithResponseAsync(String collectionId,
         String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil
             .withContext(context -> service.getCollectionTileWithTmsByScaleAndFormat(this.client.getEndpoint(),
                 this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale, format,
-                accept, requestOptions, context));
+                IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+                requestOptions, context));
     }
 
     /**
@@ -10710,10 +10658,9 @@ public final class DatasImpl {
     public Response<BinaryData> getCollectionTileWithTmsByScaleAndFormatWithResponse(String collectionId,
         String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileWithTmsByScaleAndFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -10861,10 +10808,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileWithTmsWithResponseAsync(String collectionId,
         String tileMatrixSetId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -11012,10 +10958,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileWithTmsWithResponse(String collectionId, String tileMatrixSetId,
         double z, double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -11162,10 +11107,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileWithTmsByFormatWithResponseAsync(String collectionId,
         String tileMatrixSetId, double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileWithTmsByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -11312,10 +11256,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileWithTmsByFormatWithResponse(String collectionId,
         String tileMatrixSetId, double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileWithTmsByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -11462,10 +11405,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileWithTmsByScaleWithResponseAsync(String collectionId,
         String tileMatrixSetId, double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileWithTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -11612,10 +11554,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileWithTmsByScaleWithResponse(String collectionId, String tileMatrixSetId,
         double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileWithTmsByScaleSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -11765,11 +11706,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileNoTmsByScaleAndFormatWithResponseAsync(String collectionId,
         double z, double x, double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileNoTmsByScaleAndFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, format, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -11918,11 +11858,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileNoTmsByScaleAndFormatWithResponse(String collectionId, double z,
         double x, double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileNoTmsByScaleAndFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, format, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -12073,10 +12012,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileNoTmsWithResponseAsync(String collectionId, double z, double x,
         double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileNoTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -12227,10 +12166,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileNoTmsWithResponse(String collectionId, double z, double x, double y,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileNoTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -12380,11 +12319,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileNoTmsByFormatWithResponseAsync(String collectionId, double z,
         double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileNoTmsByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, format, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -12534,11 +12472,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileNoTmsByFormatWithResponse(String collectionId, double z, double x,
         double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileNoTmsByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, format, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -12688,11 +12625,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileNoTmsByScaleWithResponseAsync(String collectionId, double z,
         double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionTileNoTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -12842,11 +12778,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileNoTmsByScaleWithResponse(String collectionId, double z, double x,
         double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionTileNoTmsByScaleSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -13023,9 +12958,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileJsonWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionTileJson(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -13200,9 +13134,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileJsonWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionTileJsonSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -13375,10 +13308,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionTileJsonWithTmsWithResponseAsync(String collectionId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionTileJsonWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -13550,10 +13482,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionTileJsonWithTmsWithResponse(String collectionId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionTileJsonWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -13630,9 +13561,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionWmtsCapabilitiesWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getCollectionWmtsCapabilities(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_XML, requestOptions, context));
     }
 
     /**
@@ -13709,9 +13639,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionWmtsCapabilitiesWithResponse(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getCollectionWmtsCapabilitiesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_XML, requestOptions, Context.NONE);
     }
 
     /**
@@ -13784,10 +13713,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionWmtsCapabilitiesWithTmsWithResponseAsync(String collectionId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getCollectionWmtsCapabilitiesWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_XML,
+            requestOptions, context));
     }
 
     /**
@@ -13860,10 +13788,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionWmtsCapabilitiesWithTmsWithResponse(String collectionId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getCollectionWmtsCapabilitiesWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, APPLICATION_XML,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -13984,9 +13911,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionAssetsForTileWithTmsWithResponseAsync(String collectionId,
         String tileMatrixSetId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionAssetsForTileWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, APPLICATION_JSON,
             requestOptions, context));
     }
 
@@ -14108,9 +14034,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionAssetsForTileWithTmsWithResponse(String collectionId,
         String tileMatrixSetId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionAssetsForTileWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, tileMatrixSetId, z, x, y, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -14196,9 +14121,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionAssetsForTileNoTmsWithResponseAsync(String collectionId, double z,
         double x, double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionAssetsForTileNoTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -14283,9 +14208,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionAssetsForTileNoTmsWithResponse(String collectionId, double z, double x,
         double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionAssetsForTileNoTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, z, x, y, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -14364,10 +14289,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionAssetsForBboxWithResponseAsync(String collectionId, double minx,
         double miny, double maxx, double maxy, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionAssetsForBbox(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -14446,10 +14370,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionAssetsForBboxWithResponse(String collectionId, double minx, double miny,
         double maxx, double maxy, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionAssetsForBboxSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -14516,9 +14439,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionInfoWithResponseAsync(String collectionId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionInfo(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -14583,9 +14505,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionInfoWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionInfoSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -14727,10 +14648,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionBboxCropWithResponseAsync(String collectionId, double minx,
         double miny, double maxx, double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionBboxCrop(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -14873,10 +14793,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionBboxCropWithResponse(String collectionId, double minx, double miny,
         double maxx, double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionBboxCropSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, format, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -15020,11 +14939,10 @@ public final class DatasImpl {
     public Mono<Response<BinaryData>> getCollectionBboxCropWithDimensionsWithResponseAsync(String collectionId,
         double minx, double miny, double maxx, double maxy, int width, int height, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getCollectionBboxCropWithDimensions(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, width, height, format,
-            accept, requestOptions, context));
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -15166,11 +15084,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionBboxCropWithDimensionsWithResponse(String collectionId, double minx,
         double miny, double maxx, double maxy, int width, int height, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getCollectionBboxCropWithDimensionsSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), collectionId, minx, miny, maxx, maxy, width, height, format,
-            accept, requestOptions, Context.NONE);
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -15329,12 +15246,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropCollectionFeatureWithResponseAsync(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropCollectionFeature(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -15493,12 +15408,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropCollectionFeatureWithResponse(String collectionId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropCollectionFeatureSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, contentType, accept, body, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -15656,12 +15569,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropCollectionFeatureByFormatWithResponseAsync(String collectionId, String format,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropCollectionFeatureByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, format, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -15819,12 +15730,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropCollectionFeatureByFormatWithResponse(String collectionId, String format,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropCollectionFeatureByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, format, contentType, accept, body,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -15982,11 +15891,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropCollectionFeatureWidthByHeightWithResponseAsync(String collectionId,
         int width, int height, String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropCollectionFeatureWidthByHeight(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, width, height, format, contentType, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             body, requestOptions, context));
     }
 
@@ -16145,11 +16052,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropCollectionFeatureWidthByHeightWithResponse(String collectionId, int width,
         int height, String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropCollectionFeatureWidthByHeightSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, width, height, format, contentType, accept,
+            this.client.getServiceVersion().getVersion(), collectionId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             body, requestOptions, Context.NONE);
     }
 
@@ -16252,10 +16157,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionPointWithResponseAsync(String collectionId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionPoint(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -16357,9 +16261,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionPointWithResponse(String collectionId, double longitude, double latitude,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionPointSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, longitude, latitude, accept, requestOptions, Context.NONE);
+            collectionId, longitude, latitude, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -16475,10 +16378,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCollectionPointAssetsWithResponseAsync(String collectionId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getCollectionPointAssets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -16594,10 +16496,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCollectionPointAssetsWithResponse(String collectionId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getCollectionPointAssetsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), collectionId, longitude, latitude, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -16680,9 +16581,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTilesetsWithResponseAsync(String searchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchTilesets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -16763,9 +16663,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTilesetsWithResponse(String searchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchTilesetsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, accept, requestOptions, Context.NONE);
+            searchId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -16854,9 +16753,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTilesetMetadataWithResponseAsync(String searchId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchTilesetMetadata(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -16944,9 +16843,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTilesetMetadataWithResponse(String searchId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchTilesetMetadataSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -17089,10 +16987,9 @@ public final class DatasImpl {
     public Mono<Response<BinaryData>> getSearchTileWithTmsByScaleAndFormatWithResponseAsync(String searchId,
         String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileWithTmsByScaleAndFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, format, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -17235,10 +17132,9 @@ public final class DatasImpl {
     public Response<BinaryData> getSearchTileWithTmsByScaleAndFormatWithResponse(String searchId,
         String tileMatrixSetId, double z, double x, double y, double scale, String format,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileWithTmsByScaleAndFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, format, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -17382,11 +17278,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileWithTmsWithResponseAsync(String searchId, String tileMatrixSetId,
         double z, double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -17529,10 +17424,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileWithTmsWithResponse(String searchId, String tileMatrixSetId, double z,
         double x, double y, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileWithTmsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, tileMatrixSetId, z, x, y, accept, requestOptions, Context.NONE);
+            searchId, tileMatrixSetId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -17674,10 +17569,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileWithTmsByFormatWithResponseAsync(String searchId,
         String tileMatrixSetId, double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileWithTmsByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, format, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -17820,10 +17714,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileWithTmsByFormatWithResponse(String searchId, String tileMatrixSetId,
         double z, double x, double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileWithTmsByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, format, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -17966,10 +17859,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileWithTmsByScaleWithResponseAsync(String searchId,
         String tileMatrixSetId, double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileWithTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -18112,10 +18004,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileWithTmsByScaleWithResponse(String searchId, String tileMatrixSetId,
         double z, double x, double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileWithTmsByScaleSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale, accept,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, Context.NONE);
     }
 
@@ -18232,10 +18123,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchAssetsForTileWithTmsWithResponseAsync(String searchId,
         String tileMatrixSetId, String collectionId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchAssetsForTileWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, collectionId, z, x, y, accept,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, collectionId, z, x, y,
+            APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -18351,10 +18241,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchAssetsForTileWithTmsWithResponse(String searchId, String tileMatrixSetId,
         String collectionId, double z, double x, double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchAssetsForTileWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, collectionId, z, x, y, accept,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, collectionId, z, x, y,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -18523,9 +18412,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileJsonWithTmsWithResponseAsync(String searchId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchTileJsonWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -18693,9 +18582,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileJsonWithTmsWithResponse(String searchId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchTileJsonWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -18749,9 +18637,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchWmtsCapabilitiesWithTmsWithResponseAsync(String searchId,
         String tileMatrixSetId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getSearchWmtsCapabilitiesWithTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_XML, requestOptions,
+            context));
     }
 
     /**
@@ -18804,9 +18692,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchWmtsCapabilitiesWithTmsWithResponse(String searchId, String tileMatrixSetId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getSearchWmtsCapabilitiesWithTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, accept, requestOptions,
+            this.client.getServiceVersion().getVersion(), searchId, tileMatrixSetId, APPLICATION_XML, requestOptions,
             Context.NONE);
     }
 
@@ -18873,9 +18760,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchInfoWithResponseAsync(String searchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchInfo(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -18940,9 +18826,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchInfoWithResponse(String searchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchInfoSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, accept, requestOptions, Context.NONE);
+            searchId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -19080,10 +18965,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchBboxCropWithResponseAsync(String searchId, double minx, double miny,
         double maxx, double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchBboxCrop(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, format, accept,
+            this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
             requestOptions, context));
     }
 
@@ -19222,10 +19106,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchBboxCropWithResponse(String searchId, double minx, double miny, double maxx,
         double maxy, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchBboxCropSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, minx, miny, maxx, maxy, format, accept, requestOptions, Context.NONE);
+            searchId, minx, miny, maxx, maxy, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -19363,11 +19247,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchBboxCropWithDimensionsWithResponseAsync(String searchId, double minx,
         double miny, double maxx, double maxy, int width, int height, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchBboxCropWithDimensions(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, width, height, format,
-            accept, requestOptions, context));
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -19505,11 +19388,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchBboxCropWithDimensionsWithResponse(String searchId, double minx, double miny,
         double maxx, double maxy, int width, int height, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchBboxCropWithDimensionsSync(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, width, height, format,
-            accept, requestOptions, Context.NONE);
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -19584,10 +19466,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchBboxAssetsWithResponseAsync(String searchId, double minx, double miny,
         double maxx, double maxy, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchBboxAssets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, minx, miny, maxx, maxy, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -19662,9 +19543,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchBboxAssetsWithResponse(String searchId, double minx, double miny, double maxx,
         double maxy, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchBboxAssetsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, minx, miny, maxx, maxy, accept, requestOptions, Context.NONE);
+            searchId, minx, miny, maxx, maxy, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -19819,12 +19699,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropSearchFeatureWithResponseAsync(String searchId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropSearchFeature(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -19979,11 +19857,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropSearchFeatureWithResponse(String searchId, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropSearchFeatureSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, contentType, accept, body, requestOptions, Context.NONE);
+            searchId, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -20137,12 +20014,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropSearchFeatureByFormatWithResponseAsync(String searchId, String format,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropSearchFeatureByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, format, contentType, accept, body, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -20296,12 +20171,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropSearchFeatureByFormatWithResponse(String searchId, String format, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropSearchFeatureByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, format, contentType, accept, body, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -20455,12 +20328,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cropSearchFeatureWidthByHeightWithResponseAsync(String searchId, int width,
         int height, String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.cropSearchFeatureWidthByHeight(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, width, height, format, contentType, accept, body,
-            requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, context));
     }
 
     /**
@@ -20614,12 +20485,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cropSearchFeatureWidthByHeightWithResponse(String searchId, int width, int height,
         String format, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.cropSearchFeatureWidthByHeightSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, width, height, format, contentType, accept, body,
-            requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, width, height, format, APPLICATION_JSON,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            body, requestOptions, Context.NONE);
     }
 
     /**
@@ -20676,9 +20545,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchWmtsCapabilitiesWithResponseAsync(String searchId,
         RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil.withContext(context -> service.getSearchWmtsCapabilities(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_XML, requestOptions, context));
     }
 
     /**
@@ -20734,9 +20602,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchWmtsCapabilitiesWithResponse(String searchId, RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return service.getSearchWmtsCapabilitiesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_XML, requestOptions, Context.NONE);
     }
 
     /**
@@ -20908,9 +20775,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileJsonWithResponseAsync(String searchId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchTileJson(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -21080,9 +20946,8 @@ public final class DatasImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileJsonWithResponse(String searchId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchTileJsonSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, accept, requestOptions, Context.NONE);
+            searchId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -21228,10 +21093,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileNoTmsWithResponseAsync(String searchId, double z, double x, double y,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileNoTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -21377,10 +21242,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileNoTmsWithResponse(String searchId, double z, double x, double y,
         RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileNoTmsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, z, x, y, accept, requestOptions, Context.NONE);
+            searchId, z, x, y,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -21525,10 +21390,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileNoTmsByFormatWithResponseAsync(String searchId, double z, double x,
         double y, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileNoTmsByFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, format, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -21673,11 +21538,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileNoTmsByFormatWithResponse(String searchId, double z, double x, double y,
         String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileNoTmsByFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, format, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -21822,10 +21686,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileNoTmsByScaleWithResponseAsync(String searchId, double z, double x,
         double y, double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileNoTmsByScale(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -21970,11 +21834,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileNoTmsByScaleWithResponse(String searchId, double z, double x, double y,
         double scale, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileNoTmsByScaleSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -22118,11 +21981,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchTileNoTmsByScaleAndFormatWithResponseAsync(String searchId, double z,
         double x, double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return FluxUtil.withContext(context -> service.getSearchTileNoTmsByScaleAndFormat(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, format, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, context));
     }
 
     /**
@@ -22266,11 +22128,10 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchTileNoTmsByScaleAndFormatWithResponse(String searchId, double z, double x,
         double y, double scale, String format, RequestOptions requestOptions) {
-        final String accept
-            = "image/png, image/jpeg, image/jpg, image/webp, image/jp2, image/tiff; application=geotiff, application/x-binary";
         return service.getSearchTileNoTmsByScaleAndFormatSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, format, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, scale, format,
+            IMAGE_PNG_IMAGE_JPEG_IMAGE_JPG_IMAGE_WEBP_IMAGE_JP2_IMAGE_TIFF_APPLICATION_GEOTIFF_APPLICATION_X_BINARY,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -22349,9 +22210,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchAssetsForTileNoTmsWithResponseAsync(String searchId, double z, double x,
         double y, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchAssetsForTileNoTms(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, APPLICATION_JSON, requestOptions,
+            context));
     }
 
     /**
@@ -22430,9 +22291,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchAssetsForTileNoTmsWithResponse(String searchId, double z, double x, double y,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchAssetsForTileNoTmsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, z, x, y, accept, requestOptions, Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, z, x, y, APPLICATION_JSON, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -22530,10 +22391,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchPointWithResponseAsync(String searchId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.getSearchPoint(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                searchId, longitude, latitude, accept, requestOptions, context));
+                searchId, longitude, latitude, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -22631,9 +22491,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchPointWithResponse(String searchId, double longitude, double latitude,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchPointSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            searchId, longitude, latitude, accept, requestOptions, Context.NONE);
+            searchId, longitude, latitude, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -22745,10 +22604,9 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSearchPointWithAssetsWithResponseAsync(String searchId, double longitude,
         double latitude, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSearchPointWithAssets(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, longitude, latitude, accept, requestOptions,
-            context));
+            this.client.getServiceVersion().getVersion(), searchId, longitude, latitude, APPLICATION_JSON,
+            requestOptions, context));
     }
 
     /**
@@ -22860,9 +22718,8 @@ public final class DatasImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSearchPointWithAssetsWithResponse(String searchId, double longitude, double latitude,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSearchPointWithAssetsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), searchId, longitude, latitude, accept, requestOptions,
-            Context.NONE);
+            this.client.getServiceVersion().getVersion(), searchId, longitude, latitude, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 }

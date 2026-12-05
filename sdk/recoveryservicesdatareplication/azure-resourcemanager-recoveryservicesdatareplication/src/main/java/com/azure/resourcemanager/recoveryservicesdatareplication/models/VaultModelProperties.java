@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesdatareplication.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class VaultModelProperties implements JsonSerializable<VaultModelPr
      * @throws IOException If an error occurs while reading the VaultModelProperties.
      */
     public static VaultModelProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultModelProperties deserializedVaultModelProperties = new VaultModelProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.readObject(
+            jsonReader, VaultModelProperties::new, (deserializedVaultModelProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedVaultModelProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -110,9 +105,6 @@ public final class VaultModelProperties implements JsonSerializable<VaultModelPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultModelProperties;
-        });
+            });
     }
 }

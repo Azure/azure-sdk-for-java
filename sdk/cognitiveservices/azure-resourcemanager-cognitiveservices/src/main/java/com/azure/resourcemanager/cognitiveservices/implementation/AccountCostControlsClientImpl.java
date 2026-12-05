@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.AccountCostControlsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.AccountCostControlInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.CostControlListResult;
@@ -205,6 +206,8 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an account-owned cost control and its representation entity tag.
      * 
@@ -220,11 +223,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<AccountCostControlsGetResponse> getWithResponseAsync(String resourceGroupName, String accountName,
         String costControlName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -250,9 +251,8 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccountCostControlsGetResponse getWithResponse(String resourceGroupName, String accountName,
         String costControlName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, costControlName, accept, context);
+            resourceGroupName, accountName, costControlName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -276,10 +276,10 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<AccountCostControlsCheckExistenceResponse> checkExistenceWithResponseAsync(String resourceGroupName,
         String accountName, String costControlName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -338,13 +338,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     private Mono<AccountCostControlsCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String costControlName, AccountCostControlInner resource, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, ifNoneMatch,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -378,11 +374,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     public AccountCostControlsCreateOrUpdateResponse createOrUpdateWithResponse(String resourceGroupName,
         String accountName, String costControlName, AccountCostControlInner resource, String ifMatch,
         String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, ifNoneMatch,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -420,13 +414,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<AccountCostControlsUpdateResponse> updateWithResponseAsync(String resourceGroupName,
         String accountName, String costControlName, CostControlPatch properties, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -462,11 +452,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccountCostControlsUpdateResponse updateWithResponse(String resourceGroupName, String accountName,
         String costControlName, CostControlPatch properties, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -494,10 +482,10 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String costControlName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, costControlName, ifMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -548,13 +536,12 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccountCostControlInner>> listSinglePageAsync(String resourceGroupName,
         String accountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<AccountCostControlInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -578,21 +565,6 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of cost controls owned by an account along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccountCostControlInner> listSinglePage(String resourceGroupName, String accountName) {
-        return listSinglePage(resourceGroupName, accountName, Context.NONE);
-    }
-
-    /**
-     * Lists account-owned cost controls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -602,11 +574,9 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccountCostControlInner> listSinglePage(String resourceGroupName, String accountName,
         Context context) {
-        final String accept = "application/json";
         Response<CostControlListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -634,11 +604,10 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccountCostControlInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccountCostControlInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -667,10 +636,8 @@ public final class AccountCostControlsClientImpl implements AccountCostControlsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccountCostControlInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CostControlListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

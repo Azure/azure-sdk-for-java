@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class MongoIndex implements JsonSerializable<MongoIndex> {
      * @throws IOException If an error occurs while reading the MongoIndex.
      */
     public static MongoIndex fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoIndex deserializedMongoIndex = new MongoIndex();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoIndex::new, (deserializedMongoIndex, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedMongoIndex.key = MongoIndexKeys.fromJson(reader);
                 } else if ("options".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class MongoIndex implements JsonSerializable<MongoIndex> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoIndex;
-        });
+            });
     }
 }

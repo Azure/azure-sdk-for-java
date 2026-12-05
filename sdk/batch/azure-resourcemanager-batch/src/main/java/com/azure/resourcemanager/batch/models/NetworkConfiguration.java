@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -258,12 +257,8 @@ public final class NetworkConfiguration implements JsonSerializable<NetworkConfi
      * @throws IOException If an error occurs while reading the NetworkConfiguration.
      */
     public static NetworkConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkConfiguration deserializedNetworkConfiguration = new NetworkConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkConfiguration::new, (deserializedNetworkConfiguration, fieldName, reader) -> {
                 if ("subnetId".equals(fieldName)) {
                     deserializedNetworkConfiguration.subnetId = reader.getString();
                 } else if ("dynamicVnetAssignmentScope".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class NetworkConfiguration implements JsonSerializable<NetworkConfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkConfiguration;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.CustomImagePropertiesCustom;
 import com.azure.resourcemanager.devtestlabs.models.CustomImagePropertiesFromPlan;
@@ -326,12 +325,8 @@ public final class CustomImageProperties implements JsonSerializable<CustomImage
      * @throws IOException If an error occurs while reading the CustomImageProperties.
      */
     public static CustomImageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomImageProperties deserializedCustomImageProperties = new CustomImageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomImageProperties::new, (deserializedCustomImageProperties, fieldName, reader) -> {
                 if ("vm".equals(fieldName)) {
                     deserializedCustomImageProperties.vm = CustomImagePropertiesFromVm.fromJson(reader);
                 } else if ("vhd".equals(fieldName)) {
@@ -362,9 +357,6 @@ public final class CustomImageProperties implements JsonSerializable<CustomImage
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomImageProperties;
-        });
+            });
     }
 }

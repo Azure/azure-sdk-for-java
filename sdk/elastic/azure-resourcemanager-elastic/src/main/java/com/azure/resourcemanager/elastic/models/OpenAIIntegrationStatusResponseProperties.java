@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elastic.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -56,21 +55,14 @@ public final class OpenAIIntegrationStatusResponseProperties
      * @throws IOException If an error occurs while reading the OpenAIIntegrationStatusResponseProperties.
      */
     public static OpenAIIntegrationStatusResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OpenAIIntegrationStatusResponseProperties deserializedOpenAIIntegrationStatusResponseProperties
-                = new OpenAIIntegrationStatusResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OpenAIIntegrationStatusResponseProperties::new,
+            (deserializedOpenAIIntegrationStatusResponseProperties, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedOpenAIIntegrationStatusResponseProperties.status = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOpenAIIntegrationStatusResponseProperties;
-        });
+            });
     }
 }

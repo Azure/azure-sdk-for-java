@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.chaos.implementation;
 
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.chaos.fluent.ScenarioConfigurationsClient;
@@ -239,6 +240,8 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a scenario definition.
      * 
@@ -254,12 +257,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScenarioConfigurationInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String scenarioName, String scenarioConfigurationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName,
-                scenarioConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -285,9 +285,8 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScenarioConfigurationInner> getWithResponse(String resourceGroupName, String workspaceName,
         String scenarioName, String scenarioConfigurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName, accept, context);
+            resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -325,13 +324,11 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String scenarioName, String scenarioConfigurationName,
         ScenarioConfigurationInner resource, String ifNoneMatch, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName,
-                scenarioConfigurationName, ifNoneMatch, ifMatch, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                scenarioConfigurationName, ifNoneMatch, ifMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -393,11 +390,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String scenarioName, String scenarioConfigurationName, ScenarioConfigurationInner resource, String ifNoneMatch,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
-            ifNoneMatch, ifMatch, contentType, accept, resource, context);
+            ifNoneMatch, ifMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -458,37 +453,6 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
         return this.client.<ScenarioConfigurationInner, ScenarioConfigurationInner>getLroResult(mono,
             this.client.getHttpPipeline(), ScenarioConfigurationInner.class, ScenarioConfigurationInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create or update a scenario definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param scenarioName Name of the scenario.
-     * @param scenarioConfigurationName Name of the scenario definition.
-     * @param resource Resource create parameters.
-     * @param ifNoneMatch Use '*' to create the resource only if it does not exist. If the resource exists, the request
-     * fails with HTTP 412 and error code PreconditionFailed in the standard Azure error body. A failed condition starts
-     * no resource change or asynchronous operation. Omit both condition headers for an unconditional create or update.
-     * Other effective conditions must be honored if supported or rejected with 412 if they cannot be verified; they
-     * must not be silently ignored. This contract does not introduce entity-tag matching.
-     * @param ifMatch Use '*' to update the resource only if it exists. If the resource does not exist, the request
-     * fails with HTTP 412 and error code PreconditionFailed in the standard Azure error body. A failed condition starts
-     * no resource change or asynchronous operation. Omit both condition headers for an unconditional create or update.
-     * Other effective conditions must be honored if supported or rejected with 412 if they cannot be verified; they
-     * must not be silently ignored. This contract does not introduce entity-tag matching.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of model that represents the scenario.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ScenarioConfigurationInner>, ScenarioConfigurationInner> beginCreateOrUpdate(
-        String resourceGroupName, String workspaceName, String scenarioName, String scenarioConfigurationName,
-        ScenarioConfigurationInner resource, String ifNoneMatch, String ifMatch) {
-        return beginCreateOrUpdate(resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName, resource,
-            ifNoneMatch, ifMatch, Context.NONE);
     }
 
     @Override
@@ -600,11 +564,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String scenarioName, String scenarioConfigurationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName,
-                scenarioConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -732,13 +694,12 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioConfigurationInner>> listAllSinglePageAsync(String resourceGroupName,
         String workspaceName, String scenarioName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAll(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, accept, context))
-            .<PagedResponse<ScenarioConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAll(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, scenarioName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -765,23 +726,6 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName String that represents a Workspace resource name.
      * @param scenarioName Name of the scenario.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of scenario definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScenarioConfigurationInner> listAllSinglePage(String resourceGroupName, String workspaceName,
-        String scenarioName) {
-        return listAllSinglePage(resourceGroupName, workspaceName, scenarioName, Context.NONE);
-    }
-
-    /**
-     * Get a list of scenario definitions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param scenarioName Name of the scenario.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -791,12 +735,10 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioConfigurationInner> listAllSinglePage(String resourceGroupName, String workspaceName,
         String scenarioName, Context context) {
-        final String accept = "application/json";
-        Response<ScenarioConfigurationListResult> res
-            = service.listAllSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScenarioConfigurationListResult> res = service.listAllSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
+            scenarioName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -829,11 +771,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> executeWithResponseAsync(String resourceGroupName, String workspaceName,
         String scenarioName, String scenarioConfigurationName) {
-        return FluxUtil
-            .withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName,
-                scenarioConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -963,11 +903,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateWithResponseAsync(String resourceGroupName, String workspaceName,
         String scenarioName, String scenarioConfigurationName) {
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName,
-                scenarioConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1098,11 +1036,9 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
     private Mono<Response<Flux<ByteBuffer>>> fixResourcePermissionsWithResponseAsync(String resourceGroupName,
         String workspaceName, String scenarioName, String scenarioConfigurationName,
         FixResourcePermissionsRequest body) {
-        return FluxUtil
-            .withContext(context -> service.fixResourcePermissions(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
-                scenarioName, scenarioConfigurationName, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.fixResourcePermissions(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
+            scenarioName, scenarioConfigurationName, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1190,27 +1126,6 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
             workspaceName, scenarioName, scenarioConfigurationName, body);
         return this.client.<PermissionsFix, PermissionsFix>getLroResult(mono, this.client.getHttpPipeline(),
             PermissionsFix.class, PermissionsFix.class, this.client.getContext());
-    }
-
-    /**
-     * Fixes resource permissions for the given scenario configuration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName String that represents a Workspace resource name.
-     * @param scenarioName Name of the scenario.
-     * @param scenarioConfigurationName Name of the scenario definition.
-     * @param body The body parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<PermissionsFix>, PermissionsFix> beginFixResourcePermissions(String resourceGroupName,
-        String workspaceName, String scenarioName, String scenarioConfigurationName,
-        FixResourcePermissionsRequest body) {
-        return beginFixResourcePermissions(resourceGroupName, workspaceName, scenarioName, scenarioConfigurationName,
-            body, Context.NONE);
     }
 
     @Override
@@ -1301,12 +1216,10 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioConfigurationInner>> listAllNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAllNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScenarioConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAllNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1335,10 +1248,8 @@ public final class ScenarioConfigurationsClientImpl implements ScenarioConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioConfigurationInner> listAllNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScenarioConfigurationListResult> res
-            = service.listAllNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listAllNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

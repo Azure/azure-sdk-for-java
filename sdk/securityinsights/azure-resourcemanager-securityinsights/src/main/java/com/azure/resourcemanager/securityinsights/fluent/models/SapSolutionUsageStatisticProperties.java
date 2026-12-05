@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -56,22 +55,15 @@ public final class SapSolutionUsageStatisticProperties
      * @throws IOException If an error occurs while reading the SapSolutionUsageStatisticProperties.
      */
     public static SapSolutionUsageStatisticProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SapSolutionUsageStatisticProperties deserializedSapSolutionUsageStatisticProperties
-                = new SapSolutionUsageStatisticProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SapSolutionUsageStatisticProperties::new,
+            (deserializedSapSolutionUsageStatisticProperties, fieldName, reader) -> {
                 if ("activeSystemIdCount".equals(fieldName)) {
                     deserializedSapSolutionUsageStatisticProperties.activeSystemIdCount
                         = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSapSolutionUsageStatisticProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -79,19 +78,12 @@ public final class McpServerHeaders implements JsonSerializable<McpServerHeaders
      */
     @Generated
     public static McpServerHeaders fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            McpServerHeaders deserializedMcpServerHeaders = new McpServerHeaders();
-            Map<String, String> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-                if (additionalProperties == null) {
-                    additionalProperties = new LinkedHashMap<>();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, McpServerHeaders::new,
+            (deserializedMcpServerHeaders, fieldName, reader) -> {
+                if (deserializedMcpServerHeaders.additionalProperties == null) {
+                    deserializedMcpServerHeaders.additionalProperties = new LinkedHashMap<>();
                 }
-                additionalProperties.put(fieldName, reader.getString());
-            }
-            deserializedMcpServerHeaders.additionalProperties = additionalProperties;
-            return deserializedMcpServerHeaders;
-        });
+                deserializedMcpServerHeaders.additionalProperties.put(fieldName, reader.getString());
+            });
     }
 }
