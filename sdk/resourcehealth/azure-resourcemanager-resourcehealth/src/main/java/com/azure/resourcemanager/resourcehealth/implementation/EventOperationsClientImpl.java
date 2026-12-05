@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resourcehealth.implementation;
 
+import static com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resourcehealth.fluent.EventOperationsClient;
 import com.azure.resourcemanager.resourcehealth.fluent.models.EventInner;
 import reactor.core.publisher.Mono;
@@ -147,6 +148,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Service health event in the subscription by event tracking id.
      * 
@@ -163,12 +166,10 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EventInner>> getBySubscriptionIdAndTrackingIdWithResponseAsync(String eventTrackingId,
         String filter, String queryStartTime) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getBySubscriptionIdAndTrackingId(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, filter, queryStartTime,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getBySubscriptionIdAndTrackingId(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), eventTrackingId, filter, queryStartTime, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -192,9 +193,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EventInner> getBySubscriptionIdAndTrackingIdWithResponse(String eventTrackingId, String filter,
         String queryStartTime, Context context) {
-        final String accept = "application/json";
         return service.getBySubscriptionIdAndTrackingIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), eventTrackingId, filter, queryStartTime, accept, context);
+            this.client.getSubscriptionId(), eventTrackingId, filter, queryStartTime, APPLICATION_JSON, context);
     }
 
     @Override
@@ -220,11 +220,9 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EventInner>>
         fetchDetailsBySubscriptionIdAndTrackingIdWithResponseAsync(String eventTrackingId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.fetchDetailsBySubscriptionIdAndTrackingId(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.fetchDetailsBySubscriptionIdAndTrackingId(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -248,9 +246,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EventInner> fetchDetailsBySubscriptionIdAndTrackingIdWithResponse(String eventTrackingId,
         Context context) {
-        final String accept = "application/json";
         return service.fetchDetailsBySubscriptionIdAndTrackingIdSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, accept, context);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -272,12 +269,9 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EventInner>>
         fetchBilllingCommunicationDetailsBySubscriptionIdAndTrackingIdWithResponseAsync(String eventTrackingId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.fetchBilllingCommunicationDetailsBySubscriptionIdAndTrackingId(
-                this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                eventTrackingId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.fetchBilllingCommunicationDetailsBySubscriptionIdAndTrackingId(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -301,9 +295,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EventInner> fetchBilllingCommunicationDetailsBySubscriptionIdAndTrackingIdWithResponse(
         String eventTrackingId, Context context) {
-        final String accept = "application/json";
         return service.fetchBilllingCommunicationDetailsBySubscriptionIdAndTrackingIdSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, accept, context);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -329,11 +322,9 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EventInner>> getByTenantIdAndTrackingIdWithResponseAsync(String eventTrackingId,
         String filter, String queryStartTime) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByTenantIdAndTrackingId(this.client.getEndpoint(),
-                this.client.getApiVersion(), eventTrackingId, filter, queryStartTime, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByTenantIdAndTrackingId(this.client.getEndpoint(),
+            this.client.getApiVersion(), eventTrackingId, filter, queryStartTime, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -357,9 +348,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EventInner> getByTenantIdAndTrackingIdWithResponse(String eventTrackingId, String filter,
         String queryStartTime, Context context) {
-        final String accept = "application/json";
         return service.getByTenantIdAndTrackingIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            eventTrackingId, filter, queryStartTime, accept, context);
+            eventTrackingId, filter, queryStartTime, APPLICATION_JSON, context);
     }
 
     @Override
@@ -383,11 +373,10 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EventInner>> fetchDetailsByTenantIdAndTrackingIdWithResponseAsync(String eventTrackingId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.fetchDetailsByTenantIdAndTrackingId(this.client.getEndpoint(),
-                this.client.getApiVersion(), eventTrackingId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.fetchDetailsByTenantIdAndTrackingId(this.client.getEndpoint(),
+                this.client.getApiVersion(), eventTrackingId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -411,9 +400,8 @@ public final class EventOperationsClientImpl implements EventOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EventInner> fetchDetailsByTenantIdAndTrackingIdWithResponse(String eventTrackingId,
         Context context) {
-        final String accept = "application/json";
         return service.fetchDetailsByTenantIdAndTrackingIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            eventTrackingId, accept, context);
+            eventTrackingId, APPLICATION_JSON, context);
     }
 
     @Override

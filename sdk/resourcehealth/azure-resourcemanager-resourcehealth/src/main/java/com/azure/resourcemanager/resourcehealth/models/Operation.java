@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourcehealth.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class Operation implements JsonSerializable<Operation> {
      * @throws IOException If an error occurs while reading the Operation.
      */
     public static Operation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Operation deserializedOperation = new Operation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Operation::new, (deserializedOperation, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedOperation.name = reader.getString();
                 } else if ("display".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class Operation implements JsonSerializable<Operation> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperation;
-        });
+            });
     }
 }

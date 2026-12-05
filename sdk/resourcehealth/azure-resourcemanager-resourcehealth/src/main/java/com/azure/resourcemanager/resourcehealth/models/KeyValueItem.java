@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourcehealth.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class KeyValueItem implements JsonSerializable<KeyValueItem> {
      * @throws IOException If an error occurs while reading the KeyValueItem.
      */
     public static KeyValueItem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyValueItem deserializedKeyValueItem = new KeyValueItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KeyValueItem::new, (deserializedKeyValueItem, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedKeyValueItem.key = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class KeyValueItem implements JsonSerializable<KeyValueItem> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyValueItem;
-        });
+            });
     }
 }

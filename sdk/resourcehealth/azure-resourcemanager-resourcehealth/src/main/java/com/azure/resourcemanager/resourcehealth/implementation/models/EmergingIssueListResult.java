@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourcehealth.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourcehealth.fluent.models.EmergingIssuesGetResultInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class EmergingIssueListResult implements JsonSerializable<EmergingI
      * @throws IOException If an error occurs while reading the EmergingIssueListResult.
      */
     public static EmergingIssueListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EmergingIssueListResult deserializedEmergingIssueListResult = new EmergingIssueListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EmergingIssueListResult::new, (deserializedEmergingIssueListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<EmergingIssuesGetResultInner> value
                         = reader.readArray(reader1 -> EmergingIssuesGetResultInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class EmergingIssueListResult implements JsonSerializable<EmergingI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEmergingIssueListResult;
-        });
+            });
     }
 }

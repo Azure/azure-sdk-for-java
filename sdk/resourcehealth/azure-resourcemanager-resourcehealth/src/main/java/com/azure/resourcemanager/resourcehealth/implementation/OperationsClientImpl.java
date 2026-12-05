@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resourcehealth.implementation;
 
+import static com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resourcehealth.fluent.OperationsClient;
 import com.azure.resourcemanager.resourcehealth.fluent.models.OperationListResultInner;
 import reactor.core.publisher.Mono;
@@ -71,6 +72,8 @@ public final class OperationsClientImpl implements OperationsClient {
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists available operations for the resourcehealth resource provider.
      * 
@@ -80,11 +83,9 @@ public final class OperationsClientImpl implements OperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationListResultInner>> listWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -102,8 +103,7 @@ public final class OperationsClientImpl implements OperationsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationListResultInner> listWithResponse(Context context) {
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
     @Override

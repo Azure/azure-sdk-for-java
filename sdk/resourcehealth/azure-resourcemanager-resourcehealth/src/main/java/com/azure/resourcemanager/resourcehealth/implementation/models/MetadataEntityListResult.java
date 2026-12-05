@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourcehealth.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourcehealth.fluent.models.MetadataEntityInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class MetadataEntityListResult implements JsonSerializable<Metadata
      * @throws IOException If an error occurs while reading the MetadataEntityListResult.
      */
     public static MetadataEntityListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetadataEntityListResult deserializedMetadataEntityListResult = new MetadataEntityListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetadataEntityListResult::new, (deserializedMetadataEntityListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MetadataEntityInner> value
                         = reader.readArray(reader1 -> MetadataEntityInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class MetadataEntityListResult implements JsonSerializable<Metadata
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetadataEntityListResult;
-        });
+            });
     }
 }

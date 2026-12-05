@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourcehealth.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -87,12 +86,8 @@ public final class EventPropertiesArticle implements JsonSerializable<EventPrope
      * @throws IOException If an error occurs while reading the EventPropertiesArticle.
      */
     public static EventPropertiesArticle fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventPropertiesArticle deserializedEventPropertiesArticle = new EventPropertiesArticle();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventPropertiesArticle::new, (deserializedEventPropertiesArticle, fieldName, reader) -> {
                 if ("articleContent".equals(fieldName)) {
                     deserializedEventPropertiesArticle.articleContent = reader.getString();
                 } else if ("articleId".equals(fieldName)) {
@@ -102,9 +97,6 @@ public final class EventPropertiesArticle implements JsonSerializable<EventPrope
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventPropertiesArticle;
-        });
+            });
     }
 }

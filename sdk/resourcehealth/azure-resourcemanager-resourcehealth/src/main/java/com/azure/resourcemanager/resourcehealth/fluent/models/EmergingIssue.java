@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourcehealth.models.StatusActiveEvent;
 import com.azure.resourcemanager.resourcehealth.models.StatusBanner;
@@ -95,12 +94,8 @@ public final class EmergingIssue implements JsonSerializable<EmergingIssue> {
      * @throws IOException If an error occurs while reading the EmergingIssue.
      */
     public static EmergingIssue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EmergingIssue deserializedEmergingIssue = new EmergingIssue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EmergingIssue::new, (deserializedEmergingIssue, fieldName, reader) -> {
                 if ("refreshTimestamp".equals(fieldName)) {
                     deserializedEmergingIssue.refreshTimestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -114,9 +109,6 @@ public final class EmergingIssue implements JsonSerializable<EmergingIssue> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEmergingIssue;
-        });
+            });
     }
 }

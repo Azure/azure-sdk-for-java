@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resourcehealth.implementation;
 
+import static com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resourcehealth.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resourcehealth.fluent.SecurityAdvisoryImpactedResourcesClient;
 import com.azure.resourcemanager.resourcehealth.fluent.models.EventImpactedResourceInner;
 import com.azure.resourcemanager.resourcehealth.implementation.models.EventImpactedResourceListResult;
@@ -130,6 +131,8 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists impacted resources in the subscription by an event (Security Advisory).
      * 
@@ -145,13 +148,12 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventImpactedResourceInner>>
         listBySubscriptionIdAndEventIdSinglePageAsync(String eventTrackingId, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionIdAndEventId(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), eventTrackingId, filter, accept, context))
-            .<PagedResponse<EventImpactedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionIdAndEventId(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), eventTrackingId, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -194,23 +196,6 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
      * @param eventTrackingId Event Id which uniquely identifies ServiceHealth event.
      * @param filter The filter to apply on the operation. For more information please see
      * https://docs.microsoft.com/en-us/rest/api/apimanagement/apis?redirectedfrom=MSDN.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List of eventImpactedResources operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EventImpactedResourceInner> listBySubscriptionIdAndEventIdSinglePage(String eventTrackingId,
-        String filter) {
-        return listBySubscriptionIdAndEventIdSinglePage(eventTrackingId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists impacted resources in the subscription by an event (Security Advisory).
-     * 
-     * @param eventTrackingId Event Id which uniquely identifies ServiceHealth event.
-     * @param filter The filter to apply on the operation. For more information please see
-     * https://docs.microsoft.com/en-us/rest/api/apimanagement/apis?redirectedfrom=MSDN.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -220,12 +205,10 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventImpactedResourceInner> listBySubscriptionIdAndEventIdSinglePage(String eventTrackingId,
         String filter, Context context) {
-        final String accept = "application/json";
         Response<EventImpactedResourceListResult> res
             = service.listBySubscriptionIdAndEventIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), eventTrackingId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), eventTrackingId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -258,13 +241,12 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventImpactedResourceInner>>
         listByTenantIdAndEventIdSinglePageAsync(String eventTrackingId, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTenantIdAndEventId(this.client.getEndpoint(),
-                this.client.getApiVersion(), eventTrackingId, filter, accept, context))
-            .<PagedResponse<EventImpactedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByTenantIdAndEventId(this.client.getEndpoint(), this.client.getApiVersion(), eventTrackingId,
+                    filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -306,23 +288,6 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
      * @param eventTrackingId Event Id which uniquely identifies ServiceHealth event.
      * @param filter The filter to apply on the operation. For more information please see
      * https://docs.microsoft.com/en-us/rest/api/apimanagement/apis?redirectedfrom=MSDN.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List of eventImpactedResources operation response along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EventImpactedResourceInner> listByTenantIdAndEventIdSinglePage(String eventTrackingId,
-        String filter) {
-        return listByTenantIdAndEventIdSinglePage(eventTrackingId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists impacted resources in the tenant by an event (Security Advisory).
-     * 
-     * @param eventTrackingId Event Id which uniquely identifies ServiceHealth event.
-     * @param filter The filter to apply on the operation. For more information please see
-     * https://docs.microsoft.com/en-us/rest/api/apimanagement/apis?redirectedfrom=MSDN.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -332,11 +297,9 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventImpactedResourceInner> listByTenantIdAndEventIdSinglePage(String eventTrackingId,
         String filter, Context context) {
-        final String accept = "application/json";
         Response<EventImpactedResourceListResult> res = service.listByTenantIdAndEventIdSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), eventTrackingId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), eventTrackingId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -367,12 +330,11 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventImpactedResourceInner>>
         listBySubscriptionIdAndEventIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listBySubscriptionIdAndEventIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EventImpactedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionIdAndEventIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -402,11 +364,9 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventImpactedResourceInner> listBySubscriptionIdAndEventIdNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<EventImpactedResourceListResult> res
-            = service.listBySubscriptionIdAndEventIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EventImpactedResourceListResult> res = service.listBySubscriptionIdAndEventIdNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -422,13 +382,11 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EventImpactedResourceInner>>
         listByTenantIdAndEventIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByTenantIdAndEventIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EventImpactedResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByTenantIdAndEventIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -458,10 +416,8 @@ public final class SecurityAdvisoryImpactedResourcesClientImpl implements Securi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EventImpactedResourceInner> listByTenantIdAndEventIdNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<EventImpactedResourceListResult> res
-            = service.listByTenantIdAndEventIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByTenantIdAndEventIdNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
