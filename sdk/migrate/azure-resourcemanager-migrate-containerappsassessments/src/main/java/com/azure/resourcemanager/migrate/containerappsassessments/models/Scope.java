@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class Scope implements JsonSerializable<Scope> {
      * @throws IOException If an error occurs while reading the Scope.
      */
     public static Scope fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Scope deserializedScope = new Scope();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Scope::new, (deserializedScope, fieldName, reader) -> {
                 if ("scopeType".equals(fieldName)) {
                     deserializedScope.scopeType = ScopeType.fromString(reader.getString());
                 } else if ("serverGroupId".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class Scope implements JsonSerializable<Scope> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScope;
-        });
+            });
     }
 }

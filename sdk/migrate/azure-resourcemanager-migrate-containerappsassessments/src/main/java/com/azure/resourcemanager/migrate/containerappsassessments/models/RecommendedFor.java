@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -55,12 +54,8 @@ public final class RecommendedFor implements JsonSerializable<RecommendedFor> {
      * @throws IOException If an error occurs while reading the RecommendedFor.
      */
     public static RecommendedFor fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendedFor deserializedRecommendedFor = new RecommendedFor();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, RecommendedFor::new, (deserializedRecommendedFor, fieldName, reader) -> {
                 if ("strategies".equals(fieldName)) {
                     List<StrategyType> strategies
                         = reader.readArray(reader1 -> StrategyType.fromString(reader1.getString()));
@@ -68,9 +63,6 @@ public final class RecommendedFor implements JsonSerializable<RecommendedFor> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendedFor;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,22 +67,16 @@ public final class NameValuePairSavingsType implements JsonSerializable<NameValu
      * @throws IOException If an error occurs while reading the NameValuePairSavingsType.
      */
     public static NameValuePairSavingsType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NameValuePairSavingsType deserializedNameValuePairSavingsType = new NameValuePairSavingsType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("name".equals(fieldName)) {
-                    deserializedNameValuePairSavingsType.name = SavingsType.fromString(reader.getString());
-                } else if ("value".equals(fieldName)) {
-                    deserializedNameValuePairSavingsType.value = reader.getNullable(JsonReader::getDouble);
-                } else {
-                    reader.skipChildren();
-                }
-            }
-
-            return deserializedNameValuePairSavingsType;
-        });
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, NameValuePairSavingsType::new,
+                (deserializedNameValuePairSavingsType, fieldName, reader) -> {
+                    if ("name".equals(fieldName)) {
+                        deserializedNameValuePairSavingsType.name = SavingsType.fromString(reader.getString());
+                    } else if ("value".equals(fieldName)) {
+                        deserializedNameValuePairSavingsType.value = reader.getNullable(JsonReader::getDouble);
+                    } else {
+                        reader.skipChildren();
+                    }
+                });
     }
 }

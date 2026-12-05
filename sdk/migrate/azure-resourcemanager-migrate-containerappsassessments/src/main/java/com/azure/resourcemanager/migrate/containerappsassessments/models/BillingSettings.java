@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class BillingSettings implements JsonSerializable<BillingSettings> 
      * @throws IOException If an error occurs while reading the BillingSettings.
      */
     public static BillingSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BillingSettings deserializedBillingSettings = new BillingSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, BillingSettings::new, (deserializedBillingSettings, fieldName, reader) -> {
                 if ("licensingProgram".equals(fieldName)) {
                     deserializedBillingSettings.licensingProgram = LicensingProgram.fromString(reader.getString());
                 } else if ("subscriptionId".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class BillingSettings implements JsonSerializable<BillingSettings> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBillingSettings;
-        });
+            });
     }
 }

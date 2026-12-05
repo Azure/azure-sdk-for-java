@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -69,12 +68,8 @@ public final class ManagementDetails implements JsonSerializable<ManagementDetai
      * @throws IOException If an error occurs while reading the ManagementDetails.
      */
     public static ManagementDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagementDetails deserializedManagementDetails = new ManagementDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ManagementDetails::new, (deserializedManagementDetails, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedManagementDetails.name = AzureManagementOfferingType.fromString(reader.getString());
                 } else if ("readinessSummary".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class ManagementDetails implements JsonSerializable<ManagementDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagementDetails;
-        });
+            });
     }
 }

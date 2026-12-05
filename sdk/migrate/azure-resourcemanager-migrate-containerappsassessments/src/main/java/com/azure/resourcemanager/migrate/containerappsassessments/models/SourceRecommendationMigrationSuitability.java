@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,24 +68,17 @@ public final class SourceRecommendationMigrationSuitability
      * @throws IOException If an error occurs while reading the SourceRecommendationMigrationSuitability.
      */
     public static SourceRecommendationMigrationSuitability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SourceRecommendationMigrationSuitability deserializedSourceRecommendationMigrationSuitability
-                = new SourceRecommendationMigrationSuitability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("name".equals(fieldName)) {
-                    deserializedSourceRecommendationMigrationSuitability.name = reader.getString();
-                } else if ("migrationSuitability".equals(fieldName)) {
-                    deserializedSourceRecommendationMigrationSuitability.migrationSuitability
-                        = MigrationSuitability.fromJson(reader);
-                } else {
-                    reader.skipChildren();
-                }
-            }
-
-            return deserializedSourceRecommendationMigrationSuitability;
-        });
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SourceRecommendationMigrationSuitability::new,
+                (deserializedSourceRecommendationMigrationSuitability, fieldName, reader) -> {
+                    if ("name".equals(fieldName)) {
+                        deserializedSourceRecommendationMigrationSuitability.name = reader.getString();
+                    } else if ("migrationSuitability".equals(fieldName)) {
+                        deserializedSourceRecommendationMigrationSuitability.migrationSuitability
+                            = MigrationSuitability.fromJson(reader);
+                    } else {
+                        reader.skipChildren();
+                    }
+                });
     }
 }

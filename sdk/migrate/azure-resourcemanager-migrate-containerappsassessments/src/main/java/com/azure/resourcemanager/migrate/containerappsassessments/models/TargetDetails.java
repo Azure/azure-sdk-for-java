@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class TargetDetails implements JsonSerializable<TargetDetails> {
      * @throws IOException If an error occurs while reading the TargetDetails.
      */
     public static TargetDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TargetDetails deserializedTargetDetails = new TargetDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, TargetDetails::new, (deserializedTargetDetails, fieldName, reader) -> {
                 if ("targetName".equals(fieldName)) {
                     deserializedTargetDetails.targetName = AzureTarget.fromString(reader.getString());
                 } else if ("targetType".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class TargetDetails implements JsonSerializable<TargetDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTargetDetails;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class SavingsSettings implements JsonSerializable<SavingsSettings> 
      * @throws IOException If an error occurs while reading the SavingsSettings.
      */
     public static SavingsSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SavingsSettings deserializedSavingsSettings = new SavingsSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SavingsSettings::new, (deserializedSavingsSettings, fieldName, reader) -> {
                 if ("savingsOptions".equals(fieldName)) {
                     deserializedSavingsSettings.savingsOptions = SavingsOptions.fromString(reader.getString());
                 } else if ("azureOfferCode".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class SavingsSettings implements JsonSerializable<SavingsSettings> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSavingsSettings;
-        });
+            });
     }
 }

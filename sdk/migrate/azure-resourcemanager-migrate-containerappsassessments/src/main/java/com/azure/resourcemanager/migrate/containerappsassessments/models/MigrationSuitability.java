@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,15 @@ public final class MigrationSuitability implements JsonSerializable<MigrationSui
      * @throws IOException If an error occurs while reading the MigrationSuitability.
      */
     public static MigrationSuitability fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationSuitability deserializedMigrationSuitability = new MigrationSuitability();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("readiness".equals(fieldName)) {
-                    deserializedMigrationSuitability.readiness = CloudSuitabilityCommon.fromString(reader.getString());
-                } else {
-                    reader.skipChildren();
-                }
-            }
-
-            return deserializedMigrationSuitability;
-        });
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, MigrationSuitability::new,
+                (deserializedMigrationSuitability, fieldName, reader) -> {
+                    if ("readiness".equals(fieldName)) {
+                        deserializedMigrationSuitability.readiness
+                            = CloudSuitabilityCommon.fromString(reader.getString());
+                    } else {
+                        reader.skipChildren();
+                    }
+                });
     }
 }

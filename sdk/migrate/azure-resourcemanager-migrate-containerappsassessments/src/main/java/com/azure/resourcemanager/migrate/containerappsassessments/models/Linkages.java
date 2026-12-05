@@ -7,7 +7,6 @@ package com.azure.resourcemanager.migrate.containerappsassessments.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class Linkages implements JsonSerializable<Linkages> {
      * @throws IOException If an error occurs while reading the Linkages.
      */
     public static Linkages fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Linkages deserializedLinkages = new Linkages();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.migrate.containerappsassessments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Linkages::new, (deserializedLinkages, fieldName, reader) -> {
                 if ("workloadName".equals(fieldName)) {
                     deserializedLinkages.workloadName = reader.getString();
                 } else if ("linkageType".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class Linkages implements JsonSerializable<Linkages> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkages;
-        });
+            });
     }
 }
