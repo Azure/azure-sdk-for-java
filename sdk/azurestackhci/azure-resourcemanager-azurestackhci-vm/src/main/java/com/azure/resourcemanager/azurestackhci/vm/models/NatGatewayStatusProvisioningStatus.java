@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -71,13 +70,9 @@ public final class NatGatewayStatusProvisioningStatus implements JsonSerializabl
      * @throws IOException If an error occurs while reading the NatGatewayStatusProvisioningStatus.
      */
     public static NatGatewayStatusProvisioningStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NatGatewayStatusProvisioningStatus deserializedNatGatewayStatusProvisioningStatus
-                = new NatGatewayStatusProvisioningStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NatGatewayStatusProvisioningStatus::new,
+            (deserializedNatGatewayStatusProvisioningStatus, fieldName, reader) -> {
                 if ("operationId".equals(fieldName)) {
                     deserializedNatGatewayStatusProvisioningStatus.operationId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class NatGatewayStatusProvisioningStatus implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNatGatewayStatusProvisioningStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -111,12 +110,8 @@ public final class NatGatewayProperties implements JsonSerializable<NatGatewayPr
      * @throws IOException If an error occurs while reading the NatGatewayProperties.
      */
     public static NatGatewayProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NatGatewayProperties deserializedNatGatewayProperties = new NatGatewayProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NatGatewayProperties::new, (deserializedNatGatewayProperties, fieldName, reader) -> {
                 if ("publicIPAddresses".equals(fieldName)) {
                     List<PublicIPAddressArmReference> publicIPAddresses
                         = reader.readArray(reader1 -> PublicIPAddressArmReference.fromJson(reader1));
@@ -133,9 +128,6 @@ public final class NatGatewayProperties implements JsonSerializable<NatGatewayPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNatGatewayProperties;
-        });
+            });
     }
 }

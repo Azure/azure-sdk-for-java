@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class NatGatewayStatus implements JsonSerializable<NatGatewayStatus
      * @throws IOException If an error occurs while reading the NatGatewayStatus.
      */
     public static NatGatewayStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NatGatewayStatus deserializedNatGatewayStatus = new NatGatewayStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NatGatewayStatus::new, (deserializedNatGatewayStatus, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedNatGatewayStatus.errorCode = reader.getString();
                 } else if ("errorMessage".equals(fieldName)) {
@@ -101,9 +96,6 @@ public final class NatGatewayStatus implements JsonSerializable<NatGatewayStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNatGatewayStatus;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,13 +94,9 @@ public final class VirtualNetworkStatusProvisioningStatus
      * @throws IOException If an error occurs while reading the VirtualNetworkStatusProvisioningStatus.
      */
     public static VirtualNetworkStatusProvisioningStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkStatusProvisioningStatus deserializedVirtualNetworkStatusProvisioningStatus
-                = new VirtualNetworkStatusProvisioningStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkStatusProvisioningStatus::new,
+            (deserializedVirtualNetworkStatusProvisioningStatus, fieldName, reader) -> {
                 if ("operationId".equals(fieldName)) {
                     deserializedVirtualNetworkStatusProvisioningStatus.operationId = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class VirtualNetworkStatusProvisioningStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkStatusProvisioningStatus;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.vm.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.InboundRulesClient;
@@ -166,6 +167,8 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The operation to get an inbound rule.
      * 
@@ -181,11 +184,9 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InboundRuleInner>> getWithResponseAsync(String resourceGroupName, String natGatewayName,
         String inboundRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -209,9 +210,8 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InboundRuleInner> getWithResponse(String resourceGroupName, String natGatewayName,
         String inboundRuleName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, natGatewayName, inboundRuleName, accept, context);
+            resourceGroupName, natGatewayName, inboundRuleName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -237,13 +237,9 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String natGatewayName, String inboundRuleName, InboundRuleInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -282,11 +278,9 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String natGatewayName,
         String inboundRuleName, InboundRuleInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -377,10 +371,10 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String natGatewayName,
         String inboundRuleName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, inboundRuleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -498,13 +492,12 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundRuleInner>> listByNatGatewaySinglePageAsync(String resourceGroupName,
         String natGatewayName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNatGateway(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, accept, context))
-            .<PagedResponse<InboundRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNatGateway(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, natGatewayName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -530,23 +523,6 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param natGatewayName Name of the nat gateway.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a InboundRule list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<InboundRuleInner> listByNatGatewaySinglePage(String resourceGroupName,
-        String natGatewayName) {
-        return listByNatGatewaySinglePage(resourceGroupName, natGatewayName, Context.NONE);
-    }
-
-    /**
-     * Lists all of the inbound rules in the specified NAT gateway. Use the nextLink property in the response to get the
-     * next page of inbound rules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param natGatewayName Name of the nat gateway.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -556,12 +532,10 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InboundRuleInner> listByNatGatewaySinglePage(String resourceGroupName, String natGatewayName,
         Context context) {
-        final String accept = "application/json";
         Response<InboundRuleListResult> res
             = service.listByNatGatewaySync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, natGatewayName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -590,12 +564,10 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundRuleInner>> listByNatGatewayNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByNatGatewayNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InboundRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByNatGatewayNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -624,10 +596,8 @@ public final class InboundRulesClientImpl implements InboundRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InboundRuleInner> listByNatGatewayNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<InboundRuleListResult> res
-            = service.listByNatGatewayNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByNatGatewayNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

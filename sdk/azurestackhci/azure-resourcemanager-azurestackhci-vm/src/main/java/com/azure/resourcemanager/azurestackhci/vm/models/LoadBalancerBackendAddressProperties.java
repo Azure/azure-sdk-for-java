@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -157,13 +156,9 @@ public final class LoadBalancerBackendAddressProperties
      * @throws IOException If an error occurs while reading the LoadBalancerBackendAddressProperties.
      */
     public static LoadBalancerBackendAddressProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LoadBalancerBackendAddressProperties deserializedLoadBalancerBackendAddressProperties
-                = new LoadBalancerBackendAddressProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LoadBalancerBackendAddressProperties::new,
+            (deserializedLoadBalancerBackendAddressProperties, fieldName, reader) -> {
                 if ("adminState".equals(fieldName)) {
                     deserializedLoadBalancerBackendAddressProperties.adminState
                         = LoadBalancerBackendAddressAdminState.fromString(reader.getString());
@@ -184,9 +179,6 @@ public final class LoadBalancerBackendAddressProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLoadBalancerBackendAddressProperties;
-        });
+            });
     }
 }

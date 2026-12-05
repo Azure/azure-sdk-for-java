@@ -1237,12 +1237,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> powerOffWithResponseAsync(String resourceUri,
         PowerOffVirtualMachineOptions body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.powerOff(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.powerOff(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1274,10 +1270,8 @@ public final class VirtualMachineInstancesClientImpl implements VirtualMachineIn
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> powerOffWithResponse(String resourceUri, PowerOffVirtualMachineOptions body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.powerOffSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, contentType,
-            accept, body, context);
+        return service.powerOffSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
