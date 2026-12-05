@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -131,12 +130,8 @@ public final class QuotaRule implements JsonSerializable<QuotaRule> {
      * @throws IOException If an error occurs while reading the QuotaRule.
      */
     public static QuotaRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaRule deserializedQuotaRule = new QuotaRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaRule::new, (deserializedQuotaRule, fieldName, reader) -> {
                 if ("quotaPolicy".equals(fieldName)) {
                     deserializedQuotaRule.quotaPolicy = QuotaPolicy.fromString(reader.getString());
                 } else if ("locationRules".equals(fieldName)) {
@@ -149,9 +144,6 @@ public final class QuotaRule implements JsonSerializable<QuotaRule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaRule;
-        });
+            });
     }
 }

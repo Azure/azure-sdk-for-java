@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagemover.implementation;
 
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagemover.fluent.JobDefinitionsClient;
@@ -262,6 +263,8 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Job Definition resource.
      * 
@@ -277,12 +280,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobDefinitionInner>> getWithResponseAsync(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -308,9 +308,8 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobDefinitionInner> getWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storageMoverName, projectName, jobDefinitionName, accept, context);
+            resourceGroupName, storageMoverName, projectName, jobDefinitionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -338,13 +337,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobDefinitionInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String storageMoverName, String projectName, String jobDefinitionName, JobDefinitionInner jobDefinition) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                contentType, accept, jobDefinition, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, APPLICATION_JSON, jobDefinition, context), () -> this.client.getContext());
     }
 
     /**
@@ -372,11 +367,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobDefinitionInner> createOrUpdateWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, JobDefinitionInner jobDefinition, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-            contentType, accept, jobDefinition, context);
+            APPLICATION_JSON, APPLICATION_JSON, jobDefinition, context);
     }
 
     @Override
@@ -404,13 +397,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     private Mono<Response<JobDefinitionInner>> updateWithResponseAsync(String resourceGroupName,
         String storageMoverName, String projectName, String jobDefinitionName,
         JobDefinitionUpdateParameters jobDefinition) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                contentType, accept, jobDefinition, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, APPLICATION_JSON, jobDefinition, context), () -> this.client.getContext());
     }
 
     /**
@@ -437,11 +426,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobDefinitionInner> updateWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, JobDefinitionUpdateParameters jobDefinition, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-            contentType, accept, jobDefinition, context);
+            APPLICATION_JSON, APPLICATION_JSON, jobDefinition, context);
     }
 
     @Override
@@ -467,11 +454,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -598,13 +583,12 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JobDefinitionInner>> listSinglePageAsync(String resourceGroupName,
         String storageMoverName, String projectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, accept, context))
-            .<PagedResponse<JobDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, storageMoverName, projectName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -631,23 +615,6 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param storageMoverName The name of the Storage Mover resource.
      * @param projectName The name of the Project resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Job Definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<JobDefinitionInner> listSinglePage(String resourceGroupName, String storageMoverName,
-        String projectName) {
-        return listSinglePage(resourceGroupName, storageMoverName, projectName, Context.NONE);
-    }
-
-    /**
-     * Lists all Job Definitions in a Project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageMoverName The name of the Storage Mover resource.
-     * @param projectName The name of the Project resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -657,11 +624,10 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JobDefinitionInner> listSinglePage(String resourceGroupName, String storageMoverName,
         String projectName, Context context) {
-        final String accept = "application/json";
-        Response<JobDefinitionList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<JobDefinitionList> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, storageMoverName, projectName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -694,12 +660,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobRunResourceIdInner>> startJobWithResponseAsync(String resourceGroupName,
         String storageMoverName, String projectName, String jobDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.startJob(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.startJob(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -725,10 +688,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobRunResourceIdInner> startJobWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.startJobSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -754,12 +716,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobRunResourceIdInner>> stopJobWithResponseAsync(String resourceGroupName,
         String storageMoverName, String projectName, String jobDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.stopJob(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stopJob(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -785,10 +744,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobRunResourceIdInner> stopJobWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.stopJobSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -814,12 +772,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<JobRunResourceIdInner>> reconcileJobWithResponseAsync(String resourceGroupName,
         String storageMoverName, String projectName, String jobDefinitionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reconcileJob(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.reconcileJob(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -845,10 +800,9 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<JobRunResourceIdInner> reconcileJobWithResponse(String resourceGroupName, String storageMoverName,
         String projectName, String jobDefinitionName, Context context) {
-        final String accept = "application/json";
         return service.reconcileJobSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageMoverName, projectName, jobDefinitionName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -870,11 +824,10 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<JobDefinitionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<JobDefinitionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -903,9 +856,8 @@ public final class JobDefinitionsClientImpl implements JobDefinitionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<JobDefinitionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<JobDefinitionList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<JobDefinitionList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

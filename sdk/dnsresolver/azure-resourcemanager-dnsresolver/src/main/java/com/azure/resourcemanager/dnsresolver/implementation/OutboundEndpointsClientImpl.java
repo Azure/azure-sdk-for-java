@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dnsresolver.implementation;
 
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dnsresolver.fluent.OutboundEndpointsClient;
@@ -200,6 +201,8 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets properties of an outbound endpoint for a DNS resolver.
      * 
@@ -215,10 +218,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OutboundEndpointInner>> getWithResponseAsync(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -243,9 +245,8 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OutboundEndpointInner> getWithResponse(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, dnsResolverName, outboundEndpointName, accept, context);
+            resourceGroupName, dnsResolverName, outboundEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -275,13 +276,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String dnsResolverName, String outboundEndpointName, OutboundEndpointInner parameters, String ifMatch,
         String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
-                ifNoneMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -328,11 +325,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName, OutboundEndpointInner parameters, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
-            ifNoneMatch, contentType, accept, parameters, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -385,30 +380,6 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
         return this.client.<OutboundEndpointInner, OutboundEndpointInner>getLroResult(mono,
             this.client.getHttpPipeline(), OutboundEndpointInner.class, OutboundEndpointInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Creates or updates an outbound endpoint for a DNS resolver.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param outboundEndpointName The name of the outbound endpoint for the DNS resolver.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes an outbound endpoint for a DNS resolver.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OutboundEndpointInner>, OutboundEndpointInner> beginCreateOrUpdate(
-        String resourceGroupName, String dnsResolverName, String outboundEndpointName, OutboundEndpointInner parameters,
-        String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, dnsResolverName, outboundEndpointName, parameters, ifMatch,
-            ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -514,13 +485,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName, OutboundEndpointPatch parameters, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -562,11 +529,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName, OutboundEndpointPatch parameters, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -616,26 +581,6 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
         return this.client.<OutboundEndpointInner, OutboundEndpointInner>getLroResult(mono,
             this.client.getHttpPipeline(), OutboundEndpointInner.class, OutboundEndpointInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Updates an outbound endpoint for a DNS resolver.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param outboundEndpointName The name of the outbound endpoint for the DNS resolver.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes an outbound endpoint for a DNS resolver.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<OutboundEndpointInner>, OutboundEndpointInner> beginUpdate(String resourceGroupName,
-        String dnsResolverName, String outboundEndpointName, OutboundEndpointPatch parameters, String ifMatch) {
-        return beginUpdate(resourceGroupName, dnsResolverName, outboundEndpointName, parameters, ifMatch, Context.NONE);
     }
 
     @Override
@@ -730,11 +675,9 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String dnsResolverName,
         String outboundEndpointName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -819,25 +762,6 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
             = deleteWithResponseAsync(resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Deletes an outbound endpoint for a DNS resolver. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param outboundEndpointName The name of the outbound endpoint for the DNS resolver.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsResolverName,
-        String outboundEndpointName, String ifMatch) {
-        return beginDelete(resourceGroupName, dnsResolverName, outboundEndpointName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -925,13 +849,12 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundEndpointInner>> listSinglePageAsync(String resourceGroupName,
         String dnsResolverName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, top, accept, context))
-            .<PagedResponse<OutboundEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, dnsResolverName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -974,23 +897,6 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param dnsResolverName The name of the DNS resolver.
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a OutboundEndpoint list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OutboundEndpointInner> listSinglePage(String resourceGroupName, String dnsResolverName,
-        Integer top) {
-        return listSinglePage(resourceGroupName, dnsResolverName, top, Context.NONE);
-    }
-
-    /**
-     * Lists outbound endpoints for a DNS resolver.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1000,12 +906,10 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundEndpointInner> listSinglePage(String resourceGroupName, String dnsResolverName,
         Integer top, Context context) {
-        final String accept = "application/json";
         Response<OutboundEndpointListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, dnsResolverName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, dnsResolverName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1035,11 +939,10 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OutboundEndpointInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OutboundEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1068,10 +971,8 @@ public final class OutboundEndpointsClientImpl implements OutboundEndpointsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OutboundEndpointInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OutboundEndpointListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

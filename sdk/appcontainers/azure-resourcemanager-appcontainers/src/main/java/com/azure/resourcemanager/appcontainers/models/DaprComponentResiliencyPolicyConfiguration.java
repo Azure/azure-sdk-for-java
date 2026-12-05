@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,13 +121,9 @@ public final class DaprComponentResiliencyPolicyConfiguration
      * @throws IOException If an error occurs while reading the DaprComponentResiliencyPolicyConfiguration.
      */
     public static DaprComponentResiliencyPolicyConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DaprComponentResiliencyPolicyConfiguration deserializedDaprComponentResiliencyPolicyConfiguration
-                = new DaprComponentResiliencyPolicyConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DaprComponentResiliencyPolicyConfiguration::new,
+            (deserializedDaprComponentResiliencyPolicyConfiguration, fieldName, reader) -> {
                 if ("httpRetryPolicy".equals(fieldName)) {
                     deserializedDaprComponentResiliencyPolicyConfiguration.httpRetryPolicy
                         = DaprComponentResiliencyPolicyHttpRetryPolicyConfiguration.fromJson(reader);
@@ -141,9 +136,6 @@ public final class DaprComponentResiliencyPolicyConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDaprComponentResiliencyPolicyConfiguration;
-        });
+            });
     }
 }

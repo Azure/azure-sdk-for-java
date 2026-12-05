@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -75,22 +74,14 @@ public final class SignaturesOverridesProperties implements JsonSerializable<Sig
      * @throws IOException If an error occurs while reading the SignaturesOverridesProperties.
      */
     public static SignaturesOverridesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SignaturesOverridesProperties deserializedSignaturesOverridesProperties
-                = new SignaturesOverridesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SignaturesOverridesProperties::new, (deserializedSignaturesOverridesProperties, fieldName, reader) -> {
                 if ("signatures".equals(fieldName)) {
                     Map<String, String> signatures = reader.readMap(reader1 -> reader1.getString());
                     deserializedSignaturesOverridesProperties.signatures = signatures;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSignaturesOverridesProperties;
-        });
+            });
     }
 }

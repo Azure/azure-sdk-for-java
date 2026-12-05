@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -271,12 +270,8 @@ public final class LocalDnsOverride implements JsonSerializable<LocalDnsOverride
      * @throws IOException If an error occurs while reading the LocalDnsOverride.
      */
     public static LocalDnsOverride fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LocalDnsOverride deserializedLocalDnsOverride = new LocalDnsOverride();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LocalDnsOverride::new, (deserializedLocalDnsOverride, fieldName, reader) -> {
                 if ("queryLogging".equals(fieldName)) {
                     deserializedLocalDnsOverride.queryLogging = LocalDnsQueryLogging.fromString(reader.getString());
                 } else if ("protocol".equals(fieldName)) {
@@ -297,9 +292,6 @@ public final class LocalDnsOverride implements JsonSerializable<LocalDnsOverride
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLocalDnsOverride;
-        });
+            });
     }
 }

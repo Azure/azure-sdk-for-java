@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -81,20 +80,13 @@ public final class SchedulerProfile implements JsonSerializable<SchedulerProfile
      * @throws IOException If an error occurs while reading the SchedulerProfile.
      */
     public static SchedulerProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SchedulerProfile deserializedSchedulerProfile = new SchedulerProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SchedulerProfile::new, (deserializedSchedulerProfile, fieldName, reader) -> {
                 if ("upstream".equals(fieldName)) {
                     deserializedSchedulerProfile.upstream = SchedulerInstanceProfile.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSchedulerProfile;
-        });
+            });
     }
 }

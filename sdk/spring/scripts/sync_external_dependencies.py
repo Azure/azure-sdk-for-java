@@ -1,21 +1,10 @@
 ############################################################################################################################################
-# This script is used to sync 3rd party dependencies from `.\sdk\spring\spring_boot_SPRING_BOOT_VERSION_managed_external_dependencies.txt`
-# to `eng/versioning/external_dependencies.txt` and update comments at the beginning of `eng/versioning/external_dependencies.txt`.
+# Sync third-party dependencies from the generated Spring Boot managed dependency list
+# to `eng/versioning/external_dependencies.txt`.
 #
-# How to use this script.
-#  1. Get `SPRING_BOOT_VERSION` from https://github.com/spring-projects/spring-boot/tags.
-#  2. Make sure file(`.\sdk\spring\spring_boot_${SPRING_BOOT_VERSION}_managed_external_dependencies.txt`) exist. If it doesn't exist, please run
-#    `.\sdk\spring\scripts\get_spring_boot_managed_external_dependencies.py` to create that file.
-#  3. Sync the dependencies:
-#     3.1 Sync Spring Boot 2.x, run command: `python .\sdk\spring\scripts\sync_external_dependencies.py -b 2.7.18`.
-#     Or `python .\sdk\spring\scripts\sync_external_dependencies.py --spring-boot-dependencies-version 2.7.18`.
-#     3.2 Sync Spring Boot 3.x, run command: `python .\sdk\spring\scripts\sync_external_dependencies.py -b 3.3.1 -sbmvn 3`.
-#     Or `python .\sdk\spring\scripts\sync_external_dependencies.py --spring-boot-dependencies-version 3.3.1 --spring-boot-major-version-number 3`.
-#     3.3 Sync Spring Boot 4.x, run command: `python .\sdk\spring\scripts\sync_external_dependencies.py -b 4.0.0 -sbmvn 4`.
-#     Or `python .\sdk\spring\scripts\sync_external_dependencies.py --spring-boot-dependencies-version 4.0.0 --spring-boot-major-version-number 4`.
-#  4. Then `eng/versioning/external_dependencies.txt` will be updated.
-#
-# Please refer to ./README.md to get more information about this script.
+# Generate the list with get_spring_boot_managed_external_dependencies.py, then run
+# `python .\sdk\spring\scripts\sync_external_dependencies.py -b 4.1.2`.
+# The Spring Boot major version is inferred from -b.
 ############################################################################################################################################
 
 import in_place
@@ -25,7 +14,7 @@ import argparse
 from version_util import version_greater_than
 
 from log import log
-from _constants import SPRING_BOOT_MAJOR_2_VERSION_NAME, SPRING_BOOT_MAJOR_3_VERSION_NAME, SPRING_BOOT_MAJOR_4_VERSION_NAME, get_spring_boot_version_tag_prefix
+from _constants import SPRING_BOOT_MAJOR_VERSION_PREFIX_DICT, get_spring_boot_version_tag_prefix
 
 EXTERNAL_DEPENDENCIES_FILE = 'eng/versioning/external_dependencies.txt'
 SKIP_IDS = [
@@ -52,12 +41,16 @@ def get_args():
         '-sbmvn',
         '--spring-boot-major-version-number',
         type=str,
-        choices=[SPRING_BOOT_MAJOR_2_VERSION_NAME, SPRING_BOOT_MAJOR_3_VERSION_NAME, SPRING_BOOT_MAJOR_4_VERSION_NAME],
-        required=False,
-        default=SPRING_BOOT_MAJOR_2_VERSION_NAME,
-        help='Update the dependencies of Spring Boot major version. The default is ' + SPRING_BOOT_MAJOR_2_VERSION_NAME + '.'
+        choices=SPRING_BOOT_MAJOR_VERSION_PREFIX_DICT,
+        help='Spring Boot major version. Defaults to the major version from -b.'
     )
     args = parser.parse_args()
+    major = args.spring_boot_dependencies_version.split('.', 1)[0]
+    if major not in SPRING_BOOT_MAJOR_VERSION_PREFIX_DICT:
+        parser.error(f'Unsupported Spring Boot major version: {major}')
+    if args.spring_boot_major_version_number is not None and args.spring_boot_major_version_number != major:
+        parser.error('--spring-boot-major-version-number must match the major version from -b.')
+    args.spring_boot_major_version_number = major
     log.set_log_level(args.log)
     return args
 
@@ -69,7 +62,6 @@ def main():
     log.debug('Current working directory = {}.'.format(os.getcwd()))
     file_name = get_spring_boot_managed_external_dependencies_file_name(args.spring_boot_dependencies_version)
     sync_external_dependencies(get_spring_boot_version_tag_prefix(args.spring_boot_major_version_number), file_name, EXTERNAL_DEPENDENCIES_FILE)
-    update_external_dependencies_comment(args.spring_boot_major_version_number, file_name, EXTERNAL_DEPENDENCIES_FILE)
     elapsed_time = time.time() - start_time
     log.info('elapsed_time = {}'.format(elapsed_time))
 
@@ -113,16 +105,6 @@ def sync_external_dependencies(version_prefix, source_file, target_file):
                 else:
                     file.write(line)
             file.write('\n')
-
-
-def update_external_dependencies_comment(spring_boot_major_version, source_name, target_file):
-    if spring_boot_major_version == SPRING_BOOT_MAJOR_2_VERSION_NAME:
-        with open(target_file, 'r', encoding='utf-8') as file:
-            lines = file.readlines()
-            lines[1] = '# make sure the version is same to {}\n'.format(source_name)
-            lines[2] = '# If your version is different from {},\n'.format(source_name)
-        with open(target_file, 'w', encoding='utf-8') as file:
-            file.writelines(lines)
 
 
 if __name__ == '__main__':

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -172,13 +171,9 @@ public final class ThreatIntelligenceExternalReference
      * @throws IOException If an error occurs while reading the ThreatIntelligenceExternalReference.
      */
     public static ThreatIntelligenceExternalReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ThreatIntelligenceExternalReference deserializedThreatIntelligenceExternalReference
-                = new ThreatIntelligenceExternalReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ThreatIntelligenceExternalReference::new,
+            (deserializedThreatIntelligenceExternalReference, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedThreatIntelligenceExternalReference.description = reader.getString();
                 } else if ("externalId".equals(fieldName)) {
@@ -193,9 +188,6 @@ public final class ThreatIntelligenceExternalReference
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedThreatIntelligenceExternalReference;
-        });
+            });
     }
 }

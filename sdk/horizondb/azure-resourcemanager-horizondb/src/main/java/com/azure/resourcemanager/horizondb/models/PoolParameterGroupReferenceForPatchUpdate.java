@@ -7,7 +7,6 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class PoolParameterGroupReferenceForPatchUpdate
      * @throws IOException If an error occurs while reading the PoolParameterGroupReferenceForPatchUpdate.
      */
     public static PoolParameterGroupReferenceForPatchUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolParameterGroupReferenceForPatchUpdate deserializedPoolParameterGroupReferenceForPatchUpdate
-                = new PoolParameterGroupReferenceForPatchUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolParameterGroupReferenceForPatchUpdate::new,
+            (deserializedPoolParameterGroupReferenceForPatchUpdate, fieldName, reader) -> {
                 if ("parameterGroupResourceId".equals(fieldName)) {
                     deserializedPoolParameterGroupReferenceForPatchUpdate.parameterGroupResourceId = reader.getString();
                 } else if ("applyMethod".equals(fieldName)) {
@@ -118,9 +113,6 @@ public final class PoolParameterGroupReferenceForPatchUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolParameterGroupReferenceForPatchUpdate;
-        });
+            });
     }
 }
