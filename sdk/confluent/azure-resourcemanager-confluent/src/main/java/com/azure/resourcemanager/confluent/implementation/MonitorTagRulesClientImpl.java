@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.confluent.fluent.MonitorTagRulesClient;
 import com.azure.resourcemanager.confluent.fluent.models.MonitorTagRuleInner;
 import com.azure.resourcemanager.confluent.implementation.models.MonitorTagRuleListResult;
@@ -164,6 +165,8 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a named rule set for a Confluent monitor.
      * 
@@ -180,12 +183,9 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MonitorTagRuleInner>> getWithResponseAsync(String resourceGroupName, String organizationName,
         String monitorName, String ruleSetName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -211,9 +211,8 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MonitorTagRuleInner> getWithResponse(String resourceGroupName, String organizationName,
         String monitorName, String ruleSetName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, organizationName, monitorName, ruleSetName, accept, context);
+            resourceGroupName, organizationName, monitorName, ruleSetName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -241,13 +240,9 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MonitorTagRuleInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String organizationName, String monitorName, String ruleSetName, MonitorTagRuleInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -276,11 +271,9 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MonitorTagRuleInner> createOrUpdateWithResponse(String resourceGroupName, String organizationName,
         String monitorName, String ruleSetName, MonitorTagRuleInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -306,9 +299,9 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String organizationName,
         String monitorName, String ruleSetName) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, ruleSetName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -359,13 +352,12 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MonitorTagRuleInner>> listByMonitorSinglePageAsync(String resourceGroupName,
         String organizationName, String monitorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByMonitor(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, accept, context))
-            .<PagedResponse<MonitorTagRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByMonitor(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, organizationName, monitorName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -392,23 +384,6 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param organizationName Organization resource name.
      * @param monitorName Monitor resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a MonitorTagRule list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MonitorTagRuleInner> listByMonitorSinglePage(String resourceGroupName,
-        String organizationName, String monitorName) {
-        return listByMonitorSinglePage(resourceGroupName, organizationName, monitorName, Context.NONE);
-    }
-
-    /**
-     * Lists the rule sets configured for a Confluent monitor.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param monitorName Monitor resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -418,12 +393,10 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MonitorTagRuleInner> listByMonitorSinglePage(String resourceGroupName,
         String organizationName, String monitorName, Context context) {
-        final String accept = "application/json";
-        Response<MonitorTagRuleListResult> res
-            = service.listByMonitorSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, monitorName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MonitorTagRuleListResult> res = service.listByMonitorSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            monitorName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -454,12 +427,10 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MonitorTagRuleInner>> listByMonitorNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByMonitorNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MonitorTagRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByMonitorNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -488,10 +459,8 @@ public final class MonitorTagRulesClientImpl implements MonitorTagRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MonitorTagRuleInner> listByMonitorNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MonitorTagRuleListResult> res
-            = service.listByMonitorNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByMonitorNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
