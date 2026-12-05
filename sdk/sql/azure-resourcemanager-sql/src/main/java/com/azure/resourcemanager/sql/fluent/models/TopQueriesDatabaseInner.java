@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AggregationFunctionType;
 import com.azure.resourcemanager.sql.models.ExecutionType;
@@ -185,12 +184,8 @@ public final class TopQueriesDatabaseInner implements JsonSerializable<TopQuerie
      * @throws IOException If an error occurs while reading the TopQueriesDatabaseInner.
      */
     public static TopQueriesDatabaseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TopQueriesDatabaseInner deserializedTopQueriesDatabaseInner = new TopQueriesDatabaseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TopQueriesDatabaseInner::new, (deserializedTopQueriesDatabaseInner, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedTopQueriesDatabaseInner.type = reader.getString();
                 } else if ("numberOfTopQueries".equals(fieldName)) {
@@ -217,9 +212,6 @@ public final class TopQueriesDatabaseInner implements JsonSerializable<TopQuerie
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTopQueriesDatabaseInner;
-        });
+            });
     }
 }

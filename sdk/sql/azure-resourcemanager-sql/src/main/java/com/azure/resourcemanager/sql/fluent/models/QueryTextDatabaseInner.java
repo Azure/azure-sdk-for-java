@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,12 +89,8 @@ public final class QueryTextDatabaseInner implements JsonSerializable<QueryTextD
      * @throws IOException If an error occurs while reading the QueryTextDatabaseInner.
      */
     public static QueryTextDatabaseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryTextDatabaseInner deserializedQueryTextDatabaseInner = new QueryTextDatabaseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QueryTextDatabaseInner::new, (deserializedQueryTextDatabaseInner, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedQueryTextDatabaseInner.type = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class QueryTextDatabaseInner implements JsonSerializable<QueryTextD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQueryTextDatabaseInner;
-        });
+            });
     }
 }

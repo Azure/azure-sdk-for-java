@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +23,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.sql.fluent.ManagedDatabaseFromDroppedManagedInstanceBackupShortTermRetentionPoliciesClient;
 import com.azure.resourcemanager.sql.fluent.models.ManagedBackupShortTermRetentionPolicyInner;
 import com.azure.resourcemanager.sql.implementation.models.ManagedBackupShortTermRetentionPolicyListResult;
@@ -101,39 +103,45 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ManagedBackupShortTermRetentionPolicyInner>> getWithResponseAsync(String locationName,
         String restorableDroppedManagedInstanceId, String restorableDroppedDatabaseId,
         ManagedShortTermRetentionPolicyName policyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(restorableDroppedManagedInstanceId, "restorableDroppedManagedInstanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedManagedInstanceId == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter restorableDroppedManagedInstanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(restorableDroppedDatabaseId, "restorableDroppedDatabaseId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedDatabaseId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorableDroppedDatabaseId is required and cannot be null."));
+        if ((validationError = validateNotNull(policyName, "policyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (policyName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter policyName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, restorableDroppedManagedInstanceId,
-                restorableDroppedDatabaseId, policyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), locationName, restorableDroppedManagedInstanceId,
+            restorableDroppedDatabaseId, policyName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -158,32 +166,27 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
     private Mono<Response<ManagedBackupShortTermRetentionPolicyInner>> getWithResponseAsync(String locationName,
         String restorableDroppedManagedInstanceId, String restorableDroppedDatabaseId,
         ManagedShortTermRetentionPolicyName policyName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(restorableDroppedManagedInstanceId, "restorableDroppedManagedInstanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedManagedInstanceId == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter restorableDroppedManagedInstanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(restorableDroppedDatabaseId, "restorableDroppedDatabaseId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedDatabaseId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorableDroppedDatabaseId is required and cannot be null."));
+        if ((validationError = validateNotNull(policyName, "policyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (policyName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter policyName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            locationName, restorableDroppedManagedInstanceId, restorableDroppedDatabaseId, policyName, accept, context);
+            locationName, restorableDroppedManagedInstanceId, restorableDroppedDatabaseId, policyName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -233,34 +236,27 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
     private Mono<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>
         listByRestorableDroppedManagedDatabaseSinglePageAsync(String locationName,
             String restorableDroppedManagedInstanceId, String restorableDroppedDatabaseId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(restorableDroppedManagedInstanceId, "restorableDroppedManagedInstanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedManagedInstanceId == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter restorableDroppedManagedInstanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(restorableDroppedDatabaseId, "restorableDroppedDatabaseId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedDatabaseId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorableDroppedDatabaseId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRestorableDroppedManagedDatabase(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), locationName,
-                restorableDroppedManagedInstanceId, restorableDroppedDatabaseId, accept, context))
-            .<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByRestorableDroppedManagedDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), locationName, restorableDroppedManagedInstanceId,
+                    restorableDroppedDatabaseId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -284,33 +280,26 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
     private Mono<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>
         listByRestorableDroppedManagedDatabaseSinglePageAsync(String locationName,
             String restorableDroppedManagedInstanceId, String restorableDroppedDatabaseId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(restorableDroppedManagedInstanceId, "restorableDroppedManagedInstanceId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedManagedInstanceId == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter restorableDroppedManagedInstanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(restorableDroppedDatabaseId, "restorableDroppedDatabaseId")) != null) {
+            return Mono.error(validationError);
         }
-        if (restorableDroppedDatabaseId == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter restorableDroppedDatabaseId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByRestorableDroppedManagedDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), locationName, restorableDroppedManagedInstanceId,
-                restorableDroppedDatabaseId, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                restorableDroppedDatabaseId, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -380,21 +369,19 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>
         listByRestorableDroppedManagedDatabaseNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRestorableDroppedManagedDatabaseNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByRestorableDroppedManagedDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -411,17 +398,16 @@ public final class ManagedDatabaseFromDroppedManagedInstanceBackupShortTermReten
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedBackupShortTermRetentionPolicyInner>>
         listByRestorableDroppedManagedDatabaseNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByRestorableDroppedManagedDatabaseNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listByRestorableDroppedManagedDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }
