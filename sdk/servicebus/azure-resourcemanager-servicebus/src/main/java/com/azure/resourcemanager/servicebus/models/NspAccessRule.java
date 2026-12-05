@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicebus.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,8 @@ public final class NspAccessRule implements JsonSerializable<NspAccessRule> {
      * @throws IOException If an error occurs while reading the NspAccessRule.
      */
     public static NspAccessRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NspAccessRule deserializedNspAccessRule = new NspAccessRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NspAccessRule::new, (deserializedNspAccessRule, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedNspAccessRule.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -127,9 +122,6 @@ public final class NspAccessRule implements JsonSerializable<NspAccessRule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNspAccessRule;
-        });
+            });
     }
 }

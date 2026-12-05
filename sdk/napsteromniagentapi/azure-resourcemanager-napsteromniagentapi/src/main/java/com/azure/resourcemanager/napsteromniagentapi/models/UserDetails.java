@@ -7,7 +7,6 @@ package com.azure.resourcemanager.napsteromniagentapi.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class UserDetails implements JsonSerializable<UserDetails> {
      * @throws IOException If an error occurs while reading the UserDetails.
      */
     public static UserDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserDetails deserializedUserDetails = new UserDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.napsteromniagentapi.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserDetails::new, (deserializedUserDetails, fieldName, reader) -> {
                 if ("firstName".equals(fieldName)) {
                     deserializedUserDetails.firstName = reader.getString();
                 } else if ("lastName".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class UserDetails implements JsonSerializable<UserDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserDetails;
-        });
+            });
     }
 }

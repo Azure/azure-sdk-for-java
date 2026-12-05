@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -105,12 +104,8 @@ public final class RuleResolveConfiguration implements JsonSerializable<RuleReso
      * @throws IOException If an error occurs while reading the RuleResolveConfiguration.
      */
     public static RuleResolveConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuleResolveConfiguration deserializedRuleResolveConfiguration = new RuleResolveConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RuleResolveConfiguration::new, (deserializedRuleResolveConfiguration, fieldName, reader) -> {
                 if ("autoResolved".equals(fieldName)) {
                     deserializedRuleResolveConfiguration.autoResolved = reader.getNullable(JsonReader::getBoolean);
                 } else if ("timeToResolve".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class RuleResolveConfiguration implements JsonSerializable<RuleReso
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuleResolveConfiguration;
-        });
+            });
     }
 }

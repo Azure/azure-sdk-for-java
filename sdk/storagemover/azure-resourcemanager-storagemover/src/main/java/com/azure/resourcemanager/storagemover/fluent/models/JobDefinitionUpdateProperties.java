@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagemover.models.CopyMode;
 import com.azure.resourcemanager.storagemover.models.DataIntegrityValidation;
@@ -259,13 +258,8 @@ public final class JobDefinitionUpdateProperties implements JsonSerializable<Job
      * @throws IOException If an error occurs while reading the JobDefinitionUpdateProperties.
      */
     public static JobDefinitionUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobDefinitionUpdateProperties deserializedJobDefinitionUpdateProperties
-                = new JobDefinitionUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobDefinitionUpdateProperties::new, (deserializedJobDefinitionUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedJobDefinitionUpdateProperties.description = reader.getString();
                 } else if ("copyMode".equals(fieldName)) {
@@ -288,9 +282,6 @@ public final class JobDefinitionUpdateProperties implements JsonSerializable<Job
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobDefinitionUpdateProperties;
-        });
+            });
     }
 }

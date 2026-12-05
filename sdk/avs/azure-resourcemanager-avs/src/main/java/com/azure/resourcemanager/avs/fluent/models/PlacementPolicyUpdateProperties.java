@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.AffinityStrength;
 import com.azure.resourcemanager.avs.models.AzureHybridBenefitType;
@@ -184,13 +183,8 @@ public final class PlacementPolicyUpdateProperties implements JsonSerializable<P
      * @throws IOException If an error occurs while reading the PlacementPolicyUpdateProperties.
      */
     public static PlacementPolicyUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlacementPolicyUpdateProperties deserializedPlacementPolicyUpdateProperties
-                = new PlacementPolicyUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlacementPolicyUpdateProperties::new, (deserializedPlacementPolicyUpdateProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedPlacementPolicyUpdateProperties.state
                         = PlacementPolicyState.fromString(reader.getString());
@@ -209,9 +203,6 @@ public final class PlacementPolicyUpdateProperties implements JsonSerializable<P
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacementPolicyUpdateProperties;
-        });
+            });
     }
 }

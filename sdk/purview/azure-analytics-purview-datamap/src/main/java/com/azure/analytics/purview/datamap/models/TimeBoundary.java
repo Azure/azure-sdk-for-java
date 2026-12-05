@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,12 +130,8 @@ public final class TimeBoundary implements JsonSerializable<TimeBoundary> {
      */
     @Generated
     public static TimeBoundary fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeBoundary deserializedTimeBoundary = new TimeBoundary();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, TimeBoundary::new,
+            (deserializedTimeBoundary, fieldName, reader) -> {
                 if ("endTime".equals(fieldName)) {
                     deserializedTimeBoundary.endTime = reader.getString();
                 } else if ("startTime".equals(fieldName)) {
@@ -146,9 +141,6 @@ public final class TimeBoundary implements JsonSerializable<TimeBoundary> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeBoundary;
-        });
+            });
     }
 }

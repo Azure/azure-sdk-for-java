@@ -4,6 +4,7 @@
 package com.azure.search.documents.knowledgebases;
 
 import static com.azure.search.documents.implementation.SearchUtils.convertResponse;
+
 import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceClient;

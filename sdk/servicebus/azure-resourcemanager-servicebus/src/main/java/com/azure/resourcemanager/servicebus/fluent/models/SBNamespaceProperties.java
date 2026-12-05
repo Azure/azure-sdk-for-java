@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicebus.models.Encryption;
 import com.azure.resourcemanager.servicebus.models.GeoDataReplicationProperties;
@@ -453,12 +452,8 @@ public final class SBNamespaceProperties implements JsonSerializable<SBNamespace
      * @throws IOException If an error occurs while reading the SBNamespaceProperties.
      */
     public static SBNamespaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SBNamespaceProperties deserializedSBNamespaceProperties = new SBNamespaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicebus.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SBNamespaceProperties::new, (deserializedSBNamespaceProperties, fieldName, reader) -> {
                 if ("minimumTlsVersion".equals(fieldName)) {
                     deserializedSBNamespaceProperties.minimumTlsVersion = TlsVersion.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
@@ -503,9 +498,6 @@ public final class SBNamespaceProperties implements JsonSerializable<SBNamespace
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSBNamespaceProperties;
-        });
+            });
     }
 }

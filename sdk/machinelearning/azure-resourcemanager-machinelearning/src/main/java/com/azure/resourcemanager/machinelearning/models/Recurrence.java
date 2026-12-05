@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -176,12 +175,8 @@ public final class Recurrence implements JsonSerializable<Recurrence> {
      * @throws IOException If an error occurs while reading the Recurrence.
      */
     public static Recurrence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Recurrence deserializedRecurrence = new Recurrence();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Recurrence::new, (deserializedRecurrence, fieldName, reader) -> {
                 if ("frequency".equals(fieldName)) {
                     deserializedRecurrence.frequency = ComputeRecurrenceFrequency.fromString(reader.getString());
                 } else if ("interval".equals(fieldName)) {
@@ -195,9 +190,6 @@ public final class Recurrence implements JsonSerializable<Recurrence> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecurrence;
-        });
+            });
     }
 }

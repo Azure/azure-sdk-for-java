@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -235,13 +234,9 @@ public final class ManagedClusterIngressProfileWebAppRouting
      * @throws IOException If an error occurs while reading the ManagedClusterIngressProfileWebAppRouting.
      */
     public static ManagedClusterIngressProfileWebAppRouting fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterIngressProfileWebAppRouting deserializedManagedClusterIngressProfileWebAppRouting
-                = new ManagedClusterIngressProfileWebAppRouting();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterIngressProfileWebAppRouting::new,
+            (deserializedManagedClusterIngressProfileWebAppRouting, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterIngressProfileWebAppRouting.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -263,9 +258,6 @@ public final class ManagedClusterIngressProfileWebAppRouting
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterIngressProfileWebAppRouting;
-        });
+            });
     }
 }

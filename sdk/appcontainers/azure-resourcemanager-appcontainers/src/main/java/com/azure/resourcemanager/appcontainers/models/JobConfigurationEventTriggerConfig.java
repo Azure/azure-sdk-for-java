@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,13 +119,9 @@ public final class JobConfigurationEventTriggerConfig implements JsonSerializabl
      * @throws IOException If an error occurs while reading the JobConfigurationEventTriggerConfig.
      */
     public static JobConfigurationEventTriggerConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobConfigurationEventTriggerConfig deserializedJobConfigurationEventTriggerConfig
-                = new JobConfigurationEventTriggerConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobConfigurationEventTriggerConfig::new,
+            (deserializedJobConfigurationEventTriggerConfig, fieldName, reader) -> {
                 if ("replicaCompletionCount".equals(fieldName)) {
                     deserializedJobConfigurationEventTriggerConfig.replicaCompletionCount
                         = reader.getNullable(JsonReader::getInt);
@@ -137,9 +132,6 @@ public final class JobConfigurationEventTriggerConfig implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobConfigurationEventTriggerConfig;
-        });
+            });
     }
 }
