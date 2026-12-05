@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,13 +99,8 @@ public final class DefenderCspmGcpOfferingCiemOidc implements JsonSerializable<D
      * @throws IOException If an error occurs while reading the DefenderCspmGcpOfferingCiemOidc.
      */
     public static DefenderCspmGcpOfferingCiemOidc fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderCspmGcpOfferingCiemOidc deserializedDefenderCspmGcpOfferingCiemOidc
-                = new DefenderCspmGcpOfferingCiemOidc();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderCspmGcpOfferingCiemOidc::new, (deserializedDefenderCspmGcpOfferingCiemOidc, fieldName, reader) -> {
                 if ("workloadIdentityProviderId".equals(fieldName)) {
                     deserializedDefenderCspmGcpOfferingCiemOidc.workloadIdentityProviderId = reader.getString();
                 } else if ("serviceAccountEmailAddress".equals(fieldName)) {
@@ -114,9 +108,6 @@ public final class DefenderCspmGcpOfferingCiemOidc implements JsonSerializable<D
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderCspmGcpOfferingCiemOidc;
-        });
+            });
     }
 }

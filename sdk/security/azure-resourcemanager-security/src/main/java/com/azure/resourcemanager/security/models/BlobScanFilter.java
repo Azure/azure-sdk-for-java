@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -114,12 +113,8 @@ public final class BlobScanFilter implements JsonSerializable<BlobScanFilter> {
      * @throws IOException If an error occurs while reading the BlobScanFilter.
      */
     public static BlobScanFilter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BlobScanFilter deserializedBlobScanFilter = new BlobScanFilter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BlobScanFilter::new, (deserializedBlobScanFilter, fieldName, reader) -> {
                 if ("container".equals(fieldName)) {
                     deserializedBlobScanFilter.container = MatchFilter.fromJson(reader);
                 } else if ("blob".equals(fieldName)) {
@@ -127,9 +122,6 @@ public final class BlobScanFilter implements JsonSerializable<BlobScanFilter> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBlobScanFilter;
-        });
+            });
     }
 }

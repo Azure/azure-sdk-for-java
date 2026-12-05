@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -48,16 +47,9 @@ public final class PricingPropertiesReference implements JsonSerializable<Pricin
      * @throws IOException If an error occurs while reading the PricingPropertiesReference.
      */
     public static PricingPropertiesReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PricingPropertiesReference deserializedPricingPropertiesReference = new PricingPropertiesReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PricingPropertiesReference::new, (deserializedPricingPropertiesReference, fieldName, reader) -> {
                 reader.skipChildren();
-            }
-
-            return deserializedPricingPropertiesReference;
-        });
+            });
     }
 }
