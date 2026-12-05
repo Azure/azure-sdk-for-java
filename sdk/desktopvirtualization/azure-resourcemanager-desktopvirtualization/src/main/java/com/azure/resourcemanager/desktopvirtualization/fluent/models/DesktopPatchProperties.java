@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class DesktopPatchProperties implements JsonSerializable<DesktopPat
      * @throws IOException If an error occurs while reading the DesktopPatchProperties.
      */
     public static DesktopPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DesktopPatchProperties deserializedDesktopPatchProperties = new DesktopPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DesktopPatchProperties::new, (deserializedDesktopPatchProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedDesktopPatchProperties.description = reader.getString();
                 } else if ("friendlyName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class DesktopPatchProperties implements JsonSerializable<DesktopPat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDesktopPatchProperties;
-        });
+            });
     }
 }

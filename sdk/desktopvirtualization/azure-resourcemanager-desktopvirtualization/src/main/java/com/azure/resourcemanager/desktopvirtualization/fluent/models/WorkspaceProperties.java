@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.desktopvirtualization.models.DeploymentScope;
 import com.azure.resourcemanager.desktopvirtualization.models.PrivateEndpointConnection;
@@ -249,12 +248,8 @@ public final class WorkspaceProperties implements JsonSerializable<WorkspaceProp
      * @throws IOException If an error occurs while reading the WorkspaceProperties.
      */
     public static WorkspaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceProperties deserializedWorkspaceProperties = new WorkspaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils
+            .readObject(jsonReader, WorkspaceProperties::new, (deserializedWorkspaceProperties, fieldName, reader) -> {
                 if ("objectId".equals(fieldName)) {
                     deserializedWorkspaceProperties.objectId = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -280,9 +275,6 @@ public final class WorkspaceProperties implements JsonSerializable<WorkspaceProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceProperties;
-        });
+            });
     }
 }

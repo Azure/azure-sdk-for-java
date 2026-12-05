@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class MsixImageUri implements JsonSerializable<MsixImageUri> {
      * @throws IOException If an error occurs while reading the MsixImageUri.
      */
     public static MsixImageUri fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MsixImageUri deserializedMsixImageUri = new MsixImageUri();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils
+            .readObject(jsonReader, MsixImageUri::new, (deserializedMsixImageUri, fieldName, reader) -> {
                 if ("uri".equals(fieldName)) {
                     deserializedMsixImageUri.uri = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMsixImageUri;
-        });
+            });
     }
 }

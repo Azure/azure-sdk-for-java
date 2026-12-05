@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.MsixPackagesClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.MsixPackageInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.MSIXPackageList;
@@ -180,15 +181,15 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MsixPackageInner>> getWithResponseAsync(String resourceGroupName, String hostPoolName,
         String msixPackageFullName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -202,9 +203,8 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MsixPackageInner> getWithResponse(String resourceGroupName, String hostPoolName,
         String msixPackageFullName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, hostPoolName, msixPackageFullName, accept, context);
+            resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -217,13 +217,9 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MsixPackageInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String hostPoolName, String msixPackageFullName, MsixPackageInner msixPackage) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, contentType,
-                accept, msixPackage, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON,
+            APPLICATION_JSON, msixPackage, context), () -> this.client.getContext());
     }
 
     @Override
@@ -238,11 +234,9 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MsixPackageInner> createOrUpdateWithResponse(String resourceGroupName, String hostPoolName,
         String msixPackageFullName, MsixPackageInner msixPackage, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, contentType, accept,
-            msixPackage, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON,
+            APPLICATION_JSON, msixPackage, context);
     }
 
     @Override
@@ -257,13 +251,9 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<MsixPackageInner>> updateWithResponseAsync(String resourceGroupName, String hostPoolName,
         String msixPackageFullName, MsixPackagePatch msixPackage) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, contentType,
-                accept, msixPackage, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON,
+            APPLICATION_JSON, msixPackage, context), () -> this.client.getContext());
     }
 
     @Override
@@ -278,11 +268,9 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MsixPackageInner> updateWithResponse(String resourceGroupName, String hostPoolName,
         String msixPackageFullName, MsixPackagePatch msixPackage, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, contentType, accept,
-            msixPackage, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, APPLICATION_JSON,
+            APPLICATION_JSON, msixPackage, context);
     }
 
     @Override
@@ -297,10 +285,10 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String hostPoolName,
         String msixPackageFullName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, msixPackageFullName, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -341,14 +329,12 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MsixPackageInner>> listSinglePageAsync(String resourceGroupName, String hostPoolName,
         Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip,
-                accept, context))
-            .<PagedResponse<MsixPackageInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -379,25 +365,6 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of MSIX Package definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MsixPackageInner> listSinglePage(String resourceGroupName, String hostPoolName,
-        Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listSinglePage(resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List MSIX packages in hostpool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -407,12 +374,10 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MsixPackageInner> listSinglePage(String resourceGroupName, String hostPoolName,
         Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<MSIXPackageList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -445,11 +410,10 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MsixPackageInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MsixPackageInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -478,9 +442,8 @@ public final class MsixPackagesClientImpl implements MsixPackagesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MsixPackageInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<MSIXPackageList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MSIXPackageList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

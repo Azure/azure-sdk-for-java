@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class MaintenanceWindowPatchProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the MaintenanceWindowPatchProperties.
      */
     public static MaintenanceWindowPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceWindowPatchProperties deserializedMaintenanceWindowPatchProperties
-                = new MaintenanceWindowPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MaintenanceWindowPatchProperties::new,
+            (deserializedMaintenanceWindowPatchProperties, fieldName, reader) -> {
                 if ("hour".equals(fieldName)) {
                     deserializedMaintenanceWindowPatchProperties.hour = reader.getNullable(JsonReader::getInt);
                 } else if ("dayOfWeek".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class MaintenanceWindowPatchProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceWindowPatchProperties;
-        });
+            });
     }
 }

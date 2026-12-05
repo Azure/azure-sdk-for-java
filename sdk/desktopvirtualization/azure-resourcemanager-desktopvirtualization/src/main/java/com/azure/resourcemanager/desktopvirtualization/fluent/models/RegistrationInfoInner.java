@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.desktopvirtualization.models.RegistrationTokenOperation;
 import java.io.IOException;
@@ -124,12 +123,8 @@ public final class RegistrationInfoInner implements JsonSerializable<Registratio
      * @throws IOException If an error occurs while reading the RegistrationInfoInner.
      */
     public static RegistrationInfoInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistrationInfoInner deserializedRegistrationInfoInner = new RegistrationInfoInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RegistrationInfoInner::new, (deserializedRegistrationInfoInner, fieldName, reader) -> {
                 if ("expirationTime".equals(fieldName)) {
                     deserializedRegistrationInfoInner.expirationTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -141,9 +136,6 @@ public final class RegistrationInfoInner implements JsonSerializable<Registratio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistrationInfoInner;
-        });
+            });
     }
 }

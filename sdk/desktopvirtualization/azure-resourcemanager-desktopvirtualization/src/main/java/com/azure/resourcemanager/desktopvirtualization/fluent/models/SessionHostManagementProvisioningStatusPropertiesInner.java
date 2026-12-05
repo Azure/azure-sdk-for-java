@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.desktopvirtualization.models.SessionHostManagementProvisioningOperationProgress;
 import java.io.IOException;
@@ -109,13 +108,9 @@ public final class SessionHostManagementProvisioningStatusPropertiesInner
      */
     public static SessionHostManagementProvisioningStatusPropertiesInner fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionHostManagementProvisioningStatusPropertiesInner deserializedSessionHostManagementProvisioningStatusPropertiesInner
-                = new SessionHostManagementProvisioningStatusPropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SessionHostManagementProvisioningStatusPropertiesInner::new,
+            (deserializedSessionHostManagementProvisioningStatusPropertiesInner, fieldName, reader) -> {
                 if ("correlationId".equals(fieldName)) {
                     deserializedSessionHostManagementProvisioningStatusPropertiesInner.correlationId
                         = reader.getString();
@@ -131,9 +126,6 @@ public final class SessionHostManagementProvisioningStatusPropertiesInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionHostManagementProvisioningStatusPropertiesInner;
-        });
+            });
     }
 }

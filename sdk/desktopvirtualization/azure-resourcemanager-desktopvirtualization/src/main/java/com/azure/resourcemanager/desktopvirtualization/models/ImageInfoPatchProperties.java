@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,12 +121,8 @@ public final class ImageInfoPatchProperties implements JsonSerializable<ImageInf
      * @throws IOException If an error occurs while reading the ImageInfoPatchProperties.
      */
     public static ImageInfoPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageInfoPatchProperties deserializedImageInfoPatchProperties = new ImageInfoPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ImageInfoPatchProperties::new, (deserializedImageInfoPatchProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedImageInfoPatchProperties.imageType = Type.fromString(reader.getString());
                 } else if ("marketplaceInfo".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class ImageInfoPatchProperties implements JsonSerializable<ImageInf
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageInfoPatchProperties;
-        });
+            });
     }
 }

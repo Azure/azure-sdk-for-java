@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ScalingHostPoolReference implements JsonSerializable<ScalingH
      * @throws IOException If an error occurs while reading the ScalingHostPoolReference.
      */
     public static ScalingHostPoolReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScalingHostPoolReference deserializedScalingHostPoolReference = new ScalingHostPoolReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ScalingHostPoolReference::new, (deserializedScalingHostPoolReference, fieldName, reader) -> {
                 if ("hostPoolArmPath".equals(fieldName)) {
                     deserializedScalingHostPoolReference.hostPoolArmPath = reader.getString();
                 } else if ("scalingPlanEnabled".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class ScalingHostPoolReference implements JsonSerializable<ScalingH
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScalingHostPoolReference;
-        });
+            });
     }
 }

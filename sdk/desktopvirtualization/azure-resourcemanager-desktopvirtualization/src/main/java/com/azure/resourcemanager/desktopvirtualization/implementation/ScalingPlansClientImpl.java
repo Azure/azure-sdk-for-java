@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.ScalingPlansClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.ScalingPlanInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.ScalingPlanList;
@@ -251,15 +252,16 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String scalingPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -273,9 +275,8 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScalingPlanInner> getByResourceGroupWithResponse(String resourceGroupName, String scalingPlanName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -288,13 +289,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanInner>> createWithResponseAsync(String resourceGroupName, String scalingPlanName,
         ScalingPlanInner scalingPlan) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, contentType, accept, scalingPlan,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            scalingPlan, context), () -> this.client.getContext());
     }
 
     @Override
@@ -309,11 +306,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScalingPlanInner> createWithResponse(String resourceGroupName, String scalingPlanName,
         ScalingPlanInner scalingPlan, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, contentType, accept, scalingPlan,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, APPLICATION_JSON,
+            scalingPlan, context);
     }
 
     @Override
@@ -326,11 +321,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanInner>> updateWithResponseAsync(String resourceGroupName, String scalingPlanName,
         ScalingPlanPatch scalingPlan) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, accept, scalingPlan, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, scalingPlan,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -345,9 +338,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScalingPlanInner> updateWithResponse(String resourceGroupName, String scalingPlanName,
         ScalingPlanPatch scalingPlan, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, accept, scalingPlan, context);
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, APPLICATION_JSON, scalingPlan,
+            context);
     }
 
     @Override
@@ -360,10 +353,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String scalingPlanName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -401,14 +394,13 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending, initialSkip, accept,
-                context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending, initialSkip,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -438,24 +430,6 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of scaling plan definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScalingPlanInner> listByResourceGroupSinglePage(String resourceGroupName, Integer pageSize,
-        Boolean isDescending, Integer initialSkip) {
-        return listByResourceGroupSinglePage(resourceGroupName, pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List scaling plans.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -465,12 +439,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listByResourceGroupSinglePage(String resourceGroupName, Integer pageSize,
         Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending,
-            initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -506,13 +478,12 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listSinglePageAsync(Integer pageSize, Boolean isDescending,
         Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, accept, context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), pageSize,
+                    isDescending, initialSkip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -538,23 +509,6 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of scaling plan definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScalingPlanInner> listSinglePage(Integer pageSize, Boolean isDescending,
-        Integer initialSkip) {
-        return listSinglePage(pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List scaling plans in subscription.
-     * 
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -564,11 +518,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listSinglePage(Integer pageSize, Boolean isDescending, Integer initialSkip,
         Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -605,14 +557,12 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listByHostPoolSinglePageAsync(String resourceGroupName,
         String hostPoolName, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip,
-                accept, context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -643,26 +593,6 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of scaling plan definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScalingPlanInner> listByHostPoolSinglePage(String resourceGroupName, String hostPoolName,
-        Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listByHostPoolSinglePage(resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip,
-            Context.NONE);
-    }
-
-    /**
-     * List scaling plan associated with hostpool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -672,12 +602,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listByHostPoolSinglePage(String resourceGroupName, String hostPoolName,
         Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res = service.listByHostPoolSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, hostPoolName, pageSize,
-            isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -709,13 +637,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -744,11 +669,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -763,13 +686,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -798,11 +718,9 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -817,12 +735,10 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanInner>> listByHostPoolNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScalingPlanInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -851,10 +767,8 @@ public final class ScalingPlansClientImpl implements ScalingPlansClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanInner> listByHostPoolNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanList> res
-            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

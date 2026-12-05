@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,13 +117,9 @@ public final class ApplicationGroupPatchProperties implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the ApplicationGroupPatchProperties.
      */
     public static ApplicationGroupPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGroupPatchProperties deserializedApplicationGroupPatchProperties
-                = new ApplicationGroupPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ApplicationGroupPatchProperties::new,
+            (deserializedApplicationGroupPatchProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedApplicationGroupPatchProperties.description = reader.getString();
                 } else if ("friendlyName".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class ApplicationGroupPatchProperties implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGroupPatchProperties;
-        });
+            });
     }
 }

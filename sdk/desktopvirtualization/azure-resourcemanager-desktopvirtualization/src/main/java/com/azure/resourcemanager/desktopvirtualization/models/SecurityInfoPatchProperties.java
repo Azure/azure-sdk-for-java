@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,9 @@ public final class SecurityInfoPatchProperties implements JsonSerializable<Secur
      * @throws IOException If an error occurs while reading the SecurityInfoPatchProperties.
      */
     public static SecurityInfoPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityInfoPatchProperties deserializedSecurityInfoPatchProperties = new SecurityInfoPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SecurityInfoPatchProperties::new,
+            (deserializedSecurityInfoPatchProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedSecurityInfoPatchProperties.type
                         = VirtualMachineSecurityType.fromString(reader.getString());
@@ -135,9 +131,6 @@ public final class SecurityInfoPatchProperties implements JsonSerializable<Secur
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityInfoPatchProperties;
-        });
+            });
     }
 }

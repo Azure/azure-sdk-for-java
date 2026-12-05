@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.desktopvirtualization.fluent.SessionHostConfigurationsClient;
@@ -163,15 +164,16 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SessionHostConfigurationInner>> getWithResponseAsync(String resourceGroupName,
         String hostPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -184,9 +186,8 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SessionHostConfigurationInner> getWithResponse(String resourceGroupName, String hostPoolName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, hostPoolName, accept, context);
+            resourceGroupName, hostPoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -199,12 +200,9 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String hostPoolName,
         SessionHostConfigurationPatch sessionHostConfiguration) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, sessionHostConfiguration,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON,
+            sessionHostConfiguration, context), () -> this.client.getContext());
     }
 
     /**
@@ -239,10 +237,9 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String hostPoolName,
         SessionHostConfigurationPatch sessionHostConfiguration, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, sessionHostConfiguration,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON,
+            sessionHostConfiguration, context);
     }
 
     @Override
@@ -266,23 +263,6 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
         return this.client.<SessionHostConfigurationInner, SessionHostConfigurationInner>getLroResult(mono,
             this.client.getHttpPipeline(), SessionHostConfigurationInner.class, SessionHostConfigurationInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Update a SessionHostConfiguration.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param sessionHostConfiguration The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of schema for SessionHostConfiguration properties.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<SessionHostConfigurationInner>, SessionHostConfigurationInner> beginUpdate(
-        String resourceGroupName, String hostPoolName, SessionHostConfigurationPatch sessionHostConfiguration) {
-        return beginUpdate(resourceGroupName, hostPoolName, sessionHostConfiguration, Context.NONE);
     }
 
     @Override
@@ -339,13 +319,9 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String hostPoolName, SessionHostConfigurationInner sessionHostConfiguration) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, contentType, accept,
-                sessionHostConfiguration, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, APPLICATION_JSON,
+            sessionHostConfiguration, context), () -> this.client.getContext());
     }
 
     /**
@@ -380,10 +356,8 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String hostPoolName,
         SessionHostConfigurationInner sessionHostConfiguration, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, APPLICATION_JSON,
             sessionHostConfiguration, context);
     }
 
@@ -454,13 +428,12 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SessionHostConfigurationInner>> listByHostPoolSinglePageAsync(String resourceGroupName,
         String hostPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context))
-            .<PagedResponse<SessionHostConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, hostPoolName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -468,22 +441,6 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     public PagedFlux<SessionHostConfigurationInner> listByHostPoolAsync(String resourceGroupName, String hostPoolName) {
         return new PagedFlux<>(() -> listByHostPoolSinglePageAsync(resourceGroupName, hostPoolName),
             nextLink -> listByHostPoolNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List SessionHostConfigurations.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of SessionHostConfiguration definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SessionHostConfigurationInner> listByHostPoolSinglePage(String resourceGroupName,
-        String hostPoolName) {
-        return listByHostPoolSinglePage(resourceGroupName, hostPoolName, Context.NONE);
     }
 
     /**
@@ -500,12 +457,10 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SessionHostConfigurationInner> listByHostPoolSinglePage(String resourceGroupName,
         String hostPoolName, Context context) {
-        final String accept = "application/json";
         Response<SessionHostConfigurationList> res
             = service.listByHostPoolSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -534,12 +489,10 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SessionHostConfigurationInner>> listByHostPoolNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SessionHostConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -569,10 +522,8 @@ public final class SessionHostConfigurationsClientImpl implements SessionHostCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SessionHostConfigurationInner> listByHostPoolNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SessionHostConfigurationList> res
-            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

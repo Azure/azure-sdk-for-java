@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.SessionHostsClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.RegistrationTokenListInner;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.RegistrationTokenMinimalInner;
@@ -244,15 +245,15 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SessionHostInner>> getWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -266,9 +267,8 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SessionHostInner> getWithResponse(String resourceGroupName, String hostPoolName,
         String sessionHostName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, hostPoolName, sessionHostName, accept, context);
+            resourceGroupName, hostPoolName, sessionHostName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -281,12 +281,9 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SessionHostInner>> updateWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, Boolean force, SessionHostPatch sessionHost) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, accept,
-                sessionHost, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, APPLICATION_JSON,
+            sessionHost, context), () -> this.client.getContext());
     }
 
     @Override
@@ -302,9 +299,8 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SessionHostInner> updateWithResponse(String resourceGroupName, String hostPoolName,
         String sessionHostName, Boolean force, SessionHostPatch sessionHost, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, accept,
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, APPLICATION_JSON,
             sessionHost, context);
     }
 
@@ -321,10 +317,10 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, Boolean force) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, force, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -368,14 +364,11 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SessionHostInner>> listSinglePageAsync(String resourceGroupName, String hostPoolName,
         Integer pageSize, Boolean isDescending, Integer initialSkip, String vmPath) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip,
-                vmPath, accept, context))
-            .<PagedResponse<SessionHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, vmPath, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -408,27 +401,6 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
      * @param vmPath The path to the VM.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of SessionHost definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SessionHostInner> listSinglePage(String resourceGroupName, String hostPoolName,
-        Integer pageSize, Boolean isDescending, Integer initialSkip, String vmPath) {
-        return listSinglePage(resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, vmPath,
-            Context.NONE);
-    }
-
-    /**
-     * List sessionHosts.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
-     * @param vmPath The path to the VM.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -438,12 +410,10 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SessionHostInner> listSinglePage(String resourceGroupName, String hostPoolName,
         Integer pageSize, Boolean isDescending, Integer initialSkip, String vmPath, Context context) {
-        final String accept = "application/json";
-        Response<SessionHostList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip, vmPath, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SessionHostList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, pageSize, isDescending, initialSkip,
+            vmPath, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -469,13 +439,9 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SessionHostInner>> createWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, SessionHostInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     @Override
@@ -490,11 +456,9 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SessionHostInner> createWithResponse(String resourceGroupName, String hostPoolName,
         String sessionHostName, SessionHostInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -508,10 +472,10 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> retryProvisioningWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName) {
-        return FluxUtil
-            .withContext(context -> service.retryProvisioning(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.retryProvisioning(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -551,14 +515,13 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistrationTokenMinimalInner>> listSingleSessionHostRegistrationTokensSinglePageAsync(
         String resourceGroupName, String hostPoolName, String sessionHostName, ScopedRegistrationTokenProperties body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSingleSessionHostRegistrationTokens(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, hostPoolName,
-                sessionHostName, accept, body, context))
-            .<PagedResponse<RegistrationTokenMinimalInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listSingleSessionHostRegistrationTokens(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, APPLICATION_JSON,
+                    body, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -578,25 +541,6 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
      * @param hostPoolName The name of the host pool within the specified resource group.
      * @param sessionHostName The name of the session host within the specified host pool.
      * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RegistrationToken definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RegistrationTokenMinimalInner> listSingleSessionHostRegistrationTokensSinglePage(
-        String resourceGroupName, String hostPoolName, String sessionHostName, ScopedRegistrationTokenProperties body) {
-        return listSingleSessionHostRegistrationTokensSinglePage(resourceGroupName, hostPoolName, sessionHostName, body,
-            Context.NONE);
-    }
-
-    /**
-     * Operation to list the scoped RegistrationTokens associated with the SessionHost.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param sessionHostName The name of the session host within the specified host pool.
-     * @param body The content of the action request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -607,12 +551,10 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     private PagedResponse<RegistrationTokenMinimalInner> listSingleSessionHostRegistrationTokensSinglePage(
         String resourceGroupName, String hostPoolName, String sessionHostName, ScopedRegistrationTokenProperties body,
         Context context) {
-        final String accept = "application/json";
         Response<RegistrationTokenListInner> res = service.listSingleSessionHostRegistrationTokensSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            hostPoolName, sessionHostName, accept, body, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            hostPoolName, sessionHostName, APPLICATION_JSON, body, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -645,11 +587,10 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SessionHostInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SessionHostInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -678,10 +619,9 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SessionHostInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<SessionHostList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SessionHostList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -697,13 +637,12 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistrationTokenMinimalInner>>
         listSingleSessionHostRegistrationTokensNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSingleSessionHostRegistrationTokensNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RegistrationTokenMinimalInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listSingleSessionHostRegistrationTokensNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -734,10 +673,8 @@ public final class SessionHostsClientImpl implements SessionHostsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RegistrationTokenMinimalInner>
         listSingleSessionHostRegistrationTokensNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RegistrationTokenListInner> res = service.listSingleSessionHostRegistrationTokensNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

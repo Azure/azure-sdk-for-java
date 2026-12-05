@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,12 +114,8 @@ public final class StartMenuItemProperties implements JsonSerializable<StartMenu
      * @throws IOException If an error occurs while reading the StartMenuItemProperties.
      */
     public static StartMenuItemProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StartMenuItemProperties deserializedStartMenuItemProperties = new StartMenuItemProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, StartMenuItemProperties::new, (deserializedStartMenuItemProperties, fieldName, reader) -> {
                 if ("appAlias".equals(fieldName)) {
                     deserializedStartMenuItemProperties.appAlias = reader.getString();
                 } else if ("filePath".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class StartMenuItemProperties implements JsonSerializable<StartMenu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStartMenuItemProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,13 +96,9 @@ public final class BootDiagnosticsInfoPatchProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the BootDiagnosticsInfoPatchProperties.
      */
     public static BootDiagnosticsInfoPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BootDiagnosticsInfoPatchProperties deserializedBootDiagnosticsInfoPatchProperties
-                = new BootDiagnosticsInfoPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, BootDiagnosticsInfoPatchProperties::new,
+            (deserializedBootDiagnosticsInfoPatchProperties, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedBootDiagnosticsInfoPatchProperties.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("storageUri".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class BootDiagnosticsInfoPatchProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBootDiagnosticsInfoPatchProperties;
-        });
+            });
     }
 }

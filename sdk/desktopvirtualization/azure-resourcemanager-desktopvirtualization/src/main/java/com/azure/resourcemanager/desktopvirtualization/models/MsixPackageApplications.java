@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -225,12 +224,8 @@ public final class MsixPackageApplications implements JsonSerializable<MsixPacka
      * @throws IOException If an error occurs while reading the MsixPackageApplications.
      */
     public static MsixPackageApplications fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MsixPackageApplications deserializedMsixPackageApplications = new MsixPackageApplications();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MsixPackageApplications::new, (deserializedMsixPackageApplications, fieldName, reader) -> {
                 if ("appId".equals(fieldName)) {
                     deserializedMsixPackageApplications.appId = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -248,9 +243,6 @@ public final class MsixPackageApplications implements JsonSerializable<MsixPacka
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMsixPackageApplications;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class DiskInfoProperties implements JsonSerializable<DiskInfoProper
      * @throws IOException If an error occurs while reading the DiskInfoProperties.
      */
     public static DiskInfoProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskInfoProperties deserializedDiskInfoProperties = new DiskInfoProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskInfoProperties::new, (deserializedDiskInfoProperties, fieldName, reader) -> {
                 if ("managedDisk".equals(fieldName)) {
                     deserializedDiskInfoProperties.managedDisk = ManagedDiskProperties.fromJson(reader);
                 } else if ("diffDiskSettings".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class DiskInfoProperties implements JsonSerializable<DiskInfoProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskInfoProperties;
-        });
+            });
     }
 }

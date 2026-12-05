@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.desktopvirtualization.models.DayOfWeek;
 import com.azure.resourcemanager.desktopvirtualization.models.SessionHandlingOperation;
@@ -794,13 +793,9 @@ public final class ScalingPlanPersonalScheduleProperties
      * @throws IOException If an error occurs while reading the ScalingPlanPersonalScheduleProperties.
      */
     public static ScalingPlanPersonalScheduleProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScalingPlanPersonalScheduleProperties deserializedScalingPlanPersonalScheduleProperties
-                = new ScalingPlanPersonalScheduleProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ScalingPlanPersonalScheduleProperties::new,
+            (deserializedScalingPlanPersonalScheduleProperties, fieldName, reader) -> {
                 if ("daysOfWeek".equals(fieldName)) {
                     List<DayOfWeek> daysOfWeek = reader.readArray(reader1 -> DayOfWeek.fromString(reader1.getString()));
                     deserializedScalingPlanPersonalScheduleProperties.daysOfWeek = daysOfWeek;
@@ -878,9 +873,6 @@ public final class ScalingPlanPersonalScheduleProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScalingPlanPersonalScheduleProperties;
-        });
+            });
     }
 }

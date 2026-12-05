@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.ScalingPlanPersonalSchedulesClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.ScalingPlanPersonalScheduleInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.ScalingPlanPersonalScheduleList;
@@ -192,16 +193,15 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanPersonalScheduleInner>> getWithResponseAsync(String resourceGroupName,
         String scalingPlanName, String scalingPlanScheduleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     @Override
@@ -216,9 +216,8 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScalingPlanPersonalScheduleInner> getWithResponse(String resourceGroupName, String scalingPlanName,
         String scalingPlanScheduleName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, scalingPlanName, scalingPlanScheduleName, accept, context);
+            resourceGroupName, scalingPlanName, scalingPlanScheduleName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -232,13 +231,9 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanPersonalScheduleInner>> createWithResponseAsync(String resourceGroupName,
         String scalingPlanName, String scalingPlanScheduleName, ScalingPlanPersonalScheduleInner scalingPlanSchedule) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
-                contentType, accept, scalingPlanSchedule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
+            APPLICATION_JSON, APPLICATION_JSON, scalingPlanSchedule, context), () -> this.client.getContext());
     }
 
     @Override
@@ -254,11 +249,9 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     public Response<ScalingPlanPersonalScheduleInner> createWithResponse(String resourceGroupName,
         String scalingPlanName, String scalingPlanScheduleName, ScalingPlanPersonalScheduleInner scalingPlanSchedule,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, contentType,
-            accept, scalingPlanSchedule, context);
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
+            APPLICATION_JSON, APPLICATION_JSON, scalingPlanSchedule, context);
     }
 
     @Override
@@ -273,12 +266,9 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ScalingPlanPersonalScheduleInner>> updateWithResponseAsync(String resourceGroupName,
         String scalingPlanName, String scalingPlanScheduleName, ScalingPlanPersonalSchedulePatch scalingPlanSchedule) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, accept,
-                scalingPlanSchedule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
+            APPLICATION_JSON, scalingPlanSchedule, context), () -> this.client.getContext());
     }
 
     @Override
@@ -295,10 +285,9 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     public Response<ScalingPlanPersonalScheduleInner> updateWithResponse(String resourceGroupName,
         String scalingPlanName, String scalingPlanScheduleName, ScalingPlanPersonalSchedulePatch scalingPlanSchedule,
         Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, accept,
-            scalingPlanSchedule, context);
+            this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName,
+            APPLICATION_JSON, scalingPlanSchedule, context);
     }
 
     @Override
@@ -314,10 +303,10 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String scalingPlanName,
         String scalingPlanScheduleName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, scalingPlanScheduleName, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -358,14 +347,12 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanPersonalScheduleInner>> listSinglePageAsync(String resourceGroupName,
         String scalingPlanName, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scalingPlanName, pageSize, isDescending,
-                initialSkip, accept, context))
-            .<PagedResponse<ScalingPlanPersonalScheduleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, scalingPlanName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -396,25 +383,6 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of ScalingPlanPersonalSchedule definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScalingPlanPersonalScheduleInner> listSinglePage(String resourceGroupName,
-        String scalingPlanName, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listSinglePage(resourceGroupName, scalingPlanName, pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List ScalingPlanPersonalSchedules.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scalingPlanName The name of the scaling plan.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -424,12 +392,10 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanPersonalScheduleInner> listSinglePage(String resourceGroupName,
         String scalingPlanName, Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanPersonalScheduleList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, scalingPlanName, pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, scalingPlanName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -462,11 +428,10 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScalingPlanPersonalScheduleInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScalingPlanPersonalScheduleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -495,10 +460,8 @@ public final class ScalingPlanPersonalSchedulesClientImpl implements ScalingPlan
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScalingPlanPersonalScheduleInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScalingPlanPersonalScheduleList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

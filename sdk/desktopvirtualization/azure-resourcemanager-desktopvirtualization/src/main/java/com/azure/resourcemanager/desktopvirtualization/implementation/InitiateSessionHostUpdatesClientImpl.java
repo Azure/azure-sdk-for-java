@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.InitiateSessionHostUpdatesClient;
 import com.azure.resourcemanager.desktopvirtualization.models.UpdateSessionHostsRequestBody;
 import reactor.core.publisher.Mono;
@@ -82,9 +83,9 @@ public final class InitiateSessionHostUpdatesClientImpl implements InitiateSessi
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> postWithResponseAsync(String resourceGroupName, String hostPoolName,
         UpdateSessionHostsRequestBody updateSessionHostsRequestBody) {
-        return FluxUtil.withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, updateSessionHostsRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, updateSessionHostsRequestBody, context),
+            () -> this.client.getContext());
     }
 
     @Override

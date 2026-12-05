@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.HostPoolsClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.HostPoolInner;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.RegistrationInfoInner;
@@ -266,15 +267,16 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HostPoolInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String hostPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -288,9 +290,8 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HostPoolInner> getByResourceGroupWithResponse(String resourceGroupName, String hostPoolName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -303,13 +304,9 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HostPoolInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String hostPoolName,
         HostPoolInner hostPool) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, contentType, accept, hostPool,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, APPLICATION_JSON,
+            hostPool, context), () -> this.client.getContext());
     }
 
     @Override
@@ -324,10 +321,9 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HostPoolInner> createOrUpdateWithResponse(String resourceGroupName, String hostPoolName,
         HostPoolInner hostPool, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, contentType, accept, hostPool, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, APPLICATION_JSON,
+            hostPool, context);
     }
 
     @Override
@@ -340,11 +336,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HostPoolInner>> updateWithResponseAsync(String resourceGroupName, String hostPoolName,
         HostPoolPatch hostPool) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, hostPool, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, hostPool, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -359,9 +354,8 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HostPoolInner> updateWithResponse(String resourceGroupName, String hostPoolName,
         HostPoolPatch hostPool, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, hostPool, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, hostPool, context);
     }
 
     @Override
@@ -374,10 +368,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String hostPoolName, Boolean force) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, force, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, force, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -417,14 +411,13 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HostPoolInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending, initialSkip, accept,
-                context))
-            .<PagedResponse<HostPoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending, initialSkip,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -454,24 +447,6 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of HostPool definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HostPoolInner> listByResourceGroupSinglePage(String resourceGroupName, Integer pageSize,
-        Boolean isDescending, Integer initialSkip) {
-        return listByResourceGroupSinglePage(resourceGroupName, pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List hostPools.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -481,12 +456,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HostPoolInner> listByResourceGroupSinglePage(String resourceGroupName, Integer pageSize,
         Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<HostPoolList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, pageSize, isDescending,
-            initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -521,13 +494,12 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HostPoolInner>> listSinglePageAsync(Integer pageSize, Boolean isDescending,
         Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, accept, context))
-            .<PagedResponse<HostPoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), pageSize,
+                    isDescending, initialSkip, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -553,22 +525,6 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of HostPool definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HostPoolInner> listSinglePage(Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listSinglePage(pageSize, isDescending, initialSkip, Context.NONE);
-    }
-
-    /**
-     * List hostPools in subscription.
-     * 
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -578,11 +534,9 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HostPoolInner> listSinglePage(Integer pageSize, Boolean isDescending, Integer initialSkip,
         Context context) {
-        final String accept = "application/json";
         Response<HostPoolList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), pageSize, isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -616,14 +570,12 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistrationTokenMinimalInner>>
         listRegistrationTokensSinglePageAsync(String resourceGroupName, String hostPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRegistrationTokens(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context))
-            .<PagedResponse<RegistrationTokenMinimalInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listRegistrationTokens(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -632,22 +584,6 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
         String hostPoolName) {
         return new PagedFlux<>(() -> listRegistrationTokensSinglePageAsync(resourceGroupName, hostPoolName),
             nextLink -> listRegistrationTokensNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Operation to list the RegistrationTokens associated with the HostPool.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RegistrationToken definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RegistrationTokenMinimalInner> listRegistrationTokensSinglePage(String resourceGroupName,
-        String hostPoolName) {
-        return listRegistrationTokensSinglePage(resourceGroupName, hostPoolName, Context.NONE);
     }
 
     /**
@@ -664,12 +600,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RegistrationTokenMinimalInner> listRegistrationTokensSinglePage(String resourceGroupName,
         String hostPoolName, Context context) {
-        final String accept = "application/json";
         Response<RegistrationTokenListInner> res
             = service.listRegistrationTokensSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -691,12 +625,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RegistrationInfoInner>> retrieveRegistrationTokenWithResponseAsync(String resourceGroupName,
         String hostPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.retrieveRegistrationToken(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.retrieveRegistrationToken(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -710,9 +642,8 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RegistrationInfoInner> retrieveRegistrationTokenWithResponse(String resourceGroupName,
         String hostPoolName, Context context) {
-        final String accept = "application/json";
         return service.retrieveRegistrationTokenSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -732,13 +663,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HostPoolInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HostPoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -767,11 +695,9 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HostPoolInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<HostPoolList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -785,11 +711,10 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HostPoolInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HostPoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -818,10 +743,9 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HostPoolInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<HostPoolList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<HostPoolList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -837,13 +761,11 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RegistrationTokenMinimalInner>>
         listRegistrationTokensNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRegistrationTokensNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RegistrationTokenMinimalInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listRegistrationTokensNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -873,10 +795,8 @@ public final class HostPoolsClientImpl implements HostPoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RegistrationTokenMinimalInner> listRegistrationTokensNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<RegistrationTokenListInner> res
-            = service.listRegistrationTokensNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listRegistrationTokensNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

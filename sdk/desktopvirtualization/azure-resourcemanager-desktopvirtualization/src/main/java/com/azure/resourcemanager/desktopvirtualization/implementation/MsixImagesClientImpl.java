@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.MsixImagesClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.ExpandMsixImageInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.ExpandMsixImageList;
@@ -100,6 +101,8 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Expands and Lists MSIX packages in an Image, given the Image Path.
      * This action uses incorrect Msix casing intentionally to match the previous APIs.
@@ -116,13 +119,12 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpandMsixImageInner>> expandSinglePageAsync(String resourceGroupName,
         String hostPoolName, MsixImageUri msixImageURI) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.expand(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, msixImageURI, context))
-            .<PagedResponse<ExpandMsixImageInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .expand(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, hostPoolName, APPLICATION_JSON, msixImageURI, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -131,24 +133,6 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
         MsixImageUri msixImageURI) {
         return new PagedFlux<>(() -> expandSinglePageAsync(resourceGroupName, hostPoolName, msixImageURI),
             nextLink -> expandNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * Expands and Lists MSIX packages in an Image, given the Image Path.
-     * This action uses incorrect Msix casing intentionally to match the previous APIs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param msixImageURI Represents URI referring to MSIX Image.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of MSIX package properties retrieved from MSIX Image expansion along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExpandMsixImageInner> expandSinglePage(String resourceGroupName, String hostPoolName,
-        MsixImageUri msixImageURI) {
-        return expandSinglePage(resourceGroupName, hostPoolName, msixImageURI, Context.NONE);
     }
 
     /**
@@ -167,11 +151,9 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExpandMsixImageInner> expandSinglePage(String resourceGroupName, String hostPoolName,
         MsixImageUri msixImageURI, Context context) {
-        final String accept = "application/json";
         Response<ExpandMsixImageList> res = service.expandSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, accept, msixImageURI, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON, msixImageURI, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -201,11 +183,10 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExpandMsixImageInner>> expandNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.expandNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExpandMsixImageInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.expandNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -234,10 +215,8 @@ public final class MsixImagesClientImpl implements MsixImagesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExpandMsixImageInner> expandNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ExpandMsixImageList> res
-            = service.expandNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.expandNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

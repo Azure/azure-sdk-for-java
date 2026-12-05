@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.DesktopsClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.DesktopInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.DesktopList;
@@ -143,15 +144,15 @@ public final class DesktopsClientImpl implements DesktopsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DesktopInner>> getWithResponseAsync(String resourceGroupName, String applicationGroupName,
         String desktopName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -165,9 +166,8 @@ public final class DesktopsClientImpl implements DesktopsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DesktopInner> getWithResponse(String resourceGroupName, String applicationGroupName,
         String desktopName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, applicationGroupName, desktopName, accept, context);
+            resourceGroupName, applicationGroupName, desktopName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -180,12 +180,9 @@ public final class DesktopsClientImpl implements DesktopsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DesktopInner>> updateWithResponseAsync(String resourceGroupName, String applicationGroupName,
         String desktopName, DesktopPatch desktop) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, accept, desktop,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, APPLICATION_JSON,
+            desktop, context), () -> this.client.getContext());
     }
 
     @Override
@@ -200,10 +197,9 @@ public final class DesktopsClientImpl implements DesktopsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DesktopInner> updateWithResponse(String resourceGroupName, String applicationGroupName,
         String desktopName, DesktopPatch desktop, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, accept, desktop,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, desktopName, APPLICATION_JSON,
+            desktop, context);
     }
 
     @Override
@@ -230,14 +226,11 @@ public final class DesktopsClientImpl implements DesktopsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DesktopInner>> listSinglePageAsync(String resourceGroupName, String applicationGroupName,
         Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, pageSize, isDescending,
-                initialSkip, accept, context))
-            .<PagedResponse<DesktopInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, applicationGroupName, pageSize, isDescending, initialSkip, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -268,26 +261,6 @@ public final class DesktopsClientImpl implements DesktopsClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Desktop definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DesktopInner> listSinglePage(String resourceGroupName, String applicationGroupName,
-        Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listSinglePage(resourceGroupName, applicationGroupName, pageSize, isDescending, initialSkip,
-            Context.NONE);
-    }
-
-    /**
-     * List desktops.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param applicationGroupName The name of the application group.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -297,12 +270,10 @@ public final class DesktopsClientImpl implements DesktopsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DesktopInner> listSinglePage(String resourceGroupName, String applicationGroupName,
         Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
-        Response<DesktopList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, applicationGroupName, pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DesktopList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, applicationGroupName, pageSize, isDescending,
+            initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -334,11 +305,10 @@ public final class DesktopsClientImpl implements DesktopsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DesktopInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DesktopInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -367,9 +337,8 @@ public final class DesktopsClientImpl implements DesktopsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DesktopInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DesktopList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DesktopList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

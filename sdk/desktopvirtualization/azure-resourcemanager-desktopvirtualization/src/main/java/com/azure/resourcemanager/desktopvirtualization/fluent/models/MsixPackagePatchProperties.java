@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,9 @@ public final class MsixPackagePatchProperties implements JsonSerializable<MsixPa
      * @throws IOException If an error occurs while reading the MsixPackagePatchProperties.
      */
     public static MsixPackagePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MsixPackagePatchProperties deserializedMsixPackagePatchProperties = new MsixPackagePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MsixPackagePatchProperties::new,
+            (deserializedMsixPackagePatchProperties, fieldName, reader) -> {
                 if ("isActive".equals(fieldName)) {
                     deserializedMsixPackagePatchProperties.isActive = reader.getNullable(JsonReader::getBoolean);
                 } else if ("isRegularRegistration".equals(fieldName)) {
@@ -134,9 +130,6 @@ public final class MsixPackagePatchProperties implements JsonSerializable<MsixPa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMsixPackagePatchProperties;
-        });
+            });
     }
 }

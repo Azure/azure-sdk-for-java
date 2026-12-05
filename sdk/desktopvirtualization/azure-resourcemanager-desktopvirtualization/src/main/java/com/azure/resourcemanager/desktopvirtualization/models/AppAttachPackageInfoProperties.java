@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -469,13 +468,9 @@ public final class AppAttachPackageInfoProperties implements JsonSerializable<Ap
      * @throws IOException If an error occurs while reading the AppAttachPackageInfoProperties.
      */
     public static AppAttachPackageInfoProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppAttachPackageInfoProperties deserializedAppAttachPackageInfoProperties
-                = new AppAttachPackageInfoProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AppAttachPackageInfoProperties::new,
+            (deserializedAppAttachPackageInfoProperties, fieldName, reader) -> {
                 if ("packageAlias".equals(fieldName)) {
                     deserializedAppAttachPackageInfoProperties.packageAlias = reader.getString();
                 } else if ("imagePath".equals(fieldName)) {
@@ -519,9 +514,6 @@ public final class AppAttachPackageInfoProperties implements JsonSerializable<Ap
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppAttachPackageInfoProperties;
-        });
+            });
     }
 }

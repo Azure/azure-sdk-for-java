@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class KeyVaultCredentialsPatchProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the KeyVaultCredentialsPatchProperties.
      */
     public static KeyVaultCredentialsPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyVaultCredentialsPatchProperties deserializedKeyVaultCredentialsPatchProperties
-                = new KeyVaultCredentialsPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, KeyVaultCredentialsPatchProperties::new,
+            (deserializedKeyVaultCredentialsPatchProperties, fieldName, reader) -> {
                 if ("usernameKeyVaultSecretUri".equals(fieldName)) {
                     deserializedKeyVaultCredentialsPatchProperties.usernameKeyVaultSecretUri = reader.getString();
                 } else if ("passwordKeyVaultSecretUri".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class KeyVaultCredentialsPatchProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyVaultCredentialsPatchProperties;
-        });
+            });
     }
 }

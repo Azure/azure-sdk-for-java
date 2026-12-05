@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,9 @@ public final class SessionHostPatchProperties implements JsonSerializable<Sessio
      * @throws IOException If an error occurs while reading the SessionHostPatchProperties.
      */
     public static SessionHostPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionHostPatchProperties deserializedSessionHostPatchProperties = new SessionHostPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SessionHostPatchProperties::new,
+            (deserializedSessionHostPatchProperties, fieldName, reader) -> {
                 if ("allowNewSession".equals(fieldName)) {
                     deserializedSessionHostPatchProperties.allowNewSession = reader.getNullable(JsonReader::getBoolean);
                 } else if ("assignedUser".equals(fieldName)) {
@@ -133,9 +129,6 @@ public final class SessionHostPatchProperties implements JsonSerializable<Sessio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionHostPatchProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.desktopvirtualization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.desktopvirtualization.models.AgentUpdatePatchProperties;
 import com.azure.resourcemanager.desktopvirtualization.models.AllowRDPShortPathWithPrivateLink;
@@ -733,12 +732,8 @@ public final class HostPoolPatchProperties implements JsonSerializable<HostPoolP
      * @throws IOException If an error occurs while reading the HostPoolPatchProperties.
      */
     public static HostPoolPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HostPoolPatchProperties deserializedHostPoolPatchProperties = new HostPoolPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, HostPoolPatchProperties::new, (deserializedHostPoolPatchProperties, fieldName, reader) -> {
                 if ("friendlyName".equals(fieldName)) {
                     deserializedHostPoolPatchProperties.friendlyName = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -797,9 +792,6 @@ public final class HostPoolPatchProperties implements JsonSerializable<HostPoolP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHostPoolPatchProperties;
-        });
+            });
     }
 }

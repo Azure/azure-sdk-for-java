@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.desktopvirtualization.fluent.ControlSessionHostProvisioningsClient;
@@ -87,16 +88,15 @@ public final class ControlSessionHostProvisioningsClientImpl implements ControlS
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> postWithResponseAsync(String resourceGroupName, String hostPoolName,
         HostPoolProvisioningControlParameter hostPoolProvisioningControlParameter) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, contentType,
-                hostPoolProvisioningControlParameter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, APPLICATION_JSON,
+            hostPoolProvisioningControlParameter, context), () -> this.client.getContext());
     }
 
     /**
@@ -131,9 +131,8 @@ public final class ControlSessionHostProvisioningsClientImpl implements ControlS
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> postWithResponse(String resourceGroupName, String hostPoolName,
         HostPoolProvisioningControlParameter hostPoolProvisioningControlParameter, Context context) {
-        final String contentType = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, hostPoolName, contentType, hostPoolProvisioningControlParameter, context);
+            resourceGroupName, hostPoolName, APPLICATION_JSON, hostPoolProvisioningControlParameter, context);
     }
 
     @Override

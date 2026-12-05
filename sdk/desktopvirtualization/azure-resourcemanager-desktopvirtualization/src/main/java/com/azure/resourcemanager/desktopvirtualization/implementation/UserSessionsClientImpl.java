@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.desktopvirtualization.implementation;
 
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.desktopvirtualization.fluent.UserSessionsClient;
 import com.azure.resourcemanager.desktopvirtualization.fluent.models.UserSessionInner;
 import com.azure.resourcemanager.desktopvirtualization.implementation.models.UserSessionList;
@@ -220,16 +221,15 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<UserSessionInner>> getWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, String userSessionId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     @Override
@@ -244,9 +244,8 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UserSessionInner> getWithResponse(String resourceGroupName, String hostPoolName,
         String sessionHostName, String userSessionId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, hostPoolName, sessionHostName, userSessionId, accept, context);
+            resourceGroupName, hostPoolName, sessionHostName, userSessionId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -261,11 +260,9 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, String userSessionId, Boolean force) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId, force,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId, force,
+            context), () -> this.client.getContext());
     }
 
     @Override
@@ -311,14 +308,13 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UserSessionInner>> listSinglePageAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, pageSize,
-                isDescending, initialSkip, accept, context))
-            .<PagedResponse<UserSessionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, hostPoolName, sessionHostName, pageSize, isDescending, initialSkip,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -349,27 +345,6 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of UserSession definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UserSessionInner> listSinglePage(String resourceGroupName, String hostPoolName,
-        String sessionHostName, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listSinglePage(resourceGroupName, hostPoolName, sessionHostName, pageSize, isDescending, initialSkip,
-            Context.NONE);
-    }
-
-    /**
-     * List userSessions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param sessionHostName The name of the session host within the specified host pool.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -379,12 +354,10 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UserSessionInner> listSinglePage(String resourceGroupName, String hostPoolName,
         String sessionHostName, Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
-        Response<UserSessionList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, hostPoolName, sessionHostName, pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UserSessionList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, pageSize, isDescending,
+            initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -423,14 +396,11 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UserSessionInner>> listByHostPoolSinglePageAsync(String resourceGroupName,
         String hostPoolName, String filter, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, filter, pageSize, isDescending,
-                initialSkip, accept, context))
-            .<PagedResponse<UserSessionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByHostPool(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, hostPoolName, filter, pageSize, isDescending, initialSkip, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -461,27 +431,6 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      * @param pageSize Number of items per page.
      * @param isDescending Indicates whether the collection is descending.
      * @param initialSkip Initial number of items to skip.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of UserSession definitions along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UserSessionInner> listByHostPoolSinglePage(String resourceGroupName, String hostPoolName,
-        String filter, Integer pageSize, Boolean isDescending, Integer initialSkip) {
-        return listByHostPoolSinglePage(resourceGroupName, hostPoolName, filter, pageSize, isDescending, initialSkip,
-            Context.NONE);
-    }
-
-    /**
-     * A synchronous resource action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param hostPoolName The name of the host pool within the specified resource group.
-     * @param filter OData filter expression. Valid properties for filtering are userprincipalname and sessionstate.
-     * @param pageSize Number of items per page.
-     * @param isDescending Indicates whether the collection is descending.
-     * @param initialSkip Initial number of items to skip.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -491,12 +440,10 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UserSessionInner> listByHostPoolSinglePage(String resourceGroupName, String hostPoolName,
         String filter, Integer pageSize, Boolean isDescending, Integer initialSkip, Context context) {
-        final String accept = "application/json";
         Response<UserSessionList> res = service.listByHostPoolSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, hostPoolName, filter,
-            pageSize, isDescending, initialSkip, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            pageSize, isDescending, initialSkip, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -522,11 +469,9 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> disconnectWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, String userSessionId) {
-        return FluxUtil
-            .withContext(context -> service.disconnect(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.disconnect(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -556,11 +501,9 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendMessageWithResponseAsync(String resourceGroupName, String hostPoolName,
         String sessionHostName, String userSessionId, SendMessage sendMessage) {
-        return FluxUtil
-            .withContext(context -> service.sendMessage(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId,
-                sendMessage, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.sendMessage(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, hostPoolName, sessionHostName, userSessionId,
+            sendMessage, context), () -> this.client.getContext());
     }
 
     @Override
@@ -602,11 +545,10 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UserSessionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UserSessionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -635,10 +577,9 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UserSessionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<UserSessionList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UserSessionList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -653,12 +594,10 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UserSessionInner>> listByHostPoolNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UserSessionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHostPoolNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -687,10 +626,8 @@ public final class UserSessionsClientImpl implements UserSessionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UserSessionInner> listByHostPoolNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<UserSessionList> res
-            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByHostPoolNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -132,13 +131,9 @@ public final class UpdateSessionHostsRequestBody implements JsonSerializable<Upd
      * @throws IOException If an error occurs while reading the UpdateSessionHostsRequestBody.
      */
     public static UpdateSessionHostsRequestBody fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateSessionHostsRequestBody deserializedUpdateSessionHostsRequestBody
-                = new UpdateSessionHostsRequestBody();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.desktopvirtualization.implementation.ResourceManagerUtils.readObject(
+            jsonReader, UpdateSessionHostsRequestBody::new,
+            (deserializedUpdateSessionHostsRequestBody, fieldName, reader) -> {
                 if ("scheduledDateTime".equals(fieldName)) {
                     deserializedUpdateSessionHostsRequestBody.scheduledDateTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -150,9 +145,6 @@ public final class UpdateSessionHostsRequestBody implements JsonSerializable<Upd
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateSessionHostsRequestBody;
-        });
+            });
     }
 }
