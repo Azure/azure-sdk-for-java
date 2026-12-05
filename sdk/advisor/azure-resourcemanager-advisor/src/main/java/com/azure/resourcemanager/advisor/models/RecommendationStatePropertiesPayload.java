@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -128,13 +127,9 @@ public final class RecommendationStatePropertiesPayload
      * @throws IOException If an error occurs while reading the RecommendationStatePropertiesPayload.
      */
     public static RecommendationStatePropertiesPayload fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendationStatePropertiesPayload deserializedRecommendationStatePropertiesPayload
-                = new RecommendationStatePropertiesPayload();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecommendationStatePropertiesPayload::new,
+            (deserializedRecommendationStatePropertiesPayload, fieldName, reader) -> {
                 if ("recommendationStatus".equals(fieldName)) {
                     deserializedRecommendationStatePropertiesPayload.recommendationStatus
                         = RecommendationStatus.fromString(reader.getString());
@@ -147,9 +142,6 @@ public final class RecommendationStatePropertiesPayload
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendationStatePropertiesPayload;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.RecommendationMetadatasClient;
 import com.azure.resourcemanager.advisor.fluent.models.MetadataEntityInner;
 import com.azure.resourcemanager.advisor.implementation.models.MetadataEntityListResult;
@@ -112,6 +113,8 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the metadata entity.
      * 
@@ -124,11 +127,8 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MetadataEntityInner>> getWithResponseAsync(String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), name,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -149,8 +149,7 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MetadataEntityInner> getWithResponse(String name, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), name, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -183,12 +182,11 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetadataEntityInner>> listSinglePageAsync(String filter) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), filter, accept, context))
-            .<PagedResponse<MetadataEntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -248,33 +246,6 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      * 'some-guid')&lt;br&gt;&lt;br&gt;⚠ **Note:** `trackingIDs` filter can be used for filtering one value at a time.
      * The support to filter multiple values is not currently available. Also the support to add other filters along
      * with `trackingIDs` is not available.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of metadata entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MetadataEntityInner> listSinglePage(String filter) {
-        return listSinglePage(filter, Context.NONE);
-    }
-
-    /**
-     * Gets the list of metadata entities.
-     * 
-     * @param filter The filter to apply to the recommendation metadata.&lt;br&gt;Filter can be applied to properties
-     * ['[recommendationCategory](#category)', '[recommendationSubCategory](#recommendationSubCategory)',
-     * 'RetirementDate'] with operators ['eq', 'and', 'le', 'ge']&lt;br&gt;The filter can also be applied to property
-     * ['[TrackingIds]']&lt;br&gt;&lt;br&gt;⚠ **Note:** `recommendationControl` is a legacy filter property and will be
-     * deprecated in the future. Please use `recommendationSubCategory` for filtering recommendation
-     * subcategory.&lt;br&gt;&lt;br&gt;Valid options for recommendationSubCategory: ['BusinessContinuity',
-     * 'DisasterRecovery', 'HighAvailability', 'MonitoringAndAlerting', 'Other', 'Personalized',
-     * 'PrioritizedRecommendations', 'Scalability', 'ServiceUpgradeAndRetirement',
-     * 'Validation']&lt;br&gt;&lt;br&gt;Example:&lt;br&gt;- $filter=recommendationCategory eq 'HighAvailability' and
-     * recommendationSubCategory eq 'ServiceUpgradeAndRetirement' and retirementDate ge '2024-01-01' and retirementDate
-     * le '2028-01-01'. Filter can be applied on trackingIds as well.&lt;br&gt;- $filter=trackingIds/any(t: t eq
-     * 'some-guid')&lt;br&gt;&lt;br&gt;⚠ **Note:** `trackingIDs` filter can be used for filtering one value at a time.
-     * The support to filter multiple values is not currently available. Also the support to add other filters along
-     * with `trackingIDs` is not available.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -283,11 +254,9 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetadataEntityInner> listSinglePage(String filter, Context context) {
-        final String accept = "application/json";
-        Response<MetadataEntityListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MetadataEntityListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -315,11 +284,10 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MetadataEntityInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MetadataEntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,10 +316,8 @@ public final class RecommendationMetadatasClientImpl implements RecommendationMe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MetadataEntityInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MetadataEntityListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

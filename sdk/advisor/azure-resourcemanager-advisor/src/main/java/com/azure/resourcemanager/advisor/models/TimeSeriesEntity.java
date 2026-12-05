@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -72,12 +71,8 @@ public final class TimeSeriesEntity implements JsonSerializable<TimeSeriesEntity
      * @throws IOException If an error occurs while reading the TimeSeriesEntity.
      */
     public static TimeSeriesEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeSeriesEntity deserializedTimeSeriesEntity = new TimeSeriesEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TimeSeriesEntity::new, (deserializedTimeSeriesEntity, fieldName, reader) -> {
                 if ("aggregationLevel".equals(fieldName)) {
                     deserializedTimeSeriesEntity.aggregationLevel = Aggregated.fromString(reader.getString());
                 } else if ("scoreHistory".equals(fieldName)) {
@@ -86,9 +81,6 @@ public final class TimeSeriesEntity implements JsonSerializable<TimeSeriesEntity
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeSeriesEntity;
-        });
+            });
     }
 }

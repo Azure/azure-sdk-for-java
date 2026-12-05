@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -71,13 +70,9 @@ public final class RecommendationPropertiesResourceWorkload
      * @throws IOException If an error occurs while reading the RecommendationPropertiesResourceWorkload.
      */
     public static RecommendationPropertiesResourceWorkload fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendationPropertiesResourceWorkload deserializedRecommendationPropertiesResourceWorkload
-                = new RecommendationPropertiesResourceWorkload();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecommendationPropertiesResourceWorkload::new,
+            (deserializedRecommendationPropertiesResourceWorkload, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedRecommendationPropertiesResourceWorkload.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class RecommendationPropertiesResourceWorkload
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendationPropertiesResourceWorkload;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,13 +130,9 @@ public final class ResourceRecommendationSavingsDetails
      * @throws IOException If an error occurs while reading the ResourceRecommendationSavingsDetails.
      */
     public static ResourceRecommendationSavingsDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceRecommendationSavingsDetails deserializedResourceRecommendationSavingsDetails
-                = new ResourceRecommendationSavingsDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceRecommendationSavingsDetails::new,
+            (deserializedResourceRecommendationSavingsDetails, fieldName, reader) -> {
                 if ("potentialSavings".equals(fieldName)) {
                     deserializedResourceRecommendationSavingsDetails.potentialSavings
                         = reader.getNullable(JsonReader::getDouble);
@@ -159,9 +154,6 @@ public final class ResourceRecommendationSavingsDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceRecommendationSavingsDetails;
-        });
+            });
     }
 }

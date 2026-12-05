@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.AssessmentsClient;
 import com.azure.resourcemanager.advisor.fluent.models.AssessmentResultInner;
 import com.azure.resourcemanager.advisor.implementation.models.AssessmentListResult;
@@ -148,6 +149,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get an existing Azure Advisor assessment.
      * 
@@ -160,11 +163,10 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AssessmentResultInner>> getWithResponseAsync(String assessmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), assessmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), assessmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -184,9 +186,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AssessmentResultInner> getWithResponse(String assessmentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            assessmentName, accept, context);
+            assessmentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -209,12 +210,9 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AssessmentResultInner>> putWithResponseAsync(String assessmentName,
         AssessmentResultInner assessmentContract) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), assessmentName, contentType, accept, assessmentContract, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), assessmentName, APPLICATION_JSON, APPLICATION_JSON, assessmentContract,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -237,10 +235,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AssessmentResultInner> putWithResponse(String assessmentName,
         AssessmentResultInner assessmentContract, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.putSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            assessmentName, contentType, accept, assessmentContract, context);
+            assessmentName, APPLICATION_JSON, APPLICATION_JSON, assessmentContract, context);
     }
 
     @Override
@@ -260,10 +256,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String assessmentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), assessmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), assessmentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -306,13 +300,12 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssessmentResultInner>> listSinglePageAsync(String top, String skiptoken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skiptoken, accept, context))
-            .<PagedResponse<AssessmentResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skiptoken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -351,21 +344,6 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      * 
      * @param top Limit the result to the specified number of rows.
      * @param skiptoken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Azure Advisor assessments along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AssessmentResultInner> listSinglePage(String top, String skiptoken) {
-        return listSinglePage(top, skiptoken, Context.NONE);
-    }
-
-    /**
-     * Get list of Azure Advisor assessments.
-     * 
-     * @param top Limit the result to the specified number of rows.
-     * @param skiptoken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -374,11 +352,9 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssessmentResultInner> listSinglePage(String top, String skiptoken, Context context) {
-        final String accept = "application/json";
         Response<AssessmentListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, skiptoken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), top, skiptoken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -408,11 +384,10 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssessmentResultInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AssessmentResultInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -441,9 +416,8 @@ public final class AssessmentsClientImpl implements AssessmentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssessmentResultInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<AssessmentListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AssessmentListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

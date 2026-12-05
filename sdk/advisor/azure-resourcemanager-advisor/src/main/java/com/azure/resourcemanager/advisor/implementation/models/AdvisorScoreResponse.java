@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.advisor.fluent.models.AdvisorScoreEntityInner;
 import java.io.IOException;
@@ -57,12 +56,8 @@ public final class AdvisorScoreResponse implements JsonSerializable<AdvisorScore
      * @throws IOException If an error occurs while reading the AdvisorScoreResponse.
      */
     public static AdvisorScoreResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdvisorScoreResponse deserializedAdvisorScoreResponse = new AdvisorScoreResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdvisorScoreResponse::new, (deserializedAdvisorScoreResponse, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AdvisorScoreEntityInner> value
                         = reader.readArray(reader1 -> AdvisorScoreEntityInner.fromJson(reader1));
@@ -70,9 +65,6 @@ public final class AdvisorScoreResponse implements JsonSerializable<AdvisorScore
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdvisorScoreResponse;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.AdvisorScoresClient;
 import com.azure.resourcemanager.advisor.fluent.models.AdvisorScoreEntityInner;
 import com.azure.resourcemanager.advisor.implementation.models.AdvisorScoreResponse;
@@ -95,6 +96,8 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the advisor score.
      * 
@@ -106,11 +109,8 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvisorScoreEntityInner>> getWithResponseAsync(String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -130,9 +130,8 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvisorScoreEntityInner> getWithResponse(String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            name, accept, context);
+            name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -150,13 +149,12 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AdvisorScoreEntityInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AdvisorScoreEntityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), null, null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), null, null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -174,18 +172,6 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
     /**
      * Gets the list of advisor scores.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of advisor scores along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AdvisorScoreEntityInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets the list of advisor scores.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -194,11 +180,9 @@ public final class AdvisorScoresClientImpl implements AdvisorScoresClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AdvisorScoreEntityInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AdvisorScoreResponse> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            null, null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), null, null);
     }
 
     @Override

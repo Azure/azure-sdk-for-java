@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.SuppressionsClient;
 import com.azure.resourcemanager.advisor.fluent.models.SuppressionContractInner;
 import com.azure.resourcemanager.advisor.implementation.models.SuppressionContractListResult;
@@ -161,6 +162,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Obtains the details of a suppression.
      * 
@@ -177,11 +180,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SuppressionContractInner>> getWithResponseAsync(String resourceUri, String recommendationId,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                recommendationId, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            recommendationId, name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -207,9 +207,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SuppressionContractInner> getWithResponse(String resourceUri, String recommendationId, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, recommendationId,
-            name, accept, context);
+            name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,12 +235,10 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SuppressionContractInner>> createWithResponseAsync(String resourceUri,
         String recommendationId, String name, SuppressionContractInner suppressionContract) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                recommendationId, name, contentType, accept, suppressionContract, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                recommendationId, name, APPLICATION_JSON, APPLICATION_JSON, suppressionContract, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -270,10 +267,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SuppressionContractInner> createWithResponse(String resourceUri, String recommendationId,
         String name, SuppressionContractInner suppressionContract, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, recommendationId,
-            name, contentType, accept, suppressionContract, context);
+            name, APPLICATION_JSON, APPLICATION_JSON, suppressionContract, context);
     }
 
     @Override
@@ -297,10 +292,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String recommendationId, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                recommendationId, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, recommendationId, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -348,13 +341,12 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SuppressionContractInner>> listSinglePageAsync(Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skipToken, accept, context))
-            .<PagedResponse<SuppressionContractInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -396,22 +388,6 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      * 
      * @param top The number of suppressions per page if a paged version of this API is being used.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SuppressionContract list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SuppressionContractInner> listSinglePage(Integer top, String skipToken) {
-        return listSinglePage(top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Retrieves the list of snoozed or dismissed suppressions for a subscription. The snoozed or dismissed attribute of
-     * a recommendation is referred to as a suppression.
-     * 
-     * @param top The number of suppressions per page if a paged version of this API is being used.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -420,11 +396,9 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SuppressionContractInner> listSinglePage(Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<SuppressionContractListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -454,11 +428,10 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SuppressionContractInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SuppressionContractInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -487,10 +460,8 @@ public final class SuppressionsClientImpl implements SuppressionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SuppressionContractInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SuppressionContractListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

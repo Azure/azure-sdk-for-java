@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.ResiliencyReviewsClient;
 import com.azure.resourcemanager.advisor.fluent.models.ResiliencyReviewInner;
 import com.azure.resourcemanager.advisor.implementation.models.ResiliencyReviewCollection;
@@ -113,6 +114,8 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get existing resiliency review.
      * 
@@ -129,11 +132,8 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResiliencyReviewInner>> getWithResponseAsync(String reviewId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), reviewId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), reviewId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -157,9 +157,8 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResiliencyReviewInner> getWithResponse(String reviewId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            reviewId, accept, context);
+            reviewId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -187,13 +186,12 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResiliencyReviewInner>> listSinglePageAsync(Integer top, Integer skip, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, skip, filter, accept, context))
-            .<PagedResponse<ResiliencyReviewInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    skip, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,27 +245,6 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
      * @param skip The number of items to skip before starting to collect the result set.
      * @param filter The filter to apply.&lt;br&gt;Filter can be applied to properties ['reviewStatus', 'reviewId'] with
      * operators ['eq', 'and', 'or'].&lt;br&gt;Example:&lt;br&gt;- $filter=reviewStatus eq 'New'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of resiliency reviews.
-     * 
-     * Get list of Azure Advisor resiliency reviews along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResiliencyReviewInner> listSinglePage(Integer top, Integer skip, String filter) {
-        return listSinglePage(top, skip, filter, Context.NONE);
-    }
-
-    /**
-     * Get list of resiliency reviews.
-     * 
-     * Get list of Azure Advisor resiliency reviews.
-     * 
-     * @param top The number of items to be included in the result.
-     * @param skip The number of items to skip before starting to collect the result set.
-     * @param filter The filter to apply.&lt;br&gt;Filter can be applied to properties ['reviewStatus', 'reviewId'] with
-     * operators ['eq', 'and', 'or'].&lt;br&gt;Example:&lt;br&gt;- $filter=reviewStatus eq 'New'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -279,11 +256,9 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResiliencyReviewInner> listSinglePage(Integer top, Integer skip, String filter,
         Context context) {
-        final String accept = "application/json";
         Response<ResiliencyReviewCollection> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), top, skip, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), top, skip, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -318,11 +293,10 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResiliencyReviewInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResiliencyReviewInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -359,10 +333,8 @@ public final class ResiliencyReviewsClientImpl implements ResiliencyReviewsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResiliencyReviewInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ResiliencyReviewCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

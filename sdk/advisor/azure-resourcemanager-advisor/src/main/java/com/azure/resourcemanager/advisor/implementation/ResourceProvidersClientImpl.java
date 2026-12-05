@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.advisor.fluent.models.PredictionResponseInner;
 import com.azure.resourcemanager.advisor.models.PredictionRequest;
@@ -75,6 +76,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @BodyParam("application/json") PredictionRequest predictionRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Predicts a recommendation.
      * 
@@ -86,12 +89,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PredictionResponseInner>> predictWithResponseAsync(PredictionRequest predictionRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.predict(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, predictionRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.predict(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, predictionRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -111,10 +112,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PredictionResponseInner> predictWithResponse(PredictionRequest predictionRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.predictSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, predictionRequest, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, predictionRequest, context);
     }
 
     @Override

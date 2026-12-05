@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -108,12 +107,8 @@ public final class SuppressionProperties implements JsonSerializable<Suppression
      * @throws IOException If an error occurs while reading the SuppressionProperties.
      */
     public static SuppressionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SuppressionProperties deserializedSuppressionProperties = new SuppressionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SuppressionProperties::new, (deserializedSuppressionProperties, fieldName, reader) -> {
                 if ("suppressionId".equals(fieldName)) {
                     deserializedSuppressionProperties.suppressionId = reader.getString();
                 } else if ("ttl".equals(fieldName)) {
@@ -124,9 +119,6 @@ public final class SuppressionProperties implements JsonSerializable<Suppression
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSuppressionProperties;
-        });
+            });
     }
 }

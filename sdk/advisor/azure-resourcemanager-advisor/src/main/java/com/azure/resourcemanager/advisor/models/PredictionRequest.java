@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.advisor.fluent.models.PredictionRequestProperties;
 import java.io.IOException;
@@ -103,20 +102,13 @@ public final class PredictionRequest implements JsonSerializable<PredictionReque
      * @throws IOException If an error occurs while reading the PredictionRequest.
      */
     public static PredictionRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PredictionRequest deserializedPredictionRequest = new PredictionRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PredictionRequest::new, (deserializedPredictionRequest, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedPredictionRequest.innerProperties = PredictionRequestProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPredictionRequest;
-        });
+            });
     }
 }

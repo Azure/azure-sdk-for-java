@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.advisor.models.MetadataSupportedValueDetail;
 import com.azure.resourcemanager.advisor.models.Scenario;
@@ -105,12 +104,8 @@ public final class MetadataEntityProperties implements JsonSerializable<Metadata
      * @throws IOException If an error occurs while reading the MetadataEntityProperties.
      */
     public static MetadataEntityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetadataEntityProperties deserializedMetadataEntityProperties = new MetadataEntityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetadataEntityProperties::new, (deserializedMetadataEntityProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedMetadataEntityProperties.displayName = reader.getString();
                 } else if ("dependsOn".equals(fieldName)) {
@@ -127,9 +122,6 @@ public final class MetadataEntityProperties implements JsonSerializable<Metadata
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetadataEntityProperties;
-        });
+            });
     }
 }

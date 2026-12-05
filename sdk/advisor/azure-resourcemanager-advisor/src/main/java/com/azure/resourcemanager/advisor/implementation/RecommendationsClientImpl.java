@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.advisor.implementation;
 
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.advisor.fluent.RecommendationsClient;
 import com.azure.resourcemanager.advisor.fluent.models.ResourceRecommendationBaseInner;
 import com.azure.resourcemanager.advisor.implementation.models.ResourceRecommendationBaseListResult;
@@ -284,6 +285,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Obtains details of a cached recommendation.
      * 
@@ -297,11 +300,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceRecommendationBaseInner>> getWithResponseAsync(String resourceUri,
         String recommendationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                recommendationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            recommendationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -323,9 +323,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceRecommendationBaseInner> getWithResponse(String resourceUri, String recommendationId,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, recommendationId,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -347,12 +346,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceRecommendationBaseInner>> updateWithResponseAsync(String recommendationId,
         RecommendationPatchPayload properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), recommendationId, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), recommendationId, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -375,10 +371,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceRecommendationBaseInner> updateWithResponse(String recommendationId,
         RecommendationPatchPayload properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), recommendationId, contentType, accept, properties, context);
+            this.client.getSubscriptionId(), recommendationId, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -417,13 +411,12 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>> listSinglePageAsync(String filter,
         RecommendationListMode mode, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), filter, mode, top, skipToken, accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), filter,
+                    mode, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -497,38 +490,6 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      * @param mode The recommendation retrieval mode.
      * @param top The number of recommendations per page if a paged version of this API is being used.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ResourceRecommendationBase list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceRecommendationBaseInner> listSinglePage(String filter, RecommendationListMode mode,
-        Integer top, String skipToken) {
-        return listSinglePage(filter, mode, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Obtains recommendations for a subscription.
-     * 
-     * @param filter The filter to apply to the recommendations.&lt;br&gt;Filter can be applied to properties
-     * ['ResourceId', 'ResourceGroup', 'RecommendationTypeGuid', '[Category](#category)', 'SubCategory',
-     * 'RetirementDate', '[RecommendationStatus](#recommendationStatus)', 'Criticality'] with operators ['eq', 'and',
-     * 'or', 'lt', 'gt', 'le', 'ge']&lt;br&gt;.
-     * &lt;br&gt;**Note:** `Control` is a legacy filter property and will be deprecated in the future. Please use
-     * `SubCategory` for filtering recommendation subcategory.&lt;br&gt;
-     * &lt;br&gt;**Note:** `RecommendationStatus` filter is available from API Version 2026-02-01-preview and
-     * onwards.&lt;br&gt;
-     * &lt;br&gt;**Note:** `Criticality` filter is available from API Version 2026-08-01-preview and onwards.&lt;br&gt;
-     * &lt;br&gt;Valid options for SubCategory:&lt;br&gt;['BusinessContinuity', 'DisasterRecovery', 'HighAvailability',
-     * 'MonitoringAndAlerting', 'Other', 'Personalized', 'PrioritizedRecommendations', 'Scalability',
-     * 'ServiceUpgradeAndRetirement', 'Validation']&lt;br&gt;
-     * &lt;br&gt;Example:&lt;br&gt;- $filter=Category eq 'Cost' and ResourceGroup eq
-     * 'MyResourceGroup'&lt;br&gt;-$filter=SubCategory eq 'ServiceUpgradeAndRetirement' and RetirementDate le
-     * '2028-01-01' and RetirementDate ge '2024-01-01'&lt;br&gt;-$filter=Criticality eq 'Critical'.
-     * @param mode The recommendation retrieval mode.
-     * @param top The number of recommendations per page if a paged version of this API is being used.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -538,12 +499,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listSinglePage(String filter, RecommendationListMode mode,
         Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                filter, mode, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                filter, mode, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -583,13 +542,12 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>> listByTenantSinglePageAsync(String resourceUri,
         String filter, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTenant(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, filter, top, skipToken, accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByTenant(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, filter, top,
+                    skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -643,27 +601,6 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      * 'or'].&lt;br&gt;Example:&lt;br&gt;- $filter=Category eq 'Cost' and ResourceGroup eq 'MyResourceGroup'.
      * @param top The number of recommendations per page if a paged version of this API is being used.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ResourceRecommendationBase list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceRecommendationBaseInner> listByTenantSinglePage(String resourceUri, String filter,
-        Integer top, String skipToken) {
-        return listByTenantSinglePage(resourceUri, filter, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Obtains cached recommendations for a subscription. The recommendations are generated or computed by invoking
-     * generateRecommendations.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param filter The filter to apply to the recommendations.&lt;br&gt;Filter can be applied to properties
-     * ['ResourceId', 'ResourceGroup', 'RecommendationTypeGuid', '[Category](#category)'] with operators ['eq', 'and',
-     * 'or'].&lt;br&gt;Example:&lt;br&gt;- $filter=Category eq 'Cost' and ResourceGroup eq 'MyResourceGroup'.
-     * @param top The number of recommendations per page if a paged version of this API is being used.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -673,11 +610,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listByTenantSinglePage(String resourceUri, String filter,
         Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res = service.listByTenantSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, filter, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, filter, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -728,13 +663,12 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>> listByServiceGroupSinglePageAsync(
         String serviceGroupName, String filter, RecommendationListMode mode, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, filter, mode, top, skipToken, accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName, filter,
+                    mode, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -812,39 +746,6 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      * @param mode The recommendation retrieval mode.
      * @param top The number of recommendations per page.
      * @param skipToken The page-continuation token for the next page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ResourceRecommendationBase list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceRecommendationBaseInner> listByServiceGroupSinglePage(String serviceGroupName,
-        String filter, RecommendationListMode mode, Integer top, String skipToken) {
-        return listByServiceGroupSinglePage(serviceGroupName, filter, mode, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Obtains recommendations for a service group.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param filter The filter to apply to the recommendations.&lt;br&gt;Filter can be applied to properties
-     * ['ResourceId', 'ResourceGroup', 'RecommendationTypeGuid', '[Category](#category)', 'SubCategory',
-     * 'RetirementDate', '[RecommendationStatus](#recommendationStatus)', 'Criticality'] with operators ['eq', 'and',
-     * 'or', 'lt', 'gt', 'le', 'ge']&lt;br&gt;.
-     * &lt;br&gt;**Note:** `Control` is a legacy filter property and will be deprecated in the future. Please use
-     * `SubCategory` for filtering recommendation subcategory.&lt;br&gt;
-     * &lt;br&gt;**Note:** `RecommendationStatus` filter is available from API Version 2026-02-01-preview and
-     * onwards.&lt;br&gt;
-     * &lt;br&gt;**Note:** `Criticality` filter is available from API Version 2026-08-01-preview and onwards.&lt;br&gt;
-     * &lt;br&gt;Valid options for SubCategory:&lt;br&gt;['BusinessContinuity', 'DisasterRecovery', 'HighAvailability',
-     * 'MonitoringAndAlerting', 'Other', 'Personalized', 'PrioritizedRecommendations', 'Scalability',
-     * 'ServiceUpgradeAndRetirement', 'Validation']&lt;br&gt;
-     * &lt;br&gt;Example:&lt;br&gt;- $filter=Category eq 'Cost' and ResourceGroup eq
-     * 'MyResourceGroup'&lt;br&gt;-$filter=SubCategory eq 'ServiceUpgradeAndRetirement' and RetirementDate le
-     * '2028-01-01' and RetirementDate ge '2024-01-01'&lt;br&gt;-$filter=Criticality eq 'High'.
-     * @param mode The recommendation retrieval mode.
-     * @param top The number of recommendations per page.
-     * @param skipToken The page-continuation token for the next page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -854,11 +755,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listByServiceGroupSinglePage(String serviceGroupName,
         String filter, RecommendationListMode mode, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res = service.listByServiceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), serviceGroupName, filter, mode, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), serviceGroupName, filter, mode, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -893,11 +792,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceRecommendationBaseInner>> getByServiceGroupWithResponseAsync(String serviceGroupName,
         String recommendationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, recommendationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            serviceGroupName, recommendationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -921,9 +817,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceRecommendationBaseInner> getByServiceGroupWithResponse(String serviceGroupName,
         String recommendationId, Context context) {
-        final String accept = "application/json";
         return service.getByServiceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(), serviceGroupName,
-            recommendationId, accept, context);
+            recommendationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -946,12 +841,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceRecommendationBaseInner>> updateByServiceGroupWithResponseAsync(
         String serviceGroupName, String recommendationId, RecommendationPatchPayload properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                serviceGroupName, recommendationId, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                serviceGroupName, recommendationId, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -976,10 +869,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceRecommendationBaseInner> updateByServiceGroupWithResponse(String serviceGroupName,
         String recommendationId, RecommendationPatchPayload properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateByServiceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            serviceGroupName, recommendationId, contentType, accept, properties, context);
+            serviceGroupName, recommendationId, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -1000,10 +891,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<RecommendationsGenerateResponse> generateWithResponseAsync() {
-        return FluxUtil
-            .withContext(context -> service.generate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), context), () -> this.client.getContext());
     }
 
     /**
@@ -1045,10 +934,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<RecommendationsGetGenerateStatusResponse> getGenerateStatusWithResponseAsync(String operationId) {
-        return FluxUtil
-            .withContext(context -> service.getGenerateStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), operationId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getGenerateStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), operationId, context), () -> this.client.getContext());
     }
 
     /**
@@ -1092,11 +979,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1125,11 +1011,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1144,12 +1028,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>> listByTenantNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByTenantNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByTenantNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1179,11 +1061,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listByTenantNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res
-            = service.listByTenantNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByTenantNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1199,13 +1079,10 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceRecommendationBaseInner>>
         listByServiceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByServiceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ResourceRecommendationBaseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServiceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1235,10 +1112,8 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceRecommendationBaseInner> listByServiceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ResourceRecommendationBaseListResult> res
-            = service.listByServiceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByServiceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

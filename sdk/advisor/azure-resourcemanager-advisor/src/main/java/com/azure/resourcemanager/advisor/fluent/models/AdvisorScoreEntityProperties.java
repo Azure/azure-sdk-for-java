@@ -7,7 +7,6 @@ package com.azure.resourcemanager.advisor.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.advisor.models.ScoreEntity;
 import com.azure.resourcemanager.advisor.models.TimeSeriesEntity;
@@ -73,12 +72,8 @@ public final class AdvisorScoreEntityProperties implements JsonSerializable<Advi
      * @throws IOException If an error occurs while reading the AdvisorScoreEntityProperties.
      */
     public static AdvisorScoreEntityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdvisorScoreEntityProperties deserializedAdvisorScoreEntityProperties = new AdvisorScoreEntityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.advisor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdvisorScoreEntityProperties::new, (deserializedAdvisorScoreEntityProperties, fieldName, reader) -> {
                 if ("lastRefreshedScore".equals(fieldName)) {
                     deserializedAdvisorScoreEntityProperties.lastRefreshedScore = ScoreEntity.fromJson(reader);
                 } else if ("timeSeries".equals(fieldName)) {
@@ -87,9 +82,6 @@ public final class AdvisorScoreEntityProperties implements JsonSerializable<Advi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdvisorScoreEntityProperties;
-        });
+            });
     }
 }
