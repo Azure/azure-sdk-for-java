@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -289,12 +288,8 @@ public final class ResourceProviderEndpoint implements JsonSerializable<Resource
      * @throws IOException If an error occurs while reading the ResourceProviderEndpoint.
      */
     public static ResourceProviderEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceProviderEndpoint deserializedResourceProviderEndpoint = new ResourceProviderEndpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceProviderEndpoint::new, (deserializedResourceProviderEndpoint, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedResourceProviderEndpoint.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("apiVersions".equals(fieldName)) {
@@ -321,9 +316,6 @@ public final class ResourceProviderEndpoint implements JsonSerializable<Resource
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceProviderEndpoint;
-        });
+            });
     }
 }

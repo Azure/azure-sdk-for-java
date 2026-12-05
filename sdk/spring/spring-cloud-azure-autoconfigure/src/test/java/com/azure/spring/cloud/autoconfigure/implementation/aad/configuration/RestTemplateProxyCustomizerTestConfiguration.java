@@ -7,7 +7,6 @@ import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestTemplate;
 
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -18,8 +17,9 @@ public class RestTemplateProxyCustomizerTestConfiguration {
     public static final SimpleClientHttpRequestFactory FACTORY = createProxyFactory();
 
     @Bean
+    @SuppressWarnings("removal")
     RestTemplateCustomizer proxyRestTemplateCustomizer() {
-        return (RestTemplate restTemplate) -> restTemplate.setRequestFactory(FACTORY);
+        return restTemplate -> restTemplate.setRequestFactory(FACTORY);
     }
 
     static SimpleClientHttpRequestFactory createProxyFactory() {

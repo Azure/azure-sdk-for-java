@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.chaos.implementation;
 
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.chaos.fluent.ScenarioTemplateVersionsClient;
 import com.azure.resourcemanager.chaos.fluent.models.ScenarioTemplateVersionInner;
 import com.azure.resourcemanager.chaos.implementation.models.ScenarioTemplateVersionListResult;
@@ -115,6 +116,8 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a single published version of a scenario template.
      * 
@@ -129,11 +132,8 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScenarioTemplateVersionInner>> getWithResponseAsync(String scenarioTemplateName,
         String version) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                scenarioTemplateName, version, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            scenarioTemplateName, version, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -155,9 +155,8 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScenarioTemplateVersionInner> getWithResponse(String scenarioTemplateName, String version,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scenarioTemplateName, version,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -178,13 +177,12 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioTemplateVersionInner>> listSinglePageAsync(String scenarioTemplateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                scenarioTemplateName, accept, context))
-            .<PagedResponse<ScenarioTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), scenarioTemplateName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -207,21 +205,6 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
      * Get a list of the published versions of a scenario template, including superseded ones.
      * 
      * @param scenarioTemplateName Name of the scenario template.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of the published versions of a scenario template, including superseded ones along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScenarioTemplateVersionInner> listSinglePage(String scenarioTemplateName) {
-        return listSinglePage(scenarioTemplateName, Context.NONE);
-    }
-
-    /**
-     * Get a list of the published versions of a scenario template, including superseded ones.
-     * 
-     * @param scenarioTemplateName Name of the scenario template.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -231,11 +214,9 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioTemplateVersionInner> listSinglePage(String scenarioTemplateName, Context context) {
-        final String accept = "application/json";
         Response<ScenarioTemplateVersionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scenarioTemplateName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), scenarioTemplateName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -263,11 +244,10 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScenarioTemplateVersionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScenarioTemplateVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -298,10 +278,8 @@ public final class ScenarioTemplateVersionsClientImpl implements ScenarioTemplat
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScenarioTemplateVersionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScenarioTemplateVersionListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

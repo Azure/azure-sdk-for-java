@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.carbonoptimization.implementation;
 
+import static com.azure.resourcemanager.carbonoptimization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.carbonoptimization.fluent.CarbonServicesClient;
 import com.azure.resourcemanager.carbonoptimization.fluent.models.CarbonEmissionDataAvailableDateRangeInner;
 import com.azure.resourcemanager.carbonoptimization.fluent.models.CarbonEmissionDataListResultInner;
@@ -112,6 +113,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
             @BodyParam("application/json") BillingAccountQueryFilter queryParameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * API for Carbon Emissions Reports.
      * 
@@ -124,12 +127,9 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CarbonEmissionDataListResultInner>>
         queryCarbonEmissionReportsWithResponseAsync(QueryFilter queryParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryCarbonEmissionReports(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, queryParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryCarbonEmissionReports(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, queryParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -151,10 +151,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CarbonEmissionDataListResultInner>
         queryCarbonEmissionReportsWithResponse(QueryFilter queryParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryCarbonEmissionReportsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            contentType, accept, queryParameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, queryParameters, context);
     }
 
     @Override
@@ -174,11 +172,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CarbonEmissionDataAvailableDateRangeInner>>
         queryCarbonEmissionDataAvailableDateRangeWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryCarbonEmissionDataAvailableDateRange(this.client.getEndpoint(),
-                this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryCarbonEmissionDataAvailableDateRange(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -198,9 +193,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CarbonEmissionDataAvailableDateRangeInner>
         queryCarbonEmissionDataAvailableDateRangeWithResponse(Context context) {
-        final String accept = "application/json";
         return service.queryCarbonEmissionDataAvailableDateRangeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), accept, context);
+            this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
     @Override

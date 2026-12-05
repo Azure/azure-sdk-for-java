@@ -69,9 +69,11 @@ class KafkaBinderConfigurationPropertiesBeanPostProcessor extends AbstractKafkaP
         return merged;
     }
 
+    // Stream 5.0.5 only has the old spelling. Use normalizeBootPropsWithBinder once 5.0 is no longer supported.
+    @SuppressWarnings("removal")
     private Map<String, Object> mergeAdminProperties(KafkaBinderConfigurationProperties properties) {
         KafkaProperties kafkaProperties = properties.getKafkaProperties();
-        final Map<String, Object> adminProperties = invokeBuildKafkaProperties(kafkaProperties, "buildAdminProperties");
+        final Map<String, Object> adminProperties = buildClientProperties(kafkaProperties, ClientType.ADMIN);
         normalalizeBootPropsWithBinder(adminProperties, kafkaProperties, properties);
         AzureKafkaPropertiesUtils.AzureKafkaPasswordlessPropertiesMapping.getPropertyKeys()
             .forEach(k -> PROPERTY_MAPPER.from(properties.getConfiguration().get(k)).to(v -> adminProperties.put(k, v)));

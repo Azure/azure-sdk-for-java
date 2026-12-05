@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -130,11 +129,8 @@ public final class FileSearchResult implements JsonSerializable<FileSearchResult
      */
     @Generated
     public static FileSearchResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileSearchResult deserializedFileSearchResult = new FileSearchResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.voicelive.implementation.ClientUtils.readObject(jsonReader, FileSearchResult::new,
+            (deserializedFileSearchResult, fieldName, reader) -> {
                 if ("attributes".equals(fieldName)) {
                     Map<String, String> attributes = reader.readMap(reader1 -> reader1.getString());
                     deserializedFileSearchResult.attributes = attributes;
@@ -149,8 +145,6 @@ public final class FileSearchResult implements JsonSerializable<FileSearchResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileSearchResult;
-        });
+            });
     }
 }

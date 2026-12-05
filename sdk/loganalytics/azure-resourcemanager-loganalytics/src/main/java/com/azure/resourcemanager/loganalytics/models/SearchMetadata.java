@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -301,12 +300,8 @@ public final class SearchMetadata implements JsonSerializable<SearchMetadata> {
      * @throws IOException If an error occurs while reading the SearchMetadata.
      */
     public static SearchMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchMetadata deserializedSearchMetadata = new SearchMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SearchMetadata::new, (deserializedSearchMetadata, fieldName, reader) -> {
                 if ("requestId".equals(fieldName)) {
                     deserializedSearchMetadata.searchId = reader.getString();
                 } else if ("resultType".equals(fieldName)) {
@@ -348,9 +343,6 @@ public final class SearchMetadata implements JsonSerializable<SearchMetadata> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSearchMetadata;
-        });
+            });
     }
 }

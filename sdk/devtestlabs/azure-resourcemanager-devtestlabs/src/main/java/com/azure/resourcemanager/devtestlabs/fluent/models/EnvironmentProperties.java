@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.models.EnvironmentDeploymentProperties;
 import java.io.IOException;
@@ -151,12 +150,8 @@ public final class EnvironmentProperties implements JsonSerializable<Environment
      * @throws IOException If an error occurs while reading the EnvironmentProperties.
      */
     public static EnvironmentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnvironmentProperties deserializedEnvironmentProperties = new EnvironmentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnvironmentProperties::new, (deserializedEnvironmentProperties, fieldName, reader) -> {
                 if ("deploymentProperties".equals(fieldName)) {
                     deserializedEnvironmentProperties.deploymentProperties
                         = EnvironmentDeploymentProperties.fromJson(reader);
@@ -173,9 +168,6 @@ public final class EnvironmentProperties implements JsonSerializable<Environment
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnvironmentProperties;
-        });
+            });
     }
 }

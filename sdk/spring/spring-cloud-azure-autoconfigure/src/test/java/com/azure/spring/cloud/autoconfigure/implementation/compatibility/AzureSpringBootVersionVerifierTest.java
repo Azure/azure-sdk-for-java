@@ -17,6 +17,8 @@ import java.util.List;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.compatibility.AzureSpringBootVersionVerifier.SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_0;
 import static com.azure.spring.cloud.autoconfigure.implementation.compatibility.AzureSpringBootVersionVerifier.SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_1;
+import static com.azure.spring.cloud.autoconfigure.implementation.compatibility.AzureSpringBootVersionVerifier.SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_2;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -116,6 +118,21 @@ class AzureSpringBootVersionVerifierTest {
         };
 
         assertThrows(AzureCompatibilityNotMetException.class, versionVerifier::verify);
+    }
+
+    @Test
+    void shouldMatchBoot42UsingMarkerWhenManifestVersionIsAbsent() {
+        ClassNameResolverPredicate mockResolver = mock(ClassNameResolverPredicate.class);
+        when(mockResolver.resolve(SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_2)).thenReturn(true);
+        AzureSpringBootVersionVerifier versionVerifier = new AzureSpringBootVersionVerifier(List.of("4.2.x"),
+            mockResolver) {
+            @Override
+            String getVersionFromManifest() {
+                return "";
+            }
+        };
+
+        assertDoesNotThrow(versionVerifier::verify);
     }
 
     @ParameterizedTest

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.TaskPropertiesUpdateParameters;
 import java.io.IOException;
@@ -320,12 +319,8 @@ public final class TaskUpdateParameters implements JsonSerializable<TaskUpdatePa
      * @throws IOException If an error occurs while reading the TaskUpdateParameters.
      */
     public static TaskUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TaskUpdateParameters deserializedTaskUpdateParameters = new TaskUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TaskUpdateParameters::new, (deserializedTaskUpdateParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedTaskUpdateParameters.identity = IdentityProperties.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -336,9 +331,6 @@ public final class TaskUpdateParameters implements JsonSerializable<TaskUpdatePa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTaskUpdateParameters;
-        });
+            });
     }
 }

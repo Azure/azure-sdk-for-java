@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,12 +97,8 @@ public final class AnalyticsOutputSettings implements JsonSerializable<Analytics
      * @throws IOException If an error occurs while reading the AnalyticsOutputSettings.
      */
     public static AnalyticsOutputSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AnalyticsOutputSettings deserializedAnalyticsOutputSettings = new AnalyticsOutputSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AnalyticsOutputSettings::new, (deserializedAnalyticsOutputSettings, fieldName, reader) -> {
                 if ("analyticsWorkspaceId".equals(fieldName)) {
                     deserializedAnalyticsOutputSettings.analyticsWorkspaceId = reader.getString();
                 } else if ("associatedIdentity".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class AnalyticsOutputSettings implements JsonSerializable<Analytics
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAnalyticsOutputSettings;
-        });
+            });
     }
 }
