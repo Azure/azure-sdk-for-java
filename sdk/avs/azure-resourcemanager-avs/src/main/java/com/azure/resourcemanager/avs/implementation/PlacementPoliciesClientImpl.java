@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.avs.implementation;
 
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
@@ -195,6 +197,20 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * List PlacementPolicy resources by Cluster.
      * 
@@ -210,32 +226,25 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlacementPolicyInner>> listSinglePageAsync(String resourceGroupName,
         String privateCloudName, String clusterName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (clusterName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, accept, context))
-            .<PagedResponse<PlacementPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, privateCloudName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -262,23 +271,6 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param privateCloudName Name of the private cloud.
      * @param clusterName Name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PlacementPolicy list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PlacementPolicyInner> listSinglePage(String resourceGroupName, String privateCloudName,
-        String clusterName) {
-        return listSinglePage(resourceGroupName, privateCloudName, clusterName, Context.NONE);
-    }
-
-    /**
-     * List PlacementPolicy resources by Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateCloudName Name of the private cloud.
-     * @param clusterName Name of the cluster.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -288,33 +280,23 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlacementPolicyInner> listSinglePage(String resourceGroupName, String privateCloudName,
         String clusterName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (clusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        Response<PlacementPoliciesList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PlacementPoliciesList> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, privateCloudName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -347,35 +329,25 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PlacementPolicyInner>> getWithResponseAsync(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (clusterName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (placementPolicyName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -401,35 +373,24 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PlacementPolicyInner> getWithResponse(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (clusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (placementPolicyName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, privateCloudName, clusterName, placementPolicyName, accept, context);
+            resourceGroupName, privateCloudName, clusterName, placementPolicyName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -457,42 +418,30 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String privateCloudName, String clusterName, String placementPolicyName, PlacementPolicyInner placementPolicy) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (clusterName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (placementPolicyName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        if (placementPolicy == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicy is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicy, "placementPolicy")) != null) {
+            return Mono.error(validationError);
         } else {
             placementPolicy.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-                contentType, accept, placementPolicy, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
+            APPLICATION_JSON, APPLICATION_JSON, placementPolicy, context), () -> this.client.getContext());
     }
 
     /**
@@ -532,43 +481,30 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName, PlacementPolicyInner placementPolicy, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (clusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (placementPolicyName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        if (placementPolicy == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicy is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicy, "placementPolicy")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             placementPolicy.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-            contentType, accept, placementPolicy, context);
+            APPLICATION_JSON, APPLICATION_JSON, placementPolicy, context);
     }
 
     /**
@@ -667,42 +603,30 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName, PlacementPolicyUpdate placementPolicyUpdate) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (clusterName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (placementPolicyName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        if (placementPolicyUpdate == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicyUpdate is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyUpdate, "placementPolicyUpdate")) != null) {
+            return Mono.error(validationError);
         } else {
             placementPolicyUpdate.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-                contentType, accept, placementPolicyUpdate, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
+            APPLICATION_JSON, APPLICATION_JSON, placementPolicyUpdate, context), () -> this.client.getContext());
     }
 
     /**
@@ -742,43 +666,30 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName, PlacementPolicyUpdate placementPolicyUpdate, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (clusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (placementPolicyName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        if (placementPolicyUpdate == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicyUpdate is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyUpdate, "placementPolicyUpdate")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             placementPolicyUpdate.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-            contentType, accept, placementPolicyUpdate, context);
+            APPLICATION_JSON, APPLICATION_JSON, placementPolicyUpdate, context);
     }
 
     /**
@@ -875,34 +786,25 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateCloudName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            return Mono.error(validationError);
         }
-        if (clusterName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            return Mono.error(validationError);
         }
-        if (placementPolicyName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -939,31 +841,21 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String privateCloudName,
         String clusterName, String placementPolicyName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateCloudName, "privateCloudName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (privateCloudName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter privateCloudName is required and cannot be null."));
+        if ((validationError = validateNotNull(clusterName, "clusterName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (clusterName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter clusterName is required and cannot be null."));
-        }
-        if (placementPolicyName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter placementPolicyName is required and cannot be null."));
+        if ((validationError = validateNotNull(placementPolicyName, "placementPolicyName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, privateCloudName, clusterName, placementPolicyName,
@@ -1053,18 +945,17 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PlacementPolicyInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PlacementPolicyInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1093,20 +984,16 @@ public final class PlacementPoliciesClientImpl implements PlacementPoliciesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PlacementPolicyInner> listNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<PlacementPoliciesList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(PlacementPoliciesClientImpl.class);

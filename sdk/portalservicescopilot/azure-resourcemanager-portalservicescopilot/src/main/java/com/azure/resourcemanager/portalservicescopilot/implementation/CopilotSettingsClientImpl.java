@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.portalservicescopilot.implementation;
 
+import static com.azure.resourcemanager.portalservicescopilot.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.portalservicescopilot.fluent.CopilotSettingsClient;
 import com.azure.resourcemanager.portalservicescopilot.fluent.models.CopilotSettingsResourceInner;
 import com.azure.resourcemanager.portalservicescopilot.models.CopilotSettingsResourceUpdate;
@@ -122,6 +123,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a CopilotSettingsResource.
      * 
@@ -131,11 +134,9 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>> getWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -153,8 +154,7 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> getWithResponse(Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -176,12 +176,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>>
         createOrUpdateWithResponseAsync(CopilotSettingsResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -202,10 +198,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> createOrUpdateWithResponse(CopilotSettingsResourceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            resource, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -227,12 +221,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>>
         updateWithResponseAsync(CopilotSettingsResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -253,10 +243,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> updateWithResponse(CopilotSettingsResourceUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            properties, context);
+        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -274,9 +262,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync() {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), context),
+            () -> this.client.getContext());
     }
 
     /**

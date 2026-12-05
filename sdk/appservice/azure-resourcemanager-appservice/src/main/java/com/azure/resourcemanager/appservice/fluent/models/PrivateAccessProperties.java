@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.PrivateAccessVirtualNetwork;
 import java.io.IOException;
@@ -106,12 +105,8 @@ public final class PrivateAccessProperties implements JsonSerializable<PrivateAc
      * @throws IOException If an error occurs while reading the PrivateAccessProperties.
      */
     public static PrivateAccessProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateAccessProperties deserializedPrivateAccessProperties = new PrivateAccessProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateAccessProperties::new, (deserializedPrivateAccessProperties, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedPrivateAccessProperties.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("virtualNetworks".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class PrivateAccessProperties implements JsonSerializable<PrivateAc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateAccessProperties;
-        });
+            });
     }
 }

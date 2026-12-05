@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,12 +114,8 @@ public final class ImmutableStorageAccount implements JsonSerializable<Immutable
      * @throws IOException If an error occurs while reading the ImmutableStorageAccount.
      */
     public static ImmutableStorageAccount fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImmutableStorageAccount deserializedImmutableStorageAccount = new ImmutableStorageAccount();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImmutableStorageAccount::new, (deserializedImmutableStorageAccount, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedImmutableStorageAccount.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("immutabilityPolicy".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class ImmutableStorageAccount implements JsonSerializable<Immutable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImmutableStorageAccount;
-        });
+            });
     }
 }

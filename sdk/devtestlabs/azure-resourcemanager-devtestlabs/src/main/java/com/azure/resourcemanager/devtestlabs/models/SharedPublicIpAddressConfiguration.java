@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -68,13 +67,9 @@ public final class SharedPublicIpAddressConfiguration implements JsonSerializabl
      * @throws IOException If an error occurs while reading the SharedPublicIpAddressConfiguration.
      */
     public static SharedPublicIpAddressConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SharedPublicIpAddressConfiguration deserializedSharedPublicIpAddressConfiguration
-                = new SharedPublicIpAddressConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SharedPublicIpAddressConfiguration::new,
+            (deserializedSharedPublicIpAddressConfiguration, fieldName, reader) -> {
                 if ("inboundNatRules".equals(fieldName)) {
                     List<InboundNatRule> inboundNatRules
                         = reader.readArray(reader1 -> InboundNatRule.fromJson(reader1));
@@ -82,9 +77,6 @@ public final class SharedPublicIpAddressConfiguration implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSharedPublicIpAddressConfiguration;
-        });
+            });
     }
 }

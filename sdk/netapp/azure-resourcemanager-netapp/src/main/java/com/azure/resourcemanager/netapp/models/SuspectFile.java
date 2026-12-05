@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -78,12 +77,8 @@ public final class SuspectFile implements JsonSerializable<SuspectFile> {
      * @throws IOException If an error occurs while reading the SuspectFile.
      */
     public static SuspectFile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SuspectFile deserializedSuspectFile = new SuspectFile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SuspectFile::new, (deserializedSuspectFile, fieldName, reader) -> {
                 if ("suspectFileName".equals(fieldName)) {
                     deserializedSuspectFile.suspectFileName = reader.getString();
                 } else if ("fileTimestamp".equals(fieldName)) {
@@ -92,9 +87,6 @@ public final class SuspectFile implements JsonSerializable<SuspectFile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSuspectFile;
-        });
+            });
     }
 }

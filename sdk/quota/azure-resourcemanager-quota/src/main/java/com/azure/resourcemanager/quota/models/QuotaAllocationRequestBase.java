@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.quota.fluent.models.QuotaAllocationRequestBaseProperties;
 import java.io.IOException;
@@ -93,21 +92,14 @@ public final class QuotaAllocationRequestBase implements JsonSerializable<QuotaA
      * @throws IOException If an error occurs while reading the QuotaAllocationRequestBase.
      */
     public static QuotaAllocationRequestBase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaAllocationRequestBase deserializedQuotaAllocationRequestBase = new QuotaAllocationRequestBase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaAllocationRequestBase::new, (deserializedQuotaAllocationRequestBase, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedQuotaAllocationRequestBase.innerProperties
                         = QuotaAllocationRequestBaseProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaAllocationRequestBase;
-        });
+            });
     }
 }

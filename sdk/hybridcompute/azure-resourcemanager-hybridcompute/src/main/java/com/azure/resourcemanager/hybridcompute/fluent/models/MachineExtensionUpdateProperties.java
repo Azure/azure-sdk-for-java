@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -264,13 +263,9 @@ public final class MachineExtensionUpdateProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the MachineExtensionUpdateProperties.
      */
     public static MachineExtensionUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineExtensionUpdateProperties deserializedMachineExtensionUpdateProperties
-                = new MachineExtensionUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineExtensionUpdateProperties::new,
+            (deserializedMachineExtensionUpdateProperties, fieldName, reader) -> {
                 if ("forceUpdateTag".equals(fieldName)) {
                     deserializedMachineExtensionUpdateProperties.forceUpdateTag = reader.getString();
                 } else if ("publisher".equals(fieldName)) {
@@ -294,9 +289,6 @@ public final class MachineExtensionUpdateProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineExtensionUpdateProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class VpnLinkProviderProperties implements JsonSerializable<VpnLink
      * @throws IOException If an error occurs while reading the VpnLinkProviderProperties.
      */
     public static VpnLinkProviderProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnLinkProviderProperties deserializedVpnLinkProviderProperties = new VpnLinkProviderProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnLinkProviderProperties::new, (deserializedVpnLinkProviderProperties, fieldName, reader) -> {
                 if ("linkProviderName".equals(fieldName)) {
                     deserializedVpnLinkProviderProperties.linkProviderName = reader.getString();
                 } else if ("linkSpeedInMbps".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class VpnLinkProviderProperties implements JsonSerializable<VpnLink
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnLinkProviderProperties;
-        });
+            });
     }
 }

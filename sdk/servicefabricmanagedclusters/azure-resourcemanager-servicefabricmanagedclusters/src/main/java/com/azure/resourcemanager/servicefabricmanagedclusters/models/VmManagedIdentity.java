@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -75,21 +74,14 @@ public final class VmManagedIdentity implements JsonSerializable<VmManagedIdenti
      * @throws IOException If an error occurs while reading the VmManagedIdentity.
      */
     public static VmManagedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VmManagedIdentity deserializedVmManagedIdentity = new VmManagedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils
+            .readObject(jsonReader, VmManagedIdentity::new, (deserializedVmManagedIdentity, fieldName, reader) -> {
                 if ("userAssignedIdentities".equals(fieldName)) {
                     List<String> userAssignedIdentities = reader.readArray(reader1 -> reader1.getString());
                     deserializedVmManagedIdentity.userAssignedIdentities = userAssignedIdentities;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVmManagedIdentity;
-        });
+            });
     }
 }

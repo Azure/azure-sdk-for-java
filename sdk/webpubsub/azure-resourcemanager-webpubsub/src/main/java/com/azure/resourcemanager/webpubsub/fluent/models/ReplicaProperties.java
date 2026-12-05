@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.webpubsub.models.ProvisioningState;
 import java.io.IOException;
@@ -119,12 +118,8 @@ public final class ReplicaProperties implements JsonSerializable<ReplicaProperti
      * @throws IOException If an error occurs while reading the ReplicaProperties.
      */
     public static ReplicaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicaProperties deserializedReplicaProperties = new ReplicaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicaProperties::new, (deserializedReplicaProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedReplicaProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("regionEndpointEnabled".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class ReplicaProperties implements JsonSerializable<ReplicaProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicaProperties;
-        });
+            });
     }
 }

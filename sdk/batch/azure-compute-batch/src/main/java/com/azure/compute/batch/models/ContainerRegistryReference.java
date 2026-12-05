@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -163,11 +162,8 @@ public final class ContainerRegistryReference implements JsonSerializable<Contai
      */
     @Generated
     public static ContainerRegistryReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerRegistryReference deserializedContainerRegistryReference = new ContainerRegistryReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            ContainerRegistryReference::new, (deserializedContainerRegistryReference, fieldName, reader) -> {
                 if ("username".equals(fieldName)) {
                     deserializedContainerRegistryReference.username = reader.getString();
                 } else if ("password".equals(fieldName)) {
@@ -180,8 +176,6 @@ public final class ContainerRegistryReference implements JsonSerializable<Contai
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedContainerRegistryReference;
-        });
+            });
     }
 }

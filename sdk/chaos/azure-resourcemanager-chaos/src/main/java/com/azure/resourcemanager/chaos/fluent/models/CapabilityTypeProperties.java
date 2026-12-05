@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.chaos.models.CapabilityTypePropertiesRuntimeProperties;
 import java.io.IOException;
@@ -196,12 +195,8 @@ public final class CapabilityTypeProperties implements JsonSerializable<Capabili
      * @throws IOException If an error occurs while reading the CapabilityTypeProperties.
      */
     public static CapabilityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilityTypeProperties deserializedCapabilityTypeProperties = new CapabilityTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapabilityTypeProperties::new, (deserializedCapabilityTypeProperties, fieldName, reader) -> {
                 if ("publisher".equals(fieldName)) {
                     deserializedCapabilityTypeProperties.publisher = reader.getString();
                 } else if ("targetType".equals(fieldName)) {
@@ -232,9 +227,6 @@ public final class CapabilityTypeProperties implements JsonSerializable<Capabili
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilityTypeProperties;
-        });
+            });
     }
 }
