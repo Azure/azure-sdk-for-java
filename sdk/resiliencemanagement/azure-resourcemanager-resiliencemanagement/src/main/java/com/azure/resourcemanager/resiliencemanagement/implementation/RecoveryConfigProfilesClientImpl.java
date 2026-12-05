@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resiliencemanagement.fluent.RecoveryConfigProfilesClient;
@@ -185,6 +186,8 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a recovery configuration profile.
      * 
@@ -199,11 +202,10 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecoveryConfigProfileInner>> getWithResponseAsync(String serviceGroupName,
         String recoveryPlanName, String recoveryConfigProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), recoveryPlanName, recoveryConfigProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -228,9 +230,8 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecoveryConfigProfileInner> getWithResponse(String serviceGroupName, String recoveryPlanName,
         String recoveryConfigProfileName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            recoveryPlanName, recoveryConfigProfileName, accept, context);
+            recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -256,13 +257,10 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String serviceGroupName,
         String recoveryPlanName, String recoveryConfigProfileName, RecoveryConfigProfileInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), recoveryPlanName, recoveryConfigProfileName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -300,10 +298,8 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String serviceGroupName, String recoveryPlanName,
         String recoveryConfigProfileName, RecoveryConfigProfileInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            recoveryPlanName, recoveryConfigProfileName, contentType, accept, resource, context);
+            recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -399,13 +395,10 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String serviceGroupName, String recoveryPlanName,
         String recoveryConfigProfileName, RecoveryConfigProfileInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-                    recoveryPlanName, recoveryConfigProfileName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -443,10 +436,8 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String serviceGroupName, String recoveryPlanName,
         String recoveryConfigProfileName, RecoveryConfigProfileInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
-            recoveryPlanName, recoveryConfigProfileName, contentType, accept, properties, context);
+            recoveryPlanName, recoveryConfigProfileName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -539,13 +530,12 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RecoveryConfigProfileInner>> listSinglePageAsync(String serviceGroupName,
         String recoveryPlanName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), recoveryPlanName, accept, context))
-            .<PagedResponse<RecoveryConfigProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), recoveryPlanName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -569,21 +559,6 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
      * 
      * @param serviceGroupName The name of the service group.
      * @param recoveryPlanName The name of the recovery orchestration plan.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RecoveryConfigProfile list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RecoveryConfigProfileInner> listSinglePage(String serviceGroupName, String recoveryPlanName) {
-        return listSinglePage(serviceGroupName, recoveryPlanName, Context.NONE);
-    }
-
-    /**
-     * Lists recovery configuration profiles under a recovery plan.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param recoveryPlanName The name of the recovery orchestration plan.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -593,11 +568,9 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RecoveryConfigProfileInner> listSinglePage(String serviceGroupName, String recoveryPlanName,
         Context context) {
-        final String accept = "application/json";
         Response<RecoveryConfigProfileListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), recoveryPlanName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), recoveryPlanName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -628,10 +601,9 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String serviceGroupName, String recoveryPlanName,
         String recoveryConfigProfileName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), recoveryPlanName, recoveryConfigProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), recoveryPlanName, recoveryConfigProfileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -749,11 +721,10 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RecoveryConfigProfileInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RecoveryConfigProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -782,10 +753,8 @@ public final class RecoveryConfigProfilesClientImpl implements RecoveryConfigPro
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RecoveryConfigProfileInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RecoveryConfigProfileListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
