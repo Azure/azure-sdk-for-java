@@ -273,6 +273,12 @@
   ],
   "overrides": [
     {
+      "filename": "sdk/monitor/azure-monitor-cloudhealth/src/samples/java/**/ListEntityDiagnosisNextPage.java",
+      "words": [
+        "eyJwYWdlIjoyfQ"
+      ]
+    },
+    {
       "filename": ".github/agents/management-autopr-*.agent.md",
       "words": [
         "autopr"
