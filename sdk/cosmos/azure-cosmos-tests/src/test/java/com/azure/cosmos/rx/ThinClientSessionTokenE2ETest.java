@@ -68,7 +68,6 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Factory;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Flux;
-import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -405,20 +404,13 @@ public class ThinClientSessionTokenE2ETest {
         }
     }
 
-    @AfterClass(groups = {"thinclient", "thinclientEndpointProbe"}, alwaysRun = true, timeOut = 240000)
+    @AfterClass(groups = {"thinclient", "thinclientEndpointProbe"}, alwaysRun = true, timeOut = 360000)
     public void cleanup() {
         if (databaseId != null) {
             try (CosmosAsyncClient cleanupClient = builder.buildAsyncClient()) {
                 CosmosAsyncDatabase database = cleanupClient.getDatabase(databaseId);
                 TestSuiteBase.safeDeleteDatabase(database);
-                assertThatThrownBy(() -> database.read()
-                    .retryWhen(Retry.fixedDelay(5, Duration.ofSeconds(2))
-                        .filter(error -> error instanceof CosmosException
-                            && ((CosmosException) error).getStatusCode() == 429)
-                        .onRetryExhaustedThrow((spec, signal) -> signal.failure()))
-                    .block(Duration.ofSeconds(120)))
-                    .isInstanceOfSatisfying(CosmosException.class, error ->
-                        assertThat(error.getStatusCode()).isEqualTo(404));
+                TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
             }
         }
     }

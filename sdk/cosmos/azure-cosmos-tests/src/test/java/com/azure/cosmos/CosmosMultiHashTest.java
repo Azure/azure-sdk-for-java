@@ -101,7 +101,7 @@ public class CosmosMultiHashTest extends TestSuiteBase {
         CosmosContainerProperties containerProperties = getCollectionDefinition(collectionName, partitionKeyDefinition);
 
         //MultiHash collection create
-        createdDatabase.createContainer(containerProperties);
+        executeControlPlaneWithRetry(() -> createdDatabase.createContainerIfNotExists(containerProperties));
 
         //MultiHash collection read
         createdMultiHashContainer = createdDatabase.getContainer(collectionName);
@@ -116,7 +116,7 @@ public class CosmosMultiHashTest extends TestSuiteBase {
             nestedPathCollectionName,
             nestedPartitionKeyDefinition);
 
-        createdDatabase.createContainer(nestedPathContainerProperties);
+        executeControlPlaneWithRetry(() -> createdDatabase.createContainerIfNotExists(nestedPathContainerProperties));
         createdNestedPathContainer = createdDatabase.getContainer(nestedPathCollectionName);
     }
 

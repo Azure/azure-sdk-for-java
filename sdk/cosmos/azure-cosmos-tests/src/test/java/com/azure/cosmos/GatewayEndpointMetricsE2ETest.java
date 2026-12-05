@@ -142,9 +142,10 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                 .clientTelemetryConfig(new CosmosClientTelemetryConfig().metricsOptions(options))
                 .buildClient()) {
                 awaitGatewayV2Readiness(client, gatewayV2);
+                Tag correlationTag = client.asyncClient().getClientCorrelationTag();
                 CosmosContainer container = client.getDatabase(database.getId()).getContainer(CONTAINER_ID);
                 CosmosItemResponse<ObjectNode> response = container.readItem(id, new PartitionKey(id), ObjectNode.class);
-                assertMetrics(registry, client.asyncClient().getClientCorrelationTag(),
+                assertMetrics(registry, correlationTag,
                     response.getDiagnostics(), 200, true, gatewayV2);
                 CosmosFaultInjectionHelper.configureFaultInjectionRules(
                     client.asyncClient().getDatabase(database.getId()).getContainer(CONTAINER_ID),
@@ -155,6 +156,7 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                 assertThat(rule.getHitCount()).isEqualTo(1);
 
                 List<Counter> planCounters = registry.find(CosmosMetricName.REQUEST_SUMMARY_GATEWAY_REQUESTS.toString())
+                    .tag(correlationTag.getKey(), correlationTag.getValue())
                     .tag(TagName.RequestOperationType.toString(), "Document/QueryPlan")
                     .counters().stream().collect(Collectors.toList());
                 assertThat(planCounters).hasSize(2);
@@ -175,11 +177,13 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                         .tags(counter.getId().getTags()).summaries()).isEmpty();
                 }
                 Counter planContextCounter = registry.get(CosmosMetricName.REQUEST_SUMMARY_GATEWAY_REQUESTS.toString())
+                    .tag(correlationTag.getKey(), correlationTag.getValue())
                     .tag(TagName.RequestOperationType.toString(), "DocumentCollection/QueryPlan")
                     .tag(TagName.RequestStatusCode.toString(), "NONE")
                     .tag(TagName.ServiceEndpoint.toString(), "NONE").counter();
                 assertThat(planContextCounter.count()).isEqualTo(1);
                 assertThat(registry.find(CosmosMetricName.REQUEST_SUMMARY_GATEWAY_REQUEST_CHARGE.toString())
+                    .tag(correlationTag.getKey(), correlationTag.getValue())
                     .tag(TagName.RequestOperationType.toString(), "DocumentCollection/QueryPlan").summaries()).isEmpty();
                 assertThat(container.queryItems(query, queryOptions, String.class).iterator().next()).isEqualTo(id);
                 assertThat(planCounters.stream().mapToDouble(Counter::count).sum())
@@ -192,7 +196,9 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                     CosmosMetricName.REQUEST_SUMMARY_GATEWAY_LATENCY}) {
                     List<Meter> meters = registry.getMeters().stream()
                         .filter(meter -> name.toString().equals(meter.getId().getName()))
+                        .filter(meter -> correlationTag.getValue().equals(meter.getId().getTag(correlationTag.getKey())))
                         .collect(Collectors.toList());
+                    assertThat(meters).isNotEmpty();
                     Set<String> keys = meters.get(0).getId().getTags().stream()
                         .map(Tag::getKey).collect(Collectors.toSet());
                     assertThat(meters).allSatisfy(meter -> assertThat(
@@ -314,7 +320,8 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                 .meterRegistry(registry)
                 .setEnabled(true)
                 .setMetricCategories(CosmosMetricCategory.DEFAULT)
-                .configureDefaultTagNames(CosmosMetricTagName.DEFAULT, CosmosMetricTagName.SERVICE_ENDPOINT)
+                .configureDefaultTagNames(CosmosMetricTagName.DEFAULT, CosmosMetricTagName.SERVICE_ENDPOINT,
+                    CosmosMetricTagName.PARTITION_KEY_RANGE_ID)
                 .applyDiagnosticThresholdsForTransportLevelMeters(false);
             try (CosmosClient client = gatewayBuilder(gatewayV2)
                 .clientTelemetryConfig(new CosmosClientTelemetryConfig().metricsOptions(metricsOptions))
@@ -322,7 +329,16 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                 awaitGatewayV2Readiness(client, gatewayV2);
                 CosmosContainer container = client.getDatabase(database.getId()).getContainer(CONTAINER_ID);
                 PartitionKey partitionKey = new PartitionKey(id);
-                container.readItem(id, partitionKey, ObjectNode.class);
+                CosmosItemResponse<ObjectNode> warmup = container.readItem(id, partitionKey, ObjectNode.class);
+                List<ClientSideRequestStatistics.GatewayStatistics> successfulAttempts = warmup.getDiagnostics()
+                    .getClientSideRequestStatistics().stream()
+                    .flatMap(statistics -> statistics.getGatewayStatisticsList().stream())
+                    .filter(attempt -> attempt.getResourceType() == ResourceType.Document
+                        && attempt.getOperationType() == OperationType.Read && attempt.getStatusCode() == 200)
+                    .collect(Collectors.toList());
+                assertThat(successfulAttempts).hasSize(1);
+                String expectedRangeId = successfulAttempts.get(0).getPartitionKeyRangeId();
+                assertThat(expectedRangeId).isNotBlank().isNotEqualTo("NONE");
                 CosmosFaultInjectionHelper.configureFaultInjectionRules(
                     client.asyncClient().getDatabase(database.getId()).getContainer(CONTAINER_ID),
                     Collections.singletonList(rule)).block();
@@ -355,6 +371,10 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
 
                 Tag correlationTag = client.asyncClient().getClientCorrelationTag();
                 Map<Tags, Long> expectedCounts = attempts.stream().collect(Collectors.groupingBy(attempt -> {
+                    assertThat(attempt.getPartitionKeyRangeId())
+                        .as("Partition range on gateway attempt %s/%s",
+                            attempt.getStatusCode(), attempt.getSubStatusCode())
+                        .isEqualTo(expectedRangeId);
                     URI endpoint = attempt.getRequestUri();
                     assertThat(endpoint).isNotNull();
                     int port = endpoint.getPort() == -1 ? 443 : endpoint.getPort();
@@ -365,6 +385,7 @@ public class GatewayEndpointMetricsE2ETest extends TestSuiteBase {
                     assertThat(endpointTag).isNotNull();
                     assertThat(endpointTag.getValue()).isEqualTo(endpoint.getHost() + "_" + port);
                     return Tags.of(correlationTag, endpointTag,
+                        Tag.of(TagName.PartitionKeyRangeId.toString(), expectedRangeId),
                         Tag.of(TagName.RequestOperationType.toString(), "Document/Read"),
                         Tag.of(TagName.RequestStatusCode.toString(),
                             attempt.getStatusCode() + "/" + attempt.getSubStatusCode()));

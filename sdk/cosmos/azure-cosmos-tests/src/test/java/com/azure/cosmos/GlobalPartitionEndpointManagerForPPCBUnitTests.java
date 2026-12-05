@@ -5,6 +5,7 @@ package com.azure.cosmos;
 
 import com.azure.cosmos.implementation.AvailabilityStrategyContext;
 import com.azure.cosmos.implementation.ConnectionPolicy;
+import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.CrossRegionAvailabilityContextForRxDocumentServiceRequest;
 import com.azure.cosmos.implementation.GlobalEndpointManager;
 import com.azure.cosmos.implementation.HttpConstants;
@@ -18,6 +19,7 @@ import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.SerializationDiagnosticsContext;
 import com.azure.cosmos.implementation.apachecommons.collections.list.UnmodifiableList;
+import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.directconnectivity.Address;
 import com.azure.cosmos.implementation.directconnectivity.GatewayAddressCache;
 import com.azure.cosmos.implementation.directconnectivity.GlobalAddressResolver;
@@ -32,8 +34,16 @@ import com.azure.cosmos.implementation.perPartitionCircuitBreaker.LocationHealth
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.LocationSpecificHealthContext;
 import com.azure.cosmos.implementation.guava25.collect.ImmutableList;
 import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerInfoHolder;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PartitionLevelCircuitBreakerConfig;
+import com.azure.cosmos.implementation.perPartitionCircuitBreaker.PerPartitionCircuitBreakerMetrics;
 import com.azure.cosmos.implementation.routing.RegionalRoutingContext;
+import com.azure.cosmos.models.CosmosClientTelemetryConfig;
+import com.azure.cosmos.models.CosmosMetricName;
+import com.azure.cosmos.models.CosmosMicrometerMetricsOptions;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.netty.channel.ConnectTimeoutException;
 import org.apache.commons.lang3.tuple.Pair;
 import org.mockito.Mockito;
@@ -1344,6 +1354,122 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
                 new PerPartitionAutomaticFailoverInfoHolder()));
 
         return request;
+    }
+
+    @Test(groups = "unit")
+    @SuppressWarnings("unchecked")
+    public void failedOverPartitionCountTracksTransitionsWithoutDoubleCountingRegions() throws Exception {
+        RegionalRoutingContext east = new RegionalRoutingContext(LocationEastUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext central = new RegionalRoutingContext(LocationCentralUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext healthy = new RegionalRoutingContext(LocationEastUs2EndpointToLocationPair.getKey());
+        GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
+        Mockito.when(endpoints.getApplicableReadRegionalRoutingContexts(Mockito.anyList()))
+            .thenReturn((UnmodifiableList<RegionalRoutingContext>) UnmodifiableList.unmodifiableList(Arrays.asList(east, central, healthy)));
+        Mockito.when(endpoints.getRegionName(east.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US");
+        Mockito.when(endpoints.getRegionName(central.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("Central US");
+        Mockito.when(endpoints.getRegionName(healthy.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US 2");
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        RxCollectionCache collectionCache = Mockito.mock(RxCollectionCache.class);
+        DocumentCollection cachedCollection = new DocumentCollection();
+        cachedCollection.setResourceId("rid");
+        cachedCollection.setAltLink("dbs/db/colls/orders");
+        Mockito.when(collectionCache.getCachedCollectionAtNameOfRid("rid")).thenReturn(cachedCollection);
+        CosmosClientTelemetryConfig telemetryConfig = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+        try (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker manager =
+                 new GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker(endpoints)) {
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(
+                registry, Tag.of("ClientCorrelationId", "a"), "account", collectionCache, telemetryConfig));
+            int threshold = manager.getCircuitBreakerConfig().getConsecutiveExceptionCountToleratedForReads();
+            RxDocumentServiceRequest range0 = constructRxDocumentServiceRequestInstance(OperationType.Read,
+                ResourceType.Document, "rid", "0", "dbs/db/colls/orders", "AA", "BB", east.getGatewayRegionalEndpoint());
+            RxDocumentServiceRequest range1 = constructRxDocumentServiceRequestInstance(OperationType.Read,
+                ResourceType.Document, "rid", "1", "dbs/db/colls/orders", "BB", "CC", east.getGatewayRegionalEndpoint());
+
+            // Below threshold: no gauge registered.
+            for (int i = 0; i < threshold - 1; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range0, east, false);
+            }
+            String name = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+            assertThat(registry.find(name).gauges()).isEmpty();
+
+            // First region trips -> 1; second region on same range -> still 1; second range trips -> 2.
+            manager.handleLocationExceptionForPartitionKeyRange(range0, east, false);
+            Gauge gauge = registry.get(name).gauge();
+            assertThat(gauge.value()).isEqualTo(1);
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range0, central, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(2);
+            assertThat(registry.getMeters()).hasSize(1);
+
+            // Recover one region of range0 -> still 2; recover last unavailable region of range0 -> 1.
+            backdateUnavailableSince(manager, range0.requestContext.resolvedPartitionKeyRange, "rid", east);
+            backdateUnavailableSince(manager, range0.requestContext.resolvedPartitionKeyRange, "rid", central);
+            range0.requestContext.regionalRoutingContextToRoute = east;
+            manager.handleLocationSuccessForPartitionKeyRange(range0);
+            assertThat(gauge.value()).isEqualTo(2);
+            range0.requestContext.regionalRoutingContextToRoute = central;
+            manager.handleLocationSuccessForPartitionKeyRange(range0);
+            assertThat(gauge.value()).isEqualTo(1);
+
+            // Background recovery sweep: partial recovery (2 -> 1 unavailable regions) keeps gauge at 1;
+            // recovering the last unavailable region drops gauge to 0 while keeping it registered.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, central, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            backdateUnavailableSince(manager, range1.requestContext.resolvedPartitionKeyRange, "rid", east);
+            VirtualTimeScheduler virtualTimeScheduler = VirtualTimeScheduler.getOrSet();
+            Disposable recoverySubscription = invokeRecoveryPublisher(manager).subscribe();
+            try {
+                virtualTimeScheduler.advanceTimeBy(Duration.ofSeconds(61));
+                assertThat(gauge.value()).isEqualTo(1);
+                backdateUnavailableSince(manager, range1.requestContext.resolvedPartitionKeyRange, "rid", central);
+                virtualTimeScheduler.advanceTimeBy(Duration.ofSeconds(61));
+            } finally {
+                recoverySubscription.dispose();
+                VirtualTimeScheduler.reset();
+            }
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.get(name).gauge()).isSameAs(gauge);
+
+            // Re-trip directly from HealthyTentative -> Unavailable on the same map entry -> 1.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+
+            // All regions fail on range1 -> tracking entry removed and count decremented back to 0.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, central, false);
+                manager.handleLocationExceptionForPartitionKeyRange(range1, healthy, false);
+            }
+            assertThat(gauge.value()).isZero();
+
+            // Manager-level resetCircuitBreakerConfig(true) zeroes gauges; reset(false) removes them.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.get(name).gauge()).isSameAs(gauge);
+
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(false));
+            assertThat(registry.find(name).gauges()).isEmpty();
+        } finally {
+            registry.close();
+        }
     }
 
     private static URI createUrl(String url) {
