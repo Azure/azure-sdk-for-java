@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class EdgeMachineVolumeProperties implements JsonSerializable<EdgeM
      * @throws IOException If an error occurs while reading the EdgeMachineVolumeProperties.
      */
     public static EdgeMachineVolumeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineVolumeProperties deserializedEdgeMachineVolumeProperties = new EdgeMachineVolumeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineVolumeProperties::new, (deserializedEdgeMachineVolumeProperties, fieldName, reader) -> {
                 if ("volumeConfiguration".equals(fieldName)) {
                     deserializedEdgeMachineVolumeProperties.volumeConfiguration = VolumeConfiguration.fromJson(reader);
                 } else if ("reportedProperties".equals(fieldName)) {
@@ -111,9 +106,6 @@ public final class EdgeMachineVolumeProperties implements JsonSerializable<EdgeM
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineVolumeProperties;
-        });
+            });
     }
 }

@@ -264,6 +264,9 @@ jobs:
             -PackageInfoDir $(Build.ArtifactStagingDirectory)/PackageInfo
             -InformationAction Continue
 
+      - ${{ if ne(variables['Build.Reason'], 'PullRequest') }}:
+        - template: /eng/pipelines/templates/steps/save-package-api-hash.yml
+
       - task: Powershell@2
         inputs:
           filePath: $(Build.SourcesDirectory)/eng/scripts/Save-Package-Namespaces-Property.ps1

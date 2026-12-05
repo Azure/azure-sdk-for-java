@@ -163,14 +163,14 @@ public class TypeChangeTests {
         assertEquals("### Breaking Changes\n\n#### `ResourceOperation` was modified\n\n* " + change + ".\n\n",
             result.getString("changelog"));
         assertEquals(1, result.getJSONArray("breakingChanges").length());
-        assertEquals("Type `" + CLASS_NAME + "` changed from " + oldType + " to " + newType + ".",
+        assertEquals("`ResourceOperation`: changed from " + oldType + " to " + newType + ".",
             result.getJSONArray("breakingChanges").getString(0));
     }
 
     private static void assertChange(JSONObject result, String change) {
         assertTrue(result.getString("changelog").contains(change), result.toString());
         assertTrue(result.getJSONArray("breakingChanges").toList()
-            .contains("Method " + change + " in class `" + CLASS_NAME + "`."), result.toString());
+            .contains("`ResourceOperation`: " + change), result.toString());
     }
 
     private JSONObject compare(int oldModifiers, int newModifiers, String[] oldMethods, String[] newMethods)

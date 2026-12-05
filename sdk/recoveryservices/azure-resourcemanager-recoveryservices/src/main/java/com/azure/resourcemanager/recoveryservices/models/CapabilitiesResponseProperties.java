@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -56,22 +55,14 @@ public final class CapabilitiesResponseProperties implements JsonSerializable<Ca
      * @throws IOException If an error occurs while reading the CapabilitiesResponseProperties.
      */
     public static CapabilitiesResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilitiesResponseProperties deserializedCapabilitiesResponseProperties
-                = new CapabilitiesResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapabilitiesResponseProperties::new, (deserializedCapabilitiesResponseProperties, fieldName, reader) -> {
                 if ("dnsZones".equals(fieldName)) {
                     List<DnsZoneResponse> dnsZones = reader.readArray(reader1 -> DnsZoneResponse.fromJson(reader1));
                     deserializedCapabilitiesResponseProperties.dnsZones = dnsZones;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilitiesResponseProperties;
-        });
+            });
     }
 }

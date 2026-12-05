@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.machinelearning.fluent.WorkspaceConnectionsClient;
 import com.azure.resourcemanager.machinelearning.fluent.models.WorkspaceConnectionPropertiesV2BasicResourceInner;
 import com.azure.resourcemanager.machinelearning.implementation.models.WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult;
@@ -203,6 +204,8 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists machine learning workspaces connections by name.
      * 
@@ -218,11 +221,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         getWithResponseAsync(String resourceGroupName, String workspaceName, String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -248,9 +249,8 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> getWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, connectionName, accept, context);
+            resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -277,10 +277,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>> createWithResponseAsync(
         String resourceGroupName, String workspaceName, String connectionName,
         WorkspaceConnectionPropertiesV2BasicResourceInner body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -308,9 +307,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> createWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, WorkspaceConnectionPropertiesV2BasicResourceInner body,
         Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -338,10 +337,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>> updateWithResponseAsync(
         String resourceGroupName, String workspaceName, String connectionName,
         WorkspaceConnectionUpdateParameter body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -368,9 +366,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> updateWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, WorkspaceConnectionUpdateParameter body, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context);
     }
 
     @Override
@@ -395,10 +393,10 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String connectionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -452,15 +450,12 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>> listSinglePageAsync(
         String resourceGroupName, String workspaceName, String target, String category, Boolean includeAll) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, target, category, includeAll, accept,
-                context))
-            .<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, target, category, includeAll, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,28 +518,6 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
      * @param category Category of the workspace connection.
      * @param includeAll query parameter that indicates if get connection call should return both connections and
      * datastores.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of WorkspaceConnectionPropertiesV2BasicResource items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
-        String workspaceName, String target, String category, Boolean includeAll) {
-        return listSinglePage(resourceGroupName, workspaceName, target, category, includeAll, Context.NONE);
-    }
-
-    /**
-     * List all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * Lists all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param target Target of the workspace connection.
-     * @param category Category of the workspace connection.
-     * @param includeAll query parameter that indicates if get connection call should return both connections and
-     * datastores.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -554,12 +527,10 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
         String workspaceName, String target, String category, Boolean includeAll, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, target, category, includeAll, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, target, category, includeAll, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -596,11 +567,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         listSecretsWithResponseAsync(String resourceGroupName, String workspaceName, String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -626,9 +595,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> listSecretsWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, Context context) {
-        final String accept = "application/json";
         return service.listSecretsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -653,12 +622,10 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -692,10 +659,8 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

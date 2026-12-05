@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,13 +119,8 @@ public final class CustomImagePropertiesFromPlan implements JsonSerializable<Cus
      * @throws IOException If an error occurs while reading the CustomImagePropertiesFromPlan.
      */
     public static CustomImagePropertiesFromPlan fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomImagePropertiesFromPlan deserializedCustomImagePropertiesFromPlan
-                = new CustomImagePropertiesFromPlan();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomImagePropertiesFromPlan::new, (deserializedCustomImagePropertiesFromPlan, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedCustomImagePropertiesFromPlan.id = reader.getString();
                 } else if ("publisher".equals(fieldName)) {
@@ -136,9 +130,6 @@ public final class CustomImagePropertiesFromPlan implements JsonSerializable<Cus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomImagePropertiesFromPlan;
-        });
+            });
     }
 }

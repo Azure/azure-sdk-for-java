@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class PurviewConfiguration implements JsonSerializable<PurviewConfi
      * @throws IOException If an error occurs while reading the PurviewConfiguration.
      */
     public static PurviewConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PurviewConfiguration deserializedPurviewConfiguration = new PurviewConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PurviewConfiguration::new, (deserializedPurviewConfiguration, fieldName, reader) -> {
                 if ("purviewResourceId".equals(fieldName)) {
                     deserializedPurviewConfiguration.purviewResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPurviewConfiguration;
-        });
+            });
     }
 }

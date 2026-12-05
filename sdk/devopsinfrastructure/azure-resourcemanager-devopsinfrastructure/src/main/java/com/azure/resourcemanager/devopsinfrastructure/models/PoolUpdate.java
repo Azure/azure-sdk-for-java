@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devopsinfrastructure.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,12 +118,8 @@ public final class PoolUpdate implements JsonSerializable<PoolUpdate> {
      * @throws IOException If an error occurs while reading the PoolUpdate.
      */
     public static PoolUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolUpdate deserializedPoolUpdate = new PoolUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devopsinfrastructure.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolUpdate::new, (deserializedPoolUpdate, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedPoolUpdate.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class PoolUpdate implements JsonSerializable<PoolUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolUpdate;
-        });
+            });
     }
 }

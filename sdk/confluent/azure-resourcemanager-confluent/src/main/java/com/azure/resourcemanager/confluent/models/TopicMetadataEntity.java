@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class TopicMetadataEntity implements JsonSerializable<TopicMetadata
      * @throws IOException If an error occurs while reading the TopicMetadataEntity.
      */
     public static TopicMetadataEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TopicMetadataEntity deserializedTopicMetadataEntity = new TopicMetadataEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TopicMetadataEntity::new, (deserializedTopicMetadataEntity, fieldName, reader) -> {
                 if ("self".equals(fieldName)) {
                     deserializedTopicMetadataEntity.self = reader.getString();
                 } else if ("resourceName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class TopicMetadataEntity implements JsonSerializable<TopicMetadata
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTopicMetadataEntity;
-        });
+            });
     }
 }
