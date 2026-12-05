@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,12 +71,8 @@ public final class EsuKey implements JsonSerializable<EsuKey> {
      * @throws IOException If an error occurs while reading the EsuKey.
      */
     public static EsuKey fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EsuKey deserializedEsuKey = new EsuKey();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EsuKey::new, (deserializedEsuKey, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedEsuKey.sku = reader.getString();
                 } else if ("licenseStatus".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class EsuKey implements JsonSerializable<EsuKey> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEsuKey;
-        });
+            });
     }
 }

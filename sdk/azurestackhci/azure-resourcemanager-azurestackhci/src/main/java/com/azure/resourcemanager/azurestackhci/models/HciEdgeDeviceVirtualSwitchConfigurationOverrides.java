@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,13 +68,9 @@ public final class HciEdgeDeviceVirtualSwitchConfigurationOverrides
      * @throws IOException If an error occurs while reading the HciEdgeDeviceVirtualSwitchConfigurationOverrides.
      */
     public static HciEdgeDeviceVirtualSwitchConfigurationOverrides fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HciEdgeDeviceVirtualSwitchConfigurationOverrides deserializedHciEdgeDeviceVirtualSwitchConfigurationOverrides
-                = new HciEdgeDeviceVirtualSwitchConfigurationOverrides();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HciEdgeDeviceVirtualSwitchConfigurationOverrides::new,
+            (deserializedHciEdgeDeviceVirtualSwitchConfigurationOverrides, fieldName, reader) -> {
                 if ("enableIov".equals(fieldName)) {
                     deserializedHciEdgeDeviceVirtualSwitchConfigurationOverrides.enableIov = reader.getString();
                 } else if ("loadBalancingAlgorithm".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class HciEdgeDeviceVirtualSwitchConfigurationOverrides
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHciEdgeDeviceVirtualSwitchConfigurationOverrides;
-        });
+            });
     }
 }

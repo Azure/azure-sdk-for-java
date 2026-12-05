@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -84,13 +83,8 @@ public final class RegistryListCredentialsResult implements JsonSerializable<Reg
      * @throws IOException If an error occurs while reading the RegistryListCredentialsResult.
      */
     public static RegistryListCredentialsResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegistryListCredentialsResult deserializedRegistryListCredentialsResult
-                = new RegistryListCredentialsResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegistryListCredentialsResult::new, (deserializedRegistryListCredentialsResult, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedRegistryListCredentialsResult.location = reader.getString();
                 } else if ("passwords".equals(fieldName)) {
@@ -101,9 +95,6 @@ public final class RegistryListCredentialsResult implements JsonSerializable<Reg
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegistryListCredentialsResult;
-        });
+            });
     }
 }

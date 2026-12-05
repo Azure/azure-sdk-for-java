@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class DefaultCatalogProperties implements JsonSerializable<DefaultC
      * @throws IOException If an error occurs while reading the DefaultCatalogProperties.
      */
     public static DefaultCatalogProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefaultCatalogProperties deserializedDefaultCatalogProperties = new DefaultCatalogProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefaultCatalogProperties::new, (deserializedDefaultCatalogProperties, fieldName, reader) -> {
                 if ("initialType".equals(fieldName)) {
                     deserializedDefaultCatalogProperties.initialType = InitialType.fromString(reader.getString());
                 } else if ("initialName".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class DefaultCatalogProperties implements JsonSerializable<DefaultC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefaultCatalogProperties;
-        });
+            });
     }
 }

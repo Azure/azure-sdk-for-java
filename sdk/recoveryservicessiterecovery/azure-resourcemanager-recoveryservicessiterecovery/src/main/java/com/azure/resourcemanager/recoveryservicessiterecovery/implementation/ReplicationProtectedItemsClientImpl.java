@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.recoveryservicessiterecovery.implementation;
 
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +28,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
@@ -675,6 +677,20 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets the details of a Replication protected item.
      * 
@@ -696,38 +712,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ReplicationProtectedItemInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            replicatedProtectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -758,41 +764,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ReplicationProtectedItemInner> getWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, fabricName, protectionContainerName, replicatedProtectedItemName, accept,
-            context);
+            resourceGroupName, resourceName, fabricName, protectionContainerName, replicatedProtectedItemName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -823,44 +816,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         EnableProtectionInput input) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            return Mono.error(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            return Mono.error(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, input, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -907,47 +891,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> createWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName, EnableProtectionInput input,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (input == null) {
-            throw LOGGER.atError().log(new IllegalArgumentException("Parameter input is required and cannot be null."));
+        if ((validationError = validateNotNull(input, "input")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             input.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, input, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
     /**
@@ -1058,45 +1028,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UpdateReplicationProtectedItemInput updateProtectionInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateProtectionInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter updateProtectionInput is required and cannot be null."));
+        if ((validationError = validateNotNull(updateProtectionInput, "updateProtectionInput")) != null) {
+            return Mono.error(validationError);
         } else {
             updateProtectionInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, updateProtectionInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateProtectionInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1144,48 +1104,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName,
         UpdateReplicationProtectedItemInput updateProtectionInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateProtectionInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter updateProtectionInput is required and cannot be null."));
+        if ((validationError = validateNotNull(updateProtectionInput, "updateProtectionInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             updateProtectionInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, updateProtectionInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateProtectionInput, context);
     }
 
     /**
@@ -1298,37 +1243,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> purgeWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.purge(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purge(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            replicatedProtectedItemName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1376,36 +1312,24 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> purgeWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.purgeSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
@@ -1515,36 +1439,29 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicationProtectedItemInner>> listByReplicationProtectionContainersSinglePageAsync(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReplicationProtectionContainers(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                fabricName, protectionContainerName, accept, context))
-            .<PagedResponse<ReplicationProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReplicationProtectionContainers(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName,
+                    protectionContainerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1582,29 +1499,6 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
      * @param resourceName The name of the Vault.
      * @param fabricName Fabric name.
      * @param protectionContainerName Protection container name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of Replication protected items.
-     * 
-     * Gets the list of ASR replication protected items in the protection container along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicationProtectedItemInner> listByReplicationProtectionContainersSinglePage(
-        String resourceGroupName, String resourceName, String fabricName, String protectionContainerName) {
-        return listByReplicationProtectionContainersSinglePage(resourceGroupName, resourceName, fabricName,
-            protectionContainerName, Context.NONE);
-    }
-
-    /**
-     * Gets the list of Replication protected items.
-     * 
-     * Gets the list of ASR replication protected items in the protection container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Vault.
-     * @param fabricName Fabric name.
-     * @param protectionContainerName Protection container name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1617,38 +1511,26 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private PagedResponse<ReplicationProtectedItemInner> listByReplicationProtectionContainersSinglePage(
         String resourceGroupName, String resourceName, String fabricName, String protectionContainerName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<ReplicationProtectedItemCollection> res = service.listByReplicationProtectionContainersSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            resourceName, fabricName, protectionContainerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceName, fabricName, protectionContainerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1689,44 +1571,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> addDisksWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         AddDisksInput addDisksInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (addDisksInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter addDisksInput is required and cannot be null."));
+        if ((validationError = validateNotNull(addDisksInput, "addDisksInput")) != null) {
+            return Mono.error(validationError);
         } else {
             addDisksInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addDisks(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.addDisks(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, addDisksInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, addDisksInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1773,48 +1646,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> addDisksWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName, AddDisksInput addDisksInput,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (addDisksInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter addDisksInput is required and cannot be null."));
+        if ((validationError = validateNotNull(addDisksInput, "addDisksInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             addDisksInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addDisksSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, addDisksInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, addDisksInput, context);
     }
 
     /**
@@ -1925,45 +1783,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> applyRecoveryPointWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ApplyRecoveryPointInput applyRecoveryPointInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (applyRecoveryPointInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter applyRecoveryPointInput is required and cannot be null."));
+        if ((validationError = validateNotNull(applyRecoveryPointInput, "applyRecoveryPointInput")) != null) {
+            return Mono.error(validationError);
         } else {
             applyRecoveryPointInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.applyRecoveryPoint(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.applyRecoveryPoint(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, applyRecoveryPointInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, applyRecoveryPointInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2011,48 +1859,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> applyRecoveryPointWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ApplyRecoveryPointInput applyRecoveryPointInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (applyRecoveryPointInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter applyRecoveryPointInput is required and cannot be null."));
+        if ((validationError = validateNotNull(applyRecoveryPointInput, "applyRecoveryPointInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             applyRecoveryPointInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.applyRecoveryPointSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, applyRecoveryPointInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, applyRecoveryPointInput, context);
     }
 
     /**
@@ -2163,38 +1996,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> failoverCancelWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failoverCancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.failoverCancel(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            replicatedProtectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2238,41 +2061,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failoverCancelWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.failoverCancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, accept, context);
+            replicatedProtectedItemName, APPLICATION_JSON, context);
     }
 
     /**
@@ -2377,38 +2187,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> failoverCommitWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.failoverCommit(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.failoverCommit(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            replicatedProtectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2452,41 +2252,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> failoverCommitWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.failoverCommitSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, accept, context);
+            replicatedProtectedItemName, APPLICATION_JSON, context);
     }
 
     /**
@@ -2593,44 +2380,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> plannedFailoverWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         PlannedFailoverInput failoverInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (failoverInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter failoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverInput, "failoverInput")) != null) {
+            return Mono.error(validationError);
         } else {
             failoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.plannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.plannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, failoverInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, failoverInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2678,48 +2456,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> plannedFailoverWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         PlannedFailoverInput failoverInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (failoverInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter failoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverInput, "failoverInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             failoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.plannedFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, failoverInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, failoverInput, context);
     }
 
     /**
@@ -2831,44 +2594,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         DisableProtectionInput disableProtectionInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (disableProtectionInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter disableProtectionInput is required and cannot be null."));
+        if ((validationError = validateNotNull(disableProtectionInput, "disableProtectionInput")) != null) {
+            return Mono.error(validationError);
         } else {
             disableProtectionInput.validate();
         }
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, disableProtectionInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, disableProtectionInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2916,47 +2670,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName,
         DisableProtectionInput disableProtectionInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (disableProtectionInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter disableProtectionInput is required and cannot be null."));
+        if ((validationError = validateNotNull(disableProtectionInput, "disableProtectionInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             disableProtectionInput.validate();
         }
-        final String contentType = "application/json";
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, disableProtectionInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, disableProtectionInput, context);
     }
 
     /**
@@ -3064,45 +2804,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> removeDisksWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         RemoveDisksInput removeDisksInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (removeDisksInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter removeDisksInput is required and cannot be null."));
+        if ((validationError = validateNotNull(removeDisksInput, "removeDisksInput")) != null) {
+            return Mono.error(validationError);
         } else {
             removeDisksInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeDisks(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.removeDisks(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, removeDisksInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, removeDisksInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3150,48 +2880,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> removeDisksWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         RemoveDisksInput removeDisksInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (removeDisksInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter removeDisksInput is required and cannot be null."));
+        if ((validationError = validateNotNull(removeDisksInput, "removeDisksInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             removeDisksInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.removeDisksSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, removeDisksInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, removeDisksInput, context);
     }
 
     /**
@@ -3301,38 +3016,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> repairReplicationWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.repairReplication(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.repairReplication(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+            replicatedProtectedItemName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -3378,41 +3083,28 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> repairReplicationWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.repairReplicationSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, accept, context);
+            replicatedProtectedItemName, APPLICATION_JSON, context);
     }
 
     /**
@@ -3521,44 +3213,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> reprotectWithResponseAsync(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ReverseReplicationInput reprotectInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (reprotectInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter reprotectInput is required and cannot be null."));
+        if ((validationError = validateNotNull(reprotectInput, "reprotectInput")) != null) {
+            return Mono.error(validationError);
         } else {
             reprotectInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reprotect(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.reprotect(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, reprotectInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, reprotectInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3605,48 +3288,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> reprotectWithResponse(String resourceGroupName, String resourceName, String fabricName,
         String protectionContainerName, String replicatedProtectedItemName, ReverseReplicationInput reprotectInput,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (reprotectInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter reprotectInput is required and cannot be null."));
+        if ((validationError = validateNotNull(reprotectInput, "reprotectInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             reprotectInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.reprotectSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, reprotectInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, reprotectInput, context);
     }
 
     /**
@@ -3757,45 +3425,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> resolveHealthErrorsWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ResolveHealthInput resolveHealthInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (resolveHealthInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resolveHealthInput is required and cannot be null."));
+        if ((validationError = validateNotNull(resolveHealthInput, "resolveHealthInput")) != null) {
+            return Mono.error(validationError);
         } else {
             resolveHealthInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resolveHealthErrors(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.resolveHealthErrors(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, resolveHealthInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, resolveHealthInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3843,48 +3501,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> resolveHealthErrorsWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ResolveHealthInput resolveHealthInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (resolveHealthInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resolveHealthInput is required and cannot be null."));
+        if ((validationError = validateNotNull(resolveHealthInput, "resolveHealthInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             resolveHealthInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.resolveHealthErrorsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, resolveHealthInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, resolveHealthInput, context);
     }
 
     /**
@@ -3997,45 +3640,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> switchProviderWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         SwitchProviderInput switchProviderInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (switchProviderInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter switchProviderInput is required and cannot be null."));
+        if ((validationError = validateNotNull(switchProviderInput, "switchProviderInput")) != null) {
+            return Mono.error(validationError);
         } else {
             switchProviderInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.switchProvider(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.switchProvider(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, switchProviderInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, switchProviderInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4083,48 +3716,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> switchProviderWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         SwitchProviderInput switchProviderInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (switchProviderInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter switchProviderInput is required and cannot be null."));
+        if ((validationError = validateNotNull(switchProviderInput, "switchProviderInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             switchProviderInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.switchProviderSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, switchProviderInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, switchProviderInput, context);
     }
 
     /**
@@ -4237,45 +3855,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> testFailoverWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         TestFailoverInput testfailoverInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (testfailoverInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter testfailoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testfailoverInput, "testfailoverInput")) != null) {
+            return Mono.error(validationError);
         } else {
             testfailoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testFailover(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.testFailover(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, testfailoverInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, testfailoverInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4323,48 +3931,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> testFailoverWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         TestFailoverInput testfailoverInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (testfailoverInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter testfailoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(testfailoverInput, "testfailoverInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             testfailoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, testfailoverInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, testfailoverInput, context);
     }
 
     /**
@@ -4475,44 +4068,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> testFailoverCleanupWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         TestFailoverCleanupInput cleanupInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (cleanupInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter cleanupInput is required and cannot be null."));
+        if ((validationError = validateNotNull(cleanupInput, "cleanupInput")) != null) {
+            return Mono.error(validationError);
         } else {
             cleanupInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testFailoverCleanup(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.testFailoverCleanup(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, cleanupInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, cleanupInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4560,48 +4144,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> testFailoverCleanupWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         TestFailoverCleanupInput cleanupInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (cleanupInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter cleanupInput is required and cannot be null."));
+        if ((validationError = validateNotNull(cleanupInput, "cleanupInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             cleanupInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.testFailoverCleanupSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, cleanupInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, cleanupInput, context);
     }
 
     /**
@@ -4714,44 +4283,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> unplannedFailoverWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UnplannedFailoverInput failoverInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (failoverInput == null) {
-            return Mono.error(new IllegalArgumentException("Parameter failoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverInput, "failoverInput")) != null) {
+            return Mono.error(validationError);
         } else {
             failoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.unplannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.unplannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, failoverInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, failoverInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4799,48 +4359,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> unplannedFailoverWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UnplannedFailoverInput failoverInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (failoverInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter failoverInput is required and cannot be null."));
+        if ((validationError = validateNotNull(failoverInput, "failoverInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             failoverInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.unplannedFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, failoverInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, failoverInput, context);
     }
 
     /**
@@ -4952,45 +4497,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> updateApplianceWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UpdateApplianceForReplicationProtectedItemInput applianceUpdateInput) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (applianceUpdateInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter applianceUpdateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(applianceUpdateInput, "applianceUpdateInput")) != null) {
+            return Mono.error(validationError);
         } else {
             applianceUpdateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAppliance(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.updateAppliance(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-                replicatedProtectedItemName, contentType, accept, applianceUpdateInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, applianceUpdateInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5038,48 +4573,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> updateApplianceWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UpdateApplianceForReplicationProtectedItemInput applianceUpdateInput, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (applianceUpdateInput == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter applianceUpdateInput is required and cannot be null."));
+        if ((validationError = validateNotNull(applianceUpdateInput, "applianceUpdateInput")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             applianceUpdateInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateApplianceSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, applianceUpdateInput, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, applianceUpdateInput, context);
     }
 
     /**
@@ -5194,46 +4714,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> updateMobilityServiceWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UpdateMobilityServiceRequest updateMobilityServiceRequest) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateMobilityServiceRequest == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateMobilityServiceRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(updateMobilityServiceRequest, "updateMobilityServiceRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             updateMobilityServiceRequest.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateMobilityService(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                fabricName, protectionContainerName, replicatedProtectedItemName, contentType, accept,
-                updateMobilityServiceRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateMobilityService(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateMobilityServiceRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5283,49 +4792,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> updateMobilityServiceWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         UpdateMobilityServiceRequest updateMobilityServiceRequest, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateMobilityServiceRequest == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter updateMobilityServiceRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(updateMobilityServiceRequest, "updateMobilityServiceRequest")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             updateMobilityServiceRequest.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateMobilityServiceSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, updateMobilityServiceRequest, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateMobilityServiceRequest, context);
     }
 
     /**
@@ -5444,46 +4937,35 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Mono<Response<Flux<ByteBuffer>>> reinstallMobilityServiceWithResponseAsync(String resourceGroupName,
         String resourceName, String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ReinstallMobilityServiceRequest updateMobilityServiceRequest) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            return Mono.error(validationError);
         }
-        if (fabricName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (protectionContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            return Mono.error(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateMobilityServiceRequest == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateMobilityServiceRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(updateMobilityServiceRequest, "updateMobilityServiceRequest")) != null) {
+            return Mono.error(validationError);
         } else {
             updateMobilityServiceRequest.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.reinstallMobilityService(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, resourceName,
-                fabricName, protectionContainerName, replicatedProtectedItemName, contentType, accept,
-                updateMobilityServiceRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.reinstallMobilityService(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
+                replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateMobilityServiceRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5533,49 +5015,33 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     private Response<BinaryData> reinstallMobilityServiceWithResponse(String resourceGroupName, String resourceName,
         String fabricName, String protectionContainerName, String replicatedProtectedItemName,
         ReinstallMobilityServiceRequest updateMobilityServiceRequest, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(fabricName, "fabricName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (fabricName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter fabricName is required and cannot be null."));
+        if ((validationError = validateNotNull(protectionContainerName, "protectionContainerName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (protectionContainerName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter protectionContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(replicatedProtectedItemName, "replicatedProtectedItemName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (replicatedProtectedItemName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter replicatedProtectedItemName is required and cannot be null."));
-        }
-        if (updateMobilityServiceRequest == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter updateMobilityServiceRequest is required and cannot be null."));
+        if ((validationError = validateNotNull(updateMobilityServiceRequest, "updateMobilityServiceRequest")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             updateMobilityServiceRequest.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.reinstallMobilityServiceSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, resourceName, fabricName, protectionContainerName,
-            replicatedProtectedItemName, contentType, accept, updateMobilityServiceRequest, context);
+            replicatedProtectedItemName, APPLICATION_JSON, APPLICATION_JSON, updateMobilityServiceRequest, context);
     }
 
     /**
@@ -5694,28 +5160,22 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicationProtectedItemInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName, String skipToken, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, skipToken, filter, accept, context))
-            .<PagedResponse<ReplicationProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, skipToken, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5772,28 +5232,6 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
      * @param resourceName The name of the recovery services vault.
      * @param skipToken The pagination token. Possible values: "FabricId" or "FabricId_CloudId" or null.
      * @param filter OData filter options.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of replication protected items.
-     * 
-     * Gets the list of ASR replication protected items in the vault along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicationProtectedItemInner> listSinglePage(String resourceGroupName, String resourceName,
-        String skipToken, String filter) {
-        return listSinglePage(resourceGroupName, resourceName, skipToken, filter, Context.NONE);
-    }
-
-    /**
-     * Gets the list of replication protected items.
-     * 
-     * Gets the list of ASR replication protected items in the vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the recovery services vault.
-     * @param skipToken The pagination token. Possible values: "FabricId" or "FabricId_CloudId" or null.
-     * @param filter OData filter options.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -5805,30 +5243,20 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicationProtectedItemInner> listSinglePage(String resourceGroupName, String resourceName,
         String skipToken, String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceGroupName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<ReplicationProtectedItemCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, skipToken, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, resourceName, skipToken, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -5864,20 +5292,19 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicationProtectedItemInner>>
         listByReplicationProtectionContainersNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReplicationProtectionContainersNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReplicationProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReplicationProtectionContainersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5916,20 +5343,16 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicationProtectedItemInner>
         listByReplicationProtectionContainersNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
-        Response<ReplicationProtectedItemCollection> res = service
-            .listByReplicationProtectionContainersNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ReplicationProtectedItemCollection> res = service.listByReplicationProtectionContainersNextSync(
+            nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -5948,18 +5371,17 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReplicationProtectedItemInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReplicationProtectedItemInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5996,20 +5418,16 @@ public final class ReplicationProtectedItemsClientImpl implements ReplicationPro
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReplicationProtectedItemInner> listNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<ReplicationProtectedItemCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(ReplicationProtectedItemsClientImpl.class);

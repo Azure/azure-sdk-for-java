@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -285,12 +284,8 @@ public final class ImageReference implements JsonSerializable<ImageReference> {
      * @throws IOException If an error occurs while reading the ImageReference.
      */
     public static ImageReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageReference deserializedImageReference = new ImageReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageReference::new, (deserializedImageReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedImageReference.id = reader.getString();
                 } else if ("publisher".equals(fieldName)) {
@@ -310,9 +305,6 @@ public final class ImageReference implements JsonSerializable<ImageReference> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageReference;
-        });
+            });
     }
 }

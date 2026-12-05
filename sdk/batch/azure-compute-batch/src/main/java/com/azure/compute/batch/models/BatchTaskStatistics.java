@@ -246,9 +246,11 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
                 } else if ("wallClockTime".equals(fieldName)) {
                     wallClockTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
                 } else if ("readIOps".equals(fieldName)) {
-                    readIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    readIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("writeIOps".equals(fieldName)) {
-                    writeIops = reader.getNullable(nonNullReader -> Long.parseLong(nonNullReader.getString()));
+                    writeIops
+                        = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("readIOGiB".equals(fieldName)) {
                     readIoGiB = reader.getDouble();
                 } else if ("writeIOGiB".equals(fieldName)) {

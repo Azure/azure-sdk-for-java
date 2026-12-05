@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.workspaces.implementation;
 
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.workspaces.fluent.TraceAssociationsClient;
 import com.azure.resourcemanager.monitor.workspaces.fluent.models.TraceAssociationResourceInner;
 import com.azure.resourcemanager.monitor.workspaces.implementation.models.TraceAssociationResourceListResult;
@@ -162,6 +163,8 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the trace association at the resource scope.
      * 
@@ -178,12 +181,9 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TraceAssociationResourceInner>> getWithResponseAsync(String resourceGroupName,
         String providerName, String providerType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -209,9 +209,8 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TraceAssociationResourceInner> getWithResponse(String resourceGroupName, String providerName,
         String providerType, String resourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, providerName, providerType, resourceName, accept, context);
+            resourceGroupName, providerName, providerType, resourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -238,13 +237,9 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TraceAssociationResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String providerName, String providerType, String resourceName, TraceAssociationResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -273,11 +268,9 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     public Response<TraceAssociationResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String providerName, String providerType, String resourceName, TraceAssociationResourceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -303,10 +296,10 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String providerName,
         String providerType, String resourceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -358,14 +351,12 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TraceAssociationResourceInner>> listSinglePageAsync(String resourceGroupName,
         String providerName, String providerType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, providerType, resourceName, accept,
-                context))
-            .<PagedResponse<TraceAssociationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, providerName, providerType, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -394,24 +385,6 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
      * @param providerName The provider namespace of the target resource.
      * @param providerType The resource type of the target resource.
      * @param resourceName The name of the target resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TraceAssociationResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TraceAssociationResourceInner> listSinglePage(String resourceGroupName, String providerName,
-        String providerType, String resourceName) {
-        return listSinglePage(resourceGroupName, providerName, providerType, resourceName, Context.NONE);
-    }
-
-    /**
-     * Lists the trace associations that apply to the resource scope.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName The provider namespace of the target resource.
-     * @param providerType The resource type of the target resource.
-     * @param resourceName The name of the target resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -421,12 +394,10 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TraceAssociationResourceInner> listSinglePage(String resourceGroupName, String providerName,
         String providerType, String resourceName, Context context) {
-        final String accept = "application/json";
         Response<TraceAssociationResourceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, providerName, providerType, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, providerName, providerType, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -457,11 +428,10 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TraceAssociationResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TraceAssociationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -490,10 +460,8 @@ public final class TraceAssociationsClientImpl implements TraceAssociationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TraceAssociationResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<TraceAssociationResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

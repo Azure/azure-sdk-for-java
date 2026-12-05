@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -114,11 +113,8 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
      */
     @Generated
     public static ToolConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ToolConfig deserializedToolConfig = new ToolConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, ToolConfig::new,
+            (deserializedToolConfig, fieldName, reader) -> {
                 if ("pin".equals(fieldName)) {
                     deserializedToolConfig.pin = reader.getNullable(JsonReader::getBoolean);
                 } else if ("additional_search_text".equals(fieldName)) {
@@ -126,8 +122,6 @@ public final class ToolConfig implements JsonSerializable<ToolConfig> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedToolConfig;
-        });
+            });
     }
 }

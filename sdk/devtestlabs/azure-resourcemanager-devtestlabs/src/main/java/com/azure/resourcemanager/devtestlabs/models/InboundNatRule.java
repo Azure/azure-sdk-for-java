@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,12 +121,8 @@ public final class InboundNatRule implements JsonSerializable<InboundNatRule> {
      * @throws IOException If an error occurs while reading the InboundNatRule.
      */
     public static InboundNatRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InboundNatRule deserializedInboundNatRule = new InboundNatRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InboundNatRule::new, (deserializedInboundNatRule, fieldName, reader) -> {
                 if ("transportProtocol".equals(fieldName)) {
                     deserializedInboundNatRule.transportProtocol = TransportProtocol.fromString(reader.getString());
                 } else if ("frontendPort".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class InboundNatRule implements JsonSerializable<InboundNatRule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInboundNatRule;
-        });
+            });
     }
 }

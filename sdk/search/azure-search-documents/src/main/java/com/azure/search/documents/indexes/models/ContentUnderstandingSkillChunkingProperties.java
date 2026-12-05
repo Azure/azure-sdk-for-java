@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.search.documents.models.ContentUnderstandingSkillChunkingMethod;
 import java.io.IOException;
@@ -134,12 +133,9 @@ public final class ContentUnderstandingSkillChunkingProperties
      */
     @Generated
     public static ContentUnderstandingSkillChunkingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContentUnderstandingSkillChunkingProperties deserializedContentUnderstandingSkillChunkingProperties
-                = new ContentUnderstandingSkillChunkingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            ContentUnderstandingSkillChunkingProperties::new,
+            (deserializedContentUnderstandingSkillChunkingProperties, fieldName, reader) -> {
                 if ("method".equals(fieldName)) {
                     deserializedContentUnderstandingSkillChunkingProperties.method
                         = ContentUnderstandingSkillChunkingMethod.fromString(reader.getString());
@@ -155,9 +151,7 @@ public final class ContentUnderstandingSkillChunkingProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedContentUnderstandingSkillChunkingProperties;
-        });
+            });
     }
 
     /*

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupStatusClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.BackupStatusResponseInner;
 import com.azure.resourcemanager.recoveryservicesbackup.models.BackupStatusRequest;
@@ -77,6 +78,8 @@ public final class BackupStatusClientImpl implements BackupStatusClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the container backup status.
      * 
@@ -90,12 +93,10 @@ public final class BackupStatusClientImpl implements BackupStatusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupStatusResponseInner>> getWithResponseAsync(String azureRegion,
         BackupStatusRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
-                this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -117,10 +118,8 @@ public final class BackupStatusClientImpl implements BackupStatusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackupStatusResponseInner> getWithResponse(String azureRegion, BackupStatusRequest parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
