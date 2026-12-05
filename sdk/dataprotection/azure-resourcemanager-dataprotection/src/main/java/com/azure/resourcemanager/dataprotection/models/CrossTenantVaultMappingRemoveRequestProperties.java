@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -72,13 +71,9 @@ public final class CrossTenantVaultMappingRemoveRequestProperties
      * @throws IOException If an error occurs while reading the CrossTenantVaultMappingRemoveRequestProperties.
      */
     public static CrossTenantVaultMappingRemoveRequestProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CrossTenantVaultMappingRemoveRequestProperties deserializedCrossTenantVaultMappingRemoveRequestProperties
-                = new CrossTenantVaultMappingRemoveRequestProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CrossTenantVaultMappingRemoveRequestProperties::new,
+            (deserializedCrossTenantVaultMappingRemoveRequestProperties, fieldName, reader) -> {
                 if ("resourceGuardOperationRequests".equals(fieldName)) {
                     List<String> resourceGuardOperationRequests = reader.readArray(reader1 -> reader1.getString());
                     deserializedCrossTenantVaultMappingRemoveRequestProperties.resourceGuardOperationRequests
@@ -86,9 +81,6 @@ public final class CrossTenantVaultMappingRemoveRequestProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCrossTenantVaultMappingRemoveRequestProperties;
-        });
+            });
     }
 }

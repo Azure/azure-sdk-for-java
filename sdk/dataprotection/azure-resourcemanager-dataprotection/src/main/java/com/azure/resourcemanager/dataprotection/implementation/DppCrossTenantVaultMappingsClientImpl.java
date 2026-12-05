@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.DppCrossTenantVaultMappingsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.CrossTenantVaultMappingInner;
 import com.azure.resourcemanager.dataprotection.implementation.models.CrossTenantVaultMappingList;
@@ -159,6 +160,8 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a cross-tenant vault mapping by name from the target vault.
      * 
@@ -174,11 +177,10 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CrossTenantVaultMappingInner>> getWithResponseAsync(String resourceGroupName,
         String vaultName, String mappingName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -203,9 +205,8 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CrossTenantVaultMappingInner> getWithResponse(String resourceGroupName, String vaultName,
         String mappingName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, mappingName, accept, context);
+            resourceGroupName, vaultName, mappingName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -230,13 +231,9 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CrossTenantVaultMappingInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String vaultName, String mappingName, CrossTenantVaultMappingInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -262,11 +259,9 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CrossTenantVaultMappingInner> createOrUpdateWithResponse(String resourceGroupName, String vaultName,
         String mappingName, CrossTenantVaultMappingInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -290,13 +285,12 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CrossTenantVaultMappingInner>> listSinglePageAsync(String resourceGroupName,
         String vaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .<PagedResponse<CrossTenantVaultMappingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, vaultName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -320,21 +314,6 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param vaultName The name of the backup vault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of cross-tenant vault mapping resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CrossTenantVaultMappingInner> listSinglePage(String resourceGroupName, String vaultName) {
-        return listSinglePage(resourceGroupName, vaultName, Context.NONE);
-    }
-
-    /**
-     * Lists the cross-tenant vault mappings under the target vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the backup vault.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -344,12 +323,10 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CrossTenantVaultMappingInner> listSinglePage(String resourceGroupName, String vaultName,
         Context context) {
-        final String accept = "application/json";
         Response<CrossTenantVaultMappingList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, vaultName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -381,10 +358,10 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> removeWithResponseAsync(String resourceGroupName, String vaultName, String mappingName,
         CrossTenantVaultMappingRemoveRequest body) {
-        return FluxUtil
-            .withContext(context -> service.remove(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.remove(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -432,11 +409,10 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CrossTenantVaultMappingInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CrossTenantVaultMappingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -465,10 +441,8 @@ public final class DppCrossTenantVaultMappingsClientImpl implements DppCrossTena
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CrossTenantVaultMappingInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CrossTenantVaultMappingList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

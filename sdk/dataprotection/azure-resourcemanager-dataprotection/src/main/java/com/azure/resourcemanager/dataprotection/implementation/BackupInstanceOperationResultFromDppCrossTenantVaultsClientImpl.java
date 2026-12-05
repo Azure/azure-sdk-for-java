@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.BackupInstanceOperationResultFromDppCrossTenantVaultsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.OperationJobExtendedInfoInner;
 import com.azure.resourcemanager.dataprotection.models.BackupInstanceOperationResultFromDppCrossTenantVaultsGetResponse;
@@ -82,6 +83,8 @@ public final class BackupInstanceOperationResultFromDppCrossTenantVaultsClientIm
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetches the result of a cross-tenant operation (e.g. a cross-tenant restore) for a backup instance of the
      * mapped source vault - the leg the restore's Location header points at. Returns 202 with Location/Retry-After
@@ -100,12 +103,9 @@ public final class BackupInstanceOperationResultFromDppCrossTenantVaultsClientIm
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<BackupInstanceOperationResultFromDppCrossTenantVaultsGetResponse> getWithResponseAsync(
         String resourceGroupName, String vaultName, String mappingName, String backupInstanceName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
-                operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName, operationId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -134,9 +134,8 @@ public final class BackupInstanceOperationResultFromDppCrossTenantVaultsClientIm
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupInstanceOperationResultFromDppCrossTenantVaultsGetResponse getWithResponse(String resourceGroupName,
         String vaultName, String mappingName, String backupInstanceName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, mappingName, backupInstanceName, operationId, accept, context);
+            resourceGroupName, vaultName, mappingName, backupInstanceName, operationId, APPLICATION_JSON, context);
     }
 
     @Override

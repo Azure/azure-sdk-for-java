@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.RestorableTimeRangesFromDppCrossTenantVaultsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.AzureBackupFindRestorableTimeRangesResponseResourceInner;
 import com.azure.resourcemanager.dataprotection.models.AzureBackupFindRestorableTimeRangesRequest;
@@ -84,6 +85,8 @@ public final class RestorableTimeRangesFromDppCrossTenantVaultsClientImpl
             @BodyParam("application/json") AzureBackupFindRestorableTimeRangesRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Finds the restorable time ranges for a backup instance of the mapped source vault in a different tenant.
      * 
@@ -101,13 +104,9 @@ public final class RestorableTimeRangesFromDppCrossTenantVaultsClientImpl
     private Mono<Response<AzureBackupFindRestorableTimeRangesResponseResourceInner>> findWithResponseAsync(
         String resourceGroupName, String vaultName, String mappingName, String backupInstanceName,
         AzureBackupFindRestorableTimeRangesRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.find(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.find(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -136,10 +135,9 @@ public final class RestorableTimeRangesFromDppCrossTenantVaultsClientImpl
     public Response<AzureBackupFindRestorableTimeRangesResponseResourceInner> findWithResponse(String resourceGroupName,
         String vaultName, String mappingName, String backupInstanceName,
         AzureBackupFindRestorableTimeRangesRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.findSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, mappingName, backupInstanceName, contentType, accept, body, context);
+            resourceGroupName, vaultName, mappingName, backupInstanceName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     @Override

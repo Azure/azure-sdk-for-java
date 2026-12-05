@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dataprotection.fluent.ValidateRestoreFromDppCrossTenantVaultsClient;
@@ -87,6 +88,8 @@ public final class ValidateRestoreFromDppCrossTenantVaultsClientImpl
             @BodyParam("application/json") ValidateRestoreRequestObject body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Validates whether restore can be triggered for a backup instance of the mapped source vault in a different
      * tenant.
@@ -104,13 +107,9 @@ public final class ValidateRestoreFromDppCrossTenantVaultsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> triggerWithResponseAsync(String resourceGroupName, String vaultName,
         String mappingName, String backupInstanceName, ValidateRestoreRequestObject body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -151,11 +150,9 @@ public final class ValidateRestoreFromDppCrossTenantVaultsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerWithResponse(String resourceGroupName, String vaultName, String mappingName,
         String backupInstanceName, ValidateRestoreRequestObject body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.triggerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, mappingName, backupInstanceName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
