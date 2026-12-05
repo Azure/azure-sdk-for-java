@@ -218,12 +218,10 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     private Mono<Response<CarbonEmissionDataListResultInner>>
         queryCarbonEmissionReportsByBillingAccountWithResponseAsync(String scope,
             BillingAccountQueryFilter queryParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryCarbonEmissionReportsByBillingAccount(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, contentType, accept, queryParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.queryCarbonEmissionReportsByBillingAccount(this.client.getEndpoint(),
+                this.client.getApiVersion(), scope, APPLICATION_JSON, APPLICATION_JSON, queryParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -248,10 +246,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CarbonEmissionDataListResultInner> queryCarbonEmissionReportsByBillingAccountWithResponse(
         String scope, BillingAccountQueryFilter queryParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryCarbonEmissionReportsByBillingAccountSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, contentType, accept, queryParameters, context);
+            this.client.getApiVersion(), scope, APPLICATION_JSON, APPLICATION_JSON, queryParameters, context);
     }
 
     @Override
