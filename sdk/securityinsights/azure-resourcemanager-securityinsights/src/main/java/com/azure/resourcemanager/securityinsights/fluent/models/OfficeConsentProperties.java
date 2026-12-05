@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class OfficeConsentProperties implements JsonSerializable<OfficeCon
      * @throws IOException If an error occurs while reading the OfficeConsentProperties.
      */
     public static OfficeConsentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OfficeConsentProperties deserializedOfficeConsentProperties = new OfficeConsentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OfficeConsentProperties::new, (deserializedOfficeConsentProperties, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedOfficeConsentProperties.tenantId = reader.getString();
                 } else if ("consentId".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class OfficeConsentProperties implements JsonSerializable<OfficeCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOfficeConsentProperties;
-        });
+            });
     }
 }

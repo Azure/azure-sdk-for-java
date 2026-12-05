@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -117,11 +116,8 @@ public final class CreateToolResourcesOptions implements JsonSerializable<Create
      */
     @Generated
     public static CreateToolResourcesOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CreateToolResourcesOptions deserializedCreateToolResourcesOptions = new CreateToolResourcesOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader,
+            CreateToolResourcesOptions::new, (deserializedCreateToolResourcesOptions, fieldName, reader) -> {
                 if ("code_interpreter".equals(fieldName)) {
                     deserializedCreateToolResourcesOptions.codeInterpreter
                         = CreateCodeInterpreterToolResourceOptions.fromJson(reader);
@@ -131,8 +127,6 @@ public final class CreateToolResourcesOptions implements JsonSerializable<Create
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedCreateToolResourcesOptions;
-        });
+            });
     }
 }

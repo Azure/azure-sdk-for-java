@@ -7,7 +7,6 @@ package com.azure.resourcemanager.portalservicescopilot.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,22 +65,15 @@ public final class CopilotSettingsResourceUpdate implements JsonSerializable<Cop
      * @throws IOException If an error occurs while reading the CopilotSettingsResourceUpdate.
      */
     public static CopilotSettingsResourceUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CopilotSettingsResourceUpdate deserializedCopilotSettingsResourceUpdate
-                = new CopilotSettingsResourceUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.portalservicescopilot.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CopilotSettingsResourceUpdate::new,
+            (deserializedCopilotSettingsResourceUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCopilotSettingsResourceUpdate.properties
                         = CopilotSettingsResourceUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCopilotSettingsResourceUpdate;
-        });
+            });
     }
 }

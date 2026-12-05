@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -156,13 +155,9 @@ public final class ProtectionContainerProperties implements JsonSerializable<Pro
      * @throws IOException If an error occurs while reading the ProtectionContainerProperties.
      */
     public static ProtectionContainerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProtectionContainerProperties deserializedProtectionContainerProperties
-                = new ProtectionContainerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ProtectionContainerProperties::new,
+            (deserializedProtectionContainerProperties, fieldName, reader) -> {
                 if ("fabricFriendlyName".equals(fieldName)) {
                     deserializedProtectionContainerProperties.fabricFriendlyName = reader.getString();
                 } else if ("friendlyName".equals(fieldName)) {
@@ -182,9 +177,6 @@ public final class ProtectionContainerProperties implements JsonSerializable<Pro
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProtectionContainerProperties;
-        });
+            });
     }
 }

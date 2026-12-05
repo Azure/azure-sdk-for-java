@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.ContentLink;
 import com.azure.resourcemanager.appservice.models.RetryHistory;
@@ -223,12 +222,8 @@ public final class WorkflowRunActionProperties implements JsonSerializable<Workf
      * @throws IOException If an error occurs while reading the WorkflowRunActionProperties.
      */
     public static WorkflowRunActionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkflowRunActionProperties deserializedWorkflowRunActionProperties = new WorkflowRunActionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkflowRunActionProperties::new, (deserializedWorkflowRunActionProperties, fieldName, reader) -> {
                 if ("startTime".equals(fieldName)) {
                     deserializedWorkflowRunActionProperties.startTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -257,9 +252,6 @@ public final class WorkflowRunActionProperties implements JsonSerializable<Workf
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkflowRunActionProperties;
-        });
+            });
     }
 }

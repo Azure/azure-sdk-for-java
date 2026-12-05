@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridconnectivity.fluent.SolutionConfigurationsClient;
@@ -207,6 +208,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a SolutionConfiguration.
      * 
@@ -220,11 +223,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionConfigurationInner>> getWithResponseAsync(String resourceUri,
         String solutionConfiguration) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                solutionConfiguration, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            solutionConfiguration, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -247,9 +247,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionConfigurationInner> getWithResponse(String resourceUri, String solutionConfiguration,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            solutionConfiguration, accept, context);
+            solutionConfiguration, APPLICATION_JSON, context);
     }
 
     @Override
@@ -272,12 +271,10 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionConfigurationInner>> createOrUpdateWithResponseAsync(String resourceUri,
         String solutionConfiguration, SolutionConfigurationInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, solutionConfiguration, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                solutionConfiguration, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -302,10 +299,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionConfigurationInner> createOrUpdateWithResponse(String resourceUri,
         String solutionConfiguration, SolutionConfigurationInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            solutionConfiguration, contentType, accept, resource, context);
+            solutionConfiguration, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -329,12 +324,10 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionConfigurationInner>> updateWithResponseAsync(String resourceUri,
         String solutionConfiguration, SolutionConfigurationUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                solutionConfiguration, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                solutionConfiguration, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -359,10 +352,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SolutionConfigurationInner> updateWithResponse(String resourceUri, String solutionConfiguration,
         SolutionConfigurationUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            solutionConfiguration, contentType, accept, properties, context);
+            solutionConfiguration, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -384,10 +375,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceUri, String solutionConfiguration) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                solutionConfiguration, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, solutionConfiguration, context), () -> this.client.getContext());
     }
 
     /**
@@ -430,13 +419,11 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionConfigurationInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<SolutionConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -457,20 +444,6 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      * List SolutionConfiguration resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SolutionConfiguration list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SolutionConfigurationInner> listSinglePage(String resourceUri) {
-        return listSinglePage(resourceUri, Context.NONE);
-    }
-
-    /**
-     * List SolutionConfiguration resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -479,11 +452,9 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionConfigurationInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<SolutionConfigurationListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SolutionConfigurationListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -513,11 +484,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> syncNowWithResponseAsync(String resourceUri,
         String solutionConfiguration) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.syncNow(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                solutionConfiguration, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.syncNow(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, solutionConfiguration, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -549,9 +517,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> syncNowWithResponse(String resourceUri, String solutionConfiguration,
         Context context) {
-        final String accept = "application/json";
         return service.syncNowSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            solutionConfiguration, accept, context);
+            solutionConfiguration, APPLICATION_JSON, context);
     }
 
     /**
@@ -629,11 +596,10 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SolutionConfigurationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SolutionConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -662,10 +628,8 @@ public final class SolutionConfigurationsClientImpl implements SolutionConfigura
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SolutionConfigurationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SolutionConfigurationListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

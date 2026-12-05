@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.security.fluent.AzureDevOpsProjectsClient;
@@ -121,6 +123,22 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW = "2025-11-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Returns a monitored Azure DevOps project resource.
      * 
@@ -136,34 +154,25 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureDevOpsProjectInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, securityConnectorName, orgName, projectName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,33 +191,26 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureDevOpsProjectInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            securityConnectorName, orgName, projectName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -260,42 +262,32 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName, AzureDevOpsProjectInner azureDevOpsProject) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        if (azureDevOpsProject == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter azureDevOpsProject is required and cannot be null."));
+        if ((validationError = validateNotNull(azureDevOpsProject, "azureDevOpsProject")) != null) {
+            return Mono.error(validationError);
         } else {
             azureDevOpsProject.validate();
         }
-        final String apiVersion = "2025-11-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
                 this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
-                contentType, accept, azureDevOpsProject, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, azureDevOpsProject, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -316,41 +308,31 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName, AzureDevOpsProjectInner azureDevOpsProject,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        if (azureDevOpsProject == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter azureDevOpsProject is required and cannot be null."));
+        if ((validationError = validateNotNull(azureDevOpsProject, "azureDevOpsProject")) != null) {
+            return Mono.error(validationError);
         } else {
             azureDevOpsProject.validate();
         }
-        final String apiVersion = "2025-11-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, securityConnectorName, orgName, projectName, contentType, accept, azureDevOpsProject,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
+            APPLICATION_JSON, APPLICATION_JSON, azureDevOpsProject, context);
     }
 
     /**
@@ -497,42 +479,32 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName, AzureDevOpsProjectInner azureDevOpsProject) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        if (azureDevOpsProject == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter azureDevOpsProject is required and cannot be null."));
+        if ((validationError = validateNotNull(azureDevOpsProject, "azureDevOpsProject")) != null) {
+            return Mono.error(validationError);
         } else {
             azureDevOpsProject.validate();
         }
-        final String apiVersion = "2025-11-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
                 this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
-                contentType, accept, azureDevOpsProject, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, azureDevOpsProject, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -553,40 +525,31 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String orgName, String projectName, AzureDevOpsProjectInner azureDevOpsProject,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
+        if ((validationError = validateNotNull(projectName, "projectName")) != null) {
+            return Mono.error(validationError);
         }
-        if (projectName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter projectName is required and cannot be null."));
-        }
-        if (azureDevOpsProject == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter azureDevOpsProject is required and cannot be null."));
+        if ((validationError = validateNotNull(azureDevOpsProject, "azureDevOpsProject")) != null) {
+            return Mono.error(validationError);
         } else {
             azureDevOpsProject.validate();
         }
-        final String apiVersion = "2025-11-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            securityConnectorName, orgName, projectName, contentType, accept, azureDevOpsProject, context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, projectName,
+            APPLICATION_JSON, APPLICATION_JSON, azureDevOpsProject, context);
     }
 
     /**
@@ -730,33 +693,26 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureDevOpsProjectInner>> listSinglePageAsync(String resourceGroupName,
         String securityConnectorName, String orgName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, securityConnectorName, orgName, accept, context))
-            .<PagedResponse<AzureDevOpsProjectInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -775,33 +731,25 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureDevOpsProjectInner>> listSinglePageAsync(String resourceGroupName,
         String securityConnectorName, String orgName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(orgName, "orgName")) != null) {
+            return Mono.error(validationError);
         }
-        if (orgName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter orgName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                securityConnectorName, orgName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, orgName, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -869,18 +817,17 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureDevOpsProjectInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AzureDevOpsProjectInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -898,17 +845,15 @@ public final class AzureDevOpsProjectsClientImpl implements AzureDevOpsProjectsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AzureDevOpsProjectInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

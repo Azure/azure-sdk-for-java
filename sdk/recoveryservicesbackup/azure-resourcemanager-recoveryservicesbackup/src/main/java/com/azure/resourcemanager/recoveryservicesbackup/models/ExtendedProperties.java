@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ExtendedProperties implements JsonSerializable<ExtendedProper
      * @throws IOException If an error occurs while reading the ExtendedProperties.
      */
     public static ExtendedProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtendedProperties deserializedExtendedProperties = new ExtendedProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ExtendedProperties::new, (deserializedExtendedProperties, fieldName, reader) -> {
                 if ("diskExclusionProperties".equals(fieldName)) {
                     deserializedExtendedProperties.diskExclusionProperties = DiskExclusionProperties.fromJson(reader);
                 } else if ("linuxVmApplicationName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ExtendedProperties implements JsonSerializable<ExtendedProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtendedProperties;
-        });
+            });
     }
 }

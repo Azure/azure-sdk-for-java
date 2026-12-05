@@ -23,7 +23,7 @@ public final class ApplicationsCreateWithResponseMockTests {
     @Test
     public void testCreateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"displayName\":\"fmd\",\"allowUpdates\":false,\"defaultVersion\":\"egizv\"},\"etag\":\"felisdjub\",\"tags\":{\"bsazgakg\":\"qigkx\",\"apvu\":\"cyrcmjdmspo\"},\"id\":\"ylnio\",\"name\":\"rz\",\"type\":\"bzjedmstk\"}";
+            = "{\"properties\":{\"displayName\":\"upeujlzqnhcvsq\",\"allowUpdates\":true,\"defaultVersion\":\"oibgsxg\"},\"etag\":\"fyq\",\"tags\":{\"ox\":\"p\",\"iiqbi\":\"dofdbxiqx\"},\"id\":\"tmwwi\",\"name\":\"h\",\"type\":\"hfqpofv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,19 @@ public final class ApplicationsCreateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Application response = manager.applications()
-            .define("gzwywak")
-            .withExistingBatchAccount("s", "sphaivmxyasflvg")
-            .withTags(mapOf("jlzqnhc", "yxonsupe", "bgsxgnxfyqonmpq", "sqltnzo", "iqxeiiqbimht", "xwdofdb"))
-            .withDisplayName("knsmjblmljhlnymz")
+            .define("ujeickp")
+            .withExistingBatchAccount("orq", "bttzhraglkafhonq")
+            .withTags(mapOf("tzxpuamwabzxrv", "cazuaw", "phai", "cush", "wakoihkn", "mxyasflvgsgzw", "zotqyryuzcb",
+                "mjblmljhlny"))
+            .withDisplayName("p")
             .withAllowUpdates(true)
-            .withDefaultVersion("ryuzcbmqqv")
+            .withDefaultVersion("elnwclt")
             .create();
 
-        Assertions.assertEquals("qigkx", response.tags().get("bsazgakg"));
-        Assertions.assertEquals("fmd", response.displayName());
-        Assertions.assertFalse(response.allowUpdates());
-        Assertions.assertEquals("egizv", response.defaultVersion());
+        Assertions.assertEquals("p", response.tags().get("ox"));
+        Assertions.assertEquals("upeujlzqnhcvsq", response.displayName());
+        Assertions.assertTrue(response.allowUpdates());
+        Assertions.assertEquals("oibgsxg", response.defaultVersion());
     }
 
     // Use "Map.of" if available

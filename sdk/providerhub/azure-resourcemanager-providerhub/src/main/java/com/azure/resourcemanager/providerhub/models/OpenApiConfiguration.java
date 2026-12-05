@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class OpenApiConfiguration implements JsonSerializable<OpenApiConfi
      * @throws IOException If an error occurs while reading the OpenApiConfiguration.
      */
     public static OpenApiConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OpenApiConfiguration deserializedOpenApiConfiguration = new OpenApiConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OpenApiConfiguration::new, (deserializedOpenApiConfiguration, fieldName, reader) -> {
                 if ("validation".equals(fieldName)) {
                     deserializedOpenApiConfiguration.validation = OpenApiValidation.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOpenApiConfiguration;
-        });
+            });
     }
 }

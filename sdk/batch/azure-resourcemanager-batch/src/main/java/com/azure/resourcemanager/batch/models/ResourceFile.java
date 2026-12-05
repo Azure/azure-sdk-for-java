@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -28,10 +27,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * The URL of the blob container within Azure Blob Storage.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. This URL must be readable and listable from compute nodes. There are three ways to get such a
-     * URL for a container in Azure storage: include a Shared Access Signature (SAS) granting read and list permissions
-     * on the container, use a managed identity with read and list permissions, or set the ACL for the container to
-     * allow public access.
+     * must be specified. This URL must be readable and listable from compute nodes. Do not embed credentials in the
+     * URL. For Azure Blob Storage, use a managed identity with read and list permissions on the container and specify
+     * it using identityReference.
      */
     private String storageContainerUrl;
 
@@ -39,10 +37,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * The URL of the file to download.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. There are
-     * three ways to get such a URL for a blob in Azure storage: include a Shared Access Signature (SAS) granting read
-     * permissions on the blob, use a managed identity with read permission, or set the ACL for the blob or its
-     * container to allow public access.
+     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. Do not embed
+     * credentials in the URL. For Azure Blob Storage, use a managed identity with read permission on the blob and
+     * specify it using identityReference.
      */
     private String httpUrl;
 
@@ -121,10 +118,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * Get the storageContainerUrl property: The URL of the blob container within Azure Blob Storage.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. This URL must be readable and listable from compute nodes. There are three ways to get such a
-     * URL for a container in Azure storage: include a Shared Access Signature (SAS) granting read and list permissions
-     * on the container, use a managed identity with read and list permissions, or set the ACL for the container to
-     * allow public access.
+     * must be specified. This URL must be readable and listable from compute nodes. Do not embed credentials in the
+     * URL. For Azure Blob Storage, use a managed identity with read and list permissions on the container and specify
+     * it using identityReference.
      * 
      * @return the storageContainerUrl value.
      */
@@ -136,10 +132,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * Set the storageContainerUrl property: The URL of the blob container within Azure Blob Storage.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. This URL must be readable and listable from compute nodes. There are three ways to get such a
-     * URL for a container in Azure storage: include a Shared Access Signature (SAS) granting read and list permissions
-     * on the container, use a managed identity with read and list permissions, or set the ACL for the container to
-     * allow public access.
+     * must be specified. This URL must be readable and listable from compute nodes. Do not embed credentials in the
+     * URL. For Azure Blob Storage, use a managed identity with read and list permissions on the container and specify
+     * it using identityReference.
      * 
      * @param storageContainerUrl the storageContainerUrl value to set.
      * @return the ResourceFile object itself.
@@ -153,10 +148,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * Get the httpUrl property: The URL of the file to download.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. There are
-     * three ways to get such a URL for a blob in Azure storage: include a Shared Access Signature (SAS) granting read
-     * permissions on the blob, use a managed identity with read permission, or set the ACL for the blob or its
-     * container to allow public access.
+     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. Do not embed
+     * credentials in the URL. For Azure Blob Storage, use a managed identity with read permission on the blob and
+     * specify it using identityReference.
      * 
      * @return the httpUrl value.
      */
@@ -168,10 +162,9 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * Set the httpUrl property: The URL of the file to download.
      * 
      * The autoStorageContainerName, storageContainerUrl and httpUrl properties are mutually exclusive and one of them
-     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. There are
-     * three ways to get such a URL for a blob in Azure storage: include a Shared Access Signature (SAS) granting read
-     * permissions on the blob, use a managed identity with read permission, or set the ACL for the blob or its
-     * container to allow public access.
+     * must be specified. If the URL points to Azure Blob Storage, it must be readable from compute nodes. Do not embed
+     * credentials in the URL. For Azure Blob Storage, use a managed identity with read permission on the blob and
+     * specify it using identityReference.
      * 
      * @param httpUrl the httpUrl value to set.
      * @return the ResourceFile object itself.
@@ -337,12 +330,8 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
      * @throws IOException If an error occurs while reading the ResourceFile.
      */
     public static ResourceFile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceFile deserializedResourceFile = new ResourceFile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceFile::new, (deserializedResourceFile, fieldName, reader) -> {
                 if ("autoStorageContainerName".equals(fieldName)) {
                     deserializedResourceFile.autoStorageContainerName = reader.getString();
                 } else if ("storageContainerUrl".equals(fieldName)) {
@@ -360,9 +349,6 @@ public final class ResourceFile implements JsonSerializable<ResourceFile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceFile;
-        });
+            });
     }
 }

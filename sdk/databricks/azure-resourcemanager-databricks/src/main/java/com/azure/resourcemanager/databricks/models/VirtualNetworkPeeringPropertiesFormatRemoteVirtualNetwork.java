@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,21 +69,14 @@ public final class VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork
      */
     public static VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork deserializedVirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork
-                = new VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork::new,
+            (deserializedVirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedVirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork;
-        });
+            });
     }
 }

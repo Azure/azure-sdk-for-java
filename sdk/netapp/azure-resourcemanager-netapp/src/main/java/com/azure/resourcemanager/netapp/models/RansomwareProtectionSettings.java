@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class RansomwareProtectionSettings implements JsonSerializable<Rans
      * @throws IOException If an error occurs while reading the RansomwareProtectionSettings.
      */
     public static RansomwareProtectionSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RansomwareProtectionSettings deserializedRansomwareProtectionSettings = new RansomwareProtectionSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RansomwareProtectionSettings::new, (deserializedRansomwareProtectionSettings, fieldName, reader) -> {
                 if ("desiredRansomwareProtectionState".equals(fieldName)) {
                     deserializedRansomwareProtectionSettings.desiredRansomwareProtectionState
                         = DesiredRansomwareProtectionState.fromString(reader.getString());
@@ -108,9 +103,6 @@ public final class RansomwareProtectionSettings implements JsonSerializable<Rans
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRansomwareProtectionSettings;
-        });
+            });
     }
 }

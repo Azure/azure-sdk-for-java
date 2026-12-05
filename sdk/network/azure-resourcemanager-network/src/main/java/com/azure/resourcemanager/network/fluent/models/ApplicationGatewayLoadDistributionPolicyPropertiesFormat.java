@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayLoadDistributionAlgorithm;
 import com.azure.resourcemanager.network.models.ApplicationGatewayLoadDistributionTarget;
@@ -128,13 +127,9 @@ public final class ApplicationGatewayLoadDistributionPolicyPropertiesFormat
      */
     public static ApplicationGatewayLoadDistributionPolicyPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayLoadDistributionPolicyPropertiesFormat deserializedApplicationGatewayLoadDistributionPolicyPropertiesFormat
-                = new ApplicationGatewayLoadDistributionPolicyPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayLoadDistributionPolicyPropertiesFormat::new,
+            (deserializedApplicationGatewayLoadDistributionPolicyPropertiesFormat, fieldName, reader) -> {
                 if ("loadDistributionTargets".equals(fieldName)) {
                     List<ApplicationGatewayLoadDistributionTarget> loadDistributionTargets
                         = reader.readArray(reader1 -> ApplicationGatewayLoadDistributionTarget.fromJson(reader1));
@@ -149,9 +144,6 @@ public final class ApplicationGatewayLoadDistributionPolicyPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayLoadDistributionPolicyPropertiesFormat;
-        });
+            });
     }
 }

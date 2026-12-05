@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.fluent.models.PatchSettings;
 import java.io.IOException;
@@ -136,20 +135,13 @@ public final class OSProfileLinuxConfiguration implements JsonSerializable<OSPro
      * @throws IOException If an error occurs while reading the OSProfileLinuxConfiguration.
      */
     public static OSProfileLinuxConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OSProfileLinuxConfiguration deserializedOSProfileLinuxConfiguration = new OSProfileLinuxConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OSProfileLinuxConfiguration::new, (deserializedOSProfileLinuxConfiguration, fieldName, reader) -> {
                 if ("patchSettings".equals(fieldName)) {
                     deserializedOSProfileLinuxConfiguration.innerPatchSettings = PatchSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOSProfileLinuxConfiguration;
-        });
+            });
     }
 }
