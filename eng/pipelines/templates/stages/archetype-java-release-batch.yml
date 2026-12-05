@@ -111,12 +111,18 @@ stages:
       variables:
         - template: /eng/pipelines/templates/variables/globals.yml
         - template: /eng/pipelines/templates/variables/image.yml
+        - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
         # Convert artifact parameter objects to json and set them as variables to be used in
         # pipeline jobs/stages. By setting these as a variable once we save thousands of lines
         # of yaml in extreme cases. This helps us stay under the devops max yaml size limits.
         - name: ArtifactsJson
           value: '${{ convertToJson(parameters.Artifacts) }}'
       jobs:
+        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+          parameters:
+            Operation: CheckPackageApproval
+            Artifacts: ${{ parameters.Artifacts }}
+
         - job: VerifyReleaseVersion
           displayName: "Verify release versions"
           condition: ne(variables['Skip.VersionVerification'], 'true')
@@ -202,7 +208,9 @@ stages:
         - job: TagRepository
           displayName: "Create release tag"
           condition: and(succeeded(), ne(variables['Skip.TagRepository'], 'true'))
-          dependsOn: VerifyReleaseVersion
+          dependsOn:
+            - VerifyReleaseVersion
+            - CheckPackageApproval
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)
@@ -231,12 +239,14 @@ stages:
         - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
           - deployment: PublishESRPPackage
             displayName: "Publish to Maven Central via ESRP"
-            condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+            condition: and(succeeded(), eq(dependencies.CheckPackageApproval.result, 'Succeeded'), ne(variables['Skip.PublishPackage'], 'true'))
             # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
             # this is here to ensure larger areas (30+) libraries don't time out.
             timeoutInMinutes: 120
             environment: ${{ parameters.PublicPublishEnvironment }}
-            dependsOn: TagRepository
+            dependsOn:
+              - TagRepository
+              - CheckPackageApproval
 
             templateContext:
               type: releaseJob
@@ -259,14 +269,22 @@ stages:
 
         - job: PublishDevFeedPackage
           displayName: "Publish to Java Dev feed"
-          condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+          condition: >-
+            and(
+              succeeded(),
+              eq(dependencies.CheckPackageApproval.result, 'Succeeded'),
+              or(ne('${{ parameters.PublicFeedUrl }}', 'maven.org'), eq(dependencies.PublishESRPPackage.result, 'Succeeded')),
+              ne(variables['Skip.PublishPackage'], 'true')
+            )
           # This timeout shouldn't be necessary once we're able to parallelize better. Right now,
           # this is here to ensure larger areas (30+) libraries don't time out.
           timeoutInMinutes: 120
-          ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
-            dependsOn: PublishESRPPackage
-          ${{ else }}:
-            dependsOn: TagRepository
+          dependsOn:
+            - CheckPackageApproval
+            - ${{ if eq(parameters.PublicFeedUrl, 'maven.org') }}:
+              - PublishESRPPackage
+            - ${{ else }}:
+              - TagRepository
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)
@@ -303,16 +321,6 @@ stages:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
 
-            - template: /eng/common/pipelines/templates/steps/create-apireview.yml
-              parameters:
-                PackageInfoFiles:
-                  - ${{ each artifact in parameters.Artifacts }}:
-                    - $(Pipeline.Workspace)/packages-signed/PackageInfo/${{artifact.name}}.json
-                ArtifactPath: $(Pipeline.Workspace)/packages-signed
-                ConfigFileDir: $(Pipeline.Workspace)/packages-signed/PackageInfo
-                MarkPackageAsShipped: true
-                ArtifactName: packages-signed
-                SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
             - ${{ each artifact in parameters.Artifacts }}:
               - template: /eng/common/pipelines/templates/steps/mark-release-completion.yml
                 parameters:
@@ -320,6 +328,11 @@ stages:
                   SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
                   PackageArtifactName: ${{artifact.name}}
                   ReleasePlanId: ${{ parameters.ReleasePlanId }}
+
+        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+          parameters:
+            Operation: MarkPackagesReleased
+            Artifacts: ${{ parameters.Artifacts }}
 
         - job: UpdatePackageVersion
           displayName: "Update Package Version"

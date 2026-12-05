@@ -91,11 +91,21 @@ stages:
       variables:
         - template: /eng/pipelines/templates/variables/globals.yml
         - template: /eng/pipelines/templates/variables/image.yml
+        - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
       condition: and(succeeded(), ne(variables['SetDevVersion'], 'true'), ne(variables['Skip.Release'], 'true'), ne(variables['Build.Repository.Name'], 'Azure/azure-sdk-for-java-pr'))
       jobs:
+        # Proposed only: patch publishing has no API approval gate today. Confirm policy
+        # for patch pipelines that publish a minor version bump before enabling this job
+        # and its dependencies below.
+        # - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+        #   parameters:
+        #     Operation: CheckPackageApproval
+        #     Artifacts: ${{ parameters.Artifacts }}
+
         - job: TagRepository
           displayName: "Create release tag"
           condition: and(succeeded(), ne(variables['Skip.TagRepository'], 'true'))
+          # dependsOn: CheckPackageApproval
           pool:
             name: $(WINDOWSPOOL)
             image: $(WINDOWSVMIMAGE)
@@ -124,12 +134,16 @@ stages:
         - deployment: PublishESRPPackage
           displayName: "Publish to Maven Central via ESRP"
           condition: and(succeeded(), ne(variables['Skip.PublishPackage'], 'true'))
+          # If the proposed gate is enabled, replace the condition above with:
+          # condition: and(succeeded(), eq(dependencies.CheckPackageApproval.result, 'Succeeded'), ne(variables['Skip.PublishPackage'], 'true'))
           # There are over several hundred com.azure libraries but ESRP batch release is
           # a lot faster than releasing individual libraries. This timeout is probably a
           # a bit high but far, far lower than when releases were single library.
           timeoutInMinutes: 120
           environment: ${{ parameters.Environment }}
-          dependsOn: TagRepository
+          dependsOn:
+            - TagRepository
+            # - CheckPackageApproval
 
           templateContext:
             type: releaseJob
@@ -185,16 +199,10 @@ stages:
               parameters:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
-            - template: /eng/common/pipelines/templates/steps/create-apireview.yml
-              parameters:
-                PackageInfoFiles:
-                  - ${{ each artifact in parameters.Artifacts }}:
-                    - $(Pipeline.Workspace)/packages-signed/PackageInfo/${{artifact.name}}.json
-                ArtifactPath: $(Pipeline.Workspace)/packages-signed
-                ConfigFileDir: $(Pipeline.Workspace)/packages-signed/PackageInfo
-                MarkPackageAsShipped: true
-                ArtifactName: packages-signed
-                SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
+        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+          parameters:
+            Operation: MarkPackagesReleased
+            Artifacts: ${{ parameters.Artifacts }}
 
         - job: UpdatePackageVersion
           ${{ if eq(parameters.PatchMergeBack, true) }}:
