@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -53,16 +52,16 @@ public final class ContainerHostBatchBindMountEntry implements JsonSerializable<
     }
 
     /**
-     * Get the readOnly property: Mount this source path as read-only mode or not. Default value is false (read/write
+     * Get the isReadOnly property: Mount this source path as read-only mode or not. Default value is false (read/write
      * mode). For Linux, if you mount this path as a read/write mode, this does not mean that all users in container
      * have the read/write access for the path, it depends on the access in host VM. If this path is mounted read-only,
      * all users within the container will not be able to modify the path.
      *
-     * @return the readOnly value.
+     * @return the isReadOnly value.
      */
     @Generated
     public Boolean isReadOnly() {
-        return this.readOnly;
+        return this.isReadOnly;
     }
 
     /**
@@ -73,7 +72,7 @@ public final class ContainerHostBatchBindMountEntry implements JsonSerializable<
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("source", this.source == null ? null : this.source.toString());
-        jsonWriter.writeBooleanField("isReadOnly", this.readOnly);
+        jsonWriter.writeBooleanField("isReadOnly", this.isReadOnly);
         return jsonWriter.writeEndObject();
     }
 
@@ -87,23 +86,19 @@ public final class ContainerHostBatchBindMountEntry implements JsonSerializable<
      */
     @Generated
     public static ContainerHostBatchBindMountEntry fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerHostBatchBindMountEntry deserializedContainerHostBatchBindMountEntry
-                = new ContainerHostBatchBindMountEntry();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            ContainerHostBatchBindMountEntry::new,
+            (deserializedContainerHostBatchBindMountEntry, fieldName, reader) -> {
                 if ("source".equals(fieldName)) {
                     deserializedContainerHostBatchBindMountEntry.source
                         = ContainerHostDataPath.fromString(reader.getString());
                 } else if ("isReadOnly".equals(fieldName)) {
-                    deserializedContainerHostBatchBindMountEntry.readOnly = reader.getNullable(JsonReader::getBoolean);
+                    deserializedContainerHostBatchBindMountEntry.isReadOnly
+                        = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedContainerHostBatchBindMountEntry;
-        });
+            });
     }
 
     /*
@@ -113,20 +108,20 @@ public final class ContainerHostBatchBindMountEntry implements JsonSerializable<
      * container will not be able to modify the path.
      */
     @Generated
-    private Boolean readOnly;
+    private Boolean isReadOnly;
 
     /**
-     * Set the readOnly property: Mount this source path as read-only mode or not. Default value is false (read/write
+     * Set the isReadOnly property: Mount this source path as read-only mode or not. Default value is false (read/write
      * mode). For Linux, if you mount this path as a read/write mode, this does not mean that all users in container
      * have the read/write access for the path, it depends on the access in host VM. If this path is mounted read-only,
      * all users within the container will not be able to modify the path.
      *
-     * @param readOnly the readOnly value to set.
+     * @param isReadOnly the isReadOnly value to set.
      * @return the ContainerHostBatchBindMountEntry object itself.
      */
     @Generated
-    public ContainerHostBatchBindMountEntry setReadOnly(Boolean readOnly) {
-        this.readOnly = readOnly;
+    public ContainerHostBatchBindMountEntry setIsReadOnly(Boolean isReadOnly) {
+        this.isReadOnly = isReadOnly;
         return this;
     }
 }

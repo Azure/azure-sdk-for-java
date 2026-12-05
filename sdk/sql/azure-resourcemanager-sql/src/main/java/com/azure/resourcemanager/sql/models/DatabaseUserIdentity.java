@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.UUID;
@@ -77,12 +76,8 @@ public final class DatabaseUserIdentity implements JsonSerializable<DatabaseUser
      * @throws IOException If an error occurs while reading the DatabaseUserIdentity.
      */
     public static DatabaseUserIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatabaseUserIdentity deserializedDatabaseUserIdentity = new DatabaseUserIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatabaseUserIdentity::new, (deserializedDatabaseUserIdentity, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedDatabaseUserIdentity.principalId
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -92,9 +87,6 @@ public final class DatabaseUserIdentity implements JsonSerializable<DatabaseUser
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatabaseUserIdentity;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.newrelicobservability.models.LogRules;
 import java.io.IOException;
@@ -93,12 +92,9 @@ public final class TagRuleUpdatePropertiesInner implements JsonSerializable<TagR
      * @throws IOException If an error occurs while reading the TagRuleUpdatePropertiesInner.
      */
     public static TagRuleUpdatePropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TagRuleUpdatePropertiesInner deserializedTagRuleUpdatePropertiesInner = new TagRuleUpdatePropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.readObject(
+            jsonReader, TagRuleUpdatePropertiesInner::new,
+            (deserializedTagRuleUpdatePropertiesInner, fieldName, reader) -> {
                 if ("logRules".equals(fieldName)) {
                     deserializedTagRuleUpdatePropertiesInner.logRules = LogRules.fromJson(reader);
                 } else if ("metricRules".equals(fieldName)) {
@@ -106,9 +102,6 @@ public final class TagRuleUpdatePropertiesInner implements JsonSerializable<TagR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTagRuleUpdatePropertiesInner;
-        });
+            });
     }
 }

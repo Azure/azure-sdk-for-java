@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,13 +107,8 @@ public final class SitePhpErrorLogFlagProperties implements JsonSerializable<Sit
      * @throws IOException If an error occurs while reading the SitePhpErrorLogFlagProperties.
      */
     public static SitePhpErrorLogFlagProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SitePhpErrorLogFlagProperties deserializedSitePhpErrorLogFlagProperties
-                = new SitePhpErrorLogFlagProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SitePhpErrorLogFlagProperties::new, (deserializedSitePhpErrorLogFlagProperties, fieldName, reader) -> {
                 if ("localLogErrors".equals(fieldName)) {
                     deserializedSitePhpErrorLogFlagProperties.localLogErrors = reader.getString();
                 } else if ("masterLogErrors".equals(fieldName)) {
@@ -126,9 +120,6 @@ public final class SitePhpErrorLogFlagProperties implements JsonSerializable<Sit
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSitePhpErrorLogFlagProperties;
-        });
+            });
     }
 }

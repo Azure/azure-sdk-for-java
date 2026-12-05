@@ -12,7 +12,7 @@ public final class DetectorResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DetectorResponseProperties model
-            = BinaryData.fromString("{\"value\":\"cbtwnpzaoqvuh\"}").toObject(DetectorResponseProperties.class);
-        Assertions.assertEquals("cbtwnpzaoqvuh", model.value());
+            = BinaryData.fromString("{\"value\":\"abnmocpcyshu\"}").toObject(DetectorResponseProperties.class);
+        Assertions.assertEquals("abnmocpcyshu", model.value());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -159,12 +158,8 @@ public final class TlsaRecord implements JsonSerializable<TlsaRecord> {
      * @throws IOException If an error occurs while reading the TlsaRecord.
      */
     public static TlsaRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TlsaRecord deserializedTlsaRecord = new TlsaRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader, TlsaRecord::new,
+            (deserializedTlsaRecord, fieldName, reader) -> {
                 if ("usage".equals(fieldName)) {
                     deserializedTlsaRecord.usage = reader.getNullable(JsonReader::getInt);
                 } else if ("selector".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class TlsaRecord implements JsonSerializable<TlsaRecord> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTlsaRecord;
-        });
+            });
     }
 }

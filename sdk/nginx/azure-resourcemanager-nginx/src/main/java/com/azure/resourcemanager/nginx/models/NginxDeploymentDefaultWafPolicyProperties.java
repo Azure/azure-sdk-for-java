@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,9 @@ public final class NginxDeploymentDefaultWafPolicyProperties
      * @throws IOException If an error occurs while reading the NginxDeploymentDefaultWafPolicyProperties.
      */
     public static NginxDeploymentDefaultWafPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NginxDeploymentDefaultWafPolicyProperties deserializedNginxDeploymentDefaultWafPolicyProperties
-                = new NginxDeploymentDefaultWafPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NginxDeploymentDefaultWafPolicyProperties::new,
+            (deserializedNginxDeploymentDefaultWafPolicyProperties, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedNginxDeploymentDefaultWafPolicyProperties.content = reader.getBinary();
                 } else if ("filepath".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class NginxDeploymentDefaultWafPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNginxDeploymentDefaultWafPolicyProperties;
-        });
+            });
     }
 }

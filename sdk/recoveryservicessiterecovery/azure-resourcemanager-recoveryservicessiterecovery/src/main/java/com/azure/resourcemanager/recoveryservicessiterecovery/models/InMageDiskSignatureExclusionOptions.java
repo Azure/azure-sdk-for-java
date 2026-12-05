@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,21 +74,14 @@ public final class InMageDiskSignatureExclusionOptions
      * @throws IOException If an error occurs while reading the InMageDiskSignatureExclusionOptions.
      */
     public static InMageDiskSignatureExclusionOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageDiskSignatureExclusionOptions deserializedInMageDiskSignatureExclusionOptions
-                = new InMageDiskSignatureExclusionOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageDiskSignatureExclusionOptions::new,
+            (deserializedInMageDiskSignatureExclusionOptions, fieldName, reader) -> {
                 if ("diskSignature".equals(fieldName)) {
                     deserializedInMageDiskSignatureExclusionOptions.diskSignature = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageDiskSignatureExclusionOptions;
-        });
+            });
     }
 }

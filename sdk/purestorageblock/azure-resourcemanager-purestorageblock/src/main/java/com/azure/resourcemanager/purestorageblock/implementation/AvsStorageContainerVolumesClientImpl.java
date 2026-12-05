@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.purestorageblock.implementation;
 
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.purestorageblock.fluent.AvsStorageContainerVolumesClient;
@@ -179,6 +180,8 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Update a volume in an AVS storage container.
      * 
@@ -196,13 +199,9 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String storagePoolName,
         String storageContainerName, String volumeId, AvsStorageContainerVolumeUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -242,11 +241,9 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String storagePoolName,
         String storageContainerName, String volumeId, AvsStorageContainerVolumeUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -344,12 +341,9 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AvsStorageContainerVolumeInner>> getWithResponseAsync(String resourceGroupName,
         String storagePoolName, String storageContainerName, String volumeId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -375,9 +369,8 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AvsStorageContainerVolumeInner> getWithResponse(String resourceGroupName, String storagePoolName,
         String storageContainerName, String volumeId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storagePoolName, storageContainerName, volumeId, accept, context);
+            resourceGroupName, storagePoolName, storageContainerName, volumeId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -403,11 +396,9 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String storagePoolName,
         String storageContainerName, String volumeId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName, volumeId,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -534,14 +525,13 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvsStorageContainerVolumeInner>> listByAvsStorageContainerSinglePageAsync(
         String resourceGroupName, String storagePoolName, String storageContainerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAvsStorageContainer(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
-                storageContainerName, accept, context))
-            .<PagedResponse<AvsStorageContainerVolumeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAvsStorageContainer(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, storagePoolName, storageContainerName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -569,24 +559,6 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param storagePoolName Name of the storage pool.
      * @param storageContainerName Name of the storage container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AvsStorageContainerVolume list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AvsStorageContainerVolumeInner> listByAvsStorageContainerSinglePage(String resourceGroupName,
-        String storagePoolName, String storageContainerName) {
-        return listByAvsStorageContainerSinglePage(resourceGroupName, storagePoolName, storageContainerName,
-            Context.NONE);
-    }
-
-    /**
-     * List volumes in an AVS storage container.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storagePoolName Name of the storage pool.
-     * @param storageContainerName Name of the storage container.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -596,12 +568,10 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AvsStorageContainerVolumeInner> listByAvsStorageContainerSinglePage(String resourceGroupName,
         String storagePoolName, String storageContainerName, Context context) {
-        final String accept = "application/json";
         Response<AvsStorageContainerVolumeListResult> res = service.listByAvsStorageContainerSync(
             this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-            storagePoolName, storageContainerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            storagePoolName, storageContainerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -632,13 +602,11 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AvsStorageContainerVolumeInner>>
         listByAvsStorageContainerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAvsStorageContainerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AvsStorageContainerVolumeInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAvsStorageContainerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -668,10 +636,8 @@ public final class AvsStorageContainerVolumesClientImpl implements AvsStorageCon
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AvsStorageContainerVolumeInner> listByAvsStorageContainerNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AvsStorageContainerVolumeListResult> res
-            = service.listByAvsStorageContainerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAvsStorageContainerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
