@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,11 +102,8 @@ public final class ContentSafetyImageData implements JsonSerializable<ContentSaf
      */
     @Generated
     public static ContentSafetyImageData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContentSafetyImageData deserializedContentSafetyImageData = new ContentSafetyImageData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.contentsafety.implementation.ClientUtils.readObject(jsonReader, ContentSafetyImageData::new,
+            (deserializedContentSafetyImageData, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedContentSafetyImageData.content = reader.getBinary();
                 } else if ("blobUrl".equals(fieldName)) {
@@ -115,8 +111,6 @@ public final class ContentSafetyImageData implements JsonSerializable<ContentSaf
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedContentSafetyImageData;
-        });
+            });
     }
 }

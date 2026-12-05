@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,12 +106,8 @@ public final class ZoneAllocationPolicyPatch implements JsonSerializable<ZoneAll
      * @throws IOException If an error occurs while reading the ZoneAllocationPolicyPatch.
      */
     public static ZoneAllocationPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ZoneAllocationPolicyPatch deserializedZoneAllocationPolicyPatch = new ZoneAllocationPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ZoneAllocationPolicyPatch::new, (deserializedZoneAllocationPolicyPatch, fieldName, reader) -> {
                 if ("maxZoneCount".equals(fieldName)) {
                     deserializedZoneAllocationPolicyPatch.maxZoneCount = reader.getNullable(JsonReader::getInt);
                 } else if ("maxInstancePercentPerZonePolicy".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class ZoneAllocationPolicyPatch implements JsonSerializable<ZoneAll
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedZoneAllocationPolicyPatch;
-        });
+            });
     }
 }

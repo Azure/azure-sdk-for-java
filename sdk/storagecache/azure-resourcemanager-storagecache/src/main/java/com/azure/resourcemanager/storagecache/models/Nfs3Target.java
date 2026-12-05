@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -149,12 +148,8 @@ public final class Nfs3Target implements JsonSerializable<Nfs3Target> {
      * @throws IOException If an error occurs while reading the Nfs3Target.
      */
     public static Nfs3Target fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Nfs3Target deserializedNfs3Target = new Nfs3Target();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Nfs3Target::new, (deserializedNfs3Target, fieldName, reader) -> {
                 if ("target".equals(fieldName)) {
                     deserializedNfs3Target.target = reader.getString();
                 } else if ("usageModel".equals(fieldName)) {
@@ -166,9 +161,6 @@ public final class Nfs3Target implements JsonSerializable<Nfs3Target> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNfs3Target;
-        });
+            });
     }
 }

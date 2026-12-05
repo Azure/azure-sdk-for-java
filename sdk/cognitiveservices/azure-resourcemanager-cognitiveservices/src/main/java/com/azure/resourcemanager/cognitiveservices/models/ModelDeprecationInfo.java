@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -91,12 +90,8 @@ public final class ModelDeprecationInfo implements JsonSerializable<ModelDepreca
      * @throws IOException If an error occurs while reading the ModelDeprecationInfo.
      */
     public static ModelDeprecationInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModelDeprecationInfo deserializedModelDeprecationInfo = new ModelDeprecationInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ModelDeprecationInfo::new, (deserializedModelDeprecationInfo, fieldName, reader) -> {
                 if ("fineTune".equals(fieldName)) {
                     deserializedModelDeprecationInfo.fineTune = reader.getString();
                 } else if ("inference".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class ModelDeprecationInfo implements JsonSerializable<ModelDepreca
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModelDeprecationInfo;
-        });
+            });
     }
 }

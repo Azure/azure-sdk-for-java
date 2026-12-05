@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,12 +79,8 @@ public final class DnsResourceReference implements JsonSerializable<DnsResourceR
      * @throws IOException If an error occurs while reading the DnsResourceReference.
      */
     public static DnsResourceReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnsResourceReference deserializedDnsResourceReference = new DnsResourceReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnsResourceReference::new, (deserializedDnsResourceReference, fieldName, reader) -> {
                 if ("dnsResources".equals(fieldName)) {
                     List<SubResource> dnsResources = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedDnsResourceReference.dnsResources = dnsResources;
@@ -94,9 +89,6 @@ public final class DnsResourceReference implements JsonSerializable<DnsResourceR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnsResourceReference;
-        });
+            });
     }
 }

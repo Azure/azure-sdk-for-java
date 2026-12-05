@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.RebalanceJobsClient;
@@ -173,6 +174,8 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns a rebalance job.
      * 
@@ -189,10 +192,9 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RebalanceJobInner>> getWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String rebalanceJobName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -219,9 +221,8 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RebalanceJobInner> getWithResponse(String resourceGroupName, String amlFilesystemName,
         String rebalanceJobName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, amlFilesystemName, rebalanceJobName, accept, context);
+            resourceGroupName, amlFilesystemName, rebalanceJobName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -248,13 +249,9 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String rebalanceJobName, RebalanceJobUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,11 +294,9 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String rebalanceJobName, RebalanceJobUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -398,10 +393,10 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String rebalanceJobName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, rebalanceJobName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -529,13 +524,12 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RebalanceJobInner>> listByAmlFilesystemSinglePageAsync(String resourceGroupName,
         String amlFilesystemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context))
-            .<PagedResponse<RebalanceJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -561,23 +555,6 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
      * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list rebalance jobs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RebalanceJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
-        String amlFilesystemName) {
-        return listByAmlFilesystemSinglePage(resourceGroupName, amlFilesystemName, Context.NONE);
-    }
-
-    /**
-     * Returns all the rebalance jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -587,12 +564,10 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RebalanceJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
         String amlFilesystemName, Context context) {
-        final String accept = "application/json";
         Response<RebalanceJobsListResult> res
             = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -621,13 +596,10 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RebalanceJobInner>> listByAmlFilesystemNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RebalanceJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -656,10 +628,8 @@ public final class RebalanceJobsClientImpl implements RebalanceJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RebalanceJobInner> listByAmlFilesystemNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RebalanceJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

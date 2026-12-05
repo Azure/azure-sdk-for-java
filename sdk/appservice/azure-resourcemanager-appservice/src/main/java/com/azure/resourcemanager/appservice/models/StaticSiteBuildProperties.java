@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -261,12 +260,8 @@ public final class StaticSiteBuildProperties implements JsonSerializable<StaticS
      * @throws IOException If an error occurs while reading the StaticSiteBuildProperties.
      */
     public static StaticSiteBuildProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StaticSiteBuildProperties deserializedStaticSiteBuildProperties = new StaticSiteBuildProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StaticSiteBuildProperties::new, (deserializedStaticSiteBuildProperties, fieldName, reader) -> {
                 if ("appLocation".equals(fieldName)) {
                     deserializedStaticSiteBuildProperties.appLocation = reader.getString();
                 } else if ("apiLocation".equals(fieldName)) {
@@ -287,9 +282,6 @@ public final class StaticSiteBuildProperties implements JsonSerializable<StaticS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStaticSiteBuildProperties;
-        });
+            });
     }
 }

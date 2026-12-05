@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.DaprComponentResiliencyPolicyConfiguration;
 import java.io.IOException;
@@ -96,13 +95,9 @@ public final class DaprComponentResiliencyPolicyProperties
      * @throws IOException If an error occurs while reading the DaprComponentResiliencyPolicyProperties.
      */
     public static DaprComponentResiliencyPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DaprComponentResiliencyPolicyProperties deserializedDaprComponentResiliencyPolicyProperties
-                = new DaprComponentResiliencyPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DaprComponentResiliencyPolicyProperties::new,
+            (deserializedDaprComponentResiliencyPolicyProperties, fieldName, reader) -> {
                 if ("inboundPolicy".equals(fieldName)) {
                     deserializedDaprComponentResiliencyPolicyProperties.inboundPolicy
                         = DaprComponentResiliencyPolicyConfiguration.fromJson(reader);
@@ -112,9 +107,6 @@ public final class DaprComponentResiliencyPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDaprComponentResiliencyPolicyProperties;
-        });
+            });
     }
 }

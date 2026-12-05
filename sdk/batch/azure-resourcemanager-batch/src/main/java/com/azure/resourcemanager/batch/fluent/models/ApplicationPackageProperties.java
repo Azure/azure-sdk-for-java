@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.batch.models.PackageState;
 import java.io.IOException;
@@ -129,12 +128,8 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
      * @throws IOException If an error occurs while reading the ApplicationPackageProperties.
      */
     public static ApplicationPackageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationPackageProperties deserializedApplicationPackageProperties = new ApplicationPackageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationPackageProperties::new, (deserializedApplicationPackageProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedApplicationPackageProperties.state = PackageState.fromString(reader.getString());
                 } else if ("format".equals(fieldName)) {
@@ -150,9 +145,6 @@ public final class ApplicationPackageProperties implements JsonSerializable<Appl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationPackageProperties;
-        });
+            });
     }
 }

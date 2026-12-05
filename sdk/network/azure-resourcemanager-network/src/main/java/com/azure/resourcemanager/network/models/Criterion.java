@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -154,12 +153,8 @@ public final class Criterion implements JsonSerializable<Criterion> {
      * @throws IOException If an error occurs while reading the Criterion.
      */
     public static Criterion fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Criterion deserializedCriterion = new Criterion();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Criterion::new, (deserializedCriterion, fieldName, reader) -> {
                 if ("routePrefix".equals(fieldName)) {
                     List<String> routePrefix = reader.readArray(reader1 -> reader1.getString());
                     deserializedCriterion.routePrefix = routePrefix;
@@ -174,9 +169,6 @@ public final class Criterion implements JsonSerializable<Criterion> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCriterion;
-        });
+            });
     }
 }

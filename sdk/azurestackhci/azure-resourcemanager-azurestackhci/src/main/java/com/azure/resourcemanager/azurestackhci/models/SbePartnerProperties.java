@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SbePartnerProperties implements JsonSerializable<SbePartnerPr
      * @throws IOException If an error occurs while reading the SbePartnerProperties.
      */
     public static SbePartnerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SbePartnerProperties deserializedSbePartnerProperties = new SbePartnerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SbePartnerProperties::new, (deserializedSbePartnerProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedSbePartnerProperties.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SbePartnerProperties implements JsonSerializable<SbePartnerPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSbePartnerProperties;
-        });
+            });
     }
 }

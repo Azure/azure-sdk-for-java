@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -427,12 +426,8 @@ public final class Condition implements JsonSerializable<Condition> {
      * @throws IOException If an error occurs while reading the Condition.
      */
     public static Condition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Condition deserializedCondition = new Condition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Condition::new, (deserializedCondition, fieldName, reader) -> {
                 if ("criterionType".equals(fieldName)) {
                     deserializedCondition.criterionType = CriterionType.fromString(reader.getString());
                 } else if ("query".equals(fieldName)) {
@@ -464,9 +459,6 @@ public final class Condition implements JsonSerializable<Condition> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCondition;
-        });
+            });
     }
 }

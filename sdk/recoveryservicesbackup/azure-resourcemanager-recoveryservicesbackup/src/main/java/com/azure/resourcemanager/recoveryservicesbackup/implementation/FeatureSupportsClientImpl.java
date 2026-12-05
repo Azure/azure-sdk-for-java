@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.FeatureSupportsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.AzureVMResourceFeatureSupportResponseInner;
 import com.azure.resourcemanager.recoveryservicesbackup.models.FeatureSupportRequest;
@@ -77,6 +78,8 @@ public final class FeatureSupportsClientImpl implements FeatureSupportsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * It will validate if given feature with resource properties is supported in service.
      * 
@@ -91,12 +94,10 @@ public final class FeatureSupportsClientImpl implements FeatureSupportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureVMResourceFeatureSupportResponseInner>> validateWithResponseAsync(String azureRegion,
         FeatureSupportRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                azureRegion, this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -119,10 +120,8 @@ public final class FeatureSupportsClientImpl implements FeatureSupportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AzureVMResourceFeatureSupportResponseInner> validateWithResponse(String azureRegion,
         FeatureSupportRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

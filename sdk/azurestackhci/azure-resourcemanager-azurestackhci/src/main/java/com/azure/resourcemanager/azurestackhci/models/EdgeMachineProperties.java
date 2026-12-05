@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -366,12 +365,8 @@ public final class EdgeMachineProperties implements JsonSerializable<EdgeMachine
      * @throws IOException If an error occurs while reading the EdgeMachineProperties.
      */
     public static EdgeMachineProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineProperties deserializedEdgeMachineProperties = new EdgeMachineProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineProperties::new, (deserializedEdgeMachineProperties, fieldName, reader) -> {
                 if ("edgeMachineKind".equals(fieldName)) {
                     deserializedEdgeMachineProperties.edgeMachineKind = EdgeMachineKind.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
@@ -416,9 +411,6 @@ public final class EdgeMachineProperties implements JsonSerializable<EdgeMachine
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineProperties;
-        });
+            });
     }
 }

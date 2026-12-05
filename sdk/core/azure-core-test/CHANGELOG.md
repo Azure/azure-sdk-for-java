@@ -1,5 +1,15 @@
 # Release History
 
+## 1.27.0-beta.22 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
 ## 1.27.0-beta.21 (2026-12-02)
 
 ### Bugs Fixed

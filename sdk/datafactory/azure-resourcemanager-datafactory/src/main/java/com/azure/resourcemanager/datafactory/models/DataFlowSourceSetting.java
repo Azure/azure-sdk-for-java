@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -124,28 +123,19 @@ public final class DataFlowSourceSetting implements JsonSerializable<DataFlowSou
      * @throws IOException If an error occurs while reading the DataFlowSourceSetting.
      */
     public static DataFlowSourceSetting fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataFlowSourceSetting deserializedDataFlowSourceSetting = new DataFlowSourceSetting();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataFlowSourceSetting::new, (deserializedDataFlowSourceSetting, fieldName, reader) -> {
                 if ("sourceName".equals(fieldName)) {
                     deserializedDataFlowSourceSetting.sourceName = reader.getString();
                 } else if ("rowLimit".equals(fieldName)) {
                     deserializedDataFlowSourceSetting.rowLimit = reader.getNullable(JsonReader::getInt);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedDataFlowSourceSetting.additionalProperties == null) {
+                        deserializedDataFlowSourceSetting.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedDataFlowSourceSetting.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedDataFlowSourceSetting.additionalProperties = additionalProperties;
-
-            return deserializedDataFlowSourceSetting;
-        });
+            });
     }
 }

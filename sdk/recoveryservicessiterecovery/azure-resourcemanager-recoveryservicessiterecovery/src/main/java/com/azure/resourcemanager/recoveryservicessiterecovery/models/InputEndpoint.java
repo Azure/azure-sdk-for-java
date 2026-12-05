@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,12 +107,8 @@ public final class InputEndpoint implements JsonSerializable<InputEndpoint> {
      * @throws IOException If an error occurs while reading the InputEndpoint.
      */
     public static InputEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InputEndpoint deserializedInputEndpoint = new InputEndpoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, InputEndpoint::new, (deserializedInputEndpoint, fieldName, reader) -> {
                 if ("endpointName".equals(fieldName)) {
                     deserializedInputEndpoint.endpointName = reader.getString();
                 } else if ("privatePort".equals(fieldName)) {
@@ -125,9 +120,6 @@ public final class InputEndpoint implements JsonSerializable<InputEndpoint> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInputEndpoint;
-        });
+            });
     }
 }
