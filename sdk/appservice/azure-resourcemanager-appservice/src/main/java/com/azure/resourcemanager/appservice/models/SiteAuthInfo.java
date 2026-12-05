@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -186,12 +185,8 @@ public final class SiteAuthInfo implements JsonSerializable<SiteAuthInfo> {
      * @throws IOException If an error occurs while reading the SiteAuthInfo.
      */
     public static SiteAuthInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SiteAuthInfo deserializedSiteAuthInfo = new SiteAuthInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SiteAuthInfo::new, (deserializedSiteAuthInfo, fieldName, reader) -> {
                 if ("jwksUri".equals(fieldName)) {
                     deserializedSiteAuthInfo.jwksUri = reader.getString();
                 } else if ("issuer".equals(fieldName)) {
@@ -206,9 +201,6 @@ public final class SiteAuthInfo implements JsonSerializable<SiteAuthInfo> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSiteAuthInfo;
-        });
+            });
     }
 }

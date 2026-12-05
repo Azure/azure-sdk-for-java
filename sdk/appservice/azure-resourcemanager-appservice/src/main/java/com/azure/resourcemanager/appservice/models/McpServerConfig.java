@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -179,12 +178,8 @@ public final class McpServerConfig implements JsonSerializable<McpServerConfig> 
      * @throws IOException If an error occurs while reading the McpServerConfig.
      */
     public static McpServerConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            McpServerConfig deserializedMcpServerConfig = new McpServerConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            McpServerConfig::new, (deserializedMcpServerConfig, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedMcpServerConfig.name = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -199,9 +194,6 @@ public final class McpServerConfig implements JsonSerializable<McpServerConfig> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMcpServerConfig;
-        });
+            });
     }
 }
