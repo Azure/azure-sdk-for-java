@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cdn.fluent.RulesClient;
@@ -127,35 +129,43 @@ public final class RulesClientImpl implements RulesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RuleInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -176,31 +186,25 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RuleInner>> getWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, ruleSetName, ruleName, accept, context);
+            resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -227,39 +231,30 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, RuleInner rule) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (rule == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rule is required and cannot be null."));
+        if ((validationError = validateNotNull(rule, "rule")) != null) {
+            return Mono.error(validationError);
         } else {
             rule.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, contentType,
-                accept, rule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON,
+            APPLICATION_JSON, rule, context), () -> this.client.getContext());
     }
 
     /**
@@ -281,37 +276,30 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, RuleInner rule, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (rule == null) {
-            return Mono.error(new IllegalArgumentException("Parameter rule is required and cannot be null."));
+        if ((validationError = validateNotNull(rule, "rule")) != null) {
+            return Mono.error(validationError);
         } else {
             rule.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.create(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, ruleSetName, ruleName, contentType, accept, rule, context);
+            resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON, APPLICATION_JSON, rule, context);
     }
 
     @Override
@@ -414,40 +402,30 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, RuleUpdateParameters ruleUpdateProperties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (ruleUpdateProperties == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleUpdateProperties is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleUpdateProperties, "ruleUpdateProperties")) != null) {
+            return Mono.error(validationError);
         } else {
             ruleUpdateProperties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, contentType,
-                accept, ruleUpdateProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON,
+            APPLICATION_JSON, ruleUpdateProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -469,38 +447,31 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, RuleUpdateParameters ruleUpdateProperties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        if (ruleUpdateProperties == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter ruleUpdateProperties is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleUpdateProperties, "ruleUpdateProperties")) != null) {
+            return Mono.error(validationError);
         } else {
             ruleUpdateProperties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, profileName, ruleSetName, ruleName, contentType, accept, ruleUpdateProperties, context);
+            resourceGroupName, profileName, ruleSetName, ruleName, APPLICATION_JSON, APPLICATION_JSON,
+            ruleUpdateProperties, context);
     }
 
     @Override
@@ -607,31 +578,26 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, ruleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -651,26 +617,21 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName,
         String ruleSetName, String ruleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
-        }
-        if (ruleName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleName, "ruleName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
@@ -782,31 +743,25 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuleInner>> listByRuleSetSinglePageAsync(String resourceGroupName, String profileName,
         String ruleSetName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRuleSet(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, ruleSetName, accept, context))
-            .<PagedResponse<RuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByRuleSet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, profileName, ruleSetName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -826,31 +781,24 @@ public final class RulesClientImpl implements RulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuleInner>> listByRuleSetSinglePageAsync(String resourceGroupName, String profileName,
         String ruleSetName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(profileName, "profileName")) != null) {
+            return Mono.error(validationError);
         }
-        if (profileName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter profileName is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleSetName, "ruleSetName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleSetName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleSetName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByRuleSet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, profileName, ruleSetName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, profileName, ruleSetName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -905,19 +853,17 @@ public final class RulesClientImpl implements RulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuleInner>> listByRuleSetNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByRuleSetNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByRuleSetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -933,17 +879,15 @@ public final class RulesClientImpl implements RulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuleInner>> listByRuleSetNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByRuleSetNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByRuleSetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

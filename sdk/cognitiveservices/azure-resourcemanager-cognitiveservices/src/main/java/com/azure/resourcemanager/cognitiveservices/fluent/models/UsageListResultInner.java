@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class UsageListResultInner implements JsonSerializable<UsageListRes
      * @throws IOException If an error occurs while reading the UsageListResultInner.
      */
     public static UsageListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UsageListResultInner deserializedUsageListResultInner = new UsageListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UsageListResultInner::new, (deserializedUsageListResultInner, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedUsageListResultInner.nextLink = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class UsageListResultInner implements JsonSerializable<UsageListRes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsageListResultInner;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.loganalytics.implementation;
 
+import static com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.loganalytics.fluent.SavedSearchesClient;
 import com.azure.resourcemanager.loganalytics.fluent.models.SavedSearchInner;
 import com.azure.resourcemanager.loganalytics.fluent.models.SavedSearchesListResultInner;
@@ -136,6 +137,8 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified saved search for a given workspace.
      * 
@@ -151,11 +154,9 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SavedSearchInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String savedSearchId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -179,9 +180,8 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SavedSearchInner> getWithResponse(String resourceGroupName, String workspaceName,
         String savedSearchId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, savedSearchId, accept, context);
+            resourceGroupName, workspaceName, savedSearchId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -206,13 +206,9 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SavedSearchInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String savedSearchId, SavedSearchInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -238,11 +234,9 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SavedSearchInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String savedSearchId, SavedSearchInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -267,10 +261,10 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String savedSearchId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, savedSearchId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,11 +312,10 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SavedSearchesListResultInner>> listByWorkspaceWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,9 +338,8 @@ public final class SavedSearchesClientImpl implements SavedSearchesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SavedSearchesListResultInner> listByWorkspaceWithResponse(String resourceGroupName,
         String workspaceName, Context context) {
-        final String accept = "application/json";
         return service.listByWorkspaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
     @Override

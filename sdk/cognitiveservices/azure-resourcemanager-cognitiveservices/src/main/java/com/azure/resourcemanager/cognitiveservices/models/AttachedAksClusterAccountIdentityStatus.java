@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class AttachedAksClusterAccountIdentityStatus
      * @throws IOException If an error occurs while reading the AttachedAksClusterAccountIdentityStatus.
      */
     public static AttachedAksClusterAccountIdentityStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttachedAksClusterAccountIdentityStatus deserializedAttachedAksClusterAccountIdentityStatus
-                = new AttachedAksClusterAccountIdentityStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttachedAksClusterAccountIdentityStatus::new,
+            (deserializedAttachedAksClusterAccountIdentityStatus, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedAttachedAksClusterAccountIdentityStatus.resourceId = reader.getString();
                 } else if ("principalId".equals(fieldName)) {
@@ -120,9 +115,6 @@ public final class AttachedAksClusterAccountIdentityStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttachedAksClusterAccountIdentityStatus;
-        });
+            });
     }
 }

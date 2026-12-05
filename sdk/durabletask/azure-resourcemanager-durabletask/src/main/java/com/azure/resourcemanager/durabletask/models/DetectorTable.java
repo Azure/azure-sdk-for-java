@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -84,12 +83,8 @@ public final class DetectorTable implements JsonSerializable<DetectorTable> {
      * @throws IOException If an error occurs while reading the DetectorTable.
      */
     public static DetectorTable fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DetectorTable deserializedDetectorTable = new DetectorTable();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DetectorTable::new, (deserializedDetectorTable, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedDetectorTable.tableName = reader.getString();
                 } else if ("columns".equals(fieldName)) {
@@ -103,9 +98,6 @@ public final class DetectorTable implements JsonSerializable<DetectorTable> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDetectorTable;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class MonitoringSettings implements JsonSerializable<MonitoringSett
      * @throws IOException If an error occurs while reading the MonitoringSettings.
      */
     public static MonitoringSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MonitoringSettings deserializedMonitoringSettings = new MonitoringSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MonitoringSettings::new, (deserializedMonitoringSettings, fieldName, reader) -> {
                 if ("azureMonitorAlertSettings".equals(fieldName)) {
                     deserializedMonitoringSettings.azureMonitorAlertSettings
                         = AzureMonitorAlertSettings.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMonitoringSettings;
-        });
+            });
     }
 }

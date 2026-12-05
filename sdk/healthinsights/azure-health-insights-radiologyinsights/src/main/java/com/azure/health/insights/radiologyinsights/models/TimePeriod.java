@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -107,11 +106,8 @@ public final class TimePeriod implements JsonSerializable<TimePeriod> {
      */
     @Generated
     public static TimePeriod fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimePeriod deserializedTimePeriod = new TimePeriod();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.health.insights.radiologyinsights.implementation.ClientUtils.readObject(jsonReader,
+            TimePeriod::new, (deserializedTimePeriod, fieldName, reader) -> {
                 if ("start".equals(fieldName)) {
                     deserializedTimePeriod.start = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -121,8 +117,6 @@ public final class TimePeriod implements JsonSerializable<TimePeriod> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedTimePeriod;
-        });
+            });
     }
 }

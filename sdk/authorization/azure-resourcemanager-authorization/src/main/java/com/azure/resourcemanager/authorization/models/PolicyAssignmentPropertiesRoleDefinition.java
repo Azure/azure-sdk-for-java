@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,13 +93,9 @@ public final class PolicyAssignmentPropertiesRoleDefinition
      * @throws IOException If an error occurs while reading the PolicyAssignmentPropertiesRoleDefinition.
      */
     public static PolicyAssignmentPropertiesRoleDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyAssignmentPropertiesRoleDefinition deserializedPolicyAssignmentPropertiesRoleDefinition
-                = new PolicyAssignmentPropertiesRoleDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyAssignmentPropertiesRoleDefinition::new,
+            (deserializedPolicyAssignmentPropertiesRoleDefinition, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPolicyAssignmentPropertiesRoleDefinition.id = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class PolicyAssignmentPropertiesRoleDefinition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyAssignmentPropertiesRoleDefinition;
-        });
+            });
     }
 }

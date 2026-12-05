@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class LifetimeAction implements JsonSerializable<LifetimeAction> {
      */
     @Generated
     public static LifetimeAction fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LifetimeAction deserializedLifetimeAction = new LifetimeAction();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            LifetimeAction::new, (deserializedLifetimeAction, fieldName, reader) -> {
                 if ("trigger".equals(fieldName)) {
                     deserializedLifetimeAction.trigger = Trigger.fromJson(reader);
                 } else if ("action".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class LifetimeAction implements JsonSerializable<LifetimeAction> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLifetimeAction;
-        });
+            });
     }
 }

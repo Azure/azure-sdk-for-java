@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -57,21 +56,14 @@ public final class ValidateOperationResponse implements JsonSerializable<Validat
      * @throws IOException If an error occurs while reading the ValidateOperationResponse.
      */
     public static ValidateOperationResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ValidateOperationResponse deserializedValidateOperationResponse = new ValidateOperationResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ValidateOperationResponse::new, (deserializedValidateOperationResponse, fieldName, reader) -> {
                 if ("validationResults".equals(fieldName)) {
                     List<ErrorDetail> validationResults = reader.readArray(reader1 -> ErrorDetail.fromJson(reader1));
                     deserializedValidateOperationResponse.validationResults = validationResults;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedValidateOperationResponse;
-        });
+            });
     }
 }

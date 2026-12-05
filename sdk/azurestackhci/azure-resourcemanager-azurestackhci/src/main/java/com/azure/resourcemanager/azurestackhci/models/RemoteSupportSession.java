@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -112,12 +111,8 @@ public final class RemoteSupportSession implements JsonSerializable<RemoteSuppor
      * @throws IOException If an error occurs while reading the RemoteSupportSession.
      */
     public static RemoteSupportSession fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RemoteSupportSession deserializedRemoteSupportSession = new RemoteSupportSession();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RemoteSupportSession::new, (deserializedRemoteSupportSession, fieldName, reader) -> {
                 if ("sessionId".equals(fieldName)) {
                     deserializedRemoteSupportSession.sessionId = reader.getString();
                 } else if ("sessionStartTime".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class RemoteSupportSession implements JsonSerializable<RemoteSuppor
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRemoteSupportSession;
-        });
+            });
     }
 }

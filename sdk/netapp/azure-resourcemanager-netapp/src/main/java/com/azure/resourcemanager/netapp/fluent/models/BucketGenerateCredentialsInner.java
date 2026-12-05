@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -92,13 +91,8 @@ public final class BucketGenerateCredentialsInner implements JsonSerializable<Bu
      * @throws IOException If an error occurs while reading the BucketGenerateCredentialsInner.
      */
     public static BucketGenerateCredentialsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BucketGenerateCredentialsInner deserializedBucketGenerateCredentialsInner
-                = new BucketGenerateCredentialsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BucketGenerateCredentialsInner::new, (deserializedBucketGenerateCredentialsInner, fieldName, reader) -> {
                 if ("accessKey".equals(fieldName)) {
                     deserializedBucketGenerateCredentialsInner.accessKey = reader.getString();
                 } else if ("secretKey".equals(fieldName)) {
@@ -109,9 +103,6 @@ public final class BucketGenerateCredentialsInner implements JsonSerializable<Bu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBucketGenerateCredentialsInner;
-        });
+            });
     }
 }

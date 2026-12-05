@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.HubRoutingPreference;
 import com.azure.resourcemanager.network.models.PreferredRoutingGateway;
@@ -637,12 +636,8 @@ public final class VirtualHubProperties implements JsonSerializable<VirtualHubPr
      * @throws IOException If an error occurs while reading the VirtualHubProperties.
      */
     public static VirtualHubProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualHubProperties deserializedVirtualHubProperties = new VirtualHubProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualHubProperties::new, (deserializedVirtualHubProperties, fieldName, reader) -> {
                 if ("virtualWan".equals(fieldName)) {
                     deserializedVirtualHubProperties.virtualWan = SubResource.fromJson(reader);
                 } else if ("vpnGateway".equals(fieldName)) {
@@ -706,9 +701,6 @@ public final class VirtualHubProperties implements JsonSerializable<VirtualHubPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualHubProperties;
-        });
+            });
     }
 }

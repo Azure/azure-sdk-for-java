@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.azurestackhci.fluent.OwnershipVouchersClient;
 import com.azure.resourcemanager.azurestackhci.fluent.models.ValidateOwnershipVouchersResponseInner;
 import com.azure.resourcemanager.azurestackhci.models.ValidateOwnershipVouchersRequest;
@@ -77,6 +78,8 @@ public final class OwnershipVouchersClientImpl implements OwnershipVouchersClien
             @BodyParam("application/json") ValidateOwnershipVouchersRequest validationRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Validates ownership vouchers.
      * 
@@ -91,13 +94,9 @@ public final class OwnershipVouchersClientImpl implements OwnershipVouchersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidateOwnershipVouchersResponseInner>> validateWithResponseAsync(String resourceGroupName,
         String location, ValidateOwnershipVouchersRequest validationRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, validationRequest,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            validationRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -122,11 +121,9 @@ public final class OwnershipVouchersClientImpl implements OwnershipVouchersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidateOwnershipVouchersResponseInner> validateWithResponse(String resourceGroupName,
         String location, ValidateOwnershipVouchersRequest validationRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, validationRequest,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            validationRequest, context);
     }
 
     @Override

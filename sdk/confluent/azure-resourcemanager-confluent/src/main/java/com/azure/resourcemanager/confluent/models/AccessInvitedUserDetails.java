@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class AccessInvitedUserDetails implements JsonSerializable<AccessIn
      * @throws IOException If an error occurs while reading the AccessInvitedUserDetails.
      */
     public static AccessInvitedUserDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessInvitedUserDetails deserializedAccessInvitedUserDetails = new AccessInvitedUserDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessInvitedUserDetails::new, (deserializedAccessInvitedUserDetails, fieldName, reader) -> {
                 if ("invitedEmail".equals(fieldName)) {
                     deserializedAccessInvitedUserDetails.invitedEmail = reader.getString();
                 } else if ("auth_type".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class AccessInvitedUserDetails implements JsonSerializable<AccessIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessInvitedUserDetails;
-        });
+            });
     }
 }

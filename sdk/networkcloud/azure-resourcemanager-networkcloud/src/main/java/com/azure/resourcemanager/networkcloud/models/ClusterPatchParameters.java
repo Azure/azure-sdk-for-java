@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.ClusterPatchProperties;
 import java.io.IOException;
@@ -410,12 +409,8 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
      * @throws IOException If an error occurs while reading the ClusterPatchParameters.
      */
     public static ClusterPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterPatchParameters deserializedClusterPatchParameters = new ClusterPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterPatchParameters::new, (deserializedClusterPatchParameters, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedClusterPatchParameters.identity = ManagedServiceIdentity.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -426,9 +421,6 @@ public final class ClusterPatchParameters implements JsonSerializable<ClusterPat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterPatchParameters;
-        });
+            });
     }
 }

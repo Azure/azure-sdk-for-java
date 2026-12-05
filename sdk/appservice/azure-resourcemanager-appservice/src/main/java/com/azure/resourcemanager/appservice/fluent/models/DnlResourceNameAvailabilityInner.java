@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.InAvailabilityReasonType;
 import java.io.IOException;
@@ -118,13 +117,9 @@ public final class DnlResourceNameAvailabilityInner implements JsonSerializable<
      * @throws IOException If an error occurs while reading the DnlResourceNameAvailabilityInner.
      */
     public static DnlResourceNameAvailabilityInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DnlResourceNameAvailabilityInner deserializedDnlResourceNameAvailabilityInner
-                = new DnlResourceNameAvailabilityInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DnlResourceNameAvailabilityInner::new,
+            (deserializedDnlResourceNameAvailabilityInner, fieldName, reader) -> {
                 if ("hostName".equals(fieldName)) {
                     deserializedDnlResourceNameAvailabilityInner.hostName = reader.getString();
                 } else if ("nameAvailable".equals(fieldName)) {
@@ -138,9 +133,6 @@ public final class DnlResourceNameAvailabilityInner implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDnlResourceNameAvailabilityInner;
-        });
+            });
     }
 }

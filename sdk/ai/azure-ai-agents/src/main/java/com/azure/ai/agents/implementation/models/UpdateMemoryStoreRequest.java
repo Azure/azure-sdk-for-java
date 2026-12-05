@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -103,11 +102,8 @@ public final class UpdateMemoryStoreRequest implements JsonSerializable<UpdateMe
      */
     @Generated
     public static UpdateMemoryStoreRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateMemoryStoreRequest deserializedUpdateMemoryStoreRequest = new UpdateMemoryStoreRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, UpdateMemoryStoreRequest::new,
+            (deserializedUpdateMemoryStoreRequest, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedUpdateMemoryStoreRequest.description = reader.getString();
                 } else if ("metadata".equals(fieldName)) {
@@ -116,8 +112,6 @@ public final class UpdateMemoryStoreRequest implements JsonSerializable<UpdateMe
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUpdateMemoryStoreRequest;
-        });
+            });
     }
 }

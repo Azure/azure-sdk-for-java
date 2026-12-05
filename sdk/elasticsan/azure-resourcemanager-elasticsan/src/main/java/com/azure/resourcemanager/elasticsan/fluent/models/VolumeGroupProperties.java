@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elasticsan.models.DeleteRetentionPolicy;
 import com.azure.resourcemanager.elasticsan.models.EncryptionProperties;
@@ -369,12 +368,8 @@ public final class VolumeGroupProperties implements JsonSerializable<VolumeGroup
      * @throws IOException If an error occurs while reading the VolumeGroupProperties.
      */
     public static VolumeGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeGroupProperties deserializedVolumeGroupProperties = new VolumeGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeGroupProperties::new, (deserializedVolumeGroupProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedVolumeGroupProperties.provisioningState
                         = ProvisioningStates.fromString(reader.getString());
@@ -407,9 +402,6 @@ public final class VolumeGroupProperties implements JsonSerializable<VolumeGroup
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeGroupProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -123,12 +122,8 @@ public final class VirtualIpMapping implements JsonSerializable<VirtualIpMapping
      * @throws IOException If an error occurs while reading the VirtualIpMapping.
      */
     public static VirtualIpMapping fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualIpMapping deserializedVirtualIpMapping = new VirtualIpMapping();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualIpMapping::new, (deserializedVirtualIpMapping, fieldName, reader) -> {
                 if ("virtualIP".equals(fieldName)) {
                     deserializedVirtualIpMapping.virtualIp = reader.getString();
                 } else if ("internalHttpPort".equals(fieldName)) {
@@ -142,9 +137,6 @@ public final class VirtualIpMapping implements JsonSerializable<VirtualIpMapping
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualIpMapping;
-        });
+            });
     }
 }
