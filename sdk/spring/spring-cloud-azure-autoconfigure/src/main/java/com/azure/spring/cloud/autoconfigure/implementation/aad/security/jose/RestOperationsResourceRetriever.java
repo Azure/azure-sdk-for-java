@@ -27,8 +27,10 @@ public class RestOperationsResourceRetriever implements ResourceRetriever {
 
     private static final MediaType APPLICATION_JWK_SET_JSON = new MediaType("application", "jwk-set+json");
 
+    @SuppressWarnings("removal")
     private final RestOperations restOperations;
 
+    @SuppressWarnings("removal")
     public RestOperationsResourceRetriever(RestTemplateBuilder restTemplateBuilder) {
         this.restOperations = createRestTemplate(restTemplateBuilder);
     }

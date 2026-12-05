@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,20 +85,13 @@ public final class CapacityReservationGroup implements JsonSerializable<Capacity
      * @throws IOException If an error occurs while reading the CapacityReservationGroup.
      */
     public static CapacityReservationGroup fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityReservationGroup deserializedCapacityReservationGroup = new CapacityReservationGroup();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityReservationGroup::new, (deserializedCapacityReservationGroup, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedCapacityReservationGroup.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityReservationGroup;
-        });
+            });
     }
 }

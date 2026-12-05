@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -296,12 +295,8 @@ public final class BulkCreateCustomOverride implements JsonSerializable<BulkCrea
      * @throws IOException If an error occurs while reading the BulkCreateCustomOverride.
      */
     public static BulkCreateCustomOverride fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BulkCreateCustomOverride deserializedBulkCreateCustomOverride = new BulkCreateCustomOverride();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BulkCreateCustomOverride::new, (deserializedBulkCreateCustomOverride, fieldName, reader) -> {
                 if ("virtualMachineName".equals(fieldName)) {
                     deserializedBulkCreateCustomOverride.virtualMachineName = reader.getString();
                 } else if ("zone".equals(fieldName)) {
@@ -327,9 +322,6 @@ public final class BulkCreateCustomOverride implements JsonSerializable<BulkCrea
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBulkCreateCustomOverride;
-        });
+            });
     }
 }

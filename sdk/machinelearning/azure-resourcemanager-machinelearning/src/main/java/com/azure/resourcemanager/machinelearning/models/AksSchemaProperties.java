@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -265,12 +264,8 @@ public final class AksSchemaProperties implements JsonSerializable<AksSchemaProp
      * @throws IOException If an error occurs while reading the AksSchemaProperties.
      */
     public static AksSchemaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AksSchemaProperties deserializedAksSchemaProperties = new AksSchemaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AksSchemaProperties::new, (deserializedAksSchemaProperties, fieldName, reader) -> {
                 if ("clusterFqdn".equals(fieldName)) {
                     deserializedAksSchemaProperties.clusterFqdn = reader.getString();
                 } else if ("systemServices".equals(fieldName)) {
@@ -294,9 +289,6 @@ public final class AksSchemaProperties implements JsonSerializable<AksSchemaProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAksSchemaProperties;
-        });
+            });
     }
 }

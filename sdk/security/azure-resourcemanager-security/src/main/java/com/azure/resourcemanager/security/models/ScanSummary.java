@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class ScanSummary implements JsonSerializable<ScanSummary> {
      * @throws IOException If an error occurs while reading the ScanSummary.
      */
     public static ScanSummary fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScanSummary deserializedScanSummary = new ScanSummary();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScanSummary::new, (deserializedScanSummary, fieldName, reader) -> {
                 if ("blobs".equals(fieldName)) {
                     deserializedScanSummary.blobs = BlobsScanSummary.fromJson(reader);
                 } else if ("files".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class ScanSummary implements JsonSerializable<ScanSummary> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScanSummary;
-        });
+            });
     }
 }

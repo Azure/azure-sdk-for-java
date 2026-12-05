@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class BatchingConfiguration implements JsonSerializable<BatchingCon
      * @throws IOException If an error occurs while reading the BatchingConfiguration.
      */
     public static BatchingConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchingConfiguration deserializedBatchingConfiguration = new BatchingConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BatchingConfiguration::new, (deserializedBatchingConfiguration, fieldName, reader) -> {
                 if ("latencySeconds".equals(fieldName)) {
                     deserializedBatchingConfiguration.latencySeconds = reader.getNullable(JsonReader::getInt);
                 } else if ("maxMessages".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class BatchingConfiguration implements JsonSerializable<BatchingCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBatchingConfiguration;
-        });
+            });
     }
 }

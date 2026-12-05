@@ -13,7 +13,7 @@ import com.azure.resourcemanager.mongocluster.models.PromoteReplicaRequest;
  */
 public final class MongoClustersPromoteSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_ForcePromoteReplica.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_ForcePromoteReplica.json
      */
     /**
      * Sample code: Promotes a replica DocumentDB cluster resource to a primary role.
@@ -29,7 +29,7 @@ public final class MongoClustersPromoteSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_PlannedPromoteReplica.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_PlannedPromoteReplica.json
      */
     /**
      * Sample code: Promotes a replica DocumentDB cluster resource to a primary role, waiting for the replica to catch

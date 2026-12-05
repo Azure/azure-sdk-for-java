@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.models.AccountSku;
 import java.io.IOException;
@@ -57,21 +56,14 @@ public final class AccountSkuListResultInner implements JsonSerializable<Account
      * @throws IOException If an error occurs while reading the AccountSkuListResultInner.
      */
     public static AccountSkuListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountSkuListResultInner deserializedAccountSkuListResultInner = new AccountSkuListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountSkuListResultInner::new, (deserializedAccountSkuListResultInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AccountSku> value = reader.readArray(reader1 -> AccountSku.fromJson(reader1));
                     deserializedAccountSkuListResultInner.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountSkuListResultInner;
-        });
+            });
     }
 }

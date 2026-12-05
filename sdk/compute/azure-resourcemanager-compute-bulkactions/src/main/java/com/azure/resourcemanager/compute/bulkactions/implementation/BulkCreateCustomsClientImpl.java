@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.bulkactions.fluent.BulkCreateCustomsClient;
@@ -233,6 +234,8 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an instance of BulkCreateCustoms.
      * 
@@ -247,11 +250,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LocationBasedBulkCreateCustomInner>> getWithResponseAsync(String resourceGroupName,
         String location, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, location, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -274,9 +276,8 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LocationBasedBulkCreateCustomInner> getWithResponse(String resourceGroupName, String location,
         String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, location, name, accept, context);
+            resourceGroupName, location, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -299,12 +300,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getAsyncOperationStatusWithResponseAsync(String location,
         String asyncOperationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getAsyncOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), location, asyncOperationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAsyncOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, asyncOperationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -327,9 +326,8 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getAsyncOperationStatusWithResponse(String location,
         String asyncOperationId, Context context) {
-        final String accept = "application/json";
         return service.getAsyncOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, asyncOperationId, accept, context);
+            this.client.getSubscriptionId(), location, asyncOperationId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -354,11 +352,9 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String location,
         String name, LocationBasedBulkCreateCustomInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, name, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, name, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -395,10 +391,9 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String location, String name,
         LocationBasedBulkCreateCustomInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, name, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, name, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -488,14 +483,12 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceOperation>>
         virtualMachinesGetOperationStatusSinglePageAsync(String resourceGroupName, String location, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.virtualMachinesGetOperationStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, name, accept,
-                context))
-            .<PagedResponse<ResourceOperation>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().results(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .virtualMachinesGetOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, location, name, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().results(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -524,24 +517,6 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
      * @param name The name of the BulkCreateCustom. The value must be an UUID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the operation status for virtual machines in a BulkCreateCustom operation along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ResourceOperation> virtualMachinesGetOperationStatusSinglePage(String resourceGroupName,
-        String location, String name) {
-        return virtualMachinesGetOperationStatusSinglePage(resourceGroupName, location, name, Context.NONE);
-    }
-
-    /**
-     * Gets the operation status for virtual machines in a BulkCreateCustom operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
-     * @param name The name of the BulkCreateCustom. The value must be an UUID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -552,12 +527,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceOperation> virtualMachinesGetOperationStatusSinglePage(String resourceGroupName,
         String location, String name, Context context) {
-        final String accept = "application/json";
         Response<BulkCreateCustomOperationStatusListResult> res
             = service.virtualMachinesGetOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, name, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            res.getValue().results(), res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, location, name, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().results(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -590,13 +563,12 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocationBasedBulkCreateCustomInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, accept, context))
-            .<PagedResponse<LocationBasedBulkCreateCustomInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -621,22 +593,6 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param location The location name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of BulkCreateCustom resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LocationBasedBulkCreateCustomInner> listByResourceGroupSinglePage(String resourceGroupName,
-        String location) {
-        return listByResourceGroupSinglePage(resourceGroupName, location, Context.NONE);
-    }
-
-    /**
-     * List BulkCreateCustom resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The location name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -646,11 +602,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocationBasedBulkCreateCustomInner> listByResourceGroupSinglePage(String resourceGroupName,
         String location, Context context) {
-        final String accept = "application/json";
-        Response<BulkCreateCustomListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<BulkCreateCustomListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -680,13 +635,12 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocationBasedBulkCreateCustomInner>> listBySubscriptionSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<LocationBasedBulkCreateCustomInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -708,20 +662,6 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
      * List BulkCreateCustom resources by subscriptionId.
      * 
      * @param location The location name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of BulkCreateCustom resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LocationBasedBulkCreateCustomInner> listBySubscriptionSinglePage(String location) {
-        return listBySubscriptionSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * List BulkCreateCustom resources by subscriptionId.
-     * 
-     * @param location The location name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -731,11 +671,9 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocationBasedBulkCreateCustomInner> listBySubscriptionSinglePage(String location,
         Context context) {
-        final String accept = "application/json";
         Response<BulkCreateCustomListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -764,13 +702,11 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ResourceOperation>>
         virtualMachinesGetOperationStatusNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.virtualMachinesGetOperationStatusNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<ResourceOperation>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().results(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .virtualMachinesGetOperationStatusNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().results(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -802,11 +738,9 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ResourceOperation> virtualMachinesGetOperationStatusNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<BulkCreateCustomOperationStatusListResult> res
-            = service.virtualMachinesGetOperationStatusNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            res.getValue().results(), res.getValue().nextLink(), null);
+        Response<BulkCreateCustomOperationStatusListResult> res = service
+            .virtualMachinesGetOperationStatusNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().results(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -822,13 +756,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocationBasedBulkCreateCustomInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LocationBasedBulkCreateCustomInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -858,11 +789,9 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocationBasedBulkCreateCustomInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BulkCreateCustomListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -878,13 +807,10 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LocationBasedBulkCreateCustomInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LocationBasedBulkCreateCustomInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -914,10 +840,8 @@ public final class BulkCreateCustomsClientImpl implements BulkCreateCustomsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LocationBasedBulkCreateCustomInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BulkCreateCustomListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

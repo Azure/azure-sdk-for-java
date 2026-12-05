@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -160,12 +159,8 @@ public final class HealthErrorSummary implements JsonSerializable<HealthErrorSum
      * @throws IOException If an error occurs while reading the HealthErrorSummary.
      */
     public static HealthErrorSummary fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HealthErrorSummary deserializedHealthErrorSummary = new HealthErrorSummary();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, HealthErrorSummary::new, (deserializedHealthErrorSummary, fieldName, reader) -> {
                 if ("summaryCode".equals(fieldName)) {
                     deserializedHealthErrorSummary.summaryCode = reader.getString();
                 } else if ("category".equals(fieldName)) {
@@ -184,9 +179,6 @@ public final class HealthErrorSummary implements JsonSerializable<HealthErrorSum
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHealthErrorSummary;
-        });
+            });
     }
 }

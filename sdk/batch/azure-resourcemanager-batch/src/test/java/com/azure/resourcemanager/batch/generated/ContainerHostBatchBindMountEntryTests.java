@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ContainerHostBatchBindMountEntryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ContainerHostBatchBindMountEntry model = BinaryData.fromString("{\"source\":\"Startup\",\"isReadOnly\":true}")
+        ContainerHostBatchBindMountEntry model = BinaryData.fromString("{\"source\":\"JobPrep\",\"isReadOnly\":true}")
             .toObject(ContainerHostBatchBindMountEntry.class);
-        Assertions.assertEquals(ContainerHostDataPath.STARTUP, model.source());
+        Assertions.assertEquals(ContainerHostDataPath.JOB_PREP, model.source());
         Assertions.assertTrue(model.isReadOnly());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ContainerHostBatchBindMountEntry model
-            = new ContainerHostBatchBindMountEntry().withSource(ContainerHostDataPath.STARTUP).withIsReadOnly(true);
+            = new ContainerHostBatchBindMountEntry().withSource(ContainerHostDataPath.JOB_PREP).withIsReadOnly(true);
         model = BinaryData.fromObject(model).toObject(ContainerHostBatchBindMountEntry.class);
-        Assertions.assertEquals(ContainerHostDataPath.STARTUP, model.source());
+        Assertions.assertEquals(ContainerHostDataPath.JOB_PREP, model.source());
         Assertions.assertTrue(model.isReadOnly());
     }
 }

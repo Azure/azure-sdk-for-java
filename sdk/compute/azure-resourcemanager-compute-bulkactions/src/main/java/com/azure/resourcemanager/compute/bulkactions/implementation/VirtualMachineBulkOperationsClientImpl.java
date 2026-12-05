@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.bulkactions.fluent.VirtualMachineBulkOperationsClient;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.CancelOperationsResponseInner;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.DeallocateResourceOperationResponseInner;
@@ -181,6 +182,8 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
             @BodyParam("application/json") CancelOperationsContent requestBody, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Deallocate one or more virtual machines. Bulk Actions begins processing the request immediately and returns a
      * Bulk Action Operation Id for each virtual machine. Use the returned IDs to get operation status updates.
@@ -197,13 +200,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeallocateResourceOperationResponseInner>> bulkDeallocateOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteDeallocateContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeallocateOperation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeallocateOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -229,10 +228,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeallocateResourceOperationResponseInner> bulkDeallocateOperationWithResponse(
         String resourceGroupName, String location, ExecuteDeallocateContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkDeallocateOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override
@@ -259,13 +257,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HibernateResourceOperationResponseInner>> bulkHibernateOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteHibernateContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkHibernateOperation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkHibernateOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -292,10 +286,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HibernateResourceOperationResponseInner> bulkHibernateOperationWithResponse(
         String resourceGroupName, String location, ExecuteHibernateContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkHibernateOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override
@@ -320,13 +313,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StartResourceOperationResponseInner>> bulkStartOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteStartContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkStartOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkStartOperation(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -352,10 +341,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StartResourceOperationResponseInner> bulkStartOperationWithResponse(String resourceGroupName,
         String location, ExecuteStartContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkStartOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override
@@ -381,13 +369,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeleteResourceOperationResponseInner>> bulkDeleteOperationWithResponseAsync(
         String resourceGroupName, String location, ExecuteDeleteContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkDeleteOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkDeleteOperation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -414,10 +398,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeleteResourceOperationResponseInner> bulkDeleteOperationWithResponse(String resourceGroupName,
         String location, ExecuteDeleteContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkDeleteOperationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override
@@ -443,13 +426,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetOperationStatusResponseInner>> bulkGetOperationsStatusWithResponseAsync(
         String resourceGroupName, String location, GetOperationStatusContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkGetOperationsStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, contentType,
-                accept, requestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkGetOperationsStatus(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -476,10 +455,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetOperationStatusResponseInner> bulkGetOperationsStatusWithResponse(String resourceGroupName,
         String location, GetOperationStatusContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkGetOperationsStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override
@@ -505,13 +483,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CancelOperationsResponseInner>> bulkCancelOperationsWithResponseAsync(
         String resourceGroupName, String location, CancelOperationsContent requestBody) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkCancelOperations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkCancelOperations(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, requestBody, context), () -> this.client.getContext());
     }
 
     /**
@@ -537,10 +511,9 @@ public final class VirtualMachineBulkOperationsClientImpl implements VirtualMach
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CancelOperationsResponseInner> bulkCancelOperationsWithResponse(String resourceGroupName,
         String location, CancelOperationsContent requestBody, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.bulkCancelOperationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, requestBody, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON,
+            requestBody, context);
     }
 
     @Override

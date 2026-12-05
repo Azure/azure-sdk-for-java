@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,20 +61,13 @@ public final class LogAnalyticsOutput implements JsonSerializable<LogAnalyticsOu
      * @throws IOException If an error occurs while reading the LogAnalyticsOutput.
      */
     public static LogAnalyticsOutput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogAnalyticsOutput deserializedLogAnalyticsOutput = new LogAnalyticsOutput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogAnalyticsOutput::new, (deserializedLogAnalyticsOutput, fieldName, reader) -> {
                 if ("output".equals(fieldName)) {
                     deserializedLogAnalyticsOutput.output = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogAnalyticsOutput;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.monitor.workspaces.implementation;
 
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.monitor.workspaces.fluent.IssuesClient;
 import com.azure.resourcemanager.monitor.workspaces.fluent.models.BackgroundVisualizationInner;
 import com.azure.resourcemanager.monitor.workspaces.fluent.models.InvestigationResultInner;
@@ -365,6 +366,8 @@ public final class IssuesClientImpl implements IssuesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create a new issue or updates an existing one.
      * 
@@ -382,13 +385,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IssueResourceInner>> createWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, IssueResourceInner resource, String related) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, related,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, related,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -415,11 +414,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IssueResourceInner> createWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         String issueName, IssueResourceInner resource, String related, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, related,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -446,13 +443,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IssueResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, IssueResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -478,11 +471,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IssueResourceInner> updateWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         String issueName, IssueResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -507,10 +498,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IssueResourceInner>> getWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -535,9 +525,8 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IssueResourceInner> getWithResponse(String resourceGroupName, String azureMonitorWorkspaceName,
         String issueName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, azureMonitorWorkspaceName, issueName, accept, context);
+            resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -560,10 +549,10 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String azureMonitorWorkspaceName,
         String issueName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -611,13 +600,12 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IssueResourceInner>> listSinglePageAsync(String resourceGroupName,
         String azureMonitorWorkspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, context))
-            .<PagedResponse<IssueResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -641,22 +629,6 @@ public final class IssuesClientImpl implements IssuesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a IssueResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IssueResourceInner> listSinglePage(String resourceGroupName,
-        String azureMonitorWorkspaceName) {
-        return listSinglePage(resourceGroupName, azureMonitorWorkspaceName, Context.NONE);
-    }
-
-    /**
-     * List all issues under the parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param azureMonitorWorkspaceName The name of the Azure Monitor Workspace. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -666,11 +638,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IssueResourceInner> listSinglePage(String resourceGroupName, String azureMonitorWorkspaceName,
         Context context) {
-        final String accept = "application/json";
         Response<IssueResourceListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -703,13 +673,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InvestigationResultInner>> addInvestigationResultWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, InvestigationResultInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addInvestigationResult(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, issueName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addInvestigationResult(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
+            issueName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -735,11 +701,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InvestigationResultInner> addInvestigationResultWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, InvestigationResultInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addInvestigationResultSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -766,13 +730,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InvestigationResultInner>> fetchInvestigationResultWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, FetchInvestigationResultParameters body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.fetchInvestigationResult(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, issueName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.fetchInvestigationResult(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
+            issueName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -798,11 +758,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InvestigationResultInner> fetchInvestigationResultWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, FetchInvestigationResultParameters body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.fetchInvestigationResultSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -829,13 +787,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PagedRelatedAlertInner>> listAlertsWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, ListParameter body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -861,11 +815,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PagedRelatedAlertInner> listAlertsWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, ListParameter body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listAlertsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -891,13 +843,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelatedAlertsInner>> addOrUpdateAlertsWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, RelatedAlertsInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addOrUpdateAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addOrUpdateAlerts(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -923,11 +871,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelatedAlertsInner> addOrUpdateAlertsWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, RelatedAlertsInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addOrUpdateAlertsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -954,13 +900,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PagedRelatedResourceInner>> listResourcesWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, ListParameter body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listResources(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -986,11 +928,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PagedRelatedResourceInner> listResourcesWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, ListParameter body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -1016,13 +956,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelatedResourcesInner>> addOrUpdateResourcesWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, RelatedResourcesInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addOrUpdateResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.addOrUpdateResources(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
+            issueName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1048,11 +984,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelatedResourcesInner> addOrUpdateResourcesWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, RelatedResourcesInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addOrUpdateResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     @Override
@@ -1077,12 +1011,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackgroundVisualizationInner>> fetchBackgroundVisualizationWithResponseAsync(
         String resourceGroupName, String azureMonitorWorkspaceName, String issueName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.fetchBackgroundVisualization(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, issueName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.fetchBackgroundVisualization(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
+            issueName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1107,9 +1038,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackgroundVisualizationInner> fetchBackgroundVisualizationWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, Context context) {
-        final String accept = "application/json";
         return service.fetchBackgroundVisualizationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1135,12 +1066,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> setBackgroundVisualizationWithResponseAsync(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, BackgroundVisualizationInner body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setBackgroundVisualization(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                azureMonitorWorkspaceName, issueName, contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setBackgroundVisualization(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName,
+            issueName, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1166,10 +1094,9 @@ public final class IssuesClientImpl implements IssuesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> setBackgroundVisualizationWithResponse(String resourceGroupName,
         String azureMonitorWorkspaceName, String issueName, BackgroundVisualizationInner body, Context context) {
-        final String contentType = "application/json";
         return service.setBackgroundVisualizationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, contentType, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, azureMonitorWorkspaceName, issueName, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1192,11 +1119,10 @@ public final class IssuesClientImpl implements IssuesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IssueResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IssueResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1225,10 +1151,8 @@ public final class IssuesClientImpl implements IssuesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IssueResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<IssueResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

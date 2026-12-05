@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -200,12 +199,8 @@ public final class BackupResourceConfig implements JsonSerializable<BackupResour
      * @throws IOException If an error occurs while reading the BackupResourceConfig.
      */
     public static BackupResourceConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupResourceConfig deserializedBackupResourceConfig = new BackupResourceConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, BackupResourceConfig::new, (deserializedBackupResourceConfig, fieldName, reader) -> {
                 if ("storageModelType".equals(fieldName)) {
                     deserializedBackupResourceConfig.storageModelType = StorageType.fromString(reader.getString());
                 } else if ("storageType".equals(fieldName)) {
@@ -222,9 +217,6 @@ public final class BackupResourceConfig implements JsonSerializable<BackupResour
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupResourceConfig;
-        });
+            });
     }
 }

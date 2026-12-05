@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class AdminCredentialsInner implements JsonSerializable<AdminCreden
      * @throws IOException If an error occurs while reading the AdminCredentialsInner.
      */
     public static AdminCredentialsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AdminCredentialsInner deserializedAdminCredentialsInner = new AdminCredentialsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AdminCredentialsInner::new, (deserializedAdminCredentialsInner, fieldName, reader) -> {
                 if ("nsxtUsername".equals(fieldName)) {
                     deserializedAdminCredentialsInner.nsxtUsername = reader.getString();
                 } else if ("nsxtPassword".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class AdminCredentialsInner implements JsonSerializable<AdminCreden
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAdminCredentialsInner;
-        });
+            });
     }
 }
