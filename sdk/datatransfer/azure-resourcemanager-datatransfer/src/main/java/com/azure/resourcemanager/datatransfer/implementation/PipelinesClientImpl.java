@@ -1067,12 +1067,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> approveTransferFlowWithResponseAsync(String resourceGroupName,
         String pipelineName, TransferFlowRequestBody body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.approveTransferFlow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.approveTransferFlow(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, pipelineName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1107,10 +1104,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> approveTransferFlowWithResponse(String resourceGroupName, String pipelineName,
         TransferFlowRequestBody body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.approveTransferFlowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -1374,13 +1370,12 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransferFlowSummaryInner>> listTransferFlowsSinglePageAsync(String resourceGroupName,
         String pipelineName, ListTransferFlowsByPipelineRequestBody body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listTransferFlows(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, accept, body, context))
-            .<PagedResponse<TransferFlowSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listTransferFlows(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, body, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1435,26 +1430,6 @@ public final class PipelinesClientImpl implements PipelinesClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param pipelineName The name of the pipeline on which to operate.
      * @param body Filters used to select the flow resources to be retrieved.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of transfer flow summaries associated with a pipeline along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<TransferFlowSummaryInner> listTransferFlowsSinglePage(String resourceGroupName,
-        String pipelineName, ListTransferFlowsByPipelineRequestBody body) {
-        return listTransferFlowsSinglePage(resourceGroupName, pipelineName, body, Context.NONE);
-    }
-
-    /**
-     * Lists the storage and messaging transfer flows that use the specified Pipeline, across all subscriptions and
-     * tenants that use it. This is the pipeline approver view; it differs from the subscription and resource group list
-     * operations, which only return the caller's own transfer flows. Results do not cross clouds; the remote side of
-     * each flow is referenced only through remoteTransferFlowResourceId.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param body Filters used to select the flow resources to be retrieved.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1464,12 +1439,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransferFlowSummaryInner> listTransferFlowsSinglePage(String resourceGroupName,
         String pipelineName, ListTransferFlowsByPipelineRequestBody body, Context context) {
-        final String accept = "application/json";
         Response<ListTransferFlowsByPipelineResult> res
             = service.listTransferFlowsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, accept, body, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, body, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1681,12 +1654,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> rejectTransferFlowWithResponseAsync(String resourceGroupName,
         String pipelineName, TransferFlowRequestBody body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.rejectTransferFlow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.rejectTransferFlow(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1721,10 +1691,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rejectTransferFlowWithResponse(String resourceGroupName, String pipelineName,
         TransferFlowRequestBody body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rejectTransferFlowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -1907,12 +1876,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TransferFlowSummaryInner>> listTransferFlowsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listTransferFlowsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TransferFlowSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listTransferFlowsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1941,10 +1908,8 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<TransferFlowSummaryInner> listTransferFlowsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListTransferFlowsByPipelineResult> res
-            = service.listTransferFlowsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listTransferFlowsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,22 +66,15 @@ public final class ListTransferFlowsByPipelineRequestBody
      * @throws IOException If an error occurs while reading the ListTransferFlowsByPipelineRequestBody.
      */
     public static ListTransferFlowsByPipelineRequestBody fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListTransferFlowsByPipelineRequestBody deserializedListTransferFlowsByPipelineRequestBody
-                = new ListTransferFlowsByPipelineRequestBody();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListTransferFlowsByPipelineRequestBody::new,
+            (deserializedListTransferFlowsByPipelineRequestBody, fieldName, reader) -> {
                 if ("flows".equals(fieldName)) {
                     deserializedListTransferFlowsByPipelineRequestBody.flows
                         = ListTransferFlowsRequestBody.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListTransferFlowsByPipelineRequestBody;
-        });
+            });
     }
 }
