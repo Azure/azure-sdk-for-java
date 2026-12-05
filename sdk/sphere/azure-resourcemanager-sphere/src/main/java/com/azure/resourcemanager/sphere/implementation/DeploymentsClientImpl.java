@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.sphere.implementation;
 
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sphere.fluent.DeploymentsClient;
@@ -174,6 +175,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Deployment. '.default' and '.unassigned' are system defined values and cannot be used for product or device
      * group name.
@@ -192,12 +195,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentInner>> getWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                deploymentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            deploymentName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -226,9 +226,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentInner> getWithResponse(String resourceGroupName, String catalogName, String productName,
         String deviceGroupName, String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, catalogName, productName, deviceGroupName, deploymentName, accept, context);
+            resourceGroupName, catalogName, productName, deviceGroupName, deploymentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -260,13 +259,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String catalogName, String productName, String deviceGroupName, String deploymentName,
         DeploymentInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                deploymentName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -312,11 +307,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, String deploymentName, DeploymentInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-            deploymentName, contentType, accept, resource, context);
+            deploymentName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -422,11 +415,9 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                deploymentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            deploymentName, context), () -> this.client.getContext());
     }
 
     /**
@@ -574,14 +565,13 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     private Mono<PagedResponse<DeploymentInner>> listByDeviceGroupSinglePageAsync(String resourceGroupName,
         String catalogName, String productName, String deviceGroupName, String filter, Integer top, Integer skip,
         Integer maxpagesize) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDeviceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, top, skip, maxpagesize, catalogName,
-                productName, deviceGroupName, accept, context))
-            .<PagedResponse<DeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDeviceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, filter, top, skip, maxpagesize, catalogName,
+                    productName, deviceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -646,30 +636,6 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      * @param top The number of result items to return.
      * @param skip The number of result items to skip.
      * @param maxpagesize The maximum number of result items per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Deployment list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeploymentInner> listByDeviceGroupSinglePage(String resourceGroupName, String catalogName,
-        String productName, String deviceGroupName, String filter, Integer top, Integer skip, Integer maxpagesize) {
-        return listByDeviceGroupSinglePage(resourceGroupName, catalogName, productName, deviceGroupName, filter, top,
-            skip, maxpagesize, Context.NONE);
-    }
-
-    /**
-     * List Deployment resources by DeviceGroup. '.default' and '.unassigned' are system defined values and cannot be
-     * used for product or device group name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param catalogName Name of catalog.
-     * @param productName Name of product.
-     * @param deviceGroupName Name of device group.
-     * @param filter Filter the result list using the given expression.
-     * @param top The number of result items to return.
-     * @param skip The number of result items to skip.
-     * @param maxpagesize The maximum number of result items per page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -680,12 +646,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
     private PagedResponse<DeploymentInner> listByDeviceGroupSinglePage(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, String filter, Integer top, Integer skip, Integer maxpagesize,
         Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res = service.listByDeviceGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, filter, top, skip,
-            maxpagesize, catalogName, productName, deviceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            maxpagesize, catalogName, productName, deviceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -722,12 +686,10 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeploymentInner>> listByDeviceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDeviceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByDeviceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,10 +718,8 @@ public final class DeploymentsClientImpl implements DeploymentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeploymentInner> listByDeviceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeploymentListResult> res
-            = service.listByDeviceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByDeviceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

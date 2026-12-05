@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sphere.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,21 +53,13 @@ public final class CertificateChainResponseInner implements JsonSerializable<Cer
      * @throws IOException If an error occurs while reading the CertificateChainResponseInner.
      */
     public static CertificateChainResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateChainResponseInner deserializedCertificateChainResponseInner
-                = new CertificateChainResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CertificateChainResponseInner::new, (deserializedCertificateChainResponseInner, fieldName, reader) -> {
                 if ("certificateChain".equals(fieldName)) {
                     deserializedCertificateChainResponseInner.certificateChain = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateChainResponseInner;
-        });
+            });
     }
 }

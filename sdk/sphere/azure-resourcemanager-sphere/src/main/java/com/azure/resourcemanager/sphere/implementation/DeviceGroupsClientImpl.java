@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.sphere.implementation;
 
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sphere.fluent.DeviceGroupsClient;
@@ -237,6 +238,8 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DeviceGroup. '.default' and '.unassigned' are system defined values and cannot be used for product or
      * device group name.
@@ -253,12 +256,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeviceGroupInner>> getWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -285,9 +285,8 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeviceGroupInner> getWithResponse(String resourceGroupName, String catalogName, String productName,
         String deviceGroupName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, catalogName, productName, deviceGroupName, accept, context);
+            resourceGroupName, catalogName, productName, deviceGroupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -315,13 +314,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String catalogName, String productName, String deviceGroupName, DeviceGroupInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -363,11 +358,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, DeviceGroupInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -466,13 +459,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, DeviceGroupUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -514,11 +503,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String catalogName, String productName,
         String deviceGroupName, DeviceGroupUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -613,10 +600,10 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -751,14 +738,11 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeviceGroupInner>> listByProductSinglePageAsync(String resourceGroupName,
         String catalogName, String productName, String filter, Integer top, Integer skip, Integer maxpagesize) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByProduct(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, top, skip, maxpagesize, catalogName,
-                productName, accept, context))
-            .<PagedResponse<DeviceGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listByProduct(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, filter, top, skip, maxpagesize, catalogName, productName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -818,29 +802,6 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
      * @param top The number of result items to return.
      * @param skip The number of result items to skip.
      * @param maxpagesize The maximum number of result items per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DeviceGroup list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeviceGroupInner> listByProductSinglePage(String resourceGroupName, String catalogName,
-        String productName, String filter, Integer top, Integer skip, Integer maxpagesize) {
-        return listByProductSinglePage(resourceGroupName, catalogName, productName, filter, top, skip, maxpagesize,
-            Context.NONE);
-    }
-
-    /**
-     * List DeviceGroup resources by Product. '.default' and '.unassigned' are system defined values and cannot be used
-     * for product name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param catalogName Name of catalog.
-     * @param productName Name of product.
-     * @param filter Filter the result list using the given expression.
-     * @param top The number of result items to return.
-     * @param skip The number of result items to skip.
-     * @param maxpagesize The maximum number of result items per page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -850,12 +811,10 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeviceGroupInner> listByProductSinglePage(String resourceGroupName, String catalogName,
         String productName, String filter, Integer top, Integer skip, Integer maxpagesize, Context context) {
-        final String accept = "application/json";
         Response<DeviceGroupListResult> res = service.listByProductSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, filter, top, skip,
-            maxpagesize, catalogName, productName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            maxpagesize, catalogName, productName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -894,12 +853,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> claimDevicesWithResponseAsync(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, ClaimDevicesRequest claimDevicesRequest) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.claimDevices(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
-                contentType, claimDevicesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.claimDevices(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, claimDevicesRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -941,10 +897,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> claimDevicesWithResponse(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, ClaimDevicesRequest claimDevicesRequest, Context context) {
-        final String contentType = "application/json";
         return service.claimDevicesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, contentType,
-            claimDevicesRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, claimDevicesRequest, context);
     }
 
     /**
@@ -1041,12 +996,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CountDevicesResponseInner>> countDevicesWithResponseAsync(String resourceGroupName,
         String catalogName, String productName, String deviceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.countDevices(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.countDevices(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1073,10 +1025,9 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CountDevicesResponseInner> countDevicesWithResponse(String resourceGroupName, String catalogName,
         String productName, String deviceGroupName, Context context) {
-        final String accept = "application/json";
         return service.countDevicesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, productName, deviceGroupName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1099,12 +1050,10 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeviceGroupInner>> listByProductNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByProductNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeviceGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByProductNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1133,10 +1082,8 @@ public final class DeviceGroupsClientImpl implements DeviceGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeviceGroupInner> listByProductNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeviceGroupListResult> res
-            = service.listByProductNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByProductNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

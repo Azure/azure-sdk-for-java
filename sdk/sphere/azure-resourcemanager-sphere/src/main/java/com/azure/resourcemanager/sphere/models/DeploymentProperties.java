@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sphere.fluent.models.ImageInner;
 import java.io.IOException;
@@ -125,12 +124,8 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
      * @throws IOException If an error occurs while reading the DeploymentProperties.
      */
     public static DeploymentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentProperties deserializedDeploymentProperties = new DeploymentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentProperties::new, (deserializedDeploymentProperties, fieldName, reader) -> {
                 if ("deploymentId".equals(fieldName)) {
                     deserializedDeploymentProperties.deploymentId = reader.getString();
                 } else if ("deployedImages".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class DeploymentProperties implements JsonSerializable<DeploymentPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentProperties;
-        });
+            });
     }
 }

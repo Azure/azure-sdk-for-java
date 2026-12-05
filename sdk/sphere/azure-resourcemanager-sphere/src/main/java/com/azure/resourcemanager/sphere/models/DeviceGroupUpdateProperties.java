@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sphere.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -173,12 +172,8 @@ public final class DeviceGroupUpdateProperties implements JsonSerializable<Devic
      * @throws IOException If an error occurs while reading the DeviceGroupUpdateProperties.
      */
     public static DeviceGroupUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceGroupUpdateProperties deserializedDeviceGroupUpdateProperties = new DeviceGroupUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceGroupUpdateProperties::new, (deserializedDeviceGroupUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedDeviceGroupUpdateProperties.description = reader.getString();
                 } else if ("osFeedType".equals(fieldName)) {
@@ -194,9 +189,6 @@ public final class DeviceGroupUpdateProperties implements JsonSerializable<Devic
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceGroupUpdateProperties;
-        });
+            });
     }
 }

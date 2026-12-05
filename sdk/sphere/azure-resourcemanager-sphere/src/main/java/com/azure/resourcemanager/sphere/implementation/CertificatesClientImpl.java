@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.sphere.implementation;
 
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.sphere.fluent.CertificatesClient;
 import com.azure.resourcemanager.sphere.fluent.models.CertificateChainResponseInner;
 import com.azure.resourcemanager.sphere.fluent.models.CertificateInner;
@@ -166,6 +167,8 @@ public final class CertificatesClientImpl implements CertificatesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Certificate.
      * 
@@ -180,11 +183,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateInner>> getWithResponseAsync(String resourceGroupName, String catalogName,
         String serialNumber) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -208,9 +209,8 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateInner> getWithResponse(String resourceGroupName, String catalogName, String serialNumber,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, catalogName, serialNumber, accept, context);
+            resourceGroupName, catalogName, serialNumber, APPLICATION_JSON, context);
     }
 
     @Override
@@ -237,14 +237,12 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listByCatalogSinglePageAsync(String resourceGroupName,
         String catalogName, String filter, Integer top, Integer skip, Integer maxpagesize) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCatalog(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, filter, top, skip, maxpagesize, catalogName, accept,
-                context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCatalog(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, filter, top, skip, maxpagesize, catalogName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -299,26 +297,6 @@ public final class CertificatesClientImpl implements CertificatesClient {
      * @param top The number of result items to return.
      * @param skip The number of result items to skip.
      * @param maxpagesize The maximum number of result items per page.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Certificate list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CertificateInner> listByCatalogSinglePage(String resourceGroupName, String catalogName,
-        String filter, Integer top, Integer skip, Integer maxpagesize) {
-        return listByCatalogSinglePage(resourceGroupName, catalogName, filter, top, skip, maxpagesize, Context.NONE);
-    }
-
-    /**
-     * List Certificate resources by Catalog.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param catalogName Name of catalog.
-     * @param filter Filter the result list using the given expression.
-     * @param top The number of result items to return.
-     * @param skip The number of result items to skip.
-     * @param maxpagesize The maximum number of result items per page.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -328,12 +306,10 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listByCatalogSinglePage(String resourceGroupName, String catalogName,
         String filter, Integer top, Integer skip, Integer maxpagesize, Context context) {
-        final String accept = "application/json";
         Response<CertificateListResult> res = service.listByCatalogSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, filter, top, skip,
-            maxpagesize, catalogName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            maxpagesize, catalogName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -369,11 +345,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateChainResponseInner>> retrieveCertChainWithResponseAsync(String resourceGroupName,
         String catalogName, String serialNumber) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.retrieveCertChain(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.retrieveCertChain(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -398,9 +372,8 @@ public final class CertificatesClientImpl implements CertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateChainResponseInner> retrieveCertChainWithResponse(String resourceGroupName,
         String catalogName, String serialNumber, Context context) {
-        final String accept = "application/json";
         return service.retrieveCertChainSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, APPLICATION_JSON, context);
     }
 
     @Override
@@ -426,13 +399,10 @@ public final class CertificatesClientImpl implements CertificatesClient {
     private Mono<Response<ProofOfPossessionNonceResponseInner>> retrieveProofOfPossessionNonceWithResponseAsync(
         String resourceGroupName, String catalogName, String serialNumber,
         ProofOfPossessionNonceRequest proofOfPossessionNonceRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.retrieveProofOfPossessionNonce(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, catalogName,
-                serialNumber, contentType, accept, proofOfPossessionNonceRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.retrieveProofOfPossessionNonce(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber,
+            APPLICATION_JSON, APPLICATION_JSON, proofOfPossessionNonceRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -459,11 +429,9 @@ public final class CertificatesClientImpl implements CertificatesClient {
     public Response<ProofOfPossessionNonceResponseInner> retrieveProofOfPossessionNonceWithResponse(
         String resourceGroupName, String catalogName, String serialNumber,
         ProofOfPossessionNonceRequest proofOfPossessionNonceRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.retrieveProofOfPossessionNonceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, contentType, accept,
-            proofOfPossessionNonceRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, catalogName, serialNumber, APPLICATION_JSON,
+            APPLICATION_JSON, proofOfPossessionNonceRequest, context);
     }
 
     @Override
@@ -486,12 +454,10 @@ public final class CertificatesClientImpl implements CertificatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listByCatalogNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCatalogNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCatalogNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -520,10 +486,8 @@ public final class CertificatesClientImpl implements CertificatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listByCatalogNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CertificateListResult> res
-            = service.listByCatalogNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCatalogNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

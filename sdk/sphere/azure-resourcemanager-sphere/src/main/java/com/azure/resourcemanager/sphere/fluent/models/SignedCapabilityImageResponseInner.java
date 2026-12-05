@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sphere.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,21 +53,14 @@ public final class SignedCapabilityImageResponseInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the SignedCapabilityImageResponseInner.
      */
     public static SignedCapabilityImageResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SignedCapabilityImageResponseInner deserializedSignedCapabilityImageResponseInner
-                = new SignedCapabilityImageResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sphere.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SignedCapabilityImageResponseInner::new,
+            (deserializedSignedCapabilityImageResponseInner, fieldName, reader) -> {
                 if ("image".equals(fieldName)) {
                     deserializedSignedCapabilityImageResponseInner.image = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSignedCapabilityImageResponseInner;
-        });
+            });
     }
 }
