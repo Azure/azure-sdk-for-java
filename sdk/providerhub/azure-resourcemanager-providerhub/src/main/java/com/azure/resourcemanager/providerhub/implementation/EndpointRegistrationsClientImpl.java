@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.providerhub.implementation;
 
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.providerhub.fluent.EndpointRegistrationsClient;
 import com.azure.resourcemanager.providerhub.fluent.models.EndpointRegistrationInner;
@@ -501,6 +503,20 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
                 @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Gets an endpoint registration.
      * 
@@ -515,29 +531,22 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointRegistrationInner>> getWithResponseAsync(String providerNamespace,
         String resourceType, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -562,31 +571,21 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointRegistrationInner> getWithResponse(String providerNamespace, String resourceType,
         String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            providerNamespace, resourceType, endpointName, accept, context);
+            providerNamespace, resourceType, endpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -611,36 +610,27 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointRegistrationInner>> createOrUpdateWithResponseAsync(String providerNamespace,
         String resourceType, String endpointName, EndpointRegistrationInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -667,39 +657,27 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointRegistrationInner> createOrUpdateWithResponse(String providerNamespace, String resourceType,
         String endpointName, EndpointRegistrationInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -724,28 +702,23 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String providerNamespace, String resourceType,
         String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -768,27 +741,18 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String providerNamespace, String resourceType, String endpointName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, endpointName, context);
@@ -814,29 +778,22 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationSinglePageAsync(String providerNamespace, String resourceType) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistration(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType, accept,
-                context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistration(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), providerNamespace, resourceType, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -861,22 +818,6 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
      * 
      * @param providerNamespace The name of the resource provider hosted within ProviderHub.
      * @param resourceType The resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of endpoint registrations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationSinglePage(String providerNamespace,
-        String resourceType) {
-        return listByResourceTypeRegistrationSinglePage(providerNamespace, resourceType, Context.NONE);
-    }
-
-    /**
-     * Lists endpoint registrations for a resource type registration.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -886,30 +827,20 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationSinglePage(String providerNamespace,
         String resourceType, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, resourceType, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), providerNamespace, resourceType, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -944,34 +875,25 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EndpointRegistrationInner>> getNestedResourceTypeFirstWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNestedResourceTypeFirst(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, endpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNestedResourceTypeFirst(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, endpointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -997,36 +919,25 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EndpointRegistrationInner> getNestedResourceTypeFirstWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, endpointName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1055,40 +966,32 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<EndpointRegistrationInner>> createOrUpdateNestedResourceTypeFirstWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String endpointName,
         EndpointRegistrationInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateNestedResourceTypeFirst(this.client.getEndpoint(),
+        return withContext(
+            context -> service.createOrUpdateNestedResourceTypeFirst(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, endpointName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                nestedResourceTypeFirst, endpointName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1118,43 +1021,30 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<EndpointRegistrationInner> createOrUpdateNestedResourceTypeFirstWithResponse(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String endpointName,
         EndpointRegistrationInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, endpointName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -1181,33 +1071,25 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteNestedResourceTypeFirstWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeFirst(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, endpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNestedResourceTypeFirst(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, endpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1233,31 +1115,21 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteNestedResourceTypeFirstWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, endpointName,
@@ -1288,33 +1160,26 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNestedResourceTypeFirstSinglePageAsync(String providerNamespace,
             String resourceType, String nestedResourceTypeFirst) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationNestedResourceTypeFirst(
-                this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                providerNamespace, resourceType, nestedResourceTypeFirst, accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNestedResourceTypeFirst(this.client.getEndpoint(),
+                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                    nestedResourceTypeFirst, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1343,24 +1208,6 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
      * @param providerNamespace The name of the resource provider hosted within ProviderHub.
      * @param resourceType The resource type.
      * @param nestedResourceTypeFirst The first child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of endpoint registrations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeFirstSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst) {
-        return listByResourceTypeRegistrationNestedResourceTypeFirstSinglePage(providerNamespace, resourceType,
-            nestedResourceTypeFirst, Context.NONE);
-    }
-
-    /**
-     * Lists endpoint registrations for a first-level nested resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1370,35 +1217,24 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeFirstSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeFirstSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1437,38 +1273,29 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<EndpointRegistrationInner>> getNestedResourceTypeSecondWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getNestedResourceTypeSecond(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getNestedResourceTypeSecond(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1497,41 +1324,28 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<EndpointRegistrationInner> getNestedResourceTypeSecondWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String endpointName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeSecondSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, endpointName, accept, context);
+            nestedResourceTypeSecond, endpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1561,43 +1375,34 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<EndpointRegistrationInner>> createOrUpdateNestedResourceTypeSecondWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String endpointName, EndpointRegistrationInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdateNestedResourceTypeSecond(this.client.getEndpoint(),
+        return withContext(context -> service.createOrUpdateNestedResourceTypeSecond(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1629,48 +1434,34 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<EndpointRegistrationInner> createOrUpdateNestedResourceTypeSecondWithResponse(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String endpointName, EndpointRegistrationInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeSecondSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, contentType, accept, properties, context);
+            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     @Override
@@ -1698,37 +1489,28 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteNestedResourceTypeSecondWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeSecond(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteNestedResourceTypeSecond(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, endpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1755,36 +1537,24 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteNestedResourceTypeSecondWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeSecondSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
@@ -1816,37 +1586,29 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNestedResourceTypeSecondSinglePageAsync(String providerNamespace,
             String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationNestedResourceTypeSecond(
-                this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                providerNamespace, resourceType, nestedResourceTypeFirst, nestedResourceTypeSecond, accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNestedResourceTypeSecond(this.client.getEndpoint(),
+                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                    nestedResourceTypeFirst, nestedResourceTypeSecond, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1878,26 +1640,6 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
      * @param resourceType The resource type.
      * @param nestedResourceTypeFirst The first child resource type.
      * @param nestedResourceTypeSecond The second child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of endpoint registrations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeSecondSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst,
-        String nestedResourceTypeSecond) {
-        return listByResourceTypeRegistrationNestedResourceTypeSecondSinglePage(providerNamespace, resourceType,
-            nestedResourceTypeFirst, nestedResourceTypeSecond, Context.NONE);
-    }
-
-    /**
-     * Lists endpoint registrations for a second-level nested resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1908,40 +1650,27 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeSecondSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeSecondSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, nestedResourceTypeSecond, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1983,43 +1712,33 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<EndpointRegistrationInner>> getNestedResourceTypeThirdWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getNestedResourceTypeThird(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-                    nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getNestedResourceTypeThird(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
+                nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2050,45 +1769,31 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<EndpointRegistrationInner> getNestedResourceTypeThirdWithResponse(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, accept, context);
+            nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -2120,49 +1825,37 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<EndpointRegistrationInner>> createOrUpdateNestedResourceTypeThirdWithResponseAsync(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String endpointName, EndpointRegistrationInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateNestedResourceTypeThird(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateNestedResourceTypeThird(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -2195,52 +1888,37 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<EndpointRegistrationInner> createOrUpdateNestedResourceTypeThirdWithResponse(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String endpointName, EndpointRegistrationInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
-            nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, contentType, accept, properties, context);
+            nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     @Override
@@ -2271,41 +1949,33 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private Mono<Response<Void>> deleteNestedResourceTypeThirdWithResponseAsync(String providerNamespace,
         String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, String endpointName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            return Mono.error(validationError);
         }
-        if (endpointName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteNestedResourceTypeThird(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteNestedResourceTypeThird(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
+                nestedResourceTypeSecond, nestedResourceTypeThird, endpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2335,40 +2005,27 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     public Response<Void> deleteNestedResourceTypeThirdWithResponse(String providerNamespace, String resourceType,
         String nestedResourceTypeFirst, String nestedResourceTypeSecond, String nestedResourceTypeThird,
         String endpointName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        if (endpointName == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter endpointName is required and cannot be null."));
+        if ((validationError = validateNotNull(endpointName, "endpointName")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
         return service.deleteNestedResourceTypeThirdSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst,
@@ -2403,42 +2060,31 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
         listByResourceTypeRegistrationNestedResourceTypeThirdSinglePageAsync(String providerNamespace,
             String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
             String nestedResourceTypeThird) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceType == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            return Mono.error(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceTypeRegistrationNestedResourceTypeThird(this.client.getEndpoint(),
-                    this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                    nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceTypeRegistrationNestedResourceTypeThird(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2472,27 +2118,6 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
      * @param nestedResourceTypeFirst The first child resource type.
      * @param nestedResourceTypeSecond The second child resource type.
      * @param nestedResourceTypeThird The third child resource type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of endpoint registrations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeThirdSinglePage(
-        String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
-        String nestedResourceTypeThird) {
-        return listByResourceTypeRegistrationNestedResourceTypeThirdSinglePage(providerNamespace, resourceType,
-            nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, Context.NONE);
-    }
-
-    /**
-     * Lists endpoint registrations for a third-level nested resource type.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param resourceType The resource type.
-     * @param nestedResourceTypeFirst The first child resource type.
-     * @param nestedResourceTypeSecond The second child resource type.
-     * @param nestedResourceTypeThird The third child resource type.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2503,44 +2128,30 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNestedResourceTypeThirdSinglePage(
         String providerNamespace, String resourceType, String nestedResourceTypeFirst, String nestedResourceTypeSecond,
         String nestedResourceTypeThird, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (resourceType == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter resourceType is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeFirst == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeFirst is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeSecond, "nestedResourceTypeSecond")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeSecond == null) {
-            throw LOGGER.atError()
-                .log(
-                    new IllegalArgumentException("Parameter nestedResourceTypeSecond is required and cannot be null."));
+        if ((validationError = validateNotNull(nestedResourceTypeThird, "nestedResourceTypeThird")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (nestedResourceTypeThird == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nestedResourceTypeThird is required and cannot be null."));
-        }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeThirdSync(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
-                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                nestedResourceTypeFirst, nestedResourceTypeSecond, nestedResourceTypeThird, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -2576,19 +2187,18 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByResourceTypeRegistrationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2618,20 +2228,16 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner> listByResourceTypeRegistrationNextSinglePage(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
-        Response<EndpointRegistrationArrayResponseWithContinuation> res
-            = service.listByResourceTypeRegistrationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EndpointRegistrationArrayResponseWithContinuation> res = service
+            .listByResourceTypeRegistrationNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2647,20 +2253,19 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNestedResourceTypeFirstNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationNestedResourceTypeFirstNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNestedResourceTypeFirstNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2691,21 +2296,17 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner>
         listByResourceTypeRegistrationNestedResourceTypeFirstNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeFirstNextSync(nextLink, this.client.getEndpoint(),
-                accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2721,20 +2322,19 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNestedResourceTypeSecondNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationNestedResourceTypeSecondNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNestedResourceTypeSecondNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2765,21 +2365,17 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner>
         listByResourceTypeRegistrationNestedResourceTypeSecondNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeSecondNextSync(nextLink,
-                this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2795,20 +2391,19 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EndpointRegistrationInner>>
         listByResourceTypeRegistrationNestedResourceTypeThirdNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceTypeRegistrationNestedResourceTypeThirdNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EndpointRegistrationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceTypeRegistrationNestedResourceTypeThirdNext(nextLink, this.client.getEndpoint(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2839,21 +2434,17 @@ public final class EndpointRegistrationsClientImpl implements EndpointRegistrati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EndpointRegistrationInner>
         listByResourceTypeRegistrationNestedResourceTypeThirdNextSinglePage(String nextLink, Context context) {
-        if (nextLink == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        final String accept = "application/json";
         Response<EndpointRegistrationArrayResponseWithContinuation> res
             = service.listByResourceTypeRegistrationNestedResourceTypeThirdNextSync(nextLink, this.client.getEndpoint(),
-                accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(EndpointRegistrationsClientImpl.class);

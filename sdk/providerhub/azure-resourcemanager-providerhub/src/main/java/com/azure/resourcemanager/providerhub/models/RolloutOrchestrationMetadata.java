@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -178,12 +177,8 @@ public final class RolloutOrchestrationMetadata implements JsonSerializable<Roll
      * @throws IOException If an error occurs while reading the RolloutOrchestrationMetadata.
      */
     public static RolloutOrchestrationMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RolloutOrchestrationMetadata deserializedRolloutOrchestrationMetadata = new RolloutOrchestrationMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RolloutOrchestrationMetadata::new, (deserializedRolloutOrchestrationMetadata, fieldName, reader) -> {
                 if ("isForManifestBuildout".equals(fieldName)) {
                     deserializedRolloutOrchestrationMetadata.isForManifestBuildout
                         = reader.getNullable(JsonReader::getBoolean);
@@ -198,9 +193,6 @@ public final class RolloutOrchestrationMetadata implements JsonSerializable<Roll
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRolloutOrchestrationMetadata;
-        });
+            });
     }
 }
