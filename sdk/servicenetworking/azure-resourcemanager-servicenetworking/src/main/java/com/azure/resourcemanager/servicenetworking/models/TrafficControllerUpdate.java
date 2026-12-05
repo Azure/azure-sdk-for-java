@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class TrafficControllerUpdate implements JsonSerializable<TrafficCo
      * @throws IOException If an error occurs while reading the TrafficControllerUpdate.
      */
     public static TrafficControllerUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TrafficControllerUpdate deserializedTrafficControllerUpdate = new TrafficControllerUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TrafficControllerUpdate::new, (deserializedTrafficControllerUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedTrafficControllerUpdate.tags = tags;
@@ -107,9 +102,6 @@ public final class TrafficControllerUpdate implements JsonSerializable<TrafficCo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTrafficControllerUpdate;
-        });
+            });
     }
 }

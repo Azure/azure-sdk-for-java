@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,13 +101,9 @@ public final class SalesforceServiceCloudV2ObjectDatasetTypeProperties
      */
     public static SalesforceServiceCloudV2ObjectDatasetTypeProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            SalesforceServiceCloudV2ObjectDatasetTypeProperties deserializedSalesforceServiceCloudV2ObjectDatasetTypeProperties
-                = new SalesforceServiceCloudV2ObjectDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SalesforceServiceCloudV2ObjectDatasetTypeProperties::new,
+            (deserializedSalesforceServiceCloudV2ObjectDatasetTypeProperties, fieldName, reader) -> {
                 if ("objectApiName".equals(fieldName)) {
                     deserializedSalesforceServiceCloudV2ObjectDatasetTypeProperties.objectApiName
                         = reader.readUntyped();
@@ -117,9 +112,6 @@ public final class SalesforceServiceCloudV2ObjectDatasetTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSalesforceServiceCloudV2ObjectDatasetTypeProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,7 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.filter;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.GraphMembershipRequest;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
 import com.microsoft.aad.msal4j.MsalServiceException;
@@ -26,6 +27,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.naming.ServiceUnavailableException;
@@ -35,6 +37,7 @@ import java.text.ParseException;
 import java.util.Optional;
 
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.Constants.BEARER_PREFIX;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createRestTemplate;
 
 /**
  * A stateful authentication filter which uses Microsoft Graph groups to authorize. Both ID token and access token are
@@ -58,6 +61,7 @@ public class AadAuthenticationFilter extends OncePerRequestFilter {
      * @param resourceRetriever the resource retriever
      * @param restTemplateBuilder the restTemplateBuilder
      */
+    @SuppressWarnings("removal")
     public AadAuthenticationFilter(AadAuthenticationProperties aadAuthenticationProperties,
                                    AadAuthorizationServerEndpoints endpoints,
                                    ResourceRetriever resourceRetriever,
@@ -84,7 +88,7 @@ public class AadAuthenticationFilter extends OncePerRequestFilter {
      * @param restTemplateBuilder the RestTemplateBuilder
      * @param jwkSetCache the JWK set cache
      */
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({"deprecation", "removal"})
     public AadAuthenticationFilter(AadAuthenticationProperties aadAuthenticationProperties,
                                    AadAuthorizationServerEndpoints endpoints,
                                    ResourceRetriever resourceRetriever,
@@ -112,18 +116,38 @@ public class AadAuthenticationFilter extends OncePerRequestFilter {
      * @param userPrincipalManager the user principal manager
      * @param restTemplateBuilder the restTemplateBuilder
      */
+    @SuppressWarnings("removal")
     public AadAuthenticationFilter(AadAuthenticationProperties aadAuthenticationProperties,
                                    AadAuthorizationServerEndpoints endpoints,
                                    UserPrincipalManager userPrincipalManager,
                                    RestTemplateBuilder restTemplateBuilder) {
+        this(aadAuthenticationProperties, endpoints, userPrincipalManager,
+            GraphMembershipRequest.withRestOperations(createRestTemplate(restTemplateBuilder), String.class));
+    }
+
+    /**
+     * Creates a filter using the given HTTP client only for Graph membership requests.
+     *
+     * @param properties the AAD authentication properties
+     * @param endpoints the AAD authorization server endpoints
+     * @param resourceRetriever the retriever used by the JWT validator
+     * @param jwkSetCache the JWK set cache
+     * @param restClient the client used for Graph membership requests
+     * @return the authentication filter
+     */
+    @SuppressWarnings("deprecation")
+    public static AadAuthenticationFilter withGraphRestClient(AadAuthenticationProperties properties,
+        AadAuthorizationServerEndpoints endpoints, ResourceRetriever resourceRetriever, JWKSetCache jwkSetCache,
+        RestClient restClient) {
+        return new AadAuthenticationFilter(properties, endpoints,
+            new UserPrincipalManager(endpoints, properties, resourceRetriever, true, jwkSetCache),
+            GraphMembershipRequest.withRestClient(restClient, String.class));
+    }
+
+    private AadAuthenticationFilter(AadAuthenticationProperties properties, AadAuthorizationServerEndpoints endpoints,
+        UserPrincipalManager userPrincipalManager, GraphMembershipRequest<String> membershipRequest) {
         this.userPrincipalManager = userPrincipalManager;
-        this.aadGraphClient = new AadGraphClient(
-            aadAuthenticationProperties.getCredential().getClientId(),
-            aadAuthenticationProperties.getCredential().getClientSecret(),
-            aadAuthenticationProperties,
-            endpoints,
-            restTemplateBuilder
-        );
+        this.aadGraphClient = new AadGraphClient(properties, endpoints, membershipRequest);
     }
 
     /**

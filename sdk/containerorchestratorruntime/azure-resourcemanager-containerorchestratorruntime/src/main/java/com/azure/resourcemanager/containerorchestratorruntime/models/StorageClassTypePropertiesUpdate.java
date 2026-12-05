@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerorchestratorruntime.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -354,13 +353,9 @@ public final class StorageClassTypePropertiesUpdate implements JsonSerializable<
      * @throws IOException If an error occurs while reading the StorageClassTypePropertiesUpdate.
      */
     public static StorageClassTypePropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageClassTypePropertiesUpdate deserializedStorageClassTypePropertiesUpdate
-                = new StorageClassTypePropertiesUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerorchestratorruntime.implementation.ResourceManagerUtils.readObject(
+            jsonReader, StorageClassTypePropertiesUpdate::new,
+            (deserializedStorageClassTypePropertiesUpdate, fieldName, reader) -> {
                 if ("backingStorageClassName".equals(fieldName)) {
                     deserializedStorageClassTypePropertiesUpdate.backingStorageClassName = reader.getString();
                 } else if ("azureStorageAccountName".equals(fieldName)) {
@@ -389,9 +384,6 @@ public final class StorageClassTypePropertiesUpdate implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageClassTypePropertiesUpdate;
-        });
+            });
     }
 }

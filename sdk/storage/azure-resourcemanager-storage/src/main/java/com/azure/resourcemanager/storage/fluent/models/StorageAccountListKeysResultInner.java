@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.StorageAccountKey;
 import java.io.IOException;
@@ -68,22 +67,15 @@ public final class StorageAccountListKeysResultInner implements JsonSerializable
      * @throws IOException If an error occurs while reading the StorageAccountListKeysResultInner.
      */
     public static StorageAccountListKeysResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageAccountListKeysResultInner deserializedStorageAccountListKeysResultInner
-                = new StorageAccountListKeysResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageAccountListKeysResultInner::new,
+            (deserializedStorageAccountListKeysResultInner, fieldName, reader) -> {
                 if ("keys".equals(fieldName)) {
                     List<StorageAccountKey> keys = reader.readArray(reader1 -> StorageAccountKey.fromJson(reader1));
                     deserializedStorageAccountListKeysResultInner.keys = keys;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageAccountListKeysResultInner;
-        });
+            });
     }
 }

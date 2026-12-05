@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -184,12 +183,8 @@ public final class AttestationStatusProperties implements JsonSerializable<Attes
      * @throws IOException If an error occurs while reading the AttestationStatusProperties.
      */
     public static AttestationStatusProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttestationStatusProperties deserializedAttestationStatusProperties = new AttestationStatusProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttestationStatusProperties::new, (deserializedAttestationStatusProperties, fieldName, reader) -> {
                 if ("attestSecureBootEnabled".equals(fieldName)) {
                     deserializedAttestationStatusProperties.attestSecureBootEnabled
                         = AttestSecureBootPropertyEnum.fromString(reader.getString());
@@ -220,9 +215,6 @@ public final class AttestationStatusProperties implements JsonSerializable<Attes
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttestationStatusProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elasticsan.fluent.models.ElasticSanUpdateProperties;
 import java.io.IOException;
@@ -263,12 +262,8 @@ public final class ElasticSanUpdate implements JsonSerializable<ElasticSanUpdate
      * @throws IOException If an error occurs while reading the ElasticSanUpdate.
      */
     public static ElasticSanUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticSanUpdate deserializedElasticSanUpdate = new ElasticSanUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticSanUpdate::new, (deserializedElasticSanUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedElasticSanUpdate.innerProperties = ElasticSanUpdateProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -277,9 +272,6 @@ public final class ElasticSanUpdate implements JsonSerializable<ElasticSanUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticSanUpdate;
-        });
+            });
     }
 }

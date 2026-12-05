@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -139,12 +138,8 @@ public final class DefenderCspmAwsOfferingCiem implements JsonSerializable<Defen
      * @throws IOException If an error occurs while reading the DefenderCspmAwsOfferingCiem.
      */
     public static DefenderCspmAwsOfferingCiem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderCspmAwsOfferingCiem deserializedDefenderCspmAwsOfferingCiem = new DefenderCspmAwsOfferingCiem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderCspmAwsOfferingCiem::new, (deserializedDefenderCspmAwsOfferingCiem, fieldName, reader) -> {
                 if ("ciemOidc".equals(fieldName)) {
                     deserializedDefenderCspmAwsOfferingCiem.ciemOidc = DefenderCspmAwsOfferingCiemOidc.fromJson(reader);
                 } else if ("logCollectionOidc".equals(fieldName)) {
@@ -156,9 +151,6 @@ public final class DefenderCspmAwsOfferingCiem implements JsonSerializable<Defen
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderCspmAwsOfferingCiem;
-        });
+            });
     }
 }

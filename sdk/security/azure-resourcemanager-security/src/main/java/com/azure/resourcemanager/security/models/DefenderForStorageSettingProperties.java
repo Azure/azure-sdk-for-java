@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -186,13 +185,9 @@ public final class DefenderForStorageSettingProperties
      * @throws IOException If an error occurs while reading the DefenderForStorageSettingProperties.
      */
     public static DefenderForStorageSettingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderForStorageSettingProperties deserializedDefenderForStorageSettingProperties
-                = new DefenderForStorageSettingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderForStorageSettingProperties::new,
+            (deserializedDefenderForStorageSettingProperties, fieldName, reader) -> {
                 if ("isEnabled".equals(fieldName)) {
                     deserializedDefenderForStorageSettingProperties.isEnabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -211,9 +206,6 @@ public final class DefenderForStorageSettingProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderForStorageSettingProperties;
-        });
+            });
     }
 }

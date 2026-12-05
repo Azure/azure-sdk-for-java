@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.azurestackhci.fluent.EdgeMachineNetworkAdaptersClient;
 import com.azure.resourcemanager.azurestackhci.fluent.models.EdgeMachineNetworkAdapterInner;
 import com.azure.resourcemanager.azurestackhci.implementation.models.EdgeMachineNetworkAdapterListResult;
@@ -121,6 +122,8 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific network adapter on an Edge Machine.
      * 
@@ -136,10 +139,9 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeMachineNetworkAdapterInner>> getWithResponseAsync(String resourceGroupName,
         String edgeMachineName, String networkAdapterName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, networkAdapterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, networkAdapterName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -164,9 +166,8 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeMachineNetworkAdapterInner> getWithResponse(String resourceGroupName, String edgeMachineName,
         String networkAdapterName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, edgeMachineName, networkAdapterName, accept, context);
+            resourceGroupName, edgeMachineName, networkAdapterName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -190,13 +191,12 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineNetworkAdapterInner>> listSinglePageAsync(String resourceGroupName,
         String edgeMachineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeMachineName, accept, context))
-            .<PagedResponse<EdgeMachineNetworkAdapterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, edgeMachineName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -220,22 +220,6 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeMachineName Name of Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeMachineNetworkAdapter list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeMachineNetworkAdapterInner> listSinglePage(String resourceGroupName,
-        String edgeMachineName) {
-        return listSinglePage(resourceGroupName, edgeMachineName, Context.NONE);
-    }
-
-    /**
-     * List all network adapters on an Edge Machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeMachineName Name of Device.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -245,12 +229,10 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineNetworkAdapterInner> listSinglePage(String resourceGroupName,
         String edgeMachineName, Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineNetworkAdapterListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, edgeMachineName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, edgeMachineName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -279,11 +261,10 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeMachineNetworkAdapterInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeMachineNetworkAdapterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -312,10 +293,8 @@ public final class EdgeMachineNetworkAdaptersClientImpl implements EdgeMachineNe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeMachineNetworkAdapterInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EdgeMachineNetworkAdapterListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

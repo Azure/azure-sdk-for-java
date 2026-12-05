@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.PricingsClient;
 import com.azure.resourcemanager.security.fluent.models.PricingInner;
 import com.azure.resourcemanager.security.fluent.models.PricingListInner;
@@ -93,6 +95,14 @@ public final class PricingsClientImpl implements PricingsClient {
             @QueryParam("$filter") String filter, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get the Defender plans pricing configurations of the selected scope (valid scopes are resource id or a
      * subscription id). At the resource level, supported resource types are 'VirtualMachines, VMSS and ARC Machines'.
@@ -107,22 +117,18 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingInner>> getWithResponseAsync(String scopeId, String pricingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, scopeId, pricingName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            scopeId, pricingName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -140,20 +146,19 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingInner>> getWithResponseAsync(String scopeId, String pricingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scopeId, pricingName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -202,28 +207,24 @@ public final class PricingsClientImpl implements PricingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingInner>> updateWithResponseAsync(String scopeId, String pricingName,
         PricingInner pricing) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricing == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricing is required and cannot be null."));
+        if ((validationError = validateNotNull(pricing, "pricing")) != null) {
+            return Mono.error(validationError);
         } else {
             pricing.validate();
         }
-        final String apiVersion = "2026-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, scopeId, pricingName,
-                contentType, accept, pricing, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            scopeId, pricingName, APPLICATION_JSON, APPLICATION_JSON, pricing, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -244,27 +245,24 @@ public final class PricingsClientImpl implements PricingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingInner>> updateWithResponseAsync(String scopeId, String pricingName,
         PricingInner pricing, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricing == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricing is required and cannot be null."));
+        if ((validationError = validateNotNull(pricing, "pricing")) != null) {
+            return Mono.error(validationError);
         } else {
             pricing.validate();
         }
-        final String apiVersion = "2026-07-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), apiVersion, scopeId, pricingName, contentType, accept, pricing,
-            context);
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
+            APPLICATION_JSON, APPLICATION_JSON, pricing, context);
     }
 
     /**
@@ -312,21 +310,18 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scopeId, String pricingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, scopeId, pricingName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            scopeId, pricingName, context), () -> this.client.getContext());
     }
 
     /**
@@ -343,19 +338,19 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scopeId, String pricingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        if (pricingName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter pricingName is required and cannot be null."));
+        if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scopeId, pricingName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
+            context);
     }
 
     /**
@@ -403,19 +398,15 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingListInner>> listWithResponseAsync(String scopeId, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), apiVersion, scopeId, filter, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
+            scopeId, filter, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -436,17 +427,16 @@ public final class PricingsClientImpl implements PricingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PricingListInner>> listWithResponseAsync(String scopeId, String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scopeId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scopeId is required and cannot be null."));
+        if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2026-07-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scopeId, filter, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, filter,
+            APPLICATION_JSON, context);
     }
 
     /**

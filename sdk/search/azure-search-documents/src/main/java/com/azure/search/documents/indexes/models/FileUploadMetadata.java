@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -106,11 +105,8 @@ public final class FileUploadMetadata implements JsonSerializable<FileUploadMeta
      */
     @Generated
     public static FileUploadMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileUploadMetadata deserializedFileUploadMetadata = new FileUploadMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, FileUploadMetadata::new,
+            (deserializedFileUploadMetadata, fieldName, reader) -> {
                 if ("fileName".equals(fieldName)) {
                     deserializedFileUploadMetadata.fileName = reader.getString();
                 } else if ("metadata".equals(fieldName)) {
@@ -119,8 +115,6 @@ public final class FileUploadMetadata implements JsonSerializable<FileUploadMeta
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedFileUploadMetadata;
-        });
+            });
     }
 }
