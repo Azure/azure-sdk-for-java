@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,13 +103,9 @@ public final class ApplicationGatewayProbeHealthResponseMatch
      * @throws IOException If an error occurs while reading the ApplicationGatewayProbeHealthResponseMatch.
      */
     public static ApplicationGatewayProbeHealthResponseMatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayProbeHealthResponseMatch deserializedApplicationGatewayProbeHealthResponseMatch
-                = new ApplicationGatewayProbeHealthResponseMatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayProbeHealthResponseMatch::new,
+            (deserializedApplicationGatewayProbeHealthResponseMatch, fieldName, reader) -> {
                 if ("body".equals(fieldName)) {
                     deserializedApplicationGatewayProbeHealthResponseMatch.body = reader.getString();
                 } else if ("statusCodes".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class ApplicationGatewayProbeHealthResponseMatch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayProbeHealthResponseMatch;
-        });
+            });
     }
 }

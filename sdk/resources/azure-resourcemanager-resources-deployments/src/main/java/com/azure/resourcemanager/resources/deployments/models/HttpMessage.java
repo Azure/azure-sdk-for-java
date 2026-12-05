@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -59,21 +58,14 @@ public final class HttpMessage implements JsonSerializable<HttpMessage> {
      * @throws IOException If an error occurs while reading the HttpMessage.
      */
     public static HttpMessage fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HttpMessage deserializedHttpMessage = new HttpMessage();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deployments.implementation.ResourceManagerUtils
+            .readObject(jsonReader, HttpMessage::new, (deserializedHttpMessage, fieldName, reader) -> {
                 if ("content".equals(fieldName)) {
                     deserializedHttpMessage.content
                         = reader.getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHttpMessage;
-        });
+            });
     }
 }

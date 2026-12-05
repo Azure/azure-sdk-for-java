@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.devtestlabs.fluent.models.ScheduleCreationParameterProperties;
 import java.io.IOException;
@@ -319,12 +318,8 @@ public final class ScheduleCreationParameter implements JsonSerializable<Schedul
      * @throws IOException If an error occurs while reading the ScheduleCreationParameter.
      */
     public static ScheduleCreationParameter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduleCreationParameter deserializedScheduleCreationParameter = new ScheduleCreationParameter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduleCreationParameter::new, (deserializedScheduleCreationParameter, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedScheduleCreationParameter.innerProperties
                         = ScheduleCreationParameterProperties.fromJson(reader);
@@ -338,9 +333,6 @@ public final class ScheduleCreationParameter implements JsonSerializable<Schedul
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduleCreationParameter;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.applicationinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -168,13 +167,9 @@ public final class ApplicationInsightsComponentFeature
      * @throws IOException If an error occurs while reading the ApplicationInsightsComponentFeature.
      */
     public static ApplicationInsightsComponentFeature fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationInsightsComponentFeature deserializedApplicationInsightsComponentFeature
-                = new ApplicationInsightsComponentFeature();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationInsightsComponentFeature::new,
+            (deserializedApplicationInsightsComponentFeature, fieldName, reader) -> {
                 if ("FeatureName".equals(fieldName)) {
                     deserializedApplicationInsightsComponentFeature.featureName = reader.getString();
                 } else if ("MeterId".equals(fieldName)) {
@@ -200,9 +195,6 @@ public final class ApplicationInsightsComponentFeature
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationInsightsComponentFeature;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class DiskEncryptionInfo implements JsonSerializable<DiskEncryption
      * @throws IOException If an error occurs while reading the DiskEncryptionInfo.
      */
     public static DiskEncryptionInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskEncryptionInfo deserializedDiskEncryptionInfo = new DiskEncryptionInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskEncryptionInfo::new, (deserializedDiskEncryptionInfo, fieldName, reader) -> {
                 if ("diskEncryptionKeyInfo".equals(fieldName)) {
                     deserializedDiskEncryptionInfo.diskEncryptionKeyInfo = DiskEncryptionKeyInfo.fromJson(reader);
                 } else if ("keyEncryptionKeyInfo".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class DiskEncryptionInfo implements JsonSerializable<DiskEncryption
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskEncryptionInfo;
-        });
+            });
     }
 }

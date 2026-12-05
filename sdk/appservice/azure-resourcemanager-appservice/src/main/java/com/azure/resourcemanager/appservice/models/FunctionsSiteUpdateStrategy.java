@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,21 +73,14 @@ public final class FunctionsSiteUpdateStrategy implements JsonSerializable<Funct
      * @throws IOException If an error occurs while reading the FunctionsSiteUpdateStrategy.
      */
     public static FunctionsSiteUpdateStrategy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FunctionsSiteUpdateStrategy deserializedFunctionsSiteUpdateStrategy = new FunctionsSiteUpdateStrategy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FunctionsSiteUpdateStrategy::new, (deserializedFunctionsSiteUpdateStrategy, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedFunctionsSiteUpdateStrategy.type
                         = SiteUpdateStrategyType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFunctionsSiteUpdateStrategy;
-        });
+            });
     }
 }

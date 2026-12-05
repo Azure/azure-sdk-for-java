@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,13 +69,9 @@ public final class DataFlowDebugCommandResponseInner implements JsonSerializable
      * @throws IOException If an error occurs while reading the DataFlowDebugCommandResponseInner.
      */
     public static DataFlowDebugCommandResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataFlowDebugCommandResponseInner deserializedDataFlowDebugCommandResponseInner
-                = new DataFlowDebugCommandResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataFlowDebugCommandResponseInner::new,
+            (deserializedDataFlowDebugCommandResponseInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedDataFlowDebugCommandResponseInner.status = reader.getString();
                 } else if ("data".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class DataFlowDebugCommandResponseInner implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataFlowDebugCommandResponseInner;
-        });
+            });
     }
 }

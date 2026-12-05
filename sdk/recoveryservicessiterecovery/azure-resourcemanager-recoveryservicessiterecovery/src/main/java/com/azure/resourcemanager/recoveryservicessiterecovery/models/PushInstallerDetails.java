@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -180,12 +179,8 @@ public final class PushInstallerDetails implements JsonSerializable<PushInstalle
      * @throws IOException If an error occurs while reading the PushInstallerDetails.
      */
     public static PushInstallerDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PushInstallerDetails deserializedPushInstallerDetails = new PushInstallerDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, PushInstallerDetails::new, (deserializedPushInstallerDetails, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPushInstallerDetails.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -209,9 +204,6 @@ public final class PushInstallerDetails implements JsonSerializable<PushInstalle
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPushInstallerDetails;
-        });
+            });
     }
 }

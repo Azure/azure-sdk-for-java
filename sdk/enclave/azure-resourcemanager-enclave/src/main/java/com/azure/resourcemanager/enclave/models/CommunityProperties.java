@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.enclave.fluent.models.DedicatedHubResourceInner;
 import java.io.IOException;
@@ -414,12 +413,8 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
      * @throws IOException If an error occurs while reading the CommunityProperties.
      */
     public static CommunityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommunityProperties deserializedCommunityProperties = new CommunityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommunityProperties::new, (deserializedCommunityProperties, fieldName, reader) -> {
                 if ("addressSpace".equals(fieldName)) {
                     deserializedCommunityProperties.addressSpace = reader.getString();
                 } else if ("dnsServers".equals(fieldName)) {
@@ -469,9 +464,6 @@ public final class CommunityProperties implements JsonSerializable<CommunityProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommunityProperties;
-        });
+            });
     }
 }

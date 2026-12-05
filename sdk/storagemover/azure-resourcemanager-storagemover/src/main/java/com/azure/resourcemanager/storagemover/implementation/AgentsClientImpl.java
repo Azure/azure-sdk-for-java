@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagemover.implementation;
 
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagemover.fluent.AgentsClient;
@@ -187,6 +188,8 @@ public final class AgentsClientImpl implements AgentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an Agent resource.
      * 
@@ -201,11 +204,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentInner>> getWithResponseAsync(String resourceGroupName, String storageMoverName,
         String agentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -229,9 +230,8 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentInner> getWithResponse(String resourceGroupName, String storageMoverName, String agentName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storageMoverName, agentName, accept, context);
+            resourceGroupName, storageMoverName, agentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -255,13 +255,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String storageMoverName, String agentName, AgentInner agent) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, contentType, accept,
-                agent, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, APPLICATION_JSON,
+            APPLICATION_JSON, agent, context), () -> this.client.getContext());
     }
 
     /**
@@ -287,11 +283,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentInner> createOrUpdateWithResponse(String resourceGroupName, String storageMoverName,
         String agentName, AgentInner agent, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, contentType, accept, agent,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, APPLICATION_JSON,
+            APPLICATION_JSON, agent, context);
     }
 
     @Override
@@ -317,13 +311,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentInner>> updateWithResponseAsync(String resourceGroupName, String storageMoverName,
         String agentName, AgentUpdateParameters agent) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, contentType, accept,
-                agent, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, APPLICATION_JSON,
+            APPLICATION_JSON, agent, context), () -> this.client.getContext());
     }
 
     /**
@@ -349,11 +339,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentInner> updateWithResponse(String resourceGroupName, String storageMoverName, String agentName,
         AgentUpdateParameters agent, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, contentType, accept, agent,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, APPLICATION_JSON,
+            APPLICATION_JSON, agent, context);
     }
 
     @Override
@@ -377,10 +365,10 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String storageMoverName,
         String agentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, agentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -494,13 +482,12 @@ public final class AgentsClientImpl implements AgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentInner>> listSinglePageAsync(String resourceGroupName, String storageMoverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageMoverName, accept, context))
-            .<PagedResponse<AgentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, storageMoverName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -524,21 +511,6 @@ public final class AgentsClientImpl implements AgentsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param storageMoverName The name of the Storage Mover resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Agents along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgentInner> listSinglePage(String resourceGroupName, String storageMoverName) {
-        return listSinglePage(resourceGroupName, storageMoverName, Context.NONE);
-    }
-
-    /**
-     * Lists all Agents in a Storage Mover.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageMoverName The name of the Storage Mover resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -548,11 +520,9 @@ public final class AgentsClientImpl implements AgentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentInner> listSinglePage(String resourceGroupName, String storageMoverName,
         Context context) {
-        final String accept = "application/json";
         Response<AgentList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, storageMoverName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -579,11 +549,10 @@ public final class AgentsClientImpl implements AgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgentInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -612,9 +581,7 @@ public final class AgentsClientImpl implements AgentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<AgentList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AgentList> res = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,22 +73,15 @@ public final class ConnectionMonitorIcmpConfiguration implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ConnectionMonitorIcmpConfiguration.
      */
     public static ConnectionMonitorIcmpConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionMonitorIcmpConfiguration deserializedConnectionMonitorIcmpConfiguration
-                = new ConnectionMonitorIcmpConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionMonitorIcmpConfiguration::new,
+            (deserializedConnectionMonitorIcmpConfiguration, fieldName, reader) -> {
                 if ("disableTraceRoute".equals(fieldName)) {
                     deserializedConnectionMonitorIcmpConfiguration.disableTraceRoute
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionMonitorIcmpConfiguration;
-        });
+            });
     }
 }
