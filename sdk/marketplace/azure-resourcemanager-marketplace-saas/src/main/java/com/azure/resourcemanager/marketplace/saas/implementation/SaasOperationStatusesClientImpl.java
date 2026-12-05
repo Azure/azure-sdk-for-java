@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.marketplace.saas.implementation;
 
+import static com.azure.resourcemanager.marketplace.saas.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.marketplace.saas.fluent.SaasOperationStatusesClient;
 import com.azure.resourcemanager.marketplace.saas.fluent.models.OperationStatusResultInner;
 import reactor.core.publisher.Mono;
@@ -91,6 +92,8 @@ public final class SaasOperationStatusesClientImpl implements SaasOperationStatu
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the status of a long-running SaaS operation at the tenant scope.
      * 
@@ -103,11 +106,8 @@ public final class SaasOperationStatusesClientImpl implements SaasOperationStatu
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getTenantOperationStatusWithResponseAsync(String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTenantOperationStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getTenantOperationStatus(this.client.getEndpoint(),
+            this.client.getApiVersion(), operationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -128,9 +128,8 @@ public final class SaasOperationStatusesClientImpl implements SaasOperationStatu
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getTenantOperationStatusWithResponse(String operationId,
         Context context) {
-        final String accept = "application/json";
         return service.getTenantOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(), operationId,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -152,11 +151,10 @@ public final class SaasOperationStatusesClientImpl implements SaasOperationStatu
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>>
         getSubscriptionOperationStatusWithResponseAsync(String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionOperationStatus(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getSubscriptionOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -179,9 +177,8 @@ public final class SaasOperationStatusesClientImpl implements SaasOperationStatu
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getSubscriptionOperationStatusWithResponse(String operationId,
         Context context) {
-        final String accept = "application/json";
         return service.getSubscriptionOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), operationId, accept, context);
+            this.client.getSubscriptionId(), operationId, APPLICATION_JSON, context);
     }
 
     @Override

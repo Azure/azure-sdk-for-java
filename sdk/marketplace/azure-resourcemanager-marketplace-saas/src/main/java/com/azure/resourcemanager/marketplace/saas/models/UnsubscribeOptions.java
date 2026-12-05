@@ -7,7 +7,6 @@ package com.azure.resourcemanager.marketplace.saas.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -145,12 +144,8 @@ public final class UnsubscribeOptions implements JsonSerializable<UnsubscribeOpt
      * @throws IOException If an error occurs while reading the UnsubscribeOptions.
      */
     public static UnsubscribeOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UnsubscribeOptions deserializedUnsubscribeOptions = new UnsubscribeOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.marketplace.saas.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UnsubscribeOptions::new, (deserializedUnsubscribeOptions, fieldName, reader) -> {
                 if ("unsubscribeOnly".equals(fieldName)) {
                     deserializedUnsubscribeOptions.unsubscribeOnly = reader.getNullable(JsonReader::getBoolean);
                 } else if ("reasonCode".equals(fieldName)) {
@@ -162,9 +157,6 @@ public final class UnsubscribeOptions implements JsonSerializable<UnsubscribeOpt
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUnsubscribeOptions;
-        });
+            });
     }
 }

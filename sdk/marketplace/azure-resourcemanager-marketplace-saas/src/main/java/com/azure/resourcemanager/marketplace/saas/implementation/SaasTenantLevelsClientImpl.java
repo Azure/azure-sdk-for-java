@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.marketplace.saas.implementation;
 
+import static com.azure.resourcemanager.marketplace.saas.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.marketplace.saas.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.marketplace.saas.fluent.SaasTenantLevelsClient;
@@ -169,6 +170,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a tenant-level SaaS resource by its identifier.
      * 
@@ -184,11 +187,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SaasTenantResourceInner>> getResourceWithResponseAsync(String resourceId,
         Boolean expandCustomerData) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceId, expandCustomerData, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getResource(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceId, expandCustomerData, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -211,9 +211,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SaasTenantResourceInner> getResourceWithResponse(String resourceId, Boolean expandCustomerData,
         Context context) {
-        final String accept = "application/json";
         return service.getResourceSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceId,
-            expandCustomerData, accept, context);
+            expandCustomerData, APPLICATION_JSON, context);
     }
 
     @Override
@@ -237,12 +236,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateResourceWithResponseAsync(String resourceId,
         SaasTenantResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceId, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResource(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceId, APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -274,10 +269,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateResourceWithResponse(String resourceId, SaasTenantResourceUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateResourceSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceId,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -354,10 +347,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteResourceWithResponseAsync(String resourceId) {
-        return FluxUtil
-            .withContext(context -> service.deleteResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteResource(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceId, context), () -> this.client.getContext());
     }
 
     /**
@@ -454,13 +445,10 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SaasTenantResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .<PagedResponse<SaasTenantResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -478,18 +466,6 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     /**
      * Lists all tenant-level SaaS resources accessible to the caller.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SaasTenantResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SaasTenantResourceInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Lists all tenant-level SaaS resources accessible to the caller.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -498,11 +474,9 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SaasTenantResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<SaasTenantResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -529,11 +503,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessTokenResultInner>> listAccessTokenWithResponseAsync(String resourceId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAccessToken(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAccessToken(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -553,9 +524,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessTokenResultInner> listAccessTokenWithResponse(String resourceId, Context context) {
-        final String accept = "application/json";
-        return service.listAccessTokenSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceId, accept,
-            context);
+        return service.listAccessTokenSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceId,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -576,11 +546,10 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SaasTenantResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SaasTenantResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -609,10 +578,8 @@ public final class SaasTenantLevelsClientImpl implements SaasTenantLevelsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SaasTenantResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SaasTenantResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

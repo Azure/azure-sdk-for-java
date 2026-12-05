@@ -7,7 +7,6 @@ package com.azure.resourcemanager.marketplace.saas.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -282,13 +281,9 @@ public final class SaasTenantResourceUpdateProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the SaasTenantResourceUpdateProperties.
      */
     public static SaasTenantResourceUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SaasTenantResourceUpdateProperties deserializedSaasTenantResourceUpdateProperties
-                = new SaasTenantResourceUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.marketplace.saas.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SaasTenantResourceUpdateProperties::new,
+            (deserializedSaasTenantResourceUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedSaasTenantResourceUpdateProperties.description = reader.getString();
                 } else if ("quantity".equals(fieldName)) {
@@ -311,9 +306,6 @@ public final class SaasTenantResourceUpdateProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSaasTenantResourceUpdateProperties;
-        });
+            });
     }
 }
