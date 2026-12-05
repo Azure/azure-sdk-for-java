@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -294,12 +293,8 @@ public final class ServiceProperties implements JsonSerializable<ServiceProperti
      * @throws IOException If an error occurs while reading the ServiceProperties.
      */
     public static ServiceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceProperties deserializedServiceProperties = new ServiceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.guestconfiguration.inventory.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ServiceProperties::new, (deserializedServiceProperties, fieldName, reader) -> {
                 if ("lastObservedAt".equals(fieldName)) {
                     deserializedServiceProperties.lastObservedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -340,9 +335,6 @@ public final class ServiceProperties implements JsonSerializable<ServiceProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceProperties;
-        });
+            });
     }
 }

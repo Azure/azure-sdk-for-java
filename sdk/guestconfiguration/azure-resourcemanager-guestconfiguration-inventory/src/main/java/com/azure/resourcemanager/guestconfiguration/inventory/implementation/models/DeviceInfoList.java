@@ -7,7 +7,6 @@ package com.azure.resourcemanager.guestconfiguration.inventory.implementation.mo
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.guestconfiguration.inventory.fluent.models.DeviceInfoInner;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class DeviceInfoList implements JsonSerializable<DeviceInfoList> {
      * @throws IOException If an error occurs while reading the DeviceInfoList.
      */
     public static DeviceInfoList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceInfoList deserializedDeviceInfoList = new DeviceInfoList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.guestconfiguration.inventory.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DeviceInfoList::new, (deserializedDeviceInfoList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<DeviceInfoInner> value = reader.readArray(reader1 -> DeviceInfoInner.fromJson(reader1));
                     deserializedDeviceInfoList.value = value;
@@ -85,9 +80,6 @@ public final class DeviceInfoList implements JsonSerializable<DeviceInfoList> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceInfoList;
-        });
+            });
     }
 }

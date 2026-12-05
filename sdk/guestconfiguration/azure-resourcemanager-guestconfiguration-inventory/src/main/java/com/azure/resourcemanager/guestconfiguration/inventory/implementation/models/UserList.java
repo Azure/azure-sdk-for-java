@@ -7,7 +7,6 @@ package com.azure.resourcemanager.guestconfiguration.inventory.implementation.mo
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.guestconfiguration.inventory.fluent.models.UserInner;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class UserList implements JsonSerializable<UserList> {
      * @throws IOException If an error occurs while reading the UserList.
      */
     public static UserList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserList deserializedUserList = new UserList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.guestconfiguration.inventory.implementation.ResourceManagerUtils
+            .readObject(jsonReader, UserList::new, (deserializedUserList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<UserInner> value = reader.readArray(reader1 -> UserInner.fromJson(reader1));
                     deserializedUserList.value = value;
@@ -85,9 +80,6 @@ public final class UserList implements JsonSerializable<UserList> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserList;
-        });
+            });
     }
 }

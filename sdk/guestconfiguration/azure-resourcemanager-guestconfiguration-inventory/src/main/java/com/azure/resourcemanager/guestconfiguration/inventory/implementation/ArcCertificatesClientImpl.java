@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.guestconfiguration.inventory.implementation;
 
+import static com.azure.resourcemanager.guestconfiguration.inventory.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.guestconfiguration.inventory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.guestconfiguration.inventory.fluent.ArcCertificatesClient;
 import com.azure.resourcemanager.guestconfiguration.inventory.fluent.models.CertificateInner;
 import com.azure.resourcemanager.guestconfiguration.inventory.implementation.models.CertificateList;
@@ -115,6 +116,8 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a specific certificate inventory item for an Arc machine.
      * 
@@ -130,11 +133,9 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateInner>> getWithResponseAsync(String resourceGroupName, String machineName,
         String certificateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, certificateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, certificateName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -158,9 +159,8 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateInner> getWithResponse(String resourceGroupName, String machineName,
         String certificateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, machineName, certificateName, accept, context);
+            resourceGroupName, machineName, certificateName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -182,13 +182,12 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listSinglePageAsync(String resourceGroupName, String machineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, accept, context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, machineName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -212,21 +211,6 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param machineName The name of the ARC machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the list certificates operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CertificateInner> listSinglePage(String resourceGroupName, String machineName) {
-        return listSinglePage(resourceGroupName, machineName, Context.NONE);
-    }
-
-    /**
-     * List all certificate inventory items for an Arc machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the ARC machine.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -236,11 +220,9 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listSinglePage(String resourceGroupName, String machineName,
         Context context) {
-        final String accept = "application/json";
         Response<CertificateList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -268,11 +250,10 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CertificateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -301,9 +282,8 @@ public final class ArcCertificatesClientImpl implements ArcCertificatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<CertificateList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<CertificateList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
