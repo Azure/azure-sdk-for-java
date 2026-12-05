@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class VolumeRevert implements JsonSerializable<VolumeRevert> {
      * @throws IOException If an error occurs while reading the VolumeRevert.
      */
     public static VolumeRevert fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeRevert deserializedVolumeRevert = new VolumeRevert();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeRevert::new, (deserializedVolumeRevert, fieldName, reader) -> {
                 if ("snapshotId".equals(fieldName)) {
                     deserializedVolumeRevert.snapshotId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeRevert;
-        });
+            });
     }
 }

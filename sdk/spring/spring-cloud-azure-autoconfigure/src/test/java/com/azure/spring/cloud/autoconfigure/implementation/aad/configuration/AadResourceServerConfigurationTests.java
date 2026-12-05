@@ -3,10 +3,10 @@
 package com.azure.spring.cloud.autoconfigure.implementation.aad.configuration;
 
 import com.azure.identity.extensions.implementation.template.AzureAuthenticationTemplate;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderConfiguration.RecordingClientHttpRequestFactoryBuilder;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.RecordingClientHttpRequestFactoryBuilderTestConfiguration.RecordingClientHttpRequestFactoryBuilder;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
-import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestOperationsResourceRetriever;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.RestClientResourceRetriever;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadResourceServerHttpSecurityConfigurer;
 import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPropertiesAutoConfiguration;
@@ -16,11 +16,8 @@ import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jwt.proc.JWTClaimsSetAwareJWSKeySelector;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.client.HttpClientSettings;
-import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLoggingListener;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -51,6 +48,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.aadHttpAutoConfigurations;
+import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.modernHttpResourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerContextRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.resourceServerRunner;
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.WebApplicationContextRunnerUtils.withResourceServerPropertyValues;
@@ -83,8 +82,8 @@ class AadResourceServerConfigurationTests {
 
     @Test
     void testJwtDecoderTimeoutDefaultValues() {
-        resourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+        modernHttpResourceServerContextRunner()
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues("spring.cloud.azure.active-directory.enabled=true")
             .run(context -> {
                 AadAuthenticationProperties properties = context.getBean(AadAuthenticationProperties.class);
@@ -92,9 +91,8 @@ class AadResourceServerConfigurationTests {
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT));
                 assertThat(properties.getJwtReadTimeout())
                     .isEqualTo(Duration.ofMillis(JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT));
-                // Verify the default timeouts are applied to the RestTemplate used by the JwtDecoder
                 final JwtDecoder jwtDecoder = context.getBean(JwtDecoder.class);
-                verifyJwtDecoderRestTemplateTimeouts(context, jwtDecoder,
+                verifyJwtDecoderRestClientTimeouts(context, jwtDecoder,
                     JWKSourceBuilder.DEFAULT_HTTP_CONNECT_TIMEOUT,
                     JWKSourceBuilder.DEFAULT_HTTP_READ_TIMEOUT);
             });
@@ -119,7 +117,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void testJwtDecoderTimeoutCustomValues() {
         resourceServerContextRunner()
-            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderConfiguration.class)
+            .withUserConfiguration(RecordingClientHttpRequestFactoryBuilderTestConfiguration.class)
             .withPropertyValues(
                 "spring.cloud.azure.active-directory.enabled=true",
                 "spring.cloud.azure.active-directory.jwt-connect-timeout=2000",
@@ -132,8 +130,7 @@ class AadResourceServerConfigurationTests {
                 final JwtDecoder jwtDecoder = context.getBean(JwtDecoder.class);
                 assertThat(jwtDecoder).isNotNull();
                 assertThat(jwtDecoder).isExactlyInstanceOf(NimbusJwtDecoder.class);
-                // Verify the configured timeouts are applied to the RestTemplate used by the JwtDecoder
-                verifyJwtDecoderRestTemplateTimeouts(context, jwtDecoder, 2000, 3000);
+                verifyJwtDecoderRestClientTimeouts(context, jwtDecoder, 2000, 3000);
             });
     }
 
@@ -367,9 +364,7 @@ class AadResourceServerConfigurationTests {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void useCustomJwtGrantedAuthoritiesConverter() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 TestAadResourceServerConfiguration.class,
@@ -419,9 +414,7 @@ class AadResourceServerConfigurationTests {
     @Test
     void useCustomSecurityFilterChain() {
         new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                HttpMessageConvertersAutoConfiguration.class,
-                RestTemplateAutoConfiguration.class))
+            .withConfiguration(aadHttpAutoConfigurations())
             .withUserConfiguration(AzureGlobalPropertiesAutoConfiguration.class,
                 TestAadResourceServerConfiguration.class,
                 AadAutoConfiguration.class)
@@ -477,7 +470,7 @@ class AadResourceServerConfigurationTests {
      * the recorded HTTP client settings contain the expected connect and read timeouts.
      */
     @SuppressWarnings("deprecation")
-    private static void verifyJwtDecoderRestTemplateTimeouts(ApplicationContext context,
+    private static void verifyJwtDecoderRestClientTimeouts(ApplicationContext context,
                                                              JwtDecoder jwtDecoder,
                                                              int expectedConnectTimeoutMs,
                                                              int expectedReadTimeoutMs) {
@@ -486,10 +479,7 @@ class AadResourceServerConfigurationTests {
         if (resourceRetriever == null) {
             resourceRetriever = getFieldIfExists(remoteJwkSet, "jwkSetRetriever");
         }
-        assertThat(resourceRetriever).isInstanceOf(RestOperationsResourceRetriever.class);
-
-        Object restOperations = ReflectionTestUtils.getField(resourceRetriever, "restOperations");
-        assertThat(restOperations).isInstanceOf(org.springframework.web.client.RestTemplate.class);
+        assertThat(resourceRetriever).isInstanceOf(RestClientResourceRetriever.class);
 
         HttpClientSettings clientSettings = context.getBean(RecordingClientHttpRequestFactoryBuilder.class)
                                                   .getClientSettings();

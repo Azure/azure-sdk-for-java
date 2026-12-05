@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.LotsOperationsClient;
 import com.azure.resourcemanager.consumption.fluent.models.LotSummaryInner;
 import com.azure.resourcemanager.consumption.implementation.models.Lots;
@@ -157,6 +158,8 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists all Azure credits for a billing account or a billing profile. The API is only supported for Microsoft
      * Customer Agreements (MCA) billing accounts.
@@ -171,13 +174,12 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByBillingProfileSinglePageAsync(String billingAccountId,
         String billingProfileId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByBillingProfile(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingProfile(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
+                    billingProfileId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -203,23 +205,6 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      * 
      * @param billingAccountId BillingAccount ID.
      * @param billingProfileId Azure Billing Profile ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing lot summary along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LotSummaryInner> listByBillingProfileSinglePage(String billingAccountId,
-        String billingProfileId) {
-        return listByBillingProfileSinglePage(billingAccountId, billingProfileId, Context.NONE);
-    }
-
-    /**
-     * Lists all Azure credits for a billing account or a billing profile. The API is only supported for Microsoft
-     * Customer Agreements (MCA) billing accounts.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param billingProfileId Azure Billing Profile ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -229,11 +214,9 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByBillingProfileSinglePage(String billingAccountId,
         String billingProfileId, Context context) {
-        final String accept = "application/json";
         Response<Lots> res = service.listByBillingProfileSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingProfileId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            billingAccountId, billingProfileId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -266,13 +249,12 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByBillingAccountSinglePageAsync(String billingAccountId,
         String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByBillingAccount(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, filter, accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingAccount(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId, filter,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -319,24 +301,6 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      * @param filter May be used to filter the lots by Status, Source etc. The filter supports 'eq', 'lt', 'gt', 'le',
      * 'ge', and 'and'. It does not currently support 'ne', 'or', or 'not'. Tag filter is a key value pair string where
      * key and value is separated by a colon (:).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing lot summary along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LotSummaryInner> listByBillingAccountSinglePage(String billingAccountId, String filter) {
-        return listByBillingAccountSinglePage(billingAccountId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists all Microsoft Azure consumption commitments for a billing account. The API is only supported for Microsoft
-     * Customer Agreements (MCA) and Direct Enterprise Agreement (EA) billing accounts.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param filter May be used to filter the lots by Status, Source etc. The filter supports 'eq', 'lt', 'gt', 'le',
-     * 'ge', and 'and'. It does not currently support 'ne', 'or', or 'not'. Tag filter is a key value pair string where
-     * key and value is separated by a colon (:).
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -346,11 +310,9 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByBillingAccountSinglePage(String billingAccountId, String filter,
         Context context) {
-        final String accept = "application/json";
         Response<Lots> res = service.listByBillingAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            billingAccountId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -384,13 +346,12 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByCustomerSinglePageAsync(String billingAccountId,
         String customerId, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCustomer(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, customerId, filter, accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCustomer(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId, customerId,
+                    filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -438,25 +399,6 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      * @param customerId Customer ID.
      * @param filter May be used to filter the lots by Status, Source etc. The filter supports 'eq', 'lt', 'gt', 'le',
      * 'ge', and 'and'. Tag filter is a key value pair string where key and value is separated by a colon (:).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing lot summary along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<LotSummaryInner> listByCustomerSinglePage(String billingAccountId, String customerId,
-        String filter) {
-        return listByCustomerSinglePage(billingAccountId, customerId, filter, Context.NONE);
-    }
-
-    /**
-     * Lists all Azure credits for a customer. The API is only supported for Microsoft Partner Agreements (MPA) billing
-     * accounts.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param customerId Customer ID.
-     * @param filter May be used to filter the lots by Status, Source etc. The filter supports 'eq', 'lt', 'gt', 'le',
-     * 'ge', and 'and'. Tag filter is a key value pair string where key and value is separated by a colon (:).
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -466,11 +408,9 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByCustomerSinglePage(String billingAccountId, String customerId,
         String filter, Context context) {
-        final String accept = "application/json";
         Response<Lots> res = service.listByCustomerSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, customerId, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            billingAccountId, customerId, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -499,13 +439,10 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByBillingProfileNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByBillingProfileNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByBillingProfileNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -534,10 +471,9 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByBillingProfileNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<Lots> res = service.listByBillingProfileNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<Lots> res
+            = service.listByBillingProfileNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -551,13 +487,10 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByBillingAccountNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByBillingAccountNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByBillingAccountNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -586,10 +519,9 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByBillingAccountNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<Lots> res = service.listByBillingAccountNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<Lots> res
+            = service.listByBillingAccountNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -603,12 +535,10 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LotSummaryInner>> listByCustomerNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCustomerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LotSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCustomerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -637,9 +567,8 @@ public final class LotsOperationsClientImpl implements LotsOperationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<LotSummaryInner> listByCustomerNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<Lots> res = service.listByCustomerNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<Lots> res
+            = service.listByCustomerNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

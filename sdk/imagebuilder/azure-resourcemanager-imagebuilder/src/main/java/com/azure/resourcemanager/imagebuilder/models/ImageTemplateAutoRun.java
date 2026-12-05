@@ -7,7 +7,6 @@ package com.azure.resourcemanager.imagebuilder.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ImageTemplateAutoRun implements JsonSerializable<ImageTemplat
      * @throws IOException If an error occurs while reading the ImageTemplateAutoRun.
      */
     public static ImageTemplateAutoRun fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageTemplateAutoRun deserializedImageTemplateAutoRun = new ImageTemplateAutoRun();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageTemplateAutoRun::new, (deserializedImageTemplateAutoRun, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedImageTemplateAutoRun.state = AutoRunState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageTemplateAutoRun;
-        });
+            });
     }
 }

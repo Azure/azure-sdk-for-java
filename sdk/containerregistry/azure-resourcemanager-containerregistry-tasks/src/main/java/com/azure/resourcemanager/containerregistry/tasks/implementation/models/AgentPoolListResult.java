@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.tasks.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.AgentPoolInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class AgentPoolListResult implements JsonSerializable<AgentPoolList
      * @throws IOException If an error occurs while reading the AgentPoolListResult.
      */
     public static AgentPoolListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolListResult deserializedAgentPoolListResult = new AgentPoolListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils
+            .readObject(jsonReader, AgentPoolListResult::new, (deserializedAgentPoolListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AgentPoolInner> value = reader.readArray(reader1 -> AgentPoolInner.fromJson(reader1));
                     deserializedAgentPoolListResult.value = value;
@@ -86,9 +81,6 @@ public final class AgentPoolListResult implements JsonSerializable<AgentPoolList
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolListResult;
-        });
+            });
     }
 }

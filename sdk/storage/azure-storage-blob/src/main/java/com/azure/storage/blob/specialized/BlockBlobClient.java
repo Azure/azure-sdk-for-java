@@ -672,7 +672,7 @@ public final class BlockBlobClient extends BlobClientBase {
      *
      * System.out.printf&#40;&quot;Uploaded BlockBlob MD5 is %s%n&quot;, Base64.getEncoder&#40;&#41;
      *     .encodeToString&#40;client.uploadFromUrlWithResponse&#40;new BlobUploadFromUrlOptions&#40;sourceUrl&#41;
-     *         .setHeaders&#40;headers&#41;.setTags&#40;tags&#41;.setTier&#40;AccessTier.HOT&#41;.setContentMd5&#40;md5&#41;
+     *         .setHeaders&#40;headers&#41;.setMetadata&#40;metadata&#41;.setTags&#40;tags&#41;.setTier&#40;AccessTier.HOT&#41;.setContentMd5&#40;md5&#41;
      *         .setDestinationRequestConditions&#40;requestConditions&#41;, timeout, context&#41;
      *         .getValue&#40;&#41;
      *         .getContentMd5&#40;&#41;&#41;&#41;;

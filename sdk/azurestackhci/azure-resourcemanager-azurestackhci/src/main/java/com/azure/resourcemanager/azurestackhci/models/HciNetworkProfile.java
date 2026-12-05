@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,12 +96,8 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
      * @throws IOException If an error occurs while reading the HciNetworkProfile.
      */
     public static HciNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HciNetworkProfile deserializedHciNetworkProfile = new HciNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HciNetworkProfile::new, (deserializedHciNetworkProfile, fieldName, reader) -> {
                 if ("nicDetails".equals(fieldName)) {
                     List<HciNicDetail> nicDetails = reader.readArray(reader1 -> HciNicDetail.fromJson(reader1));
                     deserializedHciNetworkProfile.nicDetails = nicDetails;
@@ -116,9 +111,6 @@ public final class HciNetworkProfile implements JsonSerializable<HciNetworkProfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHciNetworkProfile;
-        });
+            });
     }
 }

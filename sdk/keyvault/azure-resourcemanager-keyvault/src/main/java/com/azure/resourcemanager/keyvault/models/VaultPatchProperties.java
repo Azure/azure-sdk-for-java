@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -573,12 +572,8 @@ public final class VaultPatchProperties implements JsonSerializable<VaultPatchPr
      * @throws IOException If an error occurs while reading the VaultPatchProperties.
      */
     public static VaultPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VaultPatchProperties deserializedVaultPatchProperties = new VaultPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VaultPatchProperties::new, (deserializedVaultPatchProperties, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedVaultPatchProperties.tenantId
                         = reader.getNullable(nonNullReader -> UUID.fromString(nonNullReader.getString()));
@@ -622,9 +617,6 @@ public final class VaultPatchProperties implements JsonSerializable<VaultPatchPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVaultPatchProperties;
-        });
+            });
     }
 }

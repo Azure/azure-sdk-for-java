@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networksecurity.fluent.ClusterAssociationsClient;
@@ -199,6 +200,10 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW = "2026-11-03-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ClusterAssociation.
      * 
@@ -213,12 +218,9 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterAssociationInner>> getWithResponseAsync(String resourceGroupName,
         String agentFabricName, String clusterAssociationName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, agentFabricName, clusterAssociationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, clusterAssociationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -243,10 +245,9 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterAssociationInner> getWithResponse(String resourceGroupName, String agentFabricName,
         String clusterAssociationName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, clusterAssociationName, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -275,14 +276,11 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String agentFabricName, String clusterAssociationName, ClusterAssociationInner resource,
         ClusterAssociationIfNoneMatch ifNoneMatch) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
                 this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName,
-                ifNoneMatch, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -327,12 +325,9 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String agentFabricName,
         String clusterAssociationName, ClusterAssociationInner resource, ClusterAssociationIfNoneMatch ifNoneMatch,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, clusterAssociationName, ifNoneMatch, contentType, accept, resource,
-            context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName, ifNoneMatch,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -383,29 +378,6 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
         return this.client.<ClusterAssociationInner, ClusterAssociationInner>getLroResult(mono,
             this.client.getHttpPipeline(), ClusterAssociationInner.class, ClusterAssociationInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create a ClusterAssociation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param clusterAssociationName The name of the ClusterAssociation.
-     * @param resource Resource create parameters.
-     * @param ifNoneMatch Set to "*" when creating an association to require that the resource does
-     * not already exist. The service returns 412 Precondition Failed when the
-     * condition is not met.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterAssociation resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ClusterAssociationInner>, ClusterAssociationInner> beginCreateOrUpdate(
-        String resourceGroupName, String agentFabricName, String clusterAssociationName,
-        ClusterAssociationInner resource, ClusterAssociationIfNoneMatch ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, agentFabricName, clusterAssociationName, resource, ifNoneMatch,
-            Context.NONE);
     }
 
     @Override
@@ -504,14 +476,10 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String agentFabricName,
         String clusterAssociationName, ClusterAssociationUpdate properties) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, clusterAssociationName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -548,11 +516,9 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String agentFabricName,
         String clusterAssociationName, ClusterAssociationUpdate properties, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, clusterAssociationName, contentType, accept, properties, context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -663,11 +629,10 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String agentFabricName,
         String clusterAssociationName) {
-        final String apiVersion = "2026-11-03-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -738,9 +703,8 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String agentFabricName,
         String clusterAssociationName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, clusterAssociationName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, clusterAssociationName, context);
     }
 
     /**
@@ -860,14 +824,12 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterAssociationInner>> listByParentSinglePageAsync(String resourceGroupName,
         String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context))
-            .<PagedResponse<ClusterAssociationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -891,22 +853,6 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterAssociation list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClusterAssociationInner> listByParentSinglePage(String resourceGroupName,
-        String agentFabricName) {
-        return listByParentSinglePage(resourceGroupName, agentFabricName, Context.NONE);
-    }
-
-    /**
-     * List ClusterAssociation resources by AgentFabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -916,12 +862,10 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterAssociationInner> listByParentSinglePage(String resourceGroupName,
         String agentFabricName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<ClusterAssociationListResult> res = service.listByParentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ClusterAssociationListResult> res
+            = service.listByParentSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -950,12 +894,10 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterAssociationInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClusterAssociationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -984,10 +926,8 @@ public final class ClusterAssociationsClientImpl implements ClusterAssociationsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterAssociationInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ClusterAssociationListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

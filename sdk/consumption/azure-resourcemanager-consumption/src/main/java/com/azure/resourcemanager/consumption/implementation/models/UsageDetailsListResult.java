@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.fluent.models.UsageDetailInner;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class UsageDetailsListResult implements JsonSerializable<UsageDetai
      * @throws IOException If an error occurs while reading the UsageDetailsListResult.
      */
     public static UsageDetailsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UsageDetailsListResult deserializedUsageDetailsListResult = new UsageDetailsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UsageDetailsListResult::new, (deserializedUsageDetailsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<UsageDetailInner> value = reader.readArray(reader1 -> UsageDetailInner.fromJson(reader1));
                     deserializedUsageDetailsListResult.value = value;
@@ -85,9 +80,6 @@ public final class UsageDetailsListResult implements JsonSerializable<UsageDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsageDetailsListResult;
-        });
+            });
     }
 }

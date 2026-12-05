@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redis.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -133,12 +132,8 @@ public final class RedisInstanceDetails implements JsonSerializable<RedisInstanc
      * @throws IOException If an error occurs while reading the RedisInstanceDetails.
      */
     public static RedisInstanceDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RedisInstanceDetails deserializedRedisInstanceDetails = new RedisInstanceDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RedisInstanceDetails::new, (deserializedRedisInstanceDetails, fieldName, reader) -> {
                 if ("sslPort".equals(fieldName)) {
                     deserializedRedisInstanceDetails.sslPort = reader.getNullable(JsonReader::getInt);
                 } else if ("nonSslPort".equals(fieldName)) {
@@ -154,9 +149,6 @@ public final class RedisInstanceDetails implements JsonSerializable<RedisInstanc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRedisInstanceDetails;
-        });
+            });
     }
 }

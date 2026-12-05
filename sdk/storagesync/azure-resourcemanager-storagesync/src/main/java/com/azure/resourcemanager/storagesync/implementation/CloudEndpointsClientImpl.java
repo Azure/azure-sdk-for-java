@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagesync.implementation;
 
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagesync.fluent.CloudEndpointsClient;
@@ -373,6 +374,8 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a given CloudEndpoint.
      * 
@@ -388,12 +391,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CloudEndpointsGetResponse> getWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -419,9 +419,8 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CloudEndpointsGetResponse getWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, storageSyncServiceName, syncGroupName, cloudEndpointName, accept, context);
+            resourceGroupName, storageSyncServiceName, syncGroupName, cloudEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -449,13 +448,11 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName,
         CloudEndpointCreateParameters parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -495,11 +492,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, CloudEndpointCreateParameters parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, accept, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -599,13 +594,11 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName,
         CloudEndpointUpdateParameters properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -645,11 +638,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, CloudEndpointUpdateParameters properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, accept, properties, context);
+            cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -747,11 +738,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -879,14 +868,11 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudEndpointInner>> listBySyncGroupSinglePageAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySyncGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName, accept,
-                context))
-            .<PagedResponse<CloudEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listBySyncGroup(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, storageSyncServiceName, syncGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -914,23 +900,6 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param storageSyncServiceName Name of Storage Sync Service resource.
      * @param syncGroupName Name of Sync Group resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a CloudEndpoint List along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CloudEndpointInner> listBySyncGroupSinglePage(String resourceGroupName,
-        String storageSyncServiceName, String syncGroupName) {
-        return listBySyncGroupSinglePage(resourceGroupName, storageSyncServiceName, syncGroupName, Context.NONE);
-    }
-
-    /**
-     * Get a CloudEndpoint List.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param storageSyncServiceName Name of Storage Sync Service resource.
-     * @param syncGroupName Name of Sync Group resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
@@ -940,12 +909,10 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudEndpointInner> listBySyncGroupSinglePage(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, Context context) {
-        final String accept = "application/json";
         Response<CloudEndpointArray> res = service.listBySyncGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
-            syncGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            syncGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -980,12 +947,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> preBackupWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName, BackupRequest parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.preBackup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.preBackup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1025,10 +989,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> preBackupWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, BackupRequest parameters, Context context) {
-        final String contentType = "application/json";
         return service.preBackupSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1122,13 +1085,11 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> postBackupWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName, BackupRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.postBackup(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.postBackup(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1168,11 +1129,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> postBackupWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, BackupRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postBackupSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, accept, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1271,12 +1230,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> preRestoreWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName, PreRestoreRequest parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.preRestore(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.preRestore(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1316,10 +1272,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> preRestoreWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, PreRestoreRequest parameters, Context context) {
-        final String contentType = "application/json";
         return service.preRestoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1412,11 +1367,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<CloudEndpointsRestoreHeartbeatResponse> restoreHeartbeatWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.restoreHeartbeat(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restoreHeartbeat(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1471,12 +1424,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> postRestoreWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName, PostRestoreRequest parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.postRestore(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-                cloudEndpointName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.postRestore(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
+            cloudEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1516,10 +1466,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> postRestoreWithResponse(String resourceGroupName, String storageSyncServiceName,
         String syncGroupName, String cloudEndpointName, PostRestoreRequest parameters, Context context) {
-        final String contentType = "application/json";
         return service.postRestoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1615,12 +1564,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     private Mono<Response<Flux<ByteBuffer>>> triggerChangeDetectionWithResponseAsync(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName,
         TriggerChangeDetectionParameters parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.triggerChangeDetection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
-                syncGroupName, cloudEndpointName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.triggerChangeDetection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
+            syncGroupName, cloudEndpointName, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -1664,10 +1610,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     private Response<BinaryData> triggerChangeDetectionWithResponse(String resourceGroupName,
         String storageSyncServiceName, String syncGroupName, String cloudEndpointName,
         TriggerChangeDetectionParameters parameters, Context context) {
-        final String contentType = "application/json";
         return service.triggerChangeDetectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, contentType, parameters, context);
+            cloudEndpointName, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -1766,12 +1711,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     private Mono<CloudEndpointsAfsShareMetadataCertificatePublicKeysResponse>
         afsShareMetadataCertificatePublicKeysWithResponseAsync(String resourceGroupName, String storageSyncServiceName,
             String syncGroupName, String cloudEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.afsShareMetadataCertificatePublicKeys(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
-                syncGroupName, cloudEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.afsShareMetadataCertificatePublicKeys(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName,
+            syncGroupName, cloudEndpointName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1798,10 +1740,9 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
     public CloudEndpointsAfsShareMetadataCertificatePublicKeysResponse
         afsShareMetadataCertificatePublicKeysWithResponse(String resourceGroupName, String storageSyncServiceName,
             String syncGroupName, String cloudEndpointName, Context context) {
-        final String accept = "application/json";
         return service.afsShareMetadataCertificatePublicKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, storageSyncServiceName, syncGroupName,
-            cloudEndpointName, accept, context);
+            cloudEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1823,12 +1764,10 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CloudEndpointInner>> listBySyncGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySyncGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CloudEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySyncGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1857,10 +1796,8 @@ public final class CloudEndpointsClientImpl implements CloudEndpointsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CloudEndpointInner> listBySyncGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<CloudEndpointArray> res
-            = service.listBySyncGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySyncGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

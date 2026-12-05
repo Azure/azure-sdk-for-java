@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.authorization.models.AccessReviewRecurrencePatternType;
 import com.azure.resourcemanager.authorization.models.AccessReviewRecurrenceRangeType;
@@ -231,13 +230,8 @@ public final class AccessReviewRecurrenceSettings implements JsonSerializable<Ac
      * @throws IOException If an error occurs while reading the AccessReviewRecurrenceSettings.
      */
     public static AccessReviewRecurrenceSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessReviewRecurrenceSettings deserializedAccessReviewRecurrenceSettings
-                = new AccessReviewRecurrenceSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessReviewRecurrenceSettings::new, (deserializedAccessReviewRecurrenceSettings, fieldName, reader) -> {
                 if ("pattern".equals(fieldName)) {
                     deserializedAccessReviewRecurrenceSettings.innerPattern
                         = AccessReviewRecurrencePattern.fromJson(reader);
@@ -247,9 +241,6 @@ public final class AccessReviewRecurrenceSettings implements JsonSerializable<Ac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessReviewRecurrenceSettings;
-        });
+            });
     }
 }

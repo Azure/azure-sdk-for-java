@@ -7,7 +7,6 @@ package com.azure.resourcemanager.quota.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,13 +109,9 @@ public final class GroupQuotasEnforcementStatusProperties
      * @throws IOException If an error occurs while reading the GroupQuotasEnforcementStatusProperties.
      */
     public static GroupQuotasEnforcementStatusProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GroupQuotasEnforcementStatusProperties deserializedGroupQuotasEnforcementStatusProperties
-                = new GroupQuotasEnforcementStatusProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GroupQuotasEnforcementStatusProperties::new,
+            (deserializedGroupQuotasEnforcementStatusProperties, fieldName, reader) -> {
                 if ("enforcementEnabled".equals(fieldName)) {
                     deserializedGroupQuotasEnforcementStatusProperties.enforcementEnabled
                         = EnforcementState.fromString(reader.getString());
@@ -130,9 +125,6 @@ public final class GroupQuotasEnforcementStatusProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGroupQuotasEnforcementStatusProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -283,12 +282,8 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
      * @throws IOException If an error occurs while reading the DeploymentCluster.
      */
     public static DeploymentCluster fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentCluster deserializedDeploymentCluster = new DeploymentCluster();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentCluster::new, (deserializedDeploymentCluster, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDeploymentCluster.name = reader.getString();
                 } else if ("witnessType".equals(fieldName)) {
@@ -311,9 +306,6 @@ public final class DeploymentCluster implements JsonSerializable<DeploymentClust
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentCluster;
-        });
+            });
     }
 }

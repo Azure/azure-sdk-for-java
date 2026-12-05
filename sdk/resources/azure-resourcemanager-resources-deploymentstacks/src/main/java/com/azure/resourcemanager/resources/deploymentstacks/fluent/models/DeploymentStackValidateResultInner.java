@@ -9,7 +9,6 @@ import com.azure.core.management.SystemData;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.deploymentstacks.models.DeploymentStackValidateProperties;
 import java.io.IOException;
@@ -128,13 +127,9 @@ public final class DeploymentStackValidateResultInner implements JsonSerializabl
      * @throws IOException If an error occurs while reading the DeploymentStackValidateResultInner.
      */
     public static DeploymentStackValidateResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentStackValidateResultInner deserializedDeploymentStackValidateResultInner
-                = new DeploymentStackValidateResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentStackValidateResultInner::new,
+            (deserializedDeploymentStackValidateResultInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedDeploymentStackValidateResultInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -151,9 +146,6 @@ public final class DeploymentStackValidateResultInner implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentStackValidateResultInner;
-        });
+            });
     }
 }

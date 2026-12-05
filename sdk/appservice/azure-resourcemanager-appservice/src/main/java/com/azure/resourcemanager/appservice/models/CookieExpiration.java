@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class CookieExpiration implements JsonSerializable<CookieExpiration
      * @throws IOException If an error occurs while reading the CookieExpiration.
      */
     public static CookieExpiration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CookieExpiration deserializedCookieExpiration = new CookieExpiration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CookieExpiration::new, (deserializedCookieExpiration, fieldName, reader) -> {
                 if ("convention".equals(fieldName)) {
                     deserializedCookieExpiration.convention = CookieExpirationConvention.fromString(reader.getString());
                 } else if ("timeToExpiration".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class CookieExpiration implements JsonSerializable<CookieExpiration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCookieExpiration;
-        });
+            });
     }
 }

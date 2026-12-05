@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -96,11 +95,8 @@ public final class GraphQueryRowProvenance implements JsonSerializable<GraphQuer
      */
     @Generated
     public static GraphQueryRowProvenance fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GraphQueryRowProvenance deserializedGraphQueryRowProvenance = new GraphQueryRowProvenance();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            GraphQueryRowProvenance::new, (deserializedGraphQueryRowProvenance, fieldName, reader) -> {
                 if ("kind".equals(fieldName)) {
                     deserializedGraphQueryRowProvenance.kind = GraphQueryProvenanceKind.fromString(reader.getString());
                 } else if ("evidenceCount".equals(fieldName)) {
@@ -112,8 +108,6 @@ public final class GraphQueryRowProvenance implements JsonSerializable<GraphQuer
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedGraphQueryRowProvenance;
-        });
+            });
     }
 }

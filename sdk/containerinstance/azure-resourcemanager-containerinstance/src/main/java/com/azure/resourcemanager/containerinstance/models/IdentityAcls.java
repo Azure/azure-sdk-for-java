@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,12 +103,8 @@ public final class IdentityAcls implements JsonSerializable<IdentityAcls> {
      * @throws IOException If an error occurs while reading the IdentityAcls.
      */
     public static IdentityAcls fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IdentityAcls deserializedIdentityAcls = new IdentityAcls();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IdentityAcls::new, (deserializedIdentityAcls, fieldName, reader) -> {
                 if ("defaultAccess".equals(fieldName)) {
                     deserializedIdentityAcls.defaultAccess = IdentityAccessLevel.fromString(reader.getString());
                 } else if ("acls".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class IdentityAcls implements JsonSerializable<IdentityAcls> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIdentityAcls;
-        });
+            });
     }
 }

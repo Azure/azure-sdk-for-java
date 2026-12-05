@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagemover.models.UploadLimitSchedule;
 import java.io.IOException;
@@ -101,12 +100,8 @@ public final class AgentUpdateProperties implements JsonSerializable<AgentUpdate
      * @throws IOException If an error occurs while reading the AgentUpdateProperties.
      */
     public static AgentUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentUpdateProperties deserializedAgentUpdateProperties = new AgentUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentUpdateProperties::new, (deserializedAgentUpdateProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedAgentUpdateProperties.description = reader.getString();
                 } else if ("uploadLimitSchedule".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class AgentUpdateProperties implements JsonSerializable<AgentUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentUpdateProperties;
-        });
+            });
     }
 }

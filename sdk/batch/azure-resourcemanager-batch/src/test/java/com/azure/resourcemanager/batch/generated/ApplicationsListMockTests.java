@@ -22,7 +22,7 @@ public final class ApplicationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"displayName\":\"u\",\"allowUpdates\":true,\"defaultVersion\":\"wfmvigorqjbt\"},\"etag\":\"h\",\"tags\":{\"ckpzvcpopmxeln\":\"lkafhonqjuje\"},\"id\":\"ltyjedexxmlfmk\",\"name\":\"scazuawxtzxpu\",\"type\":\"mwabzxrvxc\"}]}";
+            = "{\"value\":[{\"properties\":{\"displayName\":\"slkvntjl\",\"allowUpdates\":true,\"defaultVersion\":\"kskyrioovzid\"},\"etag\":\"waabzmifrygzn\",\"tags\":{\"lhslnelxieixyn\":\"xrizkzobgop\"},\"id\":\"xecwcro\",\"name\":\"phslhcawjutifdw\",\"type\":\"mvi\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class ApplicationsListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<Application> response = manager.applications()
-            .list("lhslnelxieixyn", "lxecwcrojphslh", 1950919365, com.azure.core.util.Context.NONE);
+        PagedIterable<Application> response
+            = manager.applications().list("nzrdpsovwxz", "ptgoeiybbabp", 371439754, com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("lkafhonqjuje", response.iterator().next().tags().get("ckpzvcpopmxeln"));
-        Assertions.assertEquals("u", response.iterator().next().displayName());
+        Assertions.assertEquals("xrizkzobgop", response.iterator().next().tags().get("lhslnelxieixyn"));
+        Assertions.assertEquals("slkvntjl", response.iterator().next().displayName());
         Assertions.assertTrue(response.iterator().next().allowUpdates());
-        Assertions.assertEquals("wfmvigorqjbt", response.iterator().next().defaultVersion());
+        Assertions.assertEquals("kskyrioovzid", response.iterator().next().defaultVersion());
     }
 }

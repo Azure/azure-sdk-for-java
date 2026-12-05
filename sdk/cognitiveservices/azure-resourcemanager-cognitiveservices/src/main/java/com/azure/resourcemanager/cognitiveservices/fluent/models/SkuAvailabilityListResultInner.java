@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.models.SkuAvailability;
 import java.io.IOException;
@@ -57,22 +56,14 @@ public final class SkuAvailabilityListResultInner implements JsonSerializable<Sk
      * @throws IOException If an error occurs while reading the SkuAvailabilityListResultInner.
      */
     public static SkuAvailabilityListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuAvailabilityListResultInner deserializedSkuAvailabilityListResultInner
-                = new SkuAvailabilityListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuAvailabilityListResultInner::new, (deserializedSkuAvailabilityListResultInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<SkuAvailability> value = reader.readArray(reader1 -> SkuAvailability.fromJson(reader1));
                     deserializedSkuAvailabilityListResultInner.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuAvailabilityListResultInner;
-        });
+            });
     }
 }

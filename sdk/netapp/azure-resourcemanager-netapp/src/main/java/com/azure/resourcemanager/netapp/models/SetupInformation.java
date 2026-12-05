@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,12 +89,8 @@ public final class SetupInformation implements JsonSerializable<SetupInformation
      * @throws IOException If an error occurs while reading the SetupInformation.
      */
     public static SetupInformation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SetupInformation deserializedSetupInformation = new SetupInformation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SetupInformation::new, (deserializedSetupInformation, fieldName, reader) -> {
                 if ("setupStatus".equals(fieldName)) {
                     deserializedSetupInformation.setupStatus
                         = ExternalConnectionSetupState.fromString(reader.getString());
@@ -106,9 +101,6 @@ public final class SetupInformation implements JsonSerializable<SetupInformation
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSetupInformation;
-        });
+            });
     }
 }

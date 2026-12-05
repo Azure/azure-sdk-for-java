@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,21 +53,14 @@ public final class BillingContainerProperties implements JsonSerializable<Billin
      * @throws IOException If an error occurs while reading the BillingContainerProperties.
      */
     public static BillingContainerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BillingContainerProperties deserializedBillingContainerProperties = new BillingContainerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BillingContainerProperties::new, (deserializedBillingContainerProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedBillingContainerProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBillingContainerProperties;
-        });
+            });
     }
 }
