@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class CapacityGpuGroup implements JsonSerializable<CapacityGpuGroup
      * @throws IOException If an error occurs while reading the CapacityGpuGroup.
      */
     public static CapacityGpuGroup fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityGpuGroup deserializedCapacityGpuGroup = new CapacityGpuGroup();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityGpuGroup::new, (deserializedCapacityGpuGroup, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedCapacityGpuGroup.type = reader.getString();
                 } else if ("mode".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class CapacityGpuGroup implements JsonSerializable<CapacityGpuGroup
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityGpuGroup;
-        });
+            });
     }
 }

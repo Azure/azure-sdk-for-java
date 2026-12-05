@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class PartitionDetails implements JsonSerializable<PartitionDetails
      * @throws IOException If an error occurs while reading the PartitionDetails.
      */
     public static PartitionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PartitionDetails deserializedPartitionDetails = new PartitionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PartitionDetails::new, (deserializedPartitionDetails, fieldName, reader) -> {
                 if ("uniqueId".equals(fieldName)) {
                     deserializedPartitionDetails.uniqueId = reader.getString();
                 } else if ("partitionId".equals(fieldName)) {
@@ -145,9 +140,6 @@ public final class PartitionDetails implements JsonSerializable<PartitionDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPartitionDetails;
-        });
+            });
     }
 }

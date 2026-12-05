@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -214,12 +213,8 @@ public final class CapacityCpuSnapshot implements JsonSerializable<CapacityCpuSn
      * @throws IOException If an error occurs while reading the CapacityCpuSnapshot.
      */
     public static CapacityCpuSnapshot fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityCpuSnapshot deserializedCapacityCpuSnapshot = new CapacityCpuSnapshot();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityCpuSnapshot::new, (deserializedCapacityCpuSnapshot, fieldName, reader) -> {
                 if ("physicalCoreCount".equals(fieldName)) {
                     deserializedCapacityCpuSnapshot.physicalCoreCount = reader.getNullable(JsonReader::getInt);
                 } else if ("logicalCoreCount".equals(fieldName)) {
@@ -249,9 +244,6 @@ public final class CapacityCpuSnapshot implements JsonSerializable<CapacityCpuSn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityCpuSnapshot;
-        });
+            });
     }
 }

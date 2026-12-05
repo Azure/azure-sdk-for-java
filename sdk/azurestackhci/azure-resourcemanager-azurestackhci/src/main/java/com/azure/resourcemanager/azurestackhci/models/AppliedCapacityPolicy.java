@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -160,12 +159,8 @@ public final class AppliedCapacityPolicy implements JsonSerializable<AppliedCapa
      * @throws IOException If an error occurs while reading the AppliedCapacityPolicy.
      */
     public static AppliedCapacityPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppliedCapacityPolicy deserializedAppliedCapacityPolicy = new AppliedCapacityPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AppliedCapacityPolicy::new, (deserializedAppliedCapacityPolicy, fieldName, reader) -> {
                 if ("cpuOvercommitRatio".equals(fieldName)) {
                     deserializedAppliedCapacityPolicy.cpuOvercommitRatio = reader.getNullable(JsonReader::getDouble);
                 } else if ("systemReservationRatio".equals(fieldName)) {
@@ -180,9 +175,6 @@ public final class AppliedCapacityPolicy implements JsonSerializable<AppliedCapa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppliedCapacityPolicy;
-        });
+            });
     }
 }

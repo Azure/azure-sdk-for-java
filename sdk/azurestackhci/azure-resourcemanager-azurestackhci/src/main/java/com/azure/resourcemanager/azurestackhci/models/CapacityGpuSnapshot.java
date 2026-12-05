@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -159,12 +158,8 @@ public final class CapacityGpuSnapshot implements JsonSerializable<CapacityGpuSn
      * @throws IOException If an error occurs while reading the CapacityGpuSnapshot.
      */
     public static CapacityGpuSnapshot fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityGpuSnapshot deserializedCapacityGpuSnapshot = new CapacityGpuSnapshot();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityGpuSnapshot::new, (deserializedCapacityGpuSnapshot, fieldName, reader) -> {
                 if ("totalGpuCount".equals(fieldName)) {
                     deserializedCapacityGpuSnapshot.totalGpuCount = reader.getNullable(JsonReader::getInt);
                 } else if ("assignableGpuCount".equals(fieldName)) {
@@ -187,9 +182,6 @@ public final class CapacityGpuSnapshot implements JsonSerializable<CapacityGpuSn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityGpuSnapshot;
-        });
+            });
     }
 }

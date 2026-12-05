@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,12 +85,8 @@ public final class ConfidentialVmProperties implements JsonSerializable<Confiden
      * @throws IOException If an error occurs while reading the ConfidentialVmProperties.
      */
     public static ConfidentialVmProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfidentialVmProperties deserializedConfidentialVmProperties = new ConfidentialVmProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConfidentialVmProperties::new, (deserializedConfidentialVmProperties, fieldName, reader) -> {
                 if ("confidentialVmIntent".equals(fieldName)) {
                     deserializedConfidentialVmProperties.confidentialVmIntent
                         = ConfidentialVmIntent.fromString(reader.getString());
@@ -103,9 +98,6 @@ public final class ConfidentialVmProperties implements JsonSerializable<Confiden
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfidentialVmProperties;
-        });
+            });
     }
 }

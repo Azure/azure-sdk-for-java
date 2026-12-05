@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -114,12 +113,8 @@ public final class CapacityStorageSnapshot implements JsonSerializable<CapacityS
      * @throws IOException If an error occurs while reading the CapacityStorageSnapshot.
      */
     public static CapacityStorageSnapshot fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapacityStorageSnapshot deserializedCapacityStorageSnapshot = new CapacityStorageSnapshot();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapacityStorageSnapshot::new, (deserializedCapacityStorageSnapshot, fieldName, reader) -> {
                 if ("totalBytes".equals(fieldName)) {
                     deserializedCapacityStorageSnapshot.totalBytes = reader.getNullable(JsonReader::getLong);
                 } else if ("consumedBytes".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class CapacityStorageSnapshot implements JsonSerializable<CapacityS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacityStorageSnapshot;
-        });
+            });
     }
 }
