@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,12 +103,8 @@ public final class PacketCaptureMachineScope implements JsonSerializable<PacketC
      * @throws IOException If an error occurs while reading the PacketCaptureMachineScope.
      */
     public static PacketCaptureMachineScope fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PacketCaptureMachineScope deserializedPacketCaptureMachineScope = new PacketCaptureMachineScope();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PacketCaptureMachineScope::new, (deserializedPacketCaptureMachineScope, fieldName, reader) -> {
                 if ("include".equals(fieldName)) {
                     List<String> include = reader.readArray(reader1 -> reader1.getString());
                     deserializedPacketCaptureMachineScope.include = include;
@@ -119,9 +114,6 @@ public final class PacketCaptureMachineScope implements JsonSerializable<PacketC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPacketCaptureMachineScope;
-        });
+            });
     }
 }

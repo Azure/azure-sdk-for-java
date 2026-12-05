@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicefabric.models.AddOnFeatures;
 import com.azure.resourcemanager.servicefabric.models.ApplicationTypeVersionsCleanupPolicy;
@@ -751,13 +750,9 @@ public final class ClusterPropertiesUpdateParameters implements JsonSerializable
      * @throws IOException If an error occurs while reading the ClusterPropertiesUpdateParameters.
      */
     public static ClusterPropertiesUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterPropertiesUpdateParameters deserializedClusterPropertiesUpdateParameters
-                = new ClusterPropertiesUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterPropertiesUpdateParameters::new,
+            (deserializedClusterPropertiesUpdateParameters, fieldName, reader) -> {
                 if ("addOnFeatures".equals(fieldName)) {
                     List<AddOnFeatures> addOnFeatures
                         = reader.readArray(reader1 -> AddOnFeatures.fromString(reader1.getString()));
@@ -835,9 +830,6 @@ public final class ClusterPropertiesUpdateParameters implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterPropertiesUpdateParameters;
-        });
+            });
     }
 }

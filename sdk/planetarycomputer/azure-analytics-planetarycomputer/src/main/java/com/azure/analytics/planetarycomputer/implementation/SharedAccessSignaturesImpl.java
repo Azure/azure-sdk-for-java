@@ -129,6 +129,8 @@ public final class SharedAccessSignaturesImpl {
             @QueryParam("api-version") String apiVersion, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * sign an HREF in the format of a URL and returns a SharedAccessSignatureSignedHrefResponse
      * 
@@ -167,9 +169,8 @@ public final class SharedAccessSignaturesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUrlWithResponseAsync(String href, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUrl(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), href, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), href, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -210,9 +211,8 @@ public final class SharedAccessSignaturesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUrlWithResponse(String href, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getUrlSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), href, accept,
-            requestOptions, Context.NONE);
+        return service.getUrlSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), href,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -255,9 +255,8 @@ public final class SharedAccessSignaturesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTokenWithResponseAsync(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getToken(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), collectionId, accept, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), collectionId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -299,9 +298,8 @@ public final class SharedAccessSignaturesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTokenWithResponse(String collectionId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTokenSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            collectionId, accept, requestOptions, Context.NONE);
+            collectionId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -160,12 +159,8 @@ public final class OpenAIIntegrationProperties implements JsonSerializable<OpenA
      * @throws IOException If an error occurs while reading the OpenAIIntegrationProperties.
      */
     public static OpenAIIntegrationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OpenAIIntegrationProperties deserializedOpenAIIntegrationProperties = new OpenAIIntegrationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OpenAIIntegrationProperties::new, (deserializedOpenAIIntegrationProperties, fieldName, reader) -> {
                 if ("openAIResourceId".equals(fieldName)) {
                     deserializedOpenAIIntegrationProperties.openAIResourceId = reader.getString();
                 } else if ("openAIResourceEndpoint".equals(fieldName)) {
@@ -180,9 +175,6 @@ public final class OpenAIIntegrationProperties implements JsonSerializable<OpenA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOpenAIIntegrationProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,11 +103,8 @@ public final class AgentRuntimeGraphParams implements JsonSerializable<AgentRunt
      */
     @Generated
     public static AgentRuntimeGraphParams fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentRuntimeGraphParams deserializedAgentRuntimeGraphParams = new AgentRuntimeGraphParams();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            AgentRuntimeGraphParams::new, (deserializedAgentRuntimeGraphParams, fieldName, reader) -> {
                 if ("provenance".equals(fieldName)) {
                     deserializedAgentRuntimeGraphParams.provenance = AgentRuntimeGraphProvenanceParams.fromJson(reader);
                 } else if ("includeQuery".equals(fieldName)) {
@@ -116,8 +112,6 @@ public final class AgentRuntimeGraphParams implements JsonSerializable<AgentRunt
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAgentRuntimeGraphParams;
-        });
+            });
     }
 }

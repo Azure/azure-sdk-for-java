@@ -7,7 +7,6 @@ package com.azure.resourcemanager.digitalassets.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -177,12 +176,8 @@ public final class ZkpRollupPatchProperties implements JsonSerializable<ZkpRollu
      * @throws IOException If an error occurs while reading the ZkpRollupPatchProperties.
      */
     public static ZkpRollupPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ZkpRollupPatchProperties deserializedZkpRollupPatchProperties = new ZkpRollupPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.digitalassets.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ZkpRollupPatchProperties::new, (deserializedZkpRollupPatchProperties, fieldName, reader) -> {
                 if ("tokenOwnerAccounts".equals(fieldName)) {
                     List<String> tokenOwnerAccounts = reader.readArray(reader1 -> reader1.getString());
                     deserializedZkpRollupPatchProperties.tokenOwnerAccounts = tokenOwnerAccounts;
@@ -197,9 +192,6 @@ public final class ZkpRollupPatchProperties implements JsonSerializable<ZkpRollu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedZkpRollupPatchProperties;
-        });
+            });
     }
 }

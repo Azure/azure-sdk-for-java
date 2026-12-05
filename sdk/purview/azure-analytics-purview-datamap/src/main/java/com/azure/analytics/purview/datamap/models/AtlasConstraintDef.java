@@ -9,7 +9,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -110,12 +109,8 @@ public final class AtlasConstraintDef implements JsonSerializable<AtlasConstrain
      */
     @Generated
     public static AtlasConstraintDef fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasConstraintDef deserializedAtlasConstraintDef = new AtlasConstraintDef();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasConstraintDef::new, (deserializedAtlasConstraintDef, fieldName, reader) -> {
                 if ("params".equals(fieldName)) {
                     Map<String, BinaryData> params = reader.readMap(reader1 -> reader1
                         .getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped())));
@@ -125,9 +120,6 @@ public final class AtlasConstraintDef implements JsonSerializable<AtlasConstrain
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasConstraintDef;
-        });
+            });
     }
 }

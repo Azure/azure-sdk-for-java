@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.computelimit.implementation;
 
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.computelimit.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.computelimit.fluent.SharedLimitsClient;
 import com.azure.resourcemanager.computelimit.fluent.models.SharedLimitInner;
 import com.azure.resourcemanager.computelimit.implementation.models.SharedLimitListResult;
@@ -150,6 +151,8 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the properties of a compute limit shared by the host subscription with its guest subscriptions.
      * 
@@ -163,11 +166,10 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedLimitInner>> getWithResponseAsync(String location, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -189,9 +191,8 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedLimitInner> getWithResponse(String location, String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, name, accept, context);
+            location, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -215,12 +216,10 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedLimitInner>> createWithResponseAsync(String location, String name,
         SharedLimitInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, name, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, name, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -243,10 +242,8 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedLimitInner> createWithResponse(String location, String name, SharedLimitInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, name, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), location, name, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -267,10 +264,8 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String location, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -313,13 +308,12 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedLimitInner>> listBySubscriptionLocationResourceSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResource(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<SharedLimitInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,20 +335,6 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
      * Lists all compute limits shared by the host subscription with its guest subscriptions.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SharedLimit list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SharedLimitInner> listBySubscriptionLocationResourceSinglePage(String location) {
-        return listBySubscriptionLocationResourceSinglePage(location, Context.NONE);
-    }
-
-    /**
-     * Lists all compute limits shared by the host subscription with its guest subscriptions.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -364,11 +344,9 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedLimitInner> listBySubscriptionLocationResourceSinglePage(String location,
         Context context) {
-        final String accept = "application/json";
         Response<SharedLimitListResult> res = service.listBySubscriptionLocationResourceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -397,13 +375,11 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedLimitInner>>
         listBySubscriptionLocationResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(),
-                accept, context))
-            .<PagedResponse<SharedLimitInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscriptionLocationResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -433,10 +409,8 @@ public final class SharedLimitsClientImpl implements SharedLimitsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SharedLimitInner> listBySubscriptionLocationResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<SharedLimitListResult> res
-            = service.listBySubscriptionLocationResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SharedLimitListResult> res = service.listBySubscriptionLocationResourceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

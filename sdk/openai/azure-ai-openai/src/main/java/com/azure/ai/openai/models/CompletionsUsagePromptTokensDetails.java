@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,12 +62,9 @@ public final class CompletionsUsagePromptTokensDetails
      */
     @Generated
     public static CompletionsUsagePromptTokensDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CompletionsUsagePromptTokensDetails deserializedCompletionsUsagePromptTokensDetails
-                = new CompletionsUsagePromptTokensDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader,
+            CompletionsUsagePromptTokensDetails::new,
+            (deserializedCompletionsUsagePromptTokensDetails, fieldName, reader) -> {
                 if ("audio_tokens".equals(fieldName)) {
                     deserializedCompletionsUsagePromptTokensDetails.audioTokens
                         = reader.getNullable(JsonReader::getInt);
@@ -78,9 +74,7 @@ public final class CompletionsUsagePromptTokensDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedCompletionsUsagePromptTokensDetails;
-        });
+            });
     }
 
     /*

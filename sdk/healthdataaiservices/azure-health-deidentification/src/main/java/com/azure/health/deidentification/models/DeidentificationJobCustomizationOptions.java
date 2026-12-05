@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -110,12 +109,9 @@ public final class DeidentificationJobCustomizationOptions
      */
     @Generated
     public static DeidentificationJobCustomizationOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeidentificationJobCustomizationOptions deserializedDeidentificationJobCustomizationOptions
-                = new DeidentificationJobCustomizationOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.health.deidentification.implementation.ClientUtils.readObject(jsonReader,
+            DeidentificationJobCustomizationOptions::new,
+            (deserializedDeidentificationJobCustomizationOptions, fieldName, reader) -> {
                 if ("redactionFormat".equals(fieldName)) {
                     deserializedDeidentificationJobCustomizationOptions.redactionFormat = reader.getString();
                 } else if ("surrogateLocale".equals(fieldName)) {
@@ -125,9 +121,7 @@ public final class DeidentificationJobCustomizationOptions
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedDeidentificationJobCustomizationOptions;
-        });
+            });
     }
 
     /*

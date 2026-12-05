@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -112,11 +111,8 @@ public final class SemanticDebugInfo implements JsonSerializable<SemanticDebugIn
      */
     @Generated
     public static SemanticDebugInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SemanticDebugInfo deserializedSemanticDebugInfo = new SemanticDebugInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SemanticDebugInfo::new,
+            (deserializedSemanticDebugInfo, fieldName, reader) -> {
                 if ("titleField".equals(fieldName)) {
                     deserializedSemanticDebugInfo.titleField = QueryResultDocumentSemanticField.fromJson(reader);
                 } else if ("contentFields".equals(fieldName)) {
@@ -132,8 +128,6 @@ public final class SemanticDebugInfo implements JsonSerializable<SemanticDebugIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSemanticDebugInfo;
-        });
+            });
     }
 }
