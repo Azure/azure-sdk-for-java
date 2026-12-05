@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ConnectedEnvironmentsClient;
@@ -241,6 +242,8 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the properties of an connectedEnvironment.
      * 
@@ -255,11 +258,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -283,9 +284,8 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentInner> getByResourceGroupWithResponse(String resourceGroupName,
         String connectedEnvironmentName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -309,13 +309,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, ConnectedEnvironmentInner environmentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, contentType, accept,
-                environmentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON,
+            APPLICATION_JSON, environmentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -353,11 +349,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         ConnectedEnvironmentInner environmentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, contentType, accept,
-            environmentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON,
+            APPLICATION_JSON, environmentEnvelope, context);
     }
 
     /**
@@ -451,13 +445,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentInner>> updateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, ConnectedEnvironmentPatchResource environmentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, contentType, accept,
-                environmentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON,
+            APPLICATION_JSON, environmentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -485,11 +475,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentInner> updateWithResponse(String resourceGroupName,
         String connectedEnvironmentName, ConnectedEnvironmentPatchResource environmentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, contentType, accept,
-            environmentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON,
+            APPLICATION_JSON, environmentEnvelope, context);
     }
 
     @Override
@@ -513,10 +501,10 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -625,13 +613,12 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedEnvironmentInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ConnectedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -653,20 +640,6 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
      * Get all connectedEnvironments in a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all connectedEnvironments in a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConnectedEnvironmentInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Get all connectedEnvironments in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -676,11 +649,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedEnvironmentInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ConnectedEnvironmentCollection> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -706,13 +677,12 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedEnvironmentInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ConnectedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -731,18 +701,6 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     /**
      * Get all connectedEnvironments for a subscription.
      * 
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all connectedEnvironments for a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ConnectedEnvironmentInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Get all connectedEnvironments for a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -751,11 +709,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedEnvironmentInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ConnectedEnvironmentCollection> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -788,13 +744,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     private Mono<Response<CheckNameAvailabilityResponseInner>> checkNameAvailabilityWithResponseAsync(
         String resourceGroupName, String connectedEnvironmentName,
         CheckNameAvailabilityRequest checkNameAvailabilityRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                connectedEnvironmentName, contentType, accept, checkNameAvailabilityRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName,
+            APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -821,11 +773,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner> checkNameAvailabilityWithResponse(String resourceGroupName,
         String connectedEnvironmentName, CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, contentType, accept,
-            checkNameAvailabilityRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON,
+            APPLICATION_JSON, checkNameAvailabilityRequest, context);
     }
 
     @Override
@@ -848,13 +798,10 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedEnvironmentInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -884,11 +831,9 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedEnvironmentInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ConnectedEnvironmentCollection> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -905,13 +850,10 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ConnectedEnvironmentInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ConnectedEnvironmentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -945,10 +887,8 @@ public final class ConnectedEnvironmentsClientImpl implements ConnectedEnvironme
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ConnectedEnvironmentInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ConnectedEnvironmentCollection> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

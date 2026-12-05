@@ -7,6 +7,7 @@ import com.azure.compute.batch.models.BatchErrorException;
 import com.azure.compute.batch.models.BatchErrorSourceCategory;
 import com.azure.compute.batch.models.BatchJob;
 import com.azure.compute.batch.models.BatchJobCreateParameters;
+import com.azure.compute.batch.models.BatchPool;
 import com.azure.compute.batch.models.BatchPoolDetails;
 import com.azure.compute.batch.models.BatchTask;
 import com.azure.compute.batch.models.BatchTaskBulkCreateOptions;
@@ -36,6 +37,7 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.json.JsonProviders;
 import com.azure.json.JsonReader;
 import com.azure.storage.blob.BlobContainerClient;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
@@ -60,17 +62,31 @@ import java.util.Locale;
 public class TaskTests extends BatchClientTestBase {
     private static String livePoolId;
     private static String liveIaasPoolId;
+    private boolean deleteIaasPoolAfterTest;
+    private boolean syncPoolCleanup;
 
     @Override
     protected void beforeTest() {
         super.beforeTest();
+        if (getTestMode() == TestMode.PLAYBACK
+            && "testAddMultiTasksWithError".equals(testContextManager.getTestName())) {
+            batchClientBuilder.serviceVersion(BatchServiceVersion.V2025_06_01);
+            batchClient = batchClientBuilder.buildClient();
+            batchAsyncClient = batchClientBuilder.buildAsyncClient();
+        }
         livePoolId = getStringIdWithUserNamePrefix("-testpool");
         liveIaasPoolId = getStringIdWithUserNamePrefix("-testIaaSpool");
-        try {
-            createIfNotExistIaaSPool(livePoolId);
-            createIfNotExistIaaSPool(liveIaasPoolId);
-        } catch (Exception e) {
-            e.printStackTrace();
+        createIfNotExistIaaSPool(livePoolId);
+        createIfNotExistIaaSPool(liveIaasPoolId);
+    }
+
+    @AfterEach
+    void cleanupPool() {
+        if (deleteIaasPoolAfterTest) {
+            SyncPoller<BatchPool, BatchPool> deletePoller = setPlaybackSyncPollerPollInterval(syncPoolCleanup
+                ? batchClient.beginDeletePool(liveIaasPoolId)
+                : batchAsyncClient.beginDeletePool(liveIaasPoolId).getSyncPoller());
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         }
     }
 
@@ -107,8 +123,7 @@ public class TaskTests extends BatchClientTestBase {
             () -> batchAsyncClient.replaceTask(jobId, taskId, taskBeforeUpdate));
 
         //GET After UPDATE
-        BatchTask taskAfterUpdate = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
-            () -> batchAsyncClient.getTask(jobId, taskId));
+        BatchTask taskAfterUpdate = waitForTaskRetryCount(jobId, taskId, maxRetrycount);
 
         Assertions.assertEquals(maxRetrycount, taskAfterUpdate.getConstraints().getMaxTaskRetryCount());
         Assertions.assertEquals(retentionPeriod, taskAfterUpdate.getConstraints().getRetentionTime());
@@ -127,7 +142,7 @@ public class TaskTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -175,7 +190,7 @@ public class TaskTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -201,77 +216,75 @@ public class TaskTests extends BatchClientTestBase {
         BatchJobCreateParameters parameters = new BatchJobCreateParameters(jobId, poolInfo);
         SyncAsyncExtension.execute(() -> batchClient.createJob(parameters),
             () -> batchAsyncClient.createJob(parameters));
+        syncPoolCleanup = "sync".equals(testModeSuffix);
+        deleteIaasPoolAfterTest = true;
 
         String storageAccountName = Configuration.getGlobalConfiguration().get("STORAGE_ACCOUNT_NAME");
         String storageAccountKey = Configuration.getGlobalConfiguration().get("STORAGE_ACCOUNT_KEY");
         BlobContainerClient container = null;
 
-        String sas = "";
-
-        //The Storage operations run only in Record mode.
-        // Playback mode is configured to test Batch operations only.
-        if (getTestMode() != TestMode.PLAYBACK) {
-            // Create storage container
-            String containerName = "testingtaskcreate" + testModeSuffix;
-            container = createBlobContainer(storageAccountName, storageAccountKey, containerName);
-            sas = uploadFileToCloud(container, blobFileName, temp.getAbsolutePath());
-        } else {
-            sas = redacted;
-        }
-
-        // Associate resource file with task
-        ResourceFile file = new ResourceFile();
-        file.setFilePath(blobFileName);
-        file.setHttpUrl(sas);
-        List<ResourceFile> files = new ArrayList<>();
-        files.add(file);
-
-        // CREATE
-        BatchTaskCreateParameters taskToCreate
-            = new BatchTaskCreateParameters(taskId, String.format("cmd /c type %s", blobFileName))
-                .setResourceFiles(files);
-        SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, taskToCreate),
-            () -> batchAsyncClient.createTask(jobId, taskToCreate));
-
-        // GET
-        BatchTask taskBeforeUpdate = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
-            () -> batchAsyncClient.getTask(jobId, taskId));
-        Assertions.assertNotNull(taskBeforeUpdate);
-        Assertions.assertEquals(taskId, taskBeforeUpdate.getId());
-
-        // Verify default retention time
-        Assertions.assertEquals(Duration.ofDays(7), taskBeforeUpdate.getConstraints().getRetentionTime());
-
-        // UPDATE
-        taskBeforeUpdate.setConstraints(new BatchTaskConstraints().setMaxTaskRetryCount(5));
-        SyncAsyncExtension.execute(() -> batchClient.replaceTask(jobId, taskId, taskBeforeUpdate),
-            () -> batchAsyncClient.replaceTask(jobId, taskId, taskBeforeUpdate));
-
-        BatchTask taskAfterUpdate = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
-            () -> batchAsyncClient.getTask(jobId, taskId));
-
-        Assertions.assertEquals((Integer) 5, taskAfterUpdate.getConstraints().getMaxTaskRetryCount());
-
-        // LIST
-        Iterable<BatchTask> tasks = SyncAsyncExtension.execute(() -> batchClient.listTasks(jobId),
-            () -> Mono.fromCallable(() -> batchAsyncClient.listTasks(jobId).toIterable()));
-        Assertions.assertNotNull(tasks);
-
-        boolean found = false;
-        for (BatchTask t : tasks) {
-            if (t.getId().equals(taskId)) {
-                found = true;
-                break;
+        try {
+            String sas;
+            if (getTestMode() != TestMode.PLAYBACK) {
+                String containerName = "testingtaskcreate" + testModeSuffix;
+                container = createBlobContainer(storageAccountName, storageAccountKey, containerName);
+                sas = uploadFileToCloud(container, blobFileName, temp.getAbsolutePath());
+            } else {
+                sas = redacted;
             }
-        }
 
-        Assertions.assertTrue(found);
+            // Associate resource file with task
+            ResourceFile file = new ResourceFile();
+            file.setFilePath(blobFileName);
+            file.setHttpUrl(sas);
+            List<ResourceFile> files = new ArrayList<>();
+            files.add(file);
 
-        boolean completed = SyncAsyncExtension
-            .execute(() -> waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds), () -> Mono
-                .fromCallable(() -> waitForTasksToComplete(batchAsyncClient, jobId, taskCompleteTimeoutInSeconds)));
+            // CREATE
+            BatchTaskCreateParameters taskToCreate
+                = new BatchTaskCreateParameters(taskId, String.format("cmd /c type %s", blobFileName))
+                    .setResourceFiles(files);
+            SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, taskToCreate),
+                () -> batchAsyncClient.createTask(jobId, taskToCreate));
 
-        if (completed) {
+            // GET
+            BatchTask taskBeforeUpdate = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
+                () -> batchAsyncClient.getTask(jobId, taskId));
+            Assertions.assertNotNull(taskBeforeUpdate);
+            Assertions.assertEquals(taskId, taskBeforeUpdate.getId());
+
+            // Verify default retention time
+            Assertions.assertEquals(Duration.ofDays(7), taskBeforeUpdate.getConstraints().getRetentionTime());
+
+            // UPDATE
+            taskBeforeUpdate.setConstraints(new BatchTaskConstraints().setMaxTaskRetryCount(5));
+            SyncAsyncExtension.execute(() -> batchClient.replaceTask(jobId, taskId, taskBeforeUpdate),
+                () -> batchAsyncClient.replaceTask(jobId, taskId, taskBeforeUpdate));
+
+            BatchTask taskAfterUpdate = waitForTaskRetryCount(jobId, taskId, 5);
+
+            Assertions.assertEquals((Integer) 5, taskAfterUpdate.getConstraints().getMaxTaskRetryCount());
+
+            // LIST
+            Iterable<BatchTask> tasks = SyncAsyncExtension.execute(() -> batchClient.listTasks(jobId),
+                () -> Mono.fromCallable(() -> batchAsyncClient.listTasks(jobId).toIterable()));
+            Assertions.assertNotNull(tasks);
+
+            boolean found = false;
+            for (BatchTask t : tasks) {
+                if (t.getId().equals(taskId)) {
+                    found = true;
+                    break;
+                }
+            }
+
+            Assertions.assertTrue(found);
+
+            boolean completed = SyncAsyncExtension
+                .execute(() -> waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds), () -> Mono
+                    .fromCallable(() -> waitForTasksToComplete(batchAsyncClient, jobId, taskCompleteTimeoutInSeconds)));
+            Assertions.assertTrue(completed, "Task " + taskId + " did not complete within the specified timeout");
+
             // Get the task command output file
             BatchTask taskAfterUpdate2 = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
                 () -> batchAsyncClient.getTask(jobId, taskId));
@@ -283,10 +296,7 @@ public class TaskTests extends BatchClientTestBase {
             String fileContent = new String(binaryData.toBytes(), StandardCharsets.UTF_8);
             Assertions.assertEquals("This is an example", fileContent);
 
-            String outputSas = "";
-
-            //The Storage operations run only in Record mode.
-            // Playback mode is configured to test Batch operations only.
+            String outputSas;
             if (getTestMode() != TestMode.PLAYBACK) {
                 outputSas = generateContainerSasToken(container);
             } else {
@@ -306,42 +316,34 @@ public class TaskTests extends BatchClientTestBase {
             Assertions.assertTrue(uploadBatchServiceLogsResult.getVirtualDirectoryName()
                 .toLowerCase()
                 .contains(liveIaasPoolId.toLowerCase()));
-        }
+            // DELETE
+            SyncAsyncExtension.execute(() -> batchClient.deleteTask(jobId, taskId),
+                () -> batchAsyncClient.deleteTask(jobId, taskId));
+            BatchErrorException deletedTaskException = Assertions.assertThrows(BatchErrorException.class,
+                () -> SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
+                    () -> batchAsyncClient.getTask(jobId, taskId)),
+                "Expected the deleted task to be absent");
+            Assertions.assertEquals(404, deletedTaskException.getResponse().getStatusCode());
+            Assertions.assertNotNull(deletedTaskException.getValue());
+            Assertions.assertEquals("TaskNotFound", deletedTaskException.getValue().getCode());
+        } finally {
+            try {
+                SyncPoller<BatchJob, BatchJob> deletePoller = setPlaybackSyncPollerPollInterval(
+                    SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
+                        () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-        // DELETE
-        SyncAsyncExtension.execute(() -> batchClient.deleteTask(jobId, taskId),
-            () -> batchAsyncClient.deleteTask(jobId, taskId));
-        try {
-            SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
-                () -> batchAsyncClient.getTask(jobId, taskId));
-            Assertions.assertTrue(true, "Shouldn't be here, the job should be deleted");
-        } catch (Exception e) {
-            if (!e.getMessage().contains("Status code 404")) {
-                throw e;
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
+            } catch (Exception e) {
+                System.err.println("Cleanup failed for job: " + jobId);
+                e.printStackTrace();
             }
-        }
-
-        try {
-            SyncPoller<BatchJob, BatchJob> deletePoller
-                = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
-                    () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
-
-            deletePoller.waitForCompletion();
-        } catch (Exception e) {
-            System.err.println("Cleanup failed for job: " + jobId);
-            e.printStackTrace();
-        }
-        try {
-            container.deleteIfExists();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        try {
-            SyncAsyncExtension.execute(() -> batchClient.deletePool(liveIaasPoolId),
-                () -> batchAsyncClient.deletePool(liveIaasPoolId));
-        } catch (Exception e) {
-            System.err.println("Cleanup failed for pool: " + liveIaasPoolId);
-            e.printStackTrace();
+            if (container != null) {
+                try {
+                    container.deleteIfExists();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
@@ -388,7 +390,7 @@ public class TaskTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -463,7 +465,7 @@ public class TaskTests extends BatchClientTestBase {
             try {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchClient.beginDeleteJob(jobId));
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -475,7 +477,7 @@ public class TaskTests extends BatchClientTestBase {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchClient.beginDeleteJob(jobId));
 
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -487,7 +489,7 @@ public class TaskTests extends BatchClientTestBase {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchClient.beginDeleteJob(jobId));
 
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -531,7 +533,7 @@ public class TaskTests extends BatchClientTestBase {
             try {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchAsyncClient.beginDeleteJob(jobId).getSyncPoller());
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -543,7 +545,7 @@ public class TaskTests extends BatchClientTestBase {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchAsyncClient.beginDeleteJob(jobId).getSyncPoller());
 
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -595,7 +597,7 @@ public class TaskTests extends BatchClientTestBase {
             try {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchClient.beginDeleteJob(jobId));
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -646,7 +648,7 @@ public class TaskTests extends BatchClientTestBase {
             try {
                 SyncPoller<BatchJob, BatchJob> deletePoller
                     = setPlaybackSyncPollerPollInterval(batchAsyncClient.beginDeleteJob(jobId).getSyncPoller());
-                deletePoller.waitForCompletion();
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             } catch (Exception e) {
                 System.err.println("Cleanup failed for job: " + jobId);
                 e.printStackTrace();
@@ -711,7 +713,7 @@ public class TaskTests extends BatchClientTestBase {
             SyncPoller<BatchJob, BatchJob> deletePoller
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();
@@ -734,63 +736,61 @@ public class TaskTests extends BatchClientTestBase {
         SyncAsyncExtension.execute(() -> batchClient.createJob(jobToCreate),
             () -> batchAsyncClient.createJob(jobToCreate));
         BlobContainerClient containerClient = null;
-        String containerUrl = "";
+        try {
+            String containerUrl = "";
+            if (getTestMode() != TestMode.PLAYBACK) {
+                containerClient = createBlobContainer(storageAccountName, storageAccountKey, "output");
+                containerUrl = generateContainerSasToken(containerClient);
+            }
 
-        //The Storage operations run only in Record mode.
-        // Playback mode is configured to test Batch operations only.
-        if (getTestMode() == TestMode.RECORD) {
-            containerClient = createBlobContainer(storageAccountName, storageAccountKey, "output");
-            containerUrl = generateContainerSasToken(containerClient);
-        }
+            // CREATE
+            List<OutputFile> outputs = new ArrayList<>();
+            OutputFileBlobContainerDestination fileBlobContainerDestination
+                = new OutputFileBlobContainerDestination(containerUrl);
+            fileBlobContainerDestination.setPath("taskLogs/output.txt");
 
-        // CREATE
-        List<OutputFile> outputs = new ArrayList<>();
-        OutputFileBlobContainerDestination fileBlobContainerDestination
-            = new OutputFileBlobContainerDestination(containerUrl);
-        fileBlobContainerDestination.setPath("taskLogs/output.txt");
+            OutputFileDestination fileDestination = new OutputFileDestination();
+            fileDestination.setContainer(fileBlobContainerDestination);
 
-        OutputFileDestination fileDestination = new OutputFileDestination();
-        fileDestination.setContainer(fileBlobContainerDestination);
+            outputs.add(new OutputFile("../stdout.txt", fileDestination,
+                new OutputFileUploadConfig(OutputFileUploadCondition.TASK_COMPLETION)));
 
-        outputs.add(new OutputFile("../stdout.txt", fileDestination,
-            new OutputFileUploadConfig(OutputFileUploadCondition.TASK_COMPLETION)));
+            OutputFileBlobContainerDestination fileBlobErrContainerDestination
+                = new OutputFileBlobContainerDestination(containerUrl);
+            fileBlobErrContainerDestination.setPath("taskLogs/err.txt");
 
-        OutputFileBlobContainerDestination fileBlobErrContainerDestination
-            = new OutputFileBlobContainerDestination(containerUrl);
-        fileBlobErrContainerDestination.setPath("taskLogs/err.txt");
-
-        outputs.add(
-            new OutputFile("../stderr.txt", new OutputFileDestination().setContainer(fileBlobErrContainerDestination),
+            outputs.add(new OutputFile("../stderr.txt",
+                new OutputFileDestination().setContainer(fileBlobErrContainerDestination),
                 new OutputFileUploadConfig(OutputFileUploadCondition.TASK_FAILURE)));
 
-        BatchTaskCreateParameters taskToCreate = new BatchTaskCreateParameters(taskId, "cmd /c echo hello");
-        taskToCreate.setOutputFiles(outputs);
+            BatchTaskCreateParameters taskToCreate = new BatchTaskCreateParameters(taskId, "cmd /c echo hello");
+            taskToCreate.setOutputFiles(outputs);
 
-        SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, taskToCreate),
-            () -> batchAsyncClient.createTask(jobId, taskToCreate));
+            SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, taskToCreate),
+                () -> batchAsyncClient.createTask(jobId, taskToCreate));
 
-        if (waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds)) {
+            Assertions.assertTrue(waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds),
+                "Task " + taskId + " did not complete within the specified timeout");
             BatchTask task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
                 () -> batchAsyncClient.getTask(jobId, taskId));
             Assertions.assertNotNull(task);
             Assertions.assertEquals(BatchTaskExecutionResult.SUCCESS, task.getExecutionInfo().getResult());
             Assertions.assertNull(task.getExecutionInfo().getFailureInfo());
 
-            if (getTestMode() == TestMode.RECORD) {
+            if (getTestMode() != TestMode.PLAYBACK) {
                 // Get the task command output file
                 String result = getContentFromContainer(containerClient, "taskLogs/output.txt");
                 Assertions.assertEquals("hello", result.trim());
             }
-        }
+            BatchTaskCreateParameters badTask
+                = new BatchTaskCreateParameters(badTaskId, "cmd /c badcommand").setOutputFiles(outputs);
 
-        BatchTaskCreateParameters badTask
-            = new BatchTaskCreateParameters(badTaskId, "badcommand").setOutputFiles(outputs);
+            SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, badTask),
+                () -> batchAsyncClient.createTask(jobId, badTask));
 
-        SyncAsyncExtension.execute(() -> batchClient.createTask(jobId, badTask),
-            () -> batchAsyncClient.createTask(jobId, badTask));
-
-        if (waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds)) {
-            BatchTask task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, badTaskId),
+            Assertions.assertTrue(waitForTasksToComplete(batchClient, jobId, taskCompleteTimeoutInSeconds),
+                "Task " + badTaskId + " did not complete within the specified timeout");
+            task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, badTaskId),
                 () -> batchAsyncClient.getTask(jobId, badTaskId));
             Assertions.assertNotNull(task);
             Assertions.assertEquals(BatchTaskExecutionResult.FAILURE, task.getExecutionInfo().getResult());
@@ -799,26 +799,22 @@ public class TaskTests extends BatchClientTestBase {
                 task.getExecutionInfo().getFailureInfo().getCategory().toString().toLowerCase());
             Assertions.assertEquals("FailureExitCode", task.getExecutionInfo().getFailureInfo().getCode());
 
-            //The Storage operations run only in Record mode.
-            // Playback mode is configured to test Batch operations only.
-            if (getTestMode() == TestMode.RECORD) {
+            if (getTestMode() != TestMode.PLAYBACK) {
                 // Get the task command output file
                 String result = getContentFromContainer(containerClient, "taskLogs/err.txt");
                 Assertions.assertTrue(result.toLowerCase().contains("not recognized"));
             }
-        }
-
-        try {
-            if (getTestMode() == TestMode.RECORD) {
-                containerClient.deleteIfExists();
+        } finally {
+            try {
+                if (containerClient != null) {
+                    containerClient.deleteIfExists();
+                }
+            } finally {
+                SyncPoller<BatchJob, BatchJob> deletePoller = setPlaybackSyncPollerPollInterval(
+                    SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
+                        () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
+                deletePoller.waitForCompletion(Duration.ofMinutes(10));
             }
-            SyncPoller<BatchJob, BatchJob> deletePoller
-                = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
-                    () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
-            deletePoller.waitForCompletion();
-        } catch (Exception e) {
-            System.err.println("Cleanup failed for job: " + jobId);
-            e.printStackTrace();
         }
     }
 
@@ -863,7 +859,7 @@ public class TaskTests extends BatchClientTestBase {
                 = setPlaybackSyncPollerPollInterval(SyncAsyncExtension.execute(() -> batchClient.beginDeleteJob(jobId),
                     () -> Mono.fromCallable(() -> batchAsyncClient.beginDeleteJob(jobId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job: " + jobId);
             e.printStackTrace();

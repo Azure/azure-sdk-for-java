@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -144,12 +143,8 @@ public final class ManagedServiceIdentity implements JsonSerializable<ManagedSer
      * @throws IOException If an error occurs while reading the ManagedServiceIdentity.
      */
     public static ManagedServiceIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedServiceIdentity deserializedManagedServiceIdentity = new ManagedServiceIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedServiceIdentity::new, (deserializedManagedServiceIdentity, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedManagedServiceIdentity.type = ManagedServiceIdentityType.fromString(reader.getString());
                 } else if ("tenantId".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class ManagedServiceIdentity implements JsonSerializable<ManagedSer
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedServiceIdentity;
-        });
+            });
     }
 }

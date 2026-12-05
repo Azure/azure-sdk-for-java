@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ScaleConfiguration implements JsonSerializable<ScaleConfigura
      * @throws IOException If an error occurs while reading the ScaleConfiguration.
      */
     public static ScaleConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScaleConfiguration deserializedScaleConfiguration = new ScaleConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScaleConfiguration::new, (deserializedScaleConfiguration, fieldName, reader) -> {
                 if ("maxConcurrentSessions".equals(fieldName)) {
                     deserializedScaleConfiguration.maxConcurrentSessions = reader.getNullable(JsonReader::getInt);
                 } else if ("readySessionInstances".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ScaleConfiguration implements JsonSerializable<ScaleConfigura
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScaleConfiguration;
-        });
+            });
     }
 }

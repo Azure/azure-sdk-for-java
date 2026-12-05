@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.selfhelp.models.Diagnostic;
 import com.azure.resourcemanager.selfhelp.models.DiagnosticInvocation;
@@ -143,12 +142,8 @@ public final class DiagnosticResourceProperties implements JsonSerializable<Diag
      * @throws IOException If an error occurs while reading the DiagnosticResourceProperties.
      */
     public static DiagnosticResourceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticResourceProperties deserializedDiagnosticResourceProperties = new DiagnosticResourceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticResourceProperties::new, (deserializedDiagnosticResourceProperties, fieldName, reader) -> {
                 if ("globalParameters".equals(fieldName)) {
                     Map<String, String> globalParameters = reader.readMap(reader1 -> reader1.getString());
                     deserializedDiagnosticResourceProperties.globalParameters = globalParameters;
@@ -167,9 +162,6 @@ public final class DiagnosticResourceProperties implements JsonSerializable<Diag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticResourceProperties;
-        });
+            });
     }
 }

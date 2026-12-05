@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -257,12 +256,8 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
      * @throws IOException If an error occurs while reading the AgentPoolNetworkProfile.
      */
     public static AgentPoolNetworkProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolNetworkProfile deserializedAgentPoolNetworkProfile = new AgentPoolNetworkProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPoolNetworkProfile::new, (deserializedAgentPoolNetworkProfile, fieldName, reader) -> {
                 if ("nodePublicIPTags".equals(fieldName)) {
                     List<IpTag> nodePublicIpTags = reader.readArray(reader1 -> IpTag.fromJson(reader1));
                     deserializedAgentPoolNetworkProfile.nodePublicIpTags = nodePublicIpTags;
@@ -284,9 +279,6 @@ public final class AgentPoolNetworkProfile implements JsonSerializable<AgentPool
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolNetworkProfile;
-        });
+            });
     }
 }

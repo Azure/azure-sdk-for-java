@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.newrelicobservability.implementation;
 
+import static com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.newrelicobservability.fluent.SaaSClient;
 import com.azure.resourcemanager.newrelicobservability.fluent.models.SaaSResourceDetailsResponseInner;
 import com.azure.resourcemanager.newrelicobservability.models.ActivateSaaSParameterRequest;
@@ -74,6 +75,8 @@ public final class SaaSClientImpl implements SaaSClient {
             @BodyParam("application/json") ActivateSaaSParameterRequest request, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Resolve the token to get the SaaS resource ID and activate the SaaS resource.
      * 
@@ -86,12 +89,10 @@ public final class SaaSClientImpl implements SaaSClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SaaSResourceDetailsResponseInner>>
         activateResourceWithResponseAsync(ActivateSaaSParameterRequest request) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.activateResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.activateResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, request, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -112,10 +113,8 @@ public final class SaaSClientImpl implements SaaSClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SaaSResourceDetailsResponseInner> activateResourceWithResponse(ActivateSaaSParameterRequest request,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.activateResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, request, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, request, context);
     }
 
     @Override

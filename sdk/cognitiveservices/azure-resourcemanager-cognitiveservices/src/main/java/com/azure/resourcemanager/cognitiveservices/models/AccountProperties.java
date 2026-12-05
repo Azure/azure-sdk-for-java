@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.PrivateEndpointConnectionInner;
 import java.io.IOException;
@@ -997,12 +996,8 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
      * @throws IOException If an error occurs while reading the AccountProperties.
      */
     public static AccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountProperties deserializedAccountProperties = new AccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountProperties::new, (deserializedAccountProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedAccountProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("endpoint".equals(fieldName)) {
@@ -1107,9 +1102,6 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountProperties;
-        });
+            });
     }
 }

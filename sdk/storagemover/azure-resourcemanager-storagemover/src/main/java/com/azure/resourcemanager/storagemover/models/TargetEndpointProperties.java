@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,12 +100,8 @@ public final class TargetEndpointProperties implements JsonSerializable<TargetEn
      * @throws IOException If an error occurs while reading the TargetEndpointProperties.
      */
     public static TargetEndpointProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TargetEndpointProperties deserializedTargetEndpointProperties = new TargetEndpointProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TargetEndpointProperties::new, (deserializedTargetEndpointProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedTargetEndpointProperties.name = reader.getString();
                 } else if ("targetEndpointResourceId".equals(fieldName)) {
@@ -118,9 +113,6 @@ public final class TargetEndpointProperties implements JsonSerializable<TargetEn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTargetEndpointProperties;
-        });
+            });
     }
 }

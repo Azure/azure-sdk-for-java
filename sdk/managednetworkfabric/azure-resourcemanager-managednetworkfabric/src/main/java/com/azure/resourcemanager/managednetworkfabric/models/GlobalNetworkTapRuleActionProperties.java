@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,13 +92,9 @@ public final class GlobalNetworkTapRuleActionProperties
      * @throws IOException If an error occurs while reading the GlobalNetworkTapRuleActionProperties.
      */
     public static GlobalNetworkTapRuleActionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GlobalNetworkTapRuleActionProperties deserializedGlobalNetworkTapRuleActionProperties
-                = new GlobalNetworkTapRuleActionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GlobalNetworkTapRuleActionProperties::new,
+            (deserializedGlobalNetworkTapRuleActionProperties, fieldName, reader) -> {
                 if ("enableCount".equals(fieldName)) {
                     deserializedGlobalNetworkTapRuleActionProperties.enableCount
                         = BooleanEnumProperty.fromString(reader.getString());
@@ -108,9 +103,6 @@ public final class GlobalNetworkTapRuleActionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGlobalNetworkTapRuleActionProperties;
-        });
+            });
     }
 }

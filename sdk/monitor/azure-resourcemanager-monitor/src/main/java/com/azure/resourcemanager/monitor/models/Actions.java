@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -130,12 +129,8 @@ public final class Actions implements JsonSerializable<Actions> {
      * @throws IOException If an error occurs while reading the Actions.
      */
     public static Actions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Actions deserializedActions = new Actions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Actions::new, (deserializedActions, fieldName, reader) -> {
                 if ("actionGroups".equals(fieldName)) {
                     List<String> actionGroups = reader.readArray(reader1 -> reader1.getString());
                     deserializedActions.actionGroups = actionGroups;
@@ -148,9 +143,6 @@ public final class Actions implements JsonSerializable<Actions> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActions;
-        });
+            });
     }
 }

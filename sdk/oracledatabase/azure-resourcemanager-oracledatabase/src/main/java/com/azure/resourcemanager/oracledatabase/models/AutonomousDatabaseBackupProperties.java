@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -305,13 +304,9 @@ public final class AutonomousDatabaseBackupProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the AutonomousDatabaseBackupProperties.
      */
     public static AutonomousDatabaseBackupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutonomousDatabaseBackupProperties deserializedAutonomousDatabaseBackupProperties
-                = new AutonomousDatabaseBackupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutonomousDatabaseBackupProperties::new,
+            (deserializedAutonomousDatabaseBackupProperties, fieldName, reader) -> {
                 if ("autonomousDatabaseOcid".equals(fieldName)) {
                     deserializedAutonomousDatabaseBackupProperties.autonomousDatabaseOcid = reader.getString();
                 } else if ("databaseSizeInTbs".equals(fieldName)) {
@@ -359,9 +354,6 @@ public final class AutonomousDatabaseBackupProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutonomousDatabaseBackupProperties;
-        });
+            });
     }
 }

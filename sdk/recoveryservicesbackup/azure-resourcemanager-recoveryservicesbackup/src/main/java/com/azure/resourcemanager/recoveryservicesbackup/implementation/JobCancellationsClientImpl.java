@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.JobCancellationsClient;
 import reactor.core.publisher.Mono;
 
@@ -88,10 +89,10 @@ public final class JobCancellationsClientImpl implements JobCancellationsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> triggerWithResponseAsync(String vaultName, String resourceGroupName, String jobName) {
-        return FluxUtil
-            .withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, jobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, jobName, context),
+            () -> this.client.getContext());
     }
 
     /**

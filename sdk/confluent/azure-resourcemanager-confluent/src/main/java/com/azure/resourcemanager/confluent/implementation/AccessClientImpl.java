@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.confluent.fluent.AccessClient;
 import com.azure.resourcemanager.confluent.fluent.models.AccessListClusterSuccessResponseInner;
 import com.azure.resourcemanager.confluent.fluent.models.AccessListEnvironmentsSuccessResponseInner;
@@ -279,6 +280,8 @@ public final class AccessClientImpl implements AccessClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Organization role bindings.
      * 
@@ -293,10 +296,10 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteRoleBindingWithResponseAsync(String resourceGroupName, String organizationName,
         String roleBindingId) {
-        return FluxUtil
-            .withContext(context -> service.deleteRoleBinding(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, roleBindingId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteRoleBinding(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, organizationName, roleBindingId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -344,11 +347,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListUsersSuccessResponseInner>> listUsersWithResponseAsync(String resourceGroupName,
         String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listUsers(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listUsers(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -373,10 +374,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListUsersSuccessResponseInner> listUsersWithResponse(String resourceGroupName,
         String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listUsersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -401,13 +401,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListServiceAccountsSuccessResponseInner>> listServiceAccountsWithResponseAsync(
         String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listServiceAccounts(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listServiceAccounts(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -432,10 +428,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListServiceAccountsSuccessResponseInner> listServiceAccountsWithResponse(
         String resourceGroupName, String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listServiceAccountsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -459,13 +454,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListInvitationsSuccessResponseInner>> listInvitationsWithResponseAsync(
         String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listInvitations(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listInvitations(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -490,10 +481,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListInvitationsSuccessResponseInner> listInvitationsWithResponse(String resourceGroupName,
         String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listInvitationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -517,13 +507,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InvitationRecordInner>> inviteUserWithResponseAsync(String resourceGroupName,
         String organizationName, AccessInviteUserAccountModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.inviteUser(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.inviteUser(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -548,10 +534,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InvitationRecordInner> inviteUserWithResponse(String resourceGroupName, String organizationName,
         AccessInviteUserAccountModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.inviteUserSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -576,13 +561,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListEnvironmentsSuccessResponseInner>> listEnvironmentsWithResponseAsync(
         String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listEnvironments(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listEnvironments(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -607,10 +588,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListEnvironmentsSuccessResponseInner> listEnvironmentsWithResponse(String resourceGroupName,
         String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listEnvironmentsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -635,13 +615,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListClusterSuccessResponseInner>>
         listClustersWithResponseAsync(String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listClusters(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listClusters(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -666,10 +642,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListClusterSuccessResponseInner> listClustersWithResponse(String resourceGroupName,
         String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listClustersSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -694,13 +669,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessListRoleBindingsSuccessResponseInner>> listRoleBindingsWithResponseAsync(
         String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRoleBindings(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listRoleBindings(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -725,10 +696,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessListRoleBindingsSuccessResponseInner> listRoleBindingsWithResponse(String resourceGroupName,
         String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listRoleBindingsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -753,13 +723,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoleBindingRecordInner>> createRoleBindingWithResponseAsync(String resourceGroupName,
         String organizationName, AccessCreateRoleBindingRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createRoleBinding(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createRoleBinding(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -785,10 +751,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoleBindingRecordInner> createRoleBindingWithResponse(String resourceGroupName,
         String organizationName, AccessCreateRoleBindingRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createRoleBindingSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -813,13 +778,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessRoleBindingNameListSuccessResponseInner>> listRoleBindingNameListWithResponseAsync(
         String resourceGroupName, String organizationName, ListAccessRequestModel body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listRoleBindingNameList(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listRoleBindingNameList(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, organizationName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -845,10 +806,9 @@ public final class AccessClientImpl implements AccessClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessRoleBindingNameListSuccessResponseInner> listRoleBindingNameListWithResponse(
         String resourceGroupName, String organizationName, ListAccessRequestModel body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listRoleBindingNameListSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override

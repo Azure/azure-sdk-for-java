@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -81,22 +80,15 @@ public final class ManagedClusterAzureMonitorProfileMetricsControlPlane
      */
     public static ManagedClusterAzureMonitorProfileMetricsControlPlane fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterAzureMonitorProfileMetricsControlPlane deserializedManagedClusterAzureMonitorProfileMetricsControlPlane
-                = new ManagedClusterAzureMonitorProfileMetricsControlPlane();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterAzureMonitorProfileMetricsControlPlane::new,
+            (deserializedManagedClusterAzureMonitorProfileMetricsControlPlane, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedManagedClusterAzureMonitorProfileMetricsControlPlane.enabled
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterAzureMonitorProfileMetricsControlPlane;
-        });
+            });
     }
 }

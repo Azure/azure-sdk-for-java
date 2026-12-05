@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,12 +120,8 @@ public final class GuestAgentProperties implements JsonSerializable<GuestAgentPr
      * @throws IOException If an error occurs while reading the GuestAgentProperties.
      */
     public static GuestAgentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GuestAgentProperties deserializedGuestAgentProperties = new GuestAgentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GuestAgentProperties::new, (deserializedGuestAgentProperties, fieldName, reader) -> {
                 if ("credentials".equals(fieldName)) {
                     deserializedGuestAgentProperties.credentials = GuestCredential.fromJson(reader);
                 } else if ("provisioningAction".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class GuestAgentProperties implements JsonSerializable<GuestAgentPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGuestAgentProperties;
-        });
+            });
     }
 }

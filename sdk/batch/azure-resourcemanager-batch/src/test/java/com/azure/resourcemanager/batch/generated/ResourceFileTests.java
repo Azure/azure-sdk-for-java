@@ -13,33 +13,33 @@ public final class ResourceFileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceFile model = BinaryData.fromString(
-            "{\"autoStorageContainerName\":\"nyowxwlmdjrkvfg\",\"storageContainerUrl\":\"fvpdbo\",\"httpUrl\":\"cizsjqlhkrribdei\",\"blobPrefix\":\"ipqkghvxndzwm\",\"filePath\":\"efajpj\",\"fileMode\":\"wkqnyhg\",\"identityReference\":{\"resourceId\":\"tjivfxzsjabib\"}}")
+            "{\"autoStorageContainerName\":\"eyvpnqicvinvkj\",\"storageContainerUrl\":\"dxrbuukzcle\",\"httpUrl\":\"hmlwpaztzpo\",\"blobPrefix\":\"cckwyfzqwhxxbu\",\"filePath\":\"a\",\"fileMode\":\"feqztppriol\",\"identityReference\":{\"resourceId\":\"jaltolmnc\"}}")
             .toObject(ResourceFile.class);
-        Assertions.assertEquals("nyowxwlmdjrkvfg", model.autoStorageContainerName());
-        Assertions.assertEquals("fvpdbo", model.storageContainerUrl());
-        Assertions.assertEquals("cizsjqlhkrribdei", model.httpUrl());
-        Assertions.assertEquals("ipqkghvxndzwm", model.blobPrefix());
-        Assertions.assertEquals("efajpj", model.filePath());
-        Assertions.assertEquals("wkqnyhg", model.fileMode());
-        Assertions.assertEquals("tjivfxzsjabib", model.identityReference().resourceId());
+        Assertions.assertEquals("eyvpnqicvinvkj", model.autoStorageContainerName());
+        Assertions.assertEquals("dxrbuukzcle", model.storageContainerUrl());
+        Assertions.assertEquals("hmlwpaztzpo", model.httpUrl());
+        Assertions.assertEquals("cckwyfzqwhxxbu", model.blobPrefix());
+        Assertions.assertEquals("a", model.filePath());
+        Assertions.assertEquals("feqztppriol", model.fileMode());
+        Assertions.assertEquals("jaltolmnc", model.identityReference().resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceFile model = new ResourceFile().withAutoStorageContainerName("nyowxwlmdjrkvfg")
-            .withStorageContainerUrl("fvpdbo")
-            .withHttpUrl("cizsjqlhkrribdei")
-            .withBlobPrefix("ipqkghvxndzwm")
-            .withFilePath("efajpj")
-            .withFileMode("wkqnyhg")
-            .withIdentityReference(new ComputeNodeIdentityReference().withResourceId("tjivfxzsjabib"));
+        ResourceFile model = new ResourceFile().withAutoStorageContainerName("eyvpnqicvinvkj")
+            .withStorageContainerUrl("dxrbuukzcle")
+            .withHttpUrl("hmlwpaztzpo")
+            .withBlobPrefix("cckwyfzqwhxxbu")
+            .withFilePath("a")
+            .withFileMode("feqztppriol")
+            .withIdentityReference(new ComputeNodeIdentityReference().withResourceId("jaltolmnc"));
         model = BinaryData.fromObject(model).toObject(ResourceFile.class);
-        Assertions.assertEquals("nyowxwlmdjrkvfg", model.autoStorageContainerName());
-        Assertions.assertEquals("fvpdbo", model.storageContainerUrl());
-        Assertions.assertEquals("cizsjqlhkrribdei", model.httpUrl());
-        Assertions.assertEquals("ipqkghvxndzwm", model.blobPrefix());
-        Assertions.assertEquals("efajpj", model.filePath());
-        Assertions.assertEquals("wkqnyhg", model.fileMode());
-        Assertions.assertEquals("tjivfxzsjabib", model.identityReference().resourceId());
+        Assertions.assertEquals("eyvpnqicvinvkj", model.autoStorageContainerName());
+        Assertions.assertEquals("dxrbuukzcle", model.storageContainerUrl());
+        Assertions.assertEquals("hmlwpaztzpo", model.httpUrl());
+        Assertions.assertEquals("cckwyfzqwhxxbu", model.blobPrefix());
+        Assertions.assertEquals("a", model.filePath());
+        Assertions.assertEquals("feqztppriol", model.fileMode());
+        Assertions.assertEquals("jaltolmnc", model.identityReference().resourceId());
     }
 }
