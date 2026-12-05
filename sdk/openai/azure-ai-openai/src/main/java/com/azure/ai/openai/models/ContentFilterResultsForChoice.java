@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.models.ResponseError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -219,12 +218,8 @@ public final class ContentFilterResultsForChoice implements JsonSerializable<Con
      */
     @Generated
     public static ContentFilterResultsForChoice fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContentFilterResultsForChoice deserializedContentFilterResultsForChoice
-                = new ContentFilterResultsForChoice();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.implementation.ClientUtils.readObject(jsonReader, ContentFilterResultsForChoice::new,
+            (deserializedContentFilterResultsForChoice, fieldName, reader) -> {
                 if ("sexual".equals(fieldName)) {
                     deserializedContentFilterResultsForChoice.sexual = ContentFilterResult.fromJson(reader);
                 } else if ("violence".equals(fieldName)) {
@@ -252,9 +247,7 @@ public final class ContentFilterResultsForChoice implements JsonSerializable<Con
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedContentFilterResultsForChoice;
-        });
+            });
     }
 
     /*

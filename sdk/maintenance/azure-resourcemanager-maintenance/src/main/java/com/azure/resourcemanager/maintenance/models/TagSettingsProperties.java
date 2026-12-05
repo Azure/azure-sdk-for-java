@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -96,12 +95,8 @@ public final class TagSettingsProperties implements JsonSerializable<TagSettings
      * @throws IOException If an error occurs while reading the TagSettingsProperties.
      */
     public static TagSettingsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TagSettingsProperties deserializedTagSettingsProperties = new TagSettingsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TagSettingsProperties::new, (deserializedTagSettingsProperties, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, List<String>> tags
                         = reader.readMap(reader1 -> reader1.readArray(reader2 -> reader2.getString()));
@@ -111,9 +106,6 @@ public final class TagSettingsProperties implements JsonSerializable<TagSettings
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTagSettingsProperties;
-        });
+            });
     }
 }

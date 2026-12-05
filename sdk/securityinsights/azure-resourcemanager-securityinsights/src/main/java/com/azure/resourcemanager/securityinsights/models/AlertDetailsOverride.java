@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -172,12 +171,8 @@ public final class AlertDetailsOverride implements JsonSerializable<AlertDetails
      * @throws IOException If an error occurs while reading the AlertDetailsOverride.
      */
     public static AlertDetailsOverride fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertDetailsOverride deserializedAlertDetailsOverride = new AlertDetailsOverride();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertDetailsOverride::new, (deserializedAlertDetailsOverride, fieldName, reader) -> {
                 if ("alertDisplayNameFormat".equals(fieldName)) {
                     deserializedAlertDetailsOverride.alertDisplayNameFormat = reader.getString();
                 } else if ("alertDescriptionFormat".equals(fieldName)) {
@@ -193,9 +188,6 @@ public final class AlertDetailsOverride implements JsonSerializable<AlertDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertDetailsOverride;
-        });
+            });
     }
 }

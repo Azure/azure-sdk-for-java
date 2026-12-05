@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -248,12 +247,8 @@ public final class RaiAcsInterventionPoints implements JsonSerializable<RaiAcsIn
      * @throws IOException If an error occurs while reading the RaiAcsInterventionPoints.
      */
     public static RaiAcsInterventionPoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RaiAcsInterventionPoints deserializedRaiAcsInterventionPoints = new RaiAcsInterventionPoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RaiAcsInterventionPoints::new, (deserializedRaiAcsInterventionPoints, fieldName, reader) -> {
                 if ("agent_startup".equals(fieldName)) {
                     deserializedRaiAcsInterventionPoints.agentStartup
                         = RaiAcsAgentStartupInterventionPoint.fromJson(reader);
@@ -277,9 +272,6 @@ public final class RaiAcsInterventionPoints implements JsonSerializable<RaiAcsIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRaiAcsInterventionPoints;
-        });
+            });
     }
 }

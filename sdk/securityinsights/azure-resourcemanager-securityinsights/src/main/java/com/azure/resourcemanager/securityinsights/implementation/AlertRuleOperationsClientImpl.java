@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.securityinsights.fluent.AlertRuleOperationsClient;
@@ -85,6 +86,8 @@ public final class AlertRuleOperationsClientImpl implements AlertRuleOperationsC
             @BodyParam("application/json") AnalyticsRuleRunTrigger analyticsRuleRunTriggerParameter, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * triggers analytics rule run.
      * 
@@ -100,12 +103,9 @@ public final class AlertRuleOperationsClientImpl implements AlertRuleOperationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> triggerRuleRunWithResponseAsync(String resourceGroupName,
         String workspaceName, String ruleId, AnalyticsRuleRunTrigger analyticsRuleRunTriggerParameter) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.triggerRuleRun(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, contentType,
-                analyticsRuleRunTriggerParameter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.triggerRuleRun(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, APPLICATION_JSON,
+            analyticsRuleRunTriggerParameter, context), () -> this.client.getContext());
     }
 
     /**
@@ -143,9 +143,8 @@ public final class AlertRuleOperationsClientImpl implements AlertRuleOperationsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerRuleRunWithResponse(String resourceGroupName, String workspaceName,
         String ruleId, AnalyticsRuleRunTrigger analyticsRuleRunTriggerParameter, Context context) {
-        final String contentType = "application/json";
         return service.triggerRuleRunSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, ruleId, APPLICATION_JSON,
             analyticsRuleRunTriggerParameter, context);
     }
 

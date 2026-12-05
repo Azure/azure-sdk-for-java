@@ -10,6 +10,14 @@
 
 ### Other Changes
 
+## 2.13.1 (2026-12-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+
 ## 2.13.0 (2026-10-27)
 
 ### Other Changes

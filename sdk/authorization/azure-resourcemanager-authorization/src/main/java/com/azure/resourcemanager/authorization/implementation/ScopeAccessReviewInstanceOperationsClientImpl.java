@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.ScopeAccessReviewInstanceOperationsClient;
 import com.azure.resourcemanager.authorization.models.RecordAllDecisionsProperties;
 import reactor.core.publisher.Mono;
@@ -105,27 +107,32 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
             Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stopWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil.withContext(
-            context -> service.stop(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+            scope, scheduleDefinitionId, id, context), () -> this.client.getContext());
     }
 
     /**
@@ -143,23 +150,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.stop(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.stop(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -184,31 +190,28 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> recordAllDecisionsWithResponseAsync(String scope, String scheduleDefinitionId,
         String id, RecordAllDecisionsProperties properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.recordAllDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, contentType, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.recordAllDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                scope, scheduleDefinitionId, id, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -227,30 +230,27 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> recordAllDecisionsWithResponseAsync(String scope, String scheduleDefinitionId,
         String id, RecordAllDecisionsProperties properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.recordAllDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id,
-            contentType, properties, context);
+        return service.recordAllDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -278,25 +278,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> resetDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.resetDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resetDecisions(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -314,23 +311,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> resetDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.resetDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.resetDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -355,25 +351,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> applyDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.applyDecisions(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.applyDecisions(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -391,23 +384,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> applyDecisionsWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.applyDecisions(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.applyDecisions(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
     @Override
@@ -432,25 +424,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendRemindersWithResponseAsync(String scope, String scheduleDefinitionId, String id) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        return FluxUtil
-            .withContext(context -> service.sendReminders(this.client.getEndpoint(), apiVersion, scope,
-                scheduleDefinitionId, id, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.sendReminders(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope, scheduleDefinitionId, id, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -468,23 +457,22 @@ public final class ScopeAccessReviewInstanceOperationsClientImpl implements Scop
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> sendRemindersWithResponseAsync(String scope, String scheduleDefinitionId, String id,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (scheduleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter scheduleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(scheduleDefinitionId, "scheduleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (id == null) {
-            return Mono.error(new IllegalArgumentException("Parameter id is required and cannot be null."));
+        if ((validationError = validateNotNull(id, "id")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
         context = this.client.mergeContext(context);
-        return service.sendReminders(this.client.getEndpoint(), apiVersion, scope, scheduleDefinitionId, id, context);
+        return service.sendReminders(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            scheduleDefinitionId, id, context);
     }
 
     @Override

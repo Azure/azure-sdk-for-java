@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -76,12 +75,8 @@ public final class PlatformAttribute implements JsonSerializable<PlatformAttribu
      * @throws IOException If an error occurs while reading the PlatformAttribute.
      */
     public static PlatformAttribute fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlatformAttribute deserializedPlatformAttribute = new PlatformAttribute();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlatformAttribute::new, (deserializedPlatformAttribute, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedPlatformAttribute.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -89,9 +84,6 @@ public final class PlatformAttribute implements JsonSerializable<PlatformAttribu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlatformAttribute;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.horizondb.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -72,22 +71,15 @@ public final class ScheduledMaintenancePropertiesForPatchUpdate
      * @throws IOException If an error occurs while reading the ScheduledMaintenancePropertiesForPatchUpdate.
      */
     public static ScheduledMaintenancePropertiesForPatchUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledMaintenancePropertiesForPatchUpdate deserializedScheduledMaintenancePropertiesForPatchUpdate
-                = new ScheduledMaintenancePropertiesForPatchUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.horizondb.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledMaintenancePropertiesForPatchUpdate::new,
+            (deserializedScheduledMaintenancePropertiesForPatchUpdate, fieldName, reader) -> {
                 if ("maintenanceManagementType".equals(fieldName)) {
                     deserializedScheduledMaintenancePropertiesForPatchUpdate.maintenanceManagementType
                         = ScheduledMaintenanceManagementType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledMaintenancePropertiesForPatchUpdate;
-        });
+            });
     }
 }

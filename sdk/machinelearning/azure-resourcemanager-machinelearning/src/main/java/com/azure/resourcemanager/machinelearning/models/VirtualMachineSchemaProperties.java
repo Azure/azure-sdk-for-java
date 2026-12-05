@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -196,13 +195,8 @@ public final class VirtualMachineSchemaProperties implements JsonSerializable<Vi
      * @throws IOException If an error occurs while reading the VirtualMachineSchemaProperties.
      */
     public static VirtualMachineSchemaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineSchemaProperties deserializedVirtualMachineSchemaProperties
-                = new VirtualMachineSchemaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineSchemaProperties::new, (deserializedVirtualMachineSchemaProperties, fieldName, reader) -> {
                 if ("virtualMachineSize".equals(fieldName)) {
                     deserializedVirtualMachineSchemaProperties.virtualMachineSize = reader.getString();
                 } else if ("sshPort".equals(fieldName)) {
@@ -221,9 +215,6 @@ public final class VirtualMachineSchemaProperties implements JsonSerializable<Vi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineSchemaProperties;
-        });
+            });
     }
 }

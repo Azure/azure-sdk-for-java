@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotoperations.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -227,13 +226,9 @@ public final class AkriConnectorsMqttConnectionConfiguration
      * @throws IOException If an error occurs while reading the AkriConnectorsMqttConnectionConfiguration.
      */
     public static AkriConnectorsMqttConnectionConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AkriConnectorsMqttConnectionConfiguration deserializedAkriConnectorsMqttConnectionConfiguration
-                = new AkriConnectorsMqttConnectionConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AkriConnectorsMqttConnectionConfiguration::new,
+            (deserializedAkriConnectorsMqttConnectionConfiguration, fieldName, reader) -> {
                 if ("authentication".equals(fieldName)) {
                     deserializedAkriConnectorsMqttConnectionConfiguration.authentication
                         = AkriConnectorsMqttAuthentication.fromJson(reader);
@@ -256,9 +251,6 @@ public final class AkriConnectorsMqttConnectionConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAkriConnectorsMqttConnectionConfiguration;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -305,12 +304,8 @@ public final class AtlasTermAssignmentHeader implements JsonSerializable<AtlasTe
      */
     @Generated
     public static AtlasTermAssignmentHeader fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasTermAssignmentHeader deserializedAtlasTermAssignmentHeader = new AtlasTermAssignmentHeader();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasTermAssignmentHeader::new, (deserializedAtlasTermAssignmentHeader, fieldName, reader) -> {
                 if ("confidence".equals(fieldName)) {
                     deserializedAtlasTermAssignmentHeader.confidence = reader.getNullable(JsonReader::getInt);
                 } else if ("createdBy".equals(fieldName)) {
@@ -333,9 +328,6 @@ public final class AtlasTermAssignmentHeader implements JsonSerializable<AtlasTe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasTermAssignmentHeader;
-        });
+            });
     }
 }

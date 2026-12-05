@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class AppRegistration implements JsonSerializable<AppRegistration> 
      * @throws IOException If an error occurs while reading the AppRegistration.
      */
     public static AppRegistration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppRegistration deserializedAppRegistration = new AppRegistration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AppRegistration::new, (deserializedAppRegistration, fieldName, reader) -> {
                 if ("appId".equals(fieldName)) {
                     deserializedAppRegistration.appId = reader.getString();
                 } else if ("appSecretSettingName".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AppRegistration implements JsonSerializable<AppRegistration> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppRegistration;
-        });
+            });
     }
 }

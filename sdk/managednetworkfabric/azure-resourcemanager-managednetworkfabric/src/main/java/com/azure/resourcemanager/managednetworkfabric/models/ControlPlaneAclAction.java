@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class ControlPlaneAclAction implements JsonSerializable<ControlPlan
      * @throws IOException If an error occurs while reading the ControlPlaneAclAction.
      */
     public static ControlPlaneAclAction fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ControlPlaneAclAction deserializedControlPlaneAclAction = new ControlPlaneAclAction();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ControlPlaneAclAction::new, (deserializedControlPlaneAclAction, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedControlPlaneAclAction.type = ControlPlaneAclActionType.fromString(reader.getString());
                 } else if ("remarkComment".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class ControlPlaneAclAction implements JsonSerializable<ControlPlan
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedControlPlaneAclAction;
-        });
+            });
     }
 }

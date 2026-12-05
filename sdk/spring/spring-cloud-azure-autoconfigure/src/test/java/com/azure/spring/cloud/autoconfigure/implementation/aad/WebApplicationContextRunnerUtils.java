@@ -8,6 +8,7 @@ import com.azure.spring.cloud.autoconfigure.implementation.context.AzureGlobalPr
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.autoconfigure.logging.ConditionEvaluationReportLoggingListener;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -17,15 +18,31 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.util.MultiValueMap;
 
+import java.util.Arrays;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class WebApplicationContextRunnerUtils {
 
+    @SuppressWarnings("removal")
+    public static AutoConfigurations aadHttpAutoConfigurations(Class<?>... configurations) {
+        return aadModernHttpAutoConfigurations(Stream.concat(Arrays.stream(configurations),
+            Stream.of(RestTemplateAutoConfiguration.class)).toArray(Class<?>[]::new));
+    }
+
+    public static AutoConfigurations aadModernHttpAutoConfigurations(Class<?>... configurations) {
+        return AutoConfigurations.of(Stream.concat(Arrays.stream(configurations),
+            Stream.of(HttpMessageConvertersAutoConfiguration.class, RestClientAutoConfiguration.class))
+            .toArray(Class<?>[]::new));
+    }
+
     public static WebApplicationContextRunner oauthClientAndResourceServerRunner() {
+        return oauthClientAndResourceServerRunner(aadHttpAutoConfigurations());
+    }
+
+    private static WebApplicationContextRunner oauthClientAndResourceServerRunner(AutoConfigurations http) {
         return new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                    HttpMessageConvertersAutoConfiguration.class,
-                    RestTemplateAutoConfiguration.class))
+            .withConfiguration(http)
             .withUserConfiguration(
                 AzureGlobalPropertiesAutoConfiguration.class,
                 AadAutoConfiguration.class)
@@ -47,8 +64,20 @@ public class WebApplicationContextRunnerUtils {
             .withPropertyValues(withWebApplicationOrResourceServerWithOboPropertyValues());
     }
 
+    public static WebApplicationContextRunner modernHttpWebApplicationContextRunner() {
+        return oauthClientAndResourceServerRunner(aadModernHttpAutoConfigurations())
+            .withClassLoader(new FilteredClassLoader(BearerTokenAuthenticationToken.class))
+            .withPropertyValues(withWebApplicationOrResourceServerWithOboPropertyValues());
+    }
+
     public static WebApplicationContextRunner resourceServerContextRunner() {
         return resourceServerRunner()
+            .withPropertyValues(withResourceServerPropertyValues());
+    }
+
+    public static WebApplicationContextRunner modernHttpResourceServerContextRunner() {
+        return oauthClientAndResourceServerRunner(aadModernHttpAutoConfigurations())
+            .withClassLoader(new FilteredClassLoader(ClientRegistration.class))
             .withPropertyValues(withResourceServerPropertyValues());
     }
 

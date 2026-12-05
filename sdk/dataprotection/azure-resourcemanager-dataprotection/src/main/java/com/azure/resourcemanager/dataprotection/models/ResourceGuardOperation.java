@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class ResourceGuardOperation implements JsonSerializable<ResourceGu
      * @throws IOException If an error occurs while reading the ResourceGuardOperation.
      */
     public static ResourceGuardOperation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceGuardOperation deserializedResourceGuardOperation = new ResourceGuardOperation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceGuardOperation::new, (deserializedResourceGuardOperation, fieldName, reader) -> {
                 if ("vaultCriticalOperation".equals(fieldName)) {
                     deserializedResourceGuardOperation.vaultCriticalOperation = reader.getString();
                 } else if ("requestResourceType".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class ResourceGuardOperation implements JsonSerializable<ResourceGu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceGuardOperation;
-        });
+            });
     }
 }
