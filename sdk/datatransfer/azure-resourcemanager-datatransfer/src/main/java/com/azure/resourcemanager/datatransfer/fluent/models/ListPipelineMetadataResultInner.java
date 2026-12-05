@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datatransfer.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datatransfer.models.DirectionSettings;
 import java.io.IOException;
@@ -71,13 +70,8 @@ public final class ListPipelineMetadataResultInner implements JsonSerializable<L
      * @throws IOException If an error occurs while reading the ListPipelineMetadataResultInner.
      */
     public static ListPipelineMetadataResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListPipelineMetadataResultInner deserializedListPipelineMetadataResultInner
-                = new ListPipelineMetadataResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListPipelineMetadataResultInner::new, (deserializedListPipelineMetadataResultInner, fieldName, reader) -> {
                 if ("send".equals(fieldName)) {
                     deserializedListPipelineMetadataResultInner.send = DirectionSettings.fromJson(reader);
                 } else if ("receive".equals(fieldName)) {
@@ -85,9 +79,6 @@ public final class ListPipelineMetadataResultInner implements JsonSerializable<L
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListPipelineMetadataResultInner;
-        });
+            });
     }
 }

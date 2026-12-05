@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.WorkloadNetworkProvisioningState;
 import java.io.IOException;
@@ -92,13 +91,9 @@ public final class WorkloadNetworkGatewayProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the WorkloadNetworkGatewayProperties.
      */
     public static WorkloadNetworkGatewayProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadNetworkGatewayProperties deserializedWorkloadNetworkGatewayProperties
-                = new WorkloadNetworkGatewayProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkloadNetworkGatewayProperties::new,
+            (deserializedWorkloadNetworkGatewayProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkloadNetworkGatewayProperties.provisioningState
                         = WorkloadNetworkProvisioningState.fromString(reader.getString());
@@ -109,9 +104,6 @@ public final class WorkloadNetworkGatewayProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadNetworkGatewayProperties;
-        });
+            });
     }
 }

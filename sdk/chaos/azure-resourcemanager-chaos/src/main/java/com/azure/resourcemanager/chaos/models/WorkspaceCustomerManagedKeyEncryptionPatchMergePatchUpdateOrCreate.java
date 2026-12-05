@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -115,13 +114,9 @@ public final class WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrC
      */
     public static WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate deserializedWorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate
-                = new WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate::new,
+            (deserializedWorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate, fieldName, reader) -> {
                 if ("keyEncryptionKeyUrl".equals(fieldName)) {
                     deserializedWorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate.keyEncryptionKeyUrl
                         = reader.getString();
@@ -131,9 +126,6 @@ public final class WorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceCustomerManagedKeyEncryptionPatchMergePatchUpdateOrCreate;
-        });
+            });
     }
 }

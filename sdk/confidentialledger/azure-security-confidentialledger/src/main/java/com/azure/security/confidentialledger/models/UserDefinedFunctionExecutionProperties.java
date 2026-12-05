@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -136,13 +135,9 @@ public final class UserDefinedFunctionExecutionProperties
      */
     @Generated
     public static UserDefinedFunctionExecutionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserDefinedFunctionExecutionProperties deserializedUserDefinedFunctionExecutionProperties
-                = new UserDefinedFunctionExecutionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.confidentialledger.implementation.ClientUtils.readObject(jsonReader,
+            UserDefinedFunctionExecutionProperties::new,
+            (deserializedUserDefinedFunctionExecutionProperties, fieldName, reader) -> {
                 if ("arguments".equals(fieldName)) {
                     List<String> arguments = reader.readArray(reader1 -> reader1.getString());
                     deserializedUserDefinedFunctionExecutionProperties.arguments = arguments;
@@ -154,9 +149,6 @@ public final class UserDefinedFunctionExecutionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserDefinedFunctionExecutionProperties;
-        });
+            });
     }
 }

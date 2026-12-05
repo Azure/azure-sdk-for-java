@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.models.MeterDetailsResponse;
 import com.azure.resourcemanager.consumption.models.PricingModelType;
@@ -711,12 +710,8 @@ public final class LegacyUsageDetailProperties implements JsonSerializable<Legac
      * @throws IOException If an error occurs while reading the LegacyUsageDetailProperties.
      */
     public static LegacyUsageDetailProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LegacyUsageDetailProperties deserializedLegacyUsageDetailProperties = new LegacyUsageDetailProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LegacyUsageDetailProperties::new, (deserializedLegacyUsageDetailProperties, fieldName, reader) -> {
                 if ("billingAccountId".equals(fieldName)) {
                     deserializedLegacyUsageDetailProperties.billingAccountId = reader.getString();
                 } else if ("billingAccountName".equals(fieldName)) {
@@ -822,9 +817,6 @@ public final class LegacyUsageDetailProperties implements JsonSerializable<Legac
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLegacyUsageDetailProperties;
-        });
+            });
     }
 }

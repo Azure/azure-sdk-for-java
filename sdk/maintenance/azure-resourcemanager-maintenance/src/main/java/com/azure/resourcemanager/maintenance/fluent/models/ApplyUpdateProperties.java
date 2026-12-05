@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.maintenance.models.UpdateStatus;
 import java.io.IOException;
@@ -123,12 +122,8 @@ public final class ApplyUpdateProperties implements JsonSerializable<ApplyUpdate
      * @throws IOException If an error occurs while reading the ApplyUpdateProperties.
      */
     public static ApplyUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplyUpdateProperties deserializedApplyUpdateProperties = new ApplyUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplyUpdateProperties::new, (deserializedApplyUpdateProperties, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedApplyUpdateProperties.status = UpdateStatus.fromString(reader.getString());
                 } else if ("resourceId".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class ApplyUpdateProperties implements JsonSerializable<ApplyUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplyUpdateProperties;
-        });
+            });
     }
 }

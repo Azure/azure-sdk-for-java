@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -330,12 +329,8 @@ public final class StartTask implements JsonSerializable<StartTask> {
      * @throws IOException If an error occurs while reading the StartTask.
      */
     public static StartTask fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StartTask deserializedStartTask = new StartTask();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StartTask::new, (deserializedStartTask, fieldName, reader) -> {
                 if ("commandLine".equals(fieldName)) {
                     deserializedStartTask.commandLine = reader.getString();
                 } else if ("resourceFiles".equals(fieldName)) {
@@ -356,9 +351,6 @@ public final class StartTask implements JsonSerializable<StartTask> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStartTask;
-        });
+            });
     }
 }

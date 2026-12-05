@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -168,12 +167,8 @@ public final class MeterDetails implements JsonSerializable<MeterDetails> {
      * @throws IOException If an error occurs while reading the MeterDetails.
      */
     public static MeterDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MeterDetails deserializedMeterDetails = new MeterDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MeterDetails::new, (deserializedMeterDetails, fieldName, reader) -> {
                 if ("meterName".equals(fieldName)) {
                     deserializedMeterDetails.meterName = reader.getString();
                 } else if ("meterCategory".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class MeterDetails implements JsonSerializable<MeterDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMeterDetails;
-        });
+            });
     }
 }

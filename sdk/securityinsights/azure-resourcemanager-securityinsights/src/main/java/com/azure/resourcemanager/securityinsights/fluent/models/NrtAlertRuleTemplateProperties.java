@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.AlertDetailsOverride;
 import com.azure.resourcemanager.securityinsights.models.AlertRuleTemplateDataSource;
@@ -310,13 +309,8 @@ public final class NrtAlertRuleTemplateProperties implements JsonSerializable<Nr
      * @throws IOException If an error occurs while reading the NrtAlertRuleTemplateProperties.
      */
     public static NrtAlertRuleTemplateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NrtAlertRuleTemplateProperties deserializedNrtAlertRuleTemplateProperties
-                = new NrtAlertRuleTemplateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NrtAlertRuleTemplateProperties::new, (deserializedNrtAlertRuleTemplateProperties, fieldName, reader) -> {
                 if ("tactics".equals(fieldName)) {
                     List<AttackTactic> tactics
                         = reader.readArray(reader1 -> AttackTactic.fromString(reader1.getString()));
@@ -368,9 +362,6 @@ public final class NrtAlertRuleTemplateProperties implements JsonSerializable<Nr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNrtAlertRuleTemplateProperties;
-        });
+            });
     }
 }

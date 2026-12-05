@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -84,13 +83,9 @@ public final class EdgeMachineNetworkAdapterProperties
      * @throws IOException If an error occurs while reading the EdgeMachineNetworkAdapterProperties.
      */
     public static EdgeMachineNetworkAdapterProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineNetworkAdapterProperties deserializedEdgeMachineNetworkAdapterProperties
-                = new EdgeMachineNetworkAdapterProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineNetworkAdapterProperties::new,
+            (deserializedEdgeMachineNetworkAdapterProperties, fieldName, reader) -> {
                 if ("networkConfiguration".equals(fieldName)) {
                     deserializedEdgeMachineNetworkAdapterProperties.networkConfiguration
                         = NetworkAdapterConfiguration.fromJson(reader);
@@ -103,9 +98,6 @@ public final class EdgeMachineNetworkAdapterProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineNetworkAdapterProperties;
-        });
+            });
     }
 }

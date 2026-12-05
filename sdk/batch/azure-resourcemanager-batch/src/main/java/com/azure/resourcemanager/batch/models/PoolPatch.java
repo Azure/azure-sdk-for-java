@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -179,12 +178,8 @@ public final class PoolPatch implements JsonSerializable<PoolPatch> {
      * @throws IOException If an error occurs while reading the PoolPatch.
      */
     public static PoolPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolPatch deserializedPoolPatch = new PoolPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolPatch::new, (deserializedPoolPatch, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedPoolPatch.identity = BatchPoolIdentity.fromJson(reader);
                 } else if ("etag".equals(fieldName)) {
@@ -201,9 +196,6 @@ public final class PoolPatch implements JsonSerializable<PoolPatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolPatch;
-        });
+            });
     }
 }

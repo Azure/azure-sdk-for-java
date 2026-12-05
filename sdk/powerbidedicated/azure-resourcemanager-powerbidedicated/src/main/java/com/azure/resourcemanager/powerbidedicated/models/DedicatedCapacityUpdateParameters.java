@@ -7,7 +7,6 @@ package com.azure.resourcemanager.powerbidedicated.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.powerbidedicated.fluent.models.DedicatedCapacityMutableProperties;
 import java.io.IOException;
@@ -177,13 +176,9 @@ public final class DedicatedCapacityUpdateParameters implements JsonSerializable
      * @throws IOException If an error occurs while reading the DedicatedCapacityUpdateParameters.
      */
     public static DedicatedCapacityUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DedicatedCapacityUpdateParameters deserializedDedicatedCapacityUpdateParameters
-                = new DedicatedCapacityUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.powerbidedicated.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DedicatedCapacityUpdateParameters::new,
+            (deserializedDedicatedCapacityUpdateParameters, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedDedicatedCapacityUpdateParameters.sku = CapacitySku.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -195,9 +190,6 @@ public final class DedicatedCapacityUpdateParameters implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDedicatedCapacityUpdateParameters;
-        });
+            });
     }
 }
