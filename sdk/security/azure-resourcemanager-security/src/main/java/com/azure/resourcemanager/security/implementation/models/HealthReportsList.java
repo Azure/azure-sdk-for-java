@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.HealthReportInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class HealthReportsList implements JsonSerializable<HealthReportsLi
      * @throws IOException If an error occurs while reading the HealthReportsList.
      */
     public static HealthReportsList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HealthReportsList deserializedHealthReportsList = new HealthReportsList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HealthReportsList::new, (deserializedHealthReportsList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<HealthReportInner> value = reader.readArray(reader1 -> HealthReportInner.fromJson(reader1));
                     deserializedHealthReportsList.value = value;
@@ -96,9 +91,6 @@ public final class HealthReportsList implements JsonSerializable<HealthReportsLi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHealthReportsList;
-        });
+            });
     }
 }

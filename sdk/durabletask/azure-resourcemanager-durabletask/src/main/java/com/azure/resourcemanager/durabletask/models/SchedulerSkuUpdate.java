@@ -7,7 +7,6 @@ package com.azure.resourcemanager.durabletask.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -108,12 +107,8 @@ public final class SchedulerSkuUpdate implements JsonSerializable<SchedulerSkuUp
      * @throws IOException If an error occurs while reading the SchedulerSkuUpdate.
      */
     public static SchedulerSkuUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SchedulerSkuUpdate deserializedSchedulerSkuUpdate = new SchedulerSkuUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SchedulerSkuUpdate::new, (deserializedSchedulerSkuUpdate, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedSchedulerSkuUpdate.name = SchedulerSkuName.fromString(reader.getString());
                 } else if ("capacity".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class SchedulerSkuUpdate implements JsonSerializable<SchedulerSkuUp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSchedulerSkuUpdate;
-        });
+            });
     }
 }

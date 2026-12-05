@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,13 +102,9 @@ public final class DefenderForContainersAwsOfferingMdcContainersAgentlessDiscove
      */
     public static DefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S deserializedDefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S
-                = new DefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S::new,
+            (deserializedDefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedDefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -119,9 +114,6 @@ public final class DefenderForContainersAwsOfferingMdcContainersAgentlessDiscove
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderForContainersAwsOfferingMdcContainersAgentlessDiscoveryK8S;
-        });
+            });
     }
 }

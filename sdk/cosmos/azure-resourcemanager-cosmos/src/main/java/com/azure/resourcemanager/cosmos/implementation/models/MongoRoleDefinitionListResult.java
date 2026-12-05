@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.MongoRoleDefinitionGetResultsInner;
 import java.io.IOException;
@@ -82,13 +81,8 @@ public final class MongoRoleDefinitionListResult implements JsonSerializable<Mon
      * @throws IOException If an error occurs while reading the MongoRoleDefinitionListResult.
      */
     public static MongoRoleDefinitionListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoRoleDefinitionListResult deserializedMongoRoleDefinitionListResult
-                = new MongoRoleDefinitionListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoRoleDefinitionListResult::new, (deserializedMongoRoleDefinitionListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MongoRoleDefinitionGetResultsInner> value
                         = reader.readArray(reader1 -> MongoRoleDefinitionGetResultsInner.fromJson(reader1));
@@ -98,9 +92,6 @@ public final class MongoRoleDefinitionListResult implements JsonSerializable<Mon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoRoleDefinitionListResult;
-        });
+            });
     }
 }

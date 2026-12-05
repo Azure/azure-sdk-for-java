@@ -9,7 +9,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -140,12 +139,8 @@ public final class AtlasStruct implements JsonSerializable<AtlasStruct> {
      */
     @Generated
     public static AtlasStruct fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasStruct deserializedAtlasStruct = new AtlasStruct();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, AtlasStruct::new,
+            (deserializedAtlasStruct, fieldName, reader) -> {
                 if ("attributes".equals(fieldName)) {
                     Map<String, BinaryData> attributes = reader.readMap(reader1 -> reader1
                         .getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped())));
@@ -157,9 +152,6 @@ public final class AtlasStruct implements JsonSerializable<AtlasStruct> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasStruct;
-        });
+            });
     }
 }

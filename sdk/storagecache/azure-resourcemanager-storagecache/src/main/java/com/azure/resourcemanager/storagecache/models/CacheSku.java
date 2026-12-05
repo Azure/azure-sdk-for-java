@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class CacheSku implements JsonSerializable<CacheSku> {
      * @throws IOException If an error occurs while reading the CacheSku.
      */
     public static CacheSku fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheSku deserializedCacheSku = new CacheSku();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheSku::new, (deserializedCacheSku, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedCacheSku.name = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheSku;
-        });
+            });
     }
 }

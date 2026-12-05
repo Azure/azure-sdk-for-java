@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -172,12 +171,8 @@ public final class AppliedManifestInfo implements JsonSerializable<AppliedManife
      * @throws IOException If an error occurs while reading the AppliedManifestInfo.
      */
     public static AppliedManifestInfo fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppliedManifestInfo deserializedAppliedManifestInfo = new AppliedManifestInfo();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AppliedManifestInfo::new, (deserializedAppliedManifestInfo, fieldName, reader) -> {
                 if ("region".equals(fieldName)) {
                     deserializedAppliedManifestInfo.region = reader.getString();
                 } else if ("manifestAppliedAt".equals(fieldName)) {
@@ -192,9 +187,6 @@ public final class AppliedManifestInfo implements JsonSerializable<AppliedManife
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppliedManifestInfo;
-        });
+            });
     }
 }
