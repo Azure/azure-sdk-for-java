@@ -8,6 +8,9 @@
 
 ### Bugs Fixed
 
+- Fixed authentication and authorization header parsing to preserve commas in quoted parameter values, decode escaped
+  characters, and handle whitespace around equals signs.
+
 ### Other Changes
 
 ## 1.62.0 (2026-12-02)

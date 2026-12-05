@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -21,6 +22,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests {@link AuthorizationChallengeHandler}.
@@ -422,6 +424,15 @@ public class AuthorizationChallengeHandlerTests {
         expectedMultiMap.put("nc", "00000001");
         expectedMultiMap.put(NEXT_NONCE, nextNonce);
 
+        Map<String, String> expectedDigestMap = new HashMap<>();
+        expectedDigestMap.put(REALM, "example, realm");
+        expectedDigestMap.put(NONCE, "abc");
+        expectedDigestMap.put(QOP, "auth,auth-int");
+
+        Map<String, String> expectedEscapedMap = new HashMap<>();
+        expectedEscapedMap.put(NEXT_NONCE, "abc\"def,ghi\\");
+        expectedEscapedMap.put("nc", "00000001");
+
         return Stream.of(
             // Tests that a null header will produce an empty map.
             Arguments.of(null, 0, Collections.emptyMap()),
@@ -433,7 +444,24 @@ public class AuthorizationChallengeHandlerTests {
             Arguments.of("nextnonce=\"" + nextNonce + "\"", 1, Collections.singletonMap(NEXT_NONCE, nextNonce)),
 
             // Tests that a header will multiple key-value pairs will parse them into a full map.
-            Arguments.of("nc=00000001, nextnonce=\"" + nextNonce + "\"", 2, expectedMultiMap));
+            Arguments.of("nc=00000001, nextnonce=\"" + nextNonce + "\"", 2, expectedMultiMap),
+
+            Arguments.of("Digest realm=\"example, realm\", nonce=\"abc\", qop=\"auth,auth-int\"", 3, expectedDigestMap),
+            Arguments.of("nextnonce=\"abc\\\"def,ghi\\\\\", nc=00000001", 2, expectedEscapedMap),
+            Arguments.of(" \tNeXtNoNcE \t= \t\"abc,def\" \t", 1, Collections.singletonMap(NEXT_NONCE, "abc,def")),
+            Arguments.of("nextnonce=\" abc,def \"", 1, Collections.singletonMap(NEXT_NONCE, " abc,def ")),
+            Arguments.of("Basic NC=00000001", 1, Collections.singletonMap("nc", "00000001")),
+            Arguments.of("uri=/dir/index.html", 1, Collections.singletonMap("uri", "/dir/index.html")),
+            Arguments.of("nextnonce=\"\"", 1, Collections.singletonMap(NEXT_NONCE, "")),
+            Arguments.of("nextnonce=", 1, Collections.singletonMap(NEXT_NONCE, "")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = { "nextnonce=\"unterminated", "nextnonce=\"escaped\\\"", "nextnonce=\"a\" \"b\"", "nextnonce" })
+    public void malformedAuthenticationOrAuthorizationHeader(String header) {
+        assertThrows(IllegalArgumentException.class,
+            () -> AuthorizationChallengeHandler.parseAuthenticationOrAuthorizationHeader(header));
     }
 
     private static AuthorizationChallengeHandler prepareChallengeHandler(String username, String password,
