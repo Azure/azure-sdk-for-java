@@ -149,6 +149,64 @@ public final class ResourceTypeRegistrationsClientImpl implements ResourceTypeRe
             Context context);
 
         @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<ResourceTypeRegistrationInner>> getNestedResourceTypeFirst(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Get("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<ResourceTypeRegistrationInner> getNestedResourceTypeFirstSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst, @HeaderParam("Accept") String accept,
+            Context context);
+
+        @Put("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 200, 201 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> createOrUpdateNestedResourceTypeFirst(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") ResourceTypeRegistrationInner properties, Context context);
+
+        @Put("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 200, 201 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> createOrUpdateNestedResourceTypeFirstSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") ResourceTypeRegistrationInner properties, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
+        @Delete("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<Flux<ByteBuffer>>> deleteNestedResourceTypeFirst(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst, Context context);
+
+        @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
+        @Delete("/subscriptions/{subscriptionId}/providers/Microsoft.ProviderHub/providerRegistrations/{providerNamespace}/resourcetypeRegistrations/{resourceType}/resourcetypeRegistrations/{nestedResourceTypeFirst}")
+        @ExpectedResponses({ 202, 204 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<BinaryData> deleteNestedResourceTypeFirstSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @PathParam("providerNamespace") String providerNamespace, @PathParam("resourceType") String resourceType,
+            @PathParam("nestedResourceTypeFirst") String nestedResourceTypeFirst, Context context);
+
+        @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
@@ -625,6 +683,430 @@ public final class ResourceTypeRegistrationsClientImpl implements ResourceTypeRe
         Context context) {
         return new PagedIterable<>(() -> listByProviderRegistrationSinglePage(providerNamespace, context),
             nextLink -> listByProviderRegistrationNextSinglePage(nextLink, context));
+    }
+
+    /**
+     * Gets a nested resource type details in the given subscription and provider.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a nested resource type details in the given subscription and provider along with {@link Response} on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<ResourceTypeRegistrationInner>> getNestedResourceTypeFirstWithResponseAsync(
+        String providerNamespace, String resourceType, String nestedResourceTypeFirst) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(context -> service.getNestedResourceTypeFirst(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+            nestedResourceTypeFirst, APPLICATION_JSON, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Gets a nested resource type details in the given subscription and provider.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a nested resource type details in the given subscription and provider on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ResourceTypeRegistrationInner> getNestedResourceTypeFirstAsync(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst) {
+        return getNestedResourceTypeFirstWithResponseAsync(providerNamespace, resourceType, nestedResourceTypeFirst)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<ResourceTypeRegistrationInner> getNestedResourceTypeFirstWithResponse(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        return service.getNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, APPLICATION_JSON,
+            context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ResourceTypeRegistrationInner getNestedResourceTypeFirst(String providerNamespace, String resourceType,
+        String nestedResourceTypeFirst) {
+        return getNestedResourceTypeFirstWithResponse(providerNamespace, resourceType, nestedResourceTypeFirst,
+            Context.NONE).getValue();
+    }
+
+    /**
+     * Creates or updates a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param properties The required request body parameters supplied to the resource type registration CreateOrUpdate
+     * operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
+     * with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> createOrUpdateNestedResourceTypeFirstWithResponseAsync(
+        String providerNamespace, String resourceType, String nestedResourceTypeFirst,
+        ResourceTypeRegistrationInner properties) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
+        } else {
+            properties.validate();
+        }
+        return withContext(
+            context -> service.createOrUpdateNestedResourceTypeFirst(this.client.getEndpoint(),
+                this.client.getApiVersion(), this.client.getSubscriptionId(), providerNamespace, resourceType,
+                nestedResourceTypeFirst, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Creates or updates a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param properties The required request body parameters supplied to the resource type registration CreateOrUpdate
+     * operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
+     * with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> createOrUpdateNestedResourceTypeFirstWithResponse(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties) {
+        return createOrUpdateNestedResourceTypeFirstWithResponse(providerNamespace, resourceType,
+            nestedResourceTypeFirst, properties, Context.NONE);
+    }
+
+    /**
+     * Creates or updates a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param properties The required request body parameters supplied to the resource type registration CreateOrUpdate
+     * operation.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
+     * with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> createOrUpdateNestedResourceTypeFirstWithResponse(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties,
+        Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
+        } else {
+            properties.validate();
+        }
+        return service.createOrUpdateNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
+    }
+
+    /**
+     * Creates or updates a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param properties The required request body parameters supplied to the resource type registration CreateOrUpdate
+     * operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of concrete proxy resource types can be created by aliasing this type
+     * using a specific property type.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<ResourceTypeRegistrationInner>, ResourceTypeRegistrationInner>
+        beginCreateOrUpdateNestedResourceTypeFirstAsync(String providerNamespace, String resourceType,
+            String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties) {
+        Mono<Response<Flux<ByteBuffer>>> mono = createOrUpdateNestedResourceTypeFirstWithResponseAsync(
+            providerNamespace, resourceType, nestedResourceTypeFirst, properties);
+        return this.client.<ResourceTypeRegistrationInner, ResourceTypeRegistrationInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ResourceTypeRegistrationInner.class, ResourceTypeRegistrationInner.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ResourceTypeRegistrationInner>, ResourceTypeRegistrationInner>
+        beginCreateOrUpdateNestedResourceTypeFirst(String providerNamespace, String resourceType,
+            String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties) {
+        return beginCreateOrUpdateNestedResourceTypeFirst(providerNamespace, resourceType, nestedResourceTypeFirst,
+            properties, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<ResourceTypeRegistrationInner>, ResourceTypeRegistrationInner>
+        beginCreateOrUpdateNestedResourceTypeFirst(String providerNamespace, String resourceType,
+            String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties, Context context) {
+        Response<BinaryData> response = createOrUpdateNestedResourceTypeFirstWithResponse(providerNamespace,
+            resourceType, nestedResourceTypeFirst, properties, context);
+        return this.client.<ResourceTypeRegistrationInner, ResourceTypeRegistrationInner>getLroResult(response,
+            ResourceTypeRegistrationInner.class, ResourceTypeRegistrationInner.class, context);
+    }
+
+    /**
+     * Creates or updates a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param properties The required request body parameters supplied to the resource type registration CreateOrUpdate
+     * operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return concrete proxy resource types can be created by aliasing this type using a specific property type on
+     * successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<ResourceTypeRegistrationInner> createOrUpdateNestedResourceTypeFirstAsync(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties) {
+        return beginCreateOrUpdateNestedResourceTypeFirstAsync(providerNamespace, resourceType, nestedResourceTypeFirst,
+            properties).last().flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ResourceTypeRegistrationInner createOrUpdateNestedResourceTypeFirst(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties) {
+        return createOrUpdateNestedResourceTypeFirst(providerNamespace, resourceType, nestedResourceTypeFirst,
+            properties, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public ResourceTypeRegistrationInner createOrUpdateNestedResourceTypeFirst(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, ResourceTypeRegistrationInner properties,
+        Context context) {
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdateNestedResourceTypeFirst(providerNamespace,
+            resourceType, nestedResourceTypeFirst, properties, context));
+    }
+
+    /**
+     * Deletes a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<Flux<ByteBuffer>>> deleteNestedResourceTypeFirstWithResponseAsync(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            return Mono.error(validationError);
+        }
+        return withContext(
+            context -> service.deleteNestedResourceTypeFirst(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Deletes a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> deleteNestedResourceTypeFirstWithResponse(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst) {
+        return deleteNestedResourceTypeFirstWithResponse(providerNamespace, resourceType, nestedResourceTypeFirst,
+            Context.NONE);
+    }
+
+    /**
+     * Deletes a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the response body along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Response<BinaryData> deleteNestedResourceTypeFirstWithResponse(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(resourceType, "resourceType")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        if ((validationError = validateNotNull(nestedResourceTypeFirst, "nestedResourceTypeFirst")) != null) {
+            throw LOGGER.atError().log(validationError);
+        }
+        return service.deleteNestedResourceTypeFirstSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, resourceType, nestedResourceTypeFirst, context);
+    }
+
+    /**
+     * Deletes a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link PollerFlux} for polling of long-running operation.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    private PollerFlux<PollResult<Void>, Void> beginDeleteNestedResourceTypeFirstAsync(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst) {
+        Mono<Response<Flux<ByteBuffer>>> mono
+            = deleteNestedResourceTypeFirstWithResponseAsync(providerNamespace, resourceType, nestedResourceTypeFirst);
+        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
+            this.client.getContext());
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginDeleteNestedResourceTypeFirst(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst) {
+        return beginDeleteNestedResourceTypeFirst(providerNamespace, resourceType, nestedResourceTypeFirst,
+            Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    public SyncPoller<PollResult<Void>, Void> beginDeleteNestedResourceTypeFirst(String providerNamespace,
+        String resourceType, String nestedResourceTypeFirst, Context context) {
+        Response<BinaryData> response = deleteNestedResourceTypeFirstWithResponse(providerNamespace, resourceType,
+            nestedResourceTypeFirst, context);
+        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+    }
+
+    /**
+     * Deletes a nested resource type.
+     * 
+     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
+     * @param resourceType The resource type.
+     * @param nestedResourceTypeFirst The first child resource type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return A {@link Mono} that completes when a successful response is received.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Void> deleteNestedResourceTypeFirstAsync(String providerNamespace, String resourceType,
+        String nestedResourceTypeFirst) {
+        return beginDeleteNestedResourceTypeFirstAsync(providerNamespace, resourceType, nestedResourceTypeFirst).last()
+            .flatMap(this.client::getLroFinalResultOrError);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void deleteNestedResourceTypeFirst(String providerNamespace, String resourceType,
+        String nestedResourceTypeFirst) {
+        deleteNestedResourceTypeFirst(providerNamespace, resourceType, nestedResourceTypeFirst, Context.NONE);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void deleteNestedResourceTypeFirst(String providerNamespace, String resourceType,
+        String nestedResourceTypeFirst, Context context) {
+        this.client.getLroFinalResultOrError(
+            beginDeleteNestedResourceTypeFirst(providerNamespace, resourceType, nestedResourceTypeFirst, context));
     }
 
     /**
