@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ImpactRecord;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ObjectRecommendationDetails;
@@ -222,13 +221,9 @@ public final class ObjectRecommendationProperties implements JsonSerializable<Ob
      * @throws IOException If an error occurs while reading the ObjectRecommendationProperties.
      */
     public static ObjectRecommendationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ObjectRecommendationProperties deserializedObjectRecommendationProperties
-                = new ObjectRecommendationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ObjectRecommendationProperties::new,
+            (deserializedObjectRecommendationProperties, fieldName, reader) -> {
                 if ("initialRecommendedTime".equals(fieldName)) {
                     deserializedObjectRecommendationProperties.initialRecommendedTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -262,9 +257,6 @@ public final class ObjectRecommendationProperties implements JsonSerializable<Ob
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedObjectRecommendationProperties;
-        });
+            });
     }
 }

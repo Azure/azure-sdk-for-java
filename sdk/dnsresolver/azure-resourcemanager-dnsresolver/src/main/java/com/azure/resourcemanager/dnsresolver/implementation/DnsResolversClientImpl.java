@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dnsresolver.implementation;
 
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +27,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.SubResource;
@@ -32,7 +34,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dnsresolver.fluent.DnsResolversClient;
@@ -259,6 +260,8 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets properties of a DNS resolver.
      * 
@@ -272,11 +275,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DnsResolverInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String dnsResolverName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -299,9 +301,8 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DnsResolverInner> getByResourceGroupWithResponse(String resourceGroupName, String dnsResolverName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -328,13 +329,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String dnsResolverName, DnsResolverInner parameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, ifNoneMatch, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, ifNoneMatch, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -378,11 +375,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dnsResolverName,
         DnsResolverInner parameters, String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, ifNoneMatch, contentType,
-            accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, ifNoneMatch, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -430,27 +425,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
             = createOrUpdateWithResponseAsync(resourceGroupName, dnsResolverName, parameters, ifMatch, ifNoneMatch);
         return this.client.<DnsResolverInner, DnsResolverInner>getLroResult(mono, this.client.getHttpPipeline(),
             DnsResolverInner.class, DnsResolverInner.class, this.client.getContext());
-    }
-
-    /**
-     * Creates or updates a DNS resolver.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a DNS resolver.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DnsResolverInner>, DnsResolverInner> beginCreateOrUpdate(String resourceGroupName,
-        String dnsResolverName, DnsResolverInner parameters, String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, dnsResolverName, parameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -547,13 +521,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String dnsResolverName,
         DnsResolverPatch parameters, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -592,11 +562,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dnsResolverName,
         DnsResolverPatch parameters, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, contentType, accept,
-            parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -640,25 +608,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
             = updateWithResponseAsync(resourceGroupName, dnsResolverName, parameters, ifMatch);
         return this.client.<DnsResolverInner, DnsResolverInner>getLroResult(mono, this.client.getHttpPipeline(),
             DnsResolverInner.class, DnsResolverInner.class, this.client.getContext());
-    }
-
-    /**
-     * Updates a DNS resolver.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a DNS resolver.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DnsResolverInner>, DnsResolverInner> beginUpdate(String resourceGroupName,
-        String dnsResolverName, DnsResolverPatch parameters, String ifMatch) {
-        return beginUpdate(resourceGroupName, dnsResolverName, parameters, ifMatch, Context.NONE);
     }
 
     @Override
@@ -748,10 +697,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String dnsResolverName,
         String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dnsResolverName, ifMatch, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -827,24 +776,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
         Mono<Response<Flux<ByteBuffer>>> mono = deleteWithResponseAsync(resourceGroupName, dnsResolverName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Deletes a DNS resolver. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverName The name of the DNS resolver.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsResolverName,
-        String ifMatch) {
-        return beginDelete(resourceGroupName, dnsResolverName, ifMatch, Context.NONE);
     }
 
     @Override
@@ -924,13 +855,12 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, top, accept, context))
-            .<PagedResponse<DnsResolverInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -970,21 +900,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DnsResolver list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DnsResolverInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top) {
-        return listByResourceGroupSinglePage(resourceGroupName, top, Context.NONE);
-    }
-
-    /**
-     * Lists DNS resolvers within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -994,11 +909,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverInner> listByResourceGroupSinglePage(String resourceGroupName, Integer top,
         Context context) {
-        final String accept = "application/json";
-        Response<DnsResolverListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DnsResolverListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1027,13 +941,12 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverInner>> listSinglePageAsync(Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), top, accept, context))
-            .<PagedResponse<DnsResolverInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1067,20 +980,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      * Lists DNS resolvers in all resource groups of a subscription.
      * 
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DnsResolver list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DnsResolverInner> listSinglePage(Integer top) {
-        return listSinglePage(top, Context.NONE);
-    }
-
-    /**
-     * Lists DNS resolvers in all resource groups of a subscription.
-     * 
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1089,11 +988,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverInner> listSinglePage(Integer top, Context context) {
-        final String accept = "application/json";
         Response<DnsResolverListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1125,13 +1022,11 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SubResource>> listByVirtualNetworkSinglePageAsync(String resourceGroupName,
         String virtualNetworkName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVirtualNetwork(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, accept, context))
-            .<PagedResponse<SubResource>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByVirtualNetwork(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1175,23 +1070,6 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param virtualNetworkName The name of the VirtualNetwork.
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response to an enumeration operation on sub-resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SubResource> listByVirtualNetworkSinglePage(String resourceGroupName,
-        String virtualNetworkName, Integer top) {
-        return listByVirtualNetworkSinglePage(resourceGroupName, virtualNetworkName, top, Context.NONE);
-    }
-
-    /**
-     * Lists DNS resolver resource IDs linked to a virtual network.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualNetworkName The name of the VirtualNetwork.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1201,12 +1079,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SubResource> listByVirtualNetworkSinglePage(String resourceGroupName,
         String virtualNetworkName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<SubResourceListResult> res
             = service.listByVirtualNetworkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, virtualNetworkName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1237,13 +1113,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DnsResolverInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1272,11 +1145,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DnsResolverListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1291,11 +1162,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DnsResolverInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1324,11 +1194,9 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DnsResolverListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1343,13 +1211,10 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SubResource>> listByVirtualNetworkNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByVirtualNetworkNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SubResource>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByVirtualNetworkNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1378,10 +1243,8 @@ public final class DnsResolversClientImpl implements DnsResolversClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SubResource> listByVirtualNetworkNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SubResourceListResult> res
-            = service.listByVirtualNetworkNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByVirtualNetworkNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

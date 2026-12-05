@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -86,13 +85,10 @@ public final class CustomHostnameAnalysisResultCustomDomainVerificationFailureIn
      */
     public static CustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem
         fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem deserializedCustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem
-                = new CustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem::new,
+            (deserializedCustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem, fieldName,
+                reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedCustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem.code
                         = reader.getString();
@@ -105,9 +101,6 @@ public final class CustomHostnameAnalysisResultCustomDomainVerificationFailureIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomHostnameAnalysisResultCustomDomainVerificationFailureInfoDetailsItem;
-        });
+            });
     }
 }

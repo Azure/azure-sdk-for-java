@@ -7,7 +7,6 @@ package com.azure.resourcemanager.eventhubs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -132,12 +131,8 @@ public final class UpgradePreferencesProperties implements JsonSerializable<Upgr
      * @throws IOException If an error occurs while reading the UpgradePreferencesProperties.
      */
     public static UpgradePreferencesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpgradePreferencesProperties deserializedUpgradePreferencesProperties = new UpgradePreferencesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpgradePreferencesProperties::new, (deserializedUpgradePreferencesProperties, fieldName, reader) -> {
                 if ("maintenanceWindows".equals(fieldName)) {
                     List<MaintenanceWindow> maintenanceWindows
                         = reader.readArray(reader1 -> MaintenanceWindow.fromJson(reader1));
@@ -151,9 +146,6 @@ public final class UpgradePreferencesProperties implements JsonSerializable<Upgr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpgradePreferencesProperties;
-        });
+            });
     }
 }

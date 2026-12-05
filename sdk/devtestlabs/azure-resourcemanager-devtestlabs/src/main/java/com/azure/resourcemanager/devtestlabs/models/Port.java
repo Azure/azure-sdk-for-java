@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class Port implements JsonSerializable<Port> {
      * @throws IOException If an error occurs while reading the Port.
      */
     public static Port fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Port deserializedPort = new Port();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Port::new, (deserializedPort, fieldName, reader) -> {
                 if ("transportProtocol".equals(fieldName)) {
                     deserializedPort.transportProtocol = TransportProtocol.fromString(reader.getString());
                 } else if ("backendPort".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class Port implements JsonSerializable<Port> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPort;
-        });
+            });
     }
 }

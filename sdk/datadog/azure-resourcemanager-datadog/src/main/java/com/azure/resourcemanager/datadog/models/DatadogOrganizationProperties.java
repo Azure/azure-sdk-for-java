@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datadog.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -311,13 +310,8 @@ public final class DatadogOrganizationProperties implements JsonSerializable<Dat
      * @throws IOException If an error occurs while reading the DatadogOrganizationProperties.
      */
     public static DatadogOrganizationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatadogOrganizationProperties deserializedDatadogOrganizationProperties
-                = new DatadogOrganizationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatadogOrganizationProperties::new, (deserializedDatadogOrganizationProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDatadogOrganizationProperties.name = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -342,9 +336,6 @@ public final class DatadogOrganizationProperties implements JsonSerializable<Dat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatadogOrganizationProperties;
-        });
+            });
     }
 }

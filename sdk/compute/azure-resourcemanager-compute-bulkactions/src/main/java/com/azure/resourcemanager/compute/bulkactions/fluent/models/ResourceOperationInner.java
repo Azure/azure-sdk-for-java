@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.bulkactions.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.bulkactions.models.ResourceOperationDetails;
 import com.azure.resourcemanager.compute.bulkactions.models.VirtualMachineInfo;
@@ -117,12 +116,8 @@ public final class ResourceOperationInner implements JsonSerializable<ResourceOp
      * @throws IOException If an error occurs while reading the ResourceOperationInner.
      */
     public static ResourceOperationInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceOperationInner deserializedResourceOperationInner = new ResourceOperationInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceOperationInner::new, (deserializedResourceOperationInner, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedResourceOperationInner.resourceId = reader.getString();
                 } else if ("errorCode".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class ResourceOperationInner implements JsonSerializable<ResourceOp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceOperationInner;
-        });
+            });
     }
 }

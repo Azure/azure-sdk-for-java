@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -207,13 +206,8 @@ public final class ManagedPrivateEndpoint implements JsonSerializable<ManagedPri
      * @throws IOException If an error occurs while reading the ManagedPrivateEndpoint.
      */
     public static ManagedPrivateEndpoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedPrivateEndpoint deserializedManagedPrivateEndpoint = new ManagedPrivateEndpoint();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedPrivateEndpoint::new, (deserializedManagedPrivateEndpoint, fieldName, reader) -> {
                 if ("connectionState".equals(fieldName)) {
                     deserializedManagedPrivateEndpoint.connectionState = ConnectionStateProperties.fromJson(reader);
                 } else if ("fqdns".equals(fieldName)) {
@@ -228,16 +222,12 @@ public final class ManagedPrivateEndpoint implements JsonSerializable<ManagedPri
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedManagedPrivateEndpoint.provisioningState = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedManagedPrivateEndpoint.additionalProperties == null) {
+                        deserializedManagedPrivateEndpoint.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedManagedPrivateEndpoint.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedManagedPrivateEndpoint.additionalProperties = additionalProperties;
-
-            return deserializedManagedPrivateEndpoint;
-        });
+            });
     }
 }

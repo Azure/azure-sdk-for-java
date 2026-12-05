@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.fluent.models.ReservationDetailInner;
 import java.io.IOException;
@@ -70,12 +69,8 @@ public final class ReservationDetailsListResult implements JsonSerializable<Rese
      * @throws IOException If an error occurs while reading the ReservationDetailsListResult.
      */
     public static ReservationDetailsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReservationDetailsListResult deserializedReservationDetailsListResult = new ReservationDetailsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReservationDetailsListResult::new, (deserializedReservationDetailsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ReservationDetailInner> value
                         = reader.readArray(reader1 -> ReservationDetailInner.fromJson(reader1));
@@ -85,9 +80,6 @@ public final class ReservationDetailsListResult implements JsonSerializable<Rese
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReservationDetailsListResult;
-        });
+            });
     }
 }

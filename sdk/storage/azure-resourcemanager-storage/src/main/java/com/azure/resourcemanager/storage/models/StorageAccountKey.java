@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -106,12 +105,8 @@ public final class StorageAccountKey implements JsonSerializable<StorageAccountK
      * @throws IOException If an error occurs while reading the StorageAccountKey.
      */
     public static StorageAccountKey fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageAccountKey deserializedStorageAccountKey = new StorageAccountKey();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageAccountKey::new, (deserializedStorageAccountKey, fieldName, reader) -> {
                 if ("keyName".equals(fieldName)) {
                     deserializedStorageAccountKey.keyName = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -124,9 +119,6 @@ public final class StorageAccountKey implements JsonSerializable<StorageAccountK
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageAccountKey;
-        });
+            });
     }
 }

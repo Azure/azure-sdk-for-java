@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class IPConfigurationProperties implements JsonSerializable<IPConfi
      * @throws IOException If an error occurs while reading the IPConfigurationProperties.
      */
     public static IPConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IPConfigurationProperties deserializedIPConfigurationProperties = new IPConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IPConfigurationProperties::new, (deserializedIPConfigurationProperties, fieldName, reader) -> {
                 if ("gateway".equals(fieldName)) {
                     deserializedIPConfigurationProperties.gateway = reader.getString();
                 } else if ("prefixLength".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class IPConfigurationProperties implements JsonSerializable<IPConfi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIPConfigurationProperties;
-        });
+            });
     }
 }
