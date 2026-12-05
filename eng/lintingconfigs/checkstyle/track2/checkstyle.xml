@@ -55,7 +55,7 @@
     <property name="max" value="120"/>
     <!-- Allow codeSnippet to override max line length -->
     <!-- Allow comment with single word to override max line length -->
-    <property name="ignorePattern" value=".*(\{@codesnippet.*\}|&lt;a href)|^ *\* *[^ ]+$||http://|https://|^ *\* *[^ ]+$"/>
+    <property name="ignorePattern" value="\{@codesnippet.*\}|&lt;a href|^ *\* *[^ ]+$|https?://"/>
   </module>
 
   <!-- All Java AST specific tests live under TreeWalker module. -->
