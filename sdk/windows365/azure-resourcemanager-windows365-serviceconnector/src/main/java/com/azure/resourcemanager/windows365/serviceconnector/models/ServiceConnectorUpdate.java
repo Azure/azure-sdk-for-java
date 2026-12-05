@@ -7,7 +7,6 @@ package com.azure.resourcemanager.windows365.serviceconnector.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -119,12 +118,8 @@ public final class ServiceConnectorUpdate implements JsonSerializable<ServiceCon
      * @throws IOException If an error occurs while reading the ServiceConnectorUpdate.
      */
     public static ServiceConnectorUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceConnectorUpdate deserializedServiceConnectorUpdate = new ServiceConnectorUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.windows365.serviceconnector.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ServiceConnectorUpdate::new, (deserializedServiceConnectorUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedServiceConnectorUpdate.tags = tags;
@@ -135,9 +130,6 @@ public final class ServiceConnectorUpdate implements JsonSerializable<ServiceCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceConnectorUpdate;
-        });
+            });
     }
 }
