@@ -7,7 +7,6 @@ package com.azure.resourcemanager.durabletask.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class DetectorStatus implements JsonSerializable<DetectorStatus> {
      * @throws IOException If an error occurs while reading the DetectorStatus.
      */
     public static DetectorStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DetectorStatus deserializedDetectorStatus = new DetectorStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DetectorStatus::new, (deserializedDetectorStatus, fieldName, reader) -> {
                 if ("message".equals(fieldName)) {
                     deserializedDetectorStatus.message = reader.getString();
                 } else if ("statusId".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class DetectorStatus implements JsonSerializable<DetectorStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDetectorStatus;
-        });
+            });
     }
 }

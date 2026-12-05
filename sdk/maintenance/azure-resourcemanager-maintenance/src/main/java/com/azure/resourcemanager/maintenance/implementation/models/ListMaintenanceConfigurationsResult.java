@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.maintenance.fluent.models.MaintenanceConfigurationInner;
 import java.io.IOException;
@@ -73,13 +72,9 @@ public final class ListMaintenanceConfigurationsResult
      * @throws IOException If an error occurs while reading the ListMaintenanceConfigurationsResult.
      */
     public static ListMaintenanceConfigurationsResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListMaintenanceConfigurationsResult deserializedListMaintenanceConfigurationsResult
-                = new ListMaintenanceConfigurationsResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListMaintenanceConfigurationsResult::new,
+            (deserializedListMaintenanceConfigurationsResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MaintenanceConfigurationInner> value
                         = reader.readArray(reader1 -> MaintenanceConfigurationInner.fromJson(reader1));
@@ -89,9 +84,6 @@ public final class ListMaintenanceConfigurationsResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListMaintenanceConfigurationsResult;
-        });
+            });
     }
 }

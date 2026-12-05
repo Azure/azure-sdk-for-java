@@ -726,4 +726,10 @@ public final class KnowledgeBaseRetrievalClientImpl {
             this.getKnowledgeBaseName(), contentType, retrievalRequest, querySourceAuthorization, requestOptions,
             Context.NONE);
     }
+
+    private static final String APPLICATION_JSON_ODATA_METADATA_MINIMAL = "application/json;odata.metadata=minimal";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String TEXT_EVENT_STREAM = "text/event-stream";
 }

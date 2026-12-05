@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -127,12 +126,8 @@ public final class ValidationDetails implements JsonSerializable<ValidationDetai
      * @throws IOException If an error occurs while reading the ValidationDetails.
      */
     public static ValidationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ValidationDetails deserializedValidationDetails = new ValidationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ValidationDetails::new, (deserializedValidationDetails, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedValidationDetails.status = ValidationState.fromString(reader.getString());
                 } else if ("validationStartTimeInUtc".equals(fieldName)) {
@@ -152,9 +147,6 @@ public final class ValidationDetails implements JsonSerializable<ValidationDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedValidationDetails;
-        });
+            });
     }
 }

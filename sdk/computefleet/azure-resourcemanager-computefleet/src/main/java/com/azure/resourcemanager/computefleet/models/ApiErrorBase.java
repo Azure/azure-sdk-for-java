@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class ApiErrorBase implements JsonSerializable<ApiErrorBase> {
      * @throws IOException If an error occurs while reading the ApiErrorBase.
      */
     public static ApiErrorBase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApiErrorBase deserializedApiErrorBase = new ApiErrorBase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApiErrorBase::new, (deserializedApiErrorBase, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedApiErrorBase.code = reader.getString();
                 } else if ("target".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class ApiErrorBase implements JsonSerializable<ApiErrorBase> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApiErrorBase;
-        });
+            });
     }
 }

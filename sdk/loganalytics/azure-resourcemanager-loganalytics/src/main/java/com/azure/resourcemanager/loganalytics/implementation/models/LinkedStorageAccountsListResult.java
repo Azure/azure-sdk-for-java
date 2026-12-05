@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.loganalytics.fluent.models.LinkedStorageAccountsResourceInner;
 import java.io.IOException;
@@ -72,13 +71,8 @@ public final class LinkedStorageAccountsListResult implements JsonSerializable<L
      * @throws IOException If an error occurs while reading the LinkedStorageAccountsListResult.
      */
     public static LinkedStorageAccountsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinkedStorageAccountsListResult deserializedLinkedStorageAccountsListResult
-                = new LinkedStorageAccountsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinkedStorageAccountsListResult::new, (deserializedLinkedStorageAccountsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<LinkedStorageAccountsResourceInner> value
                         = reader.readArray(reader1 -> LinkedStorageAccountsResourceInner.fromJson(reader1));
@@ -88,9 +82,6 @@ public final class LinkedStorageAccountsListResult implements JsonSerializable<L
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkedStorageAccountsListResult;
-        });
+            });
     }
 }

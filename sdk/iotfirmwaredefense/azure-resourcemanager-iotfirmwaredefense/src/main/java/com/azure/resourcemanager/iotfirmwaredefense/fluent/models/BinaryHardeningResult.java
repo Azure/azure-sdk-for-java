@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.models.BinaryHardeningFeatures;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ExecutableClass;
@@ -167,12 +166,8 @@ public final class BinaryHardeningResult implements JsonSerializable<BinaryHarde
      * @throws IOException If an error occurs while reading the BinaryHardeningResult.
      */
     public static BinaryHardeningResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BinaryHardeningResult deserializedBinaryHardeningResult = new BinaryHardeningResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BinaryHardeningResult::new, (deserializedBinaryHardeningResult, fieldName, reader) -> {
                 if ("binaryHardeningId".equals(fieldName)) {
                     deserializedBinaryHardeningResult.binaryHardeningId = reader.getString();
                 } else if ("securityHardeningFeatures".equals(fieldName)) {
@@ -194,9 +189,6 @@ public final class BinaryHardeningResult implements JsonSerializable<BinaryHarde
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBinaryHardeningResult;
-        });
+            });
     }
 }

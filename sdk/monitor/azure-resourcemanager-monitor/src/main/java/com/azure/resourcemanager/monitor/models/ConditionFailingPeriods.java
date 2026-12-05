@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -109,12 +108,8 @@ public final class ConditionFailingPeriods implements JsonSerializable<Condition
      * @throws IOException If an error occurs while reading the ConditionFailingPeriods.
      */
     public static ConditionFailingPeriods fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConditionFailingPeriods deserializedConditionFailingPeriods = new ConditionFailingPeriods();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConditionFailingPeriods::new, (deserializedConditionFailingPeriods, fieldName, reader) -> {
                 if ("numberOfEvaluationPeriods".equals(fieldName)) {
                     deserializedConditionFailingPeriods.numberOfEvaluationPeriods
                         = reader.getNullable(JsonReader::getLong);
@@ -124,9 +119,6 @@ public final class ConditionFailingPeriods implements JsonSerializable<Condition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConditionFailingPeriods;
-        });
+            });
     }
 }

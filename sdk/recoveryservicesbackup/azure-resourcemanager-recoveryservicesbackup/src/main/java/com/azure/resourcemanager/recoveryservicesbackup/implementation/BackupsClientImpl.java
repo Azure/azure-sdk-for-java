@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.BackupsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.models.BackupRequestResource;
 import reactor.core.publisher.Mono;
@@ -80,6 +81,8 @@ public final class BackupsClientImpl implements BackupsClient {
             @BodyParam("application/json") BackupRequestResource parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Triggers backup for specified backed up item. This is an asynchronous operation. To know the status of the
      * operation, call GetProtectedItemOperationResult API.
@@ -98,12 +101,9 @@ public final class BackupsClientImpl implements BackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> triggerWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, BackupRequestResource parameters) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName,
-                protectedItemName, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.trigger(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -132,10 +132,9 @@ public final class BackupsClientImpl implements BackupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> triggerWithResponse(String vaultName, String resourceGroupName, String fabricName,
         String containerName, String protectedItemName, BackupRequestResource parameters, Context context) {
-        final String contentType = "application/json";
         return service.triggerSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, containerName, protectedItemName,
-            contentType, parameters, context);
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override

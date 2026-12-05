@@ -15,7 +15,7 @@ public class BreakingChangeTests {
         BreakingChange breakingChange = BreakingChange.onJavaClass("MyClass");
         breakingChange.setClassLevelChangeType(BreakingChange.Type.REMOVED);
         Assertions.assertEquals("#### `MyClass` was removed\n\n", breakingChange.getForChangelog());
-        Assertions.assertEquals("Class `MyClass` was removed.", breakingChange.getItems().iterator().next());
+        Assertions.assertEquals("`MyClass` was removed", breakingChange.getItems().iterator().next());
 
         String methodLevelContent = "`sku()` was removed";
         String methodLevelContent2 = "`tier()` was removed";
@@ -26,13 +26,13 @@ public class BreakingChangeTests {
 
         Assertions.assertEquals(2, breakingChange.getItems().size());
         Assertions.assertTrue(breakingChange.getForChangelog().contains("#### `MyClass` was modified"));
-        Assertions.assertEquals("Method `sku()` was removed in class `MyClass`.", breakingChange.getItems().iterator().next());
+        Assertions.assertEquals("`MyClass`: `sku()` was removed", breakingChange.getItems().iterator().next());
 
         String stageLevelContent = "Required stage 3 was removed";
         breakingChange.addStageLevelChange(stageLevelContent);
 
         Assertions.assertEquals(3, breakingChange.getItems().size());
-        Assertions.assertEquals("Required stage 3 was removed in class `MyClass`.", breakingChange.getItems().iterator().next());
+        Assertions.assertEquals("`MyClass`: Required stage 3 was removed", breakingChange.getItems().iterator().next());
 
         String fieldLevelContent = "`SWAGGER_LINK_JSON` was removed";
         breakingChange.addFieldLevelChange(fieldLevelContent);
@@ -40,8 +40,15 @@ public class BreakingChangeTests {
         Assertions.assertEquals(4, breakingChange.getItems().size());
         // stage first, then field, then method
         java.util.Iterator<String> it = breakingChange.getItems().iterator();
-        Assertions.assertEquals("Required stage 3 was removed in class `MyClass`.", it.next());
-        Assertions.assertEquals("Field `SWAGGER_LINK_JSON` was removed in class `MyClass`.", it.next());
+        Assertions.assertEquals("`MyClass`: Required stage 3 was removed", it.next());
+        Assertions.assertEquals("`MyClass`: `SWAGGER_LINK_JSON` was removed", it.next());
+        Assertions.assertEquals("`MyClass`: `sku()` was removed", it.next());
+        Assertions.assertEquals("`MyClass`: `tier()` was removed", it.next());
+        Assertions.assertEquals("#### `MyClass` was modified\n\n"
+            + "* Required stage 3 was removed\n"
+            + "* `SWAGGER_LINK_JSON` was removed\n"
+            + "* `sku()` was removed\n"
+            + "* `tier()` was removed\n\n", breakingChange.getForChangelog());
     }
 
     @Test
@@ -59,10 +66,10 @@ public class BreakingChangeTests {
             + "* `VALUE` was removed\n"
             + "* `sku()` was removed\n\n", breakingChange.getForChangelog());
         Assertions.assertEquals(java.util.Arrays.asList(
-            "Type `MyClass` changed from a class to an interface.",
-            "Required stage 3 was removed in class `MyClass`.",
-            "Field `VALUE` was removed in class `MyClass`.",
-            "Method `sku()` was removed in class `MyClass`."), breakingChange.getItems());
+            "`MyClass`: changed from a class to an interface.",
+            "`MyClass`: Required stage 3 was removed",
+            "`MyClass`: `VALUE` was removed",
+            "`MyClass`: `sku()` was removed"), breakingChange.getItems());
     }
 
     @Test
@@ -77,9 +84,10 @@ public class BreakingChangeTests {
         String changelog = (String) jsonObject.get("changelog");
         Assertions.assertFalse(CoreUtils.isNullOrEmpty(changelog));
         Assertions.assertFalse(breakingChanges.isEmpty());
-        Assertions.assertTrue(breakingChanges.toList().contains("Required stage 3 was added in class `com.azure.resourcemanager.quota.models.CurrentQuotaLimitBase$DefinitionStages`."));
-        Assertions.assertTrue(breakingChanges.toList().contains("Method `withProperties(com.azure.resourcemanager.quota.models.QuotaProperties)` was removed in stage 2 in class `com.azure.resourcemanager.quota.models.CurrentQuotaLimitBase$DefinitionStages`."));
-        Assertions.assertTrue(breakingChanges.toList().contains("Method `withProperties(com.azure.resourcemanager.quota.models.QuotaProperties)` was removed in class `com.azure.resourcemanager.quota.models.CurrentQuotaLimitBase$Definition`."));
+        Assertions.assertTrue(changelog.contains("* `withProperties(models.QuotaProperties)` was removed in stage 2"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`models.CurrentQuotaLimitBase$DefinitionStages`: Required stage 3 was added"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`models.CurrentQuotaLimitBase$DefinitionStages`: `withProperties(models.QuotaProperties)` was removed in stage 2"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`models.CurrentQuotaLimitBase$Definition`: `withProperties(models.QuotaProperties)` was removed"));
     }
 
     @Test
@@ -93,9 +101,20 @@ public class BreakingChangeTests {
         JSONArray breakingChanges = (JSONArray) jsonObject.get("breakingChanges");
         Assertions.assertFalse(breakingChanges.isEmpty());
         // Old fields SWAGGER_LINK_JSON, WADL_LINK_JSON, WSDL_LINK_XML, OPENAPI_LINK were removed
-        Assertions.assertTrue(breakingChanges.toList().contains("Field `SWAGGER_LINK_JSON` was removed in class `com.azure.test.ExportResultFormat`."));
-        Assertions.assertTrue(breakingChanges.toList().contains("Field `WADL_LINK_JSON` was removed in class `com.azure.test.ExportResultFormat`."));
-        Assertions.assertTrue(breakingChanges.toList().contains("Field `WSDL_LINK_XML` was removed in class `com.azure.test.ExportResultFormat`."));
-        Assertions.assertTrue(breakingChanges.toList().contains("Field `OPENAPI_LINK` was removed in class `com.azure.test.ExportResultFormat`."));
+        Assertions.assertTrue(breakingChanges.toList().contains("`ExportResultFormat`: `SWAGGER_LINK_JSON` was removed"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`ExportResultFormat`: `WADL_LINK_JSON` was removed"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`ExportResultFormat`: `WSDL_LINK_XML` was removed"));
+        Assertions.assertTrue(breakingChanges.toList().contains("`ExportResultFormat`: `OPENAPI_LINK` was removed"));
+    }
+
+    @Test
+    public void testCompareIdenticalJars() {
+        URL jar = BreakingChangeTests.class.getResource("/old-enum.jar");
+        System.setProperty("OLD_JAR", jar.getFile());
+        System.setProperty("NEW_JAR", jar.getFile());
+        JSONObject jsonObject = Main.getChangelog();
+
+        Assertions.assertTrue(jsonObject.getJSONArray("breakingChanges").isEmpty());
+        Assertions.assertEquals("", jsonObject.getString("changelog"));
     }
 }

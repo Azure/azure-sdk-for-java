@@ -434,6 +434,65 @@ function Invoke-ChangelogGeneration {
     }
 }
 
+function ConvertTo-SdkChangesMarkdown {
+    param(
+        [AllowEmptyString()]
+        [string]$Changelog
+    )
+
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $className = $null
+    $pendingHeading = $null
+
+    foreach ($line in ($Changelog -split "`r?`n")) {
+        if ($line -match '^####\s+`(?<class>[^`]+)` was (?<change>modified|added|removed)\s*$') {
+            if ($pendingHeading) {
+                $lines.Add("- $pendingHeading")
+            }
+            $className = $Matches['class']
+            if ($Matches['change'] -eq 'modified') {
+                $pendingHeading = $line -replace '^####\s+', ''
+            } else {
+                $pendingHeading = $null
+                $lines.Add("- " + ($line -replace '^####\s+', ''))
+            }
+        } elseif ($line -match '^#{1,6}\s+') {
+            if ($pendingHeading) {
+                $lines.Add("- $pendingHeading")
+                $pendingHeading = $null
+                $lines.Add("")
+            }
+            $className = $null
+            $lines.Add($line)
+        } elseif ($line -match '^[-*+][ \t]+(?<item>.*)$') {
+            $item = $Matches['item']
+            if ($className) {
+                $lines.Add("- ``${className}``: $item")
+                $pendingHeading = $null
+            } else {
+                $lines.Add("- $item")
+            }
+        } elseif ($pendingHeading -and -not $line.Trim()) {
+            continue
+        } else {
+            if ($className -and $line.Trim()) {
+                if ($pendingHeading) {
+                    $lines.Add("- $pendingHeading")
+                    $pendingHeading = $null
+                }
+                $className = $null
+            }
+            $lines.Add($line)
+        }
+    }
+
+    if ($pendingHeading) {
+        $lines.Add("- $pendingHeading")
+    }
+    $result = $lines -join "`n"
+    return ($result -replace '(?m)(^- [^\n]*\n)(?:[ \t]*\n)+(?=- )', '$1')
+}
+
 function New-ChangelogContent {
     <#
     .SYNOPSIS
