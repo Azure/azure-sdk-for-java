@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.nginx.implementation;
 
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.nginx.fluent.ConfigurationsClient;
@@ -196,6 +197,8 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the NGINX configuration of given NGINX deployment.
      * 
@@ -212,11 +215,9 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NginxConfigurationResponseInner>> getWithResponseAsync(String resourceGroupName,
         String deploymentName, String configurationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -242,9 +243,8 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NginxConfigurationResponseInner> getWithResponse(String resourceGroupName, String deploymentName,
         String configurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, deploymentName, configurationName, accept, context);
+            resourceGroupName, deploymentName, configurationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -270,12 +270,9 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String deploymentName, String configurationName, NginxConfigurationRequest body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -314,10 +311,9 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String deploymentName,
         String configurationName, NginxConfigurationRequest body, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -365,26 +361,6 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
         return this.client.<NginxConfigurationResponseInner, NginxConfigurationResponseInner>getLroResult(mono,
             this.client.getHttpPipeline(), NginxConfigurationResponseInner.class, NginxConfigurationResponseInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create or update the NGINX configuration for given NGINX deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
-     * @param configurationName The name of configuration, only 'default' is supported value due to the singleton of
-     * NGINX conf.
-     * @param body The NGINX configuration.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of nginx Configuration Response.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<NginxConfigurationResponseInner>, NginxConfigurationResponseInner>
-        beginCreateOrUpdate(String resourceGroupName, String deploymentName, String configurationName,
-            NginxConfigurationRequest body) {
-        return beginCreateOrUpdate(resourceGroupName, deploymentName, configurationName, body, Context.NONE);
     }
 
     @Override
@@ -477,10 +453,10 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String deploymentName,
         String configurationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -602,13 +578,12 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NginxConfigurationResponseInner>> listSinglePageAsync(String resourceGroupName,
         String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, accept, context))
-            .<PagedResponse<NginxConfigurationResponseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, deploymentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -632,22 +607,6 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param deploymentName The name of targeted NGINX deployment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of a list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NginxConfigurationResponseInner> listSinglePage(String resourceGroupName,
-        String deploymentName) {
-        return listSinglePage(resourceGroupName, deploymentName, Context.NONE);
-    }
-
-    /**
-     * List the NGINX configuration of given NGINX deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentName The name of targeted NGINX deployment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -657,12 +616,10 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NginxConfigurationResponseInner> listSinglePage(String resourceGroupName,
         String deploymentName, Context context) {
-        final String accept = "application/json";
         Response<NginxConfigurationListResponse> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, deploymentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, deploymentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -696,12 +653,9 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AnalysisResultInner>> analysisWithResponseAsync(String resourceGroupName,
         String deploymentName, String configurationName, AnalysisCreate body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.analysis(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.analysis(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -728,10 +682,9 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AnalysisResultInner> analysisWithResponse(String resourceGroupName, String deploymentName,
         String configurationName, AnalysisCreate body, Context context) {
-        final String accept = "application/json";
         return service.analysisSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, deploymentName, configurationName, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -753,11 +706,10 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NginxConfigurationResponseInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NginxConfigurationResponseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -786,10 +738,8 @@ public final class ConfigurationsClientImpl implements ConfigurationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NginxConfigurationResponseInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NginxConfigurationListResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

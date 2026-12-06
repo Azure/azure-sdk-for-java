@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ExtensionPublisherInner implements JsonSerializable<Extension
      * @throws IOException If an error occurs while reading the ExtensionPublisherInner.
      */
     public static ExtensionPublisherInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionPublisherInner deserializedExtensionPublisherInner = new ExtensionPublisherInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionPublisherInner::new, (deserializedExtensionPublisherInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedExtensionPublisherInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ExtensionPublisherInner implements JsonSerializable<Extension
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionPublisherInner;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class DeployerVmPackages implements JsonSerializable<DeployerVmPack
      * @throws IOException If an error occurs while reading the DeployerVmPackages.
      */
     public static DeployerVmPackages fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeployerVmPackages deserializedDeployerVmPackages = new DeployerVmPackages();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DeployerVmPackages::new, (deserializedDeployerVmPackages, fieldName, reader) -> {
                 if ("url".equals(fieldName)) {
                     deserializedDeployerVmPackages.url = reader.getString();
                 } else if ("storageAccountId".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class DeployerVmPackages implements JsonSerializable<DeployerVmPack
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeployerVmPackages;
-        });
+            });
     }
 }

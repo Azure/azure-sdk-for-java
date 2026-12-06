@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.fluent.models.AutomationRuleInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class AutomationRulesList implements JsonSerializable<AutomationRul
      * @throws IOException If an error occurs while reading the AutomationRulesList.
      */
     public static AutomationRulesList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomationRulesList deserializedAutomationRulesList = new AutomationRulesList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomationRulesList::new, (deserializedAutomationRulesList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AutomationRuleInner> value
                         = reader.readArray(reader1 -> AutomationRuleInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class AutomationRulesList implements JsonSerializable<AutomationRul
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomationRulesList;
-        });
+            });
     }
 }

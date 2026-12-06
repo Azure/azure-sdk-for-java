@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Cancel;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.DbServerMetadata;
@@ -708,12 +707,8 @@ public final class MigrationProperties implements JsonSerializable<MigrationProp
      * @throws IOException If an error occurs while reading the MigrationProperties.
      */
     public static MigrationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationProperties deserializedMigrationProperties = new MigrationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, MigrationProperties::new, (deserializedMigrationProperties, fieldName, reader) -> {
                 if ("migrationId".equals(fieldName)) {
                     deserializedMigrationProperties.migrationId = reader.getString();
                 } else if ("currentStatus".equals(fieldName)) {
@@ -776,9 +771,6 @@ public final class MigrationProperties implements JsonSerializable<MigrationProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationProperties;
-        });
+            });
     }
 }

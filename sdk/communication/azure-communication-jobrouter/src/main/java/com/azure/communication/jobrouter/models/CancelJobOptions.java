@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,11 +104,8 @@ public final class CancelJobOptions implements JsonSerializable<CancelJobOptions
      */
     @Generated
     public static CancelJobOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CancelJobOptions deserializedCancelJobOptions = new CancelJobOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.communication.jobrouter.implementation.ClientUtils.readObject(jsonReader,
+            CancelJobOptions::new, (deserializedCancelJobOptions, fieldName, reader) -> {
                 if ("note".equals(fieldName)) {
                     deserializedCancelJobOptions.note = reader.getString();
                 } else if ("dispositionCode".equals(fieldName)) {
@@ -117,8 +113,6 @@ public final class CancelJobOptions implements JsonSerializable<CancelJobOptions
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedCancelJobOptions;
-        });
+            });
     }
 }

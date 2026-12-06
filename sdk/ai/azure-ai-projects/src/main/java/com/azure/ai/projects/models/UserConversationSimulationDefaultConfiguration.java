@@ -9,7 +9,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -215,12 +214,9 @@ public final class UserConversationSimulationDefaultConfiguration
      */
     @Generated
     public static UserConversationSimulationDefaultConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserConversationSimulationDefaultConfiguration deserializedUserConversationSimulationDefaultConfiguration
-                = new UserConversationSimulationDefaultConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader,
+            UserConversationSimulationDefaultConfiguration::new,
+            (deserializedUserConversationSimulationDefaultConfiguration, fieldName, reader) -> {
                 if ("max_num_turns".equals(fieldName)) {
                     deserializedUserConversationSimulationDefaultConfiguration.maximumNumberOfTurns
                         = reader.getNullable(JsonReader::getInt);
@@ -245,9 +241,7 @@ public final class UserConversationSimulationDefaultConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUserConversationSimulationDefaultConfiguration;
-        });
+            });
     }
 
     /*

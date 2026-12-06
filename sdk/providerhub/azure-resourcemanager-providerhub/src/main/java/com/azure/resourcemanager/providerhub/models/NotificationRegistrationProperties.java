@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -174,13 +173,9 @@ public final class NotificationRegistrationProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the NotificationRegistrationProperties.
      */
     public static NotificationRegistrationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NotificationRegistrationProperties deserializedNotificationRegistrationProperties
-                = new NotificationRegistrationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NotificationRegistrationProperties::new,
+            (deserializedNotificationRegistrationProperties, fieldName, reader) -> {
                 if ("notificationMode".equals(fieldName)) {
                     deserializedNotificationRegistrationProperties.notificationMode
                         = NotificationMode.fromString(reader.getString());
@@ -200,9 +195,6 @@ public final class NotificationRegistrationProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNotificationRegistrationProperties;
-        });
+            });
     }
 }

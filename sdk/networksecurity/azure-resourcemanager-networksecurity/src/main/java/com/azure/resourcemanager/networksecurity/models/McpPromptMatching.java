@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networksecurity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -212,12 +211,8 @@ public final class McpPromptMatching implements JsonSerializable<McpPromptMatchi
      * @throws IOException If an error occurs while reading the McpPromptMatching.
      */
     public static McpPromptMatching fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            McpPromptMatching deserializedMcpPromptMatching = new McpPromptMatching();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.readObject(jsonReader,
+            McpPromptMatching::new, (deserializedMcpPromptMatching, fieldName, reader) -> {
                 if ("methods".equals(fieldName)) {
                     List<McpPromptMethod> methods
                         = reader.readArray(reader1 -> McpPromptMethod.fromString(reader1.getString()));
@@ -235,9 +230,6 @@ public final class McpPromptMatching implements JsonSerializable<McpPromptMatchi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMcpPromptMatching;
-        });
+            });
     }
 }

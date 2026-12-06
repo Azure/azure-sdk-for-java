@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -78,11 +77,8 @@ public final class GetSupportedLanguagesResult implements JsonSerializable<GetSu
      */
     @Generated
     public static GetSupportedLanguagesResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetSupportedLanguagesResult deserializedGetSupportedLanguagesResult = new GetSupportedLanguagesResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.translation.text.implementation.ClientUtils.readObject(jsonReader,
+            GetSupportedLanguagesResult::new, (deserializedGetSupportedLanguagesResult, fieldName, reader) -> {
                 if ("translation".equals(fieldName)) {
                     Map<String, TranslationLanguage> translation
                         = reader.readMap(reader1 -> TranslationLanguage.fromJson(reader1));
@@ -97,9 +93,7 @@ public final class GetSupportedLanguagesResult implements JsonSerializable<GetSu
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedGetSupportedLanguagesResult;
-        });
+            });
     }
 
     /*

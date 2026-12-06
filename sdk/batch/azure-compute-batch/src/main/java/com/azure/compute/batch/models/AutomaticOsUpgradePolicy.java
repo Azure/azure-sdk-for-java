@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -174,11 +173,8 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
      */
     @Generated
     public static AutomaticOsUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomaticOsUpgradePolicy deserializedAutomaticOsUpgradePolicy = new AutomaticOsUpgradePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, AutomaticOsUpgradePolicy::new,
+            (deserializedAutomaticOsUpgradePolicy, fieldName, reader) -> {
                 if ("disableAutomaticRollback".equals(fieldName)) {
                     deserializedAutomaticOsUpgradePolicy.disableAutomaticRollback
                         = reader.getNullable(JsonReader::getBoolean);
@@ -194,8 +190,6 @@ public final class AutomaticOsUpgradePolicy implements JsonSerializable<Automati
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAutomaticOsUpgradePolicy;
-        });
+            });
     }
 }
