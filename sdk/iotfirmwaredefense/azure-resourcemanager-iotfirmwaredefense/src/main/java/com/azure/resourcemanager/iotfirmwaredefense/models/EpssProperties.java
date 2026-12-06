@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class EpssProperties implements JsonSerializable<EpssProperties> {
      * @throws IOException If an error occurs while reading the EpssProperties.
      */
     public static EpssProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EpssProperties deserializedEpssProperties = new EpssProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EpssProperties::new, (deserializedEpssProperties, fieldName, reader) -> {
                 if ("score".equals(fieldName)) {
                     deserializedEpssProperties.score = reader.getNullable(JsonReader::getDouble);
                 } else if ("percentile".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class EpssProperties implements JsonSerializable<EpssProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEpssProperties;
-        });
+            });
     }
 }

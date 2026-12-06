@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.iotfirmwaredefense.implementation;
 
+import static com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.UnsafeFunctionCallsClient;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.models.UnsafeFunctionCallsResourceInner;
 import com.azure.resourcemanager.iotfirmwaredefense.implementation.models.UnsafeFunctionCallsResourceListResult;
@@ -97,6 +98,8 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists unsafe function call analysis results of a firmware.
      * 
@@ -112,13 +115,12 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UnsafeFunctionCallsResourceInner>>
         listByFirmwareSinglePageAsync(String resourceGroupName, String workspaceName, String firmwareId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirmware(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, firmwareId, accept, context))
-            .<PagedResponse<UnsafeFunctionCallsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFirmware(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, firmwareId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -146,23 +148,6 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param workspaceName The name of the firmware analysis workspace.
      * @param firmwareId The id of the firmware.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UnsafeFunctionCallsResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UnsafeFunctionCallsResourceInner> listByFirmwareSinglePage(String resourceGroupName,
-        String workspaceName, String firmwareId) {
-        return listByFirmwareSinglePage(resourceGroupName, workspaceName, firmwareId, Context.NONE);
-    }
-
-    /**
-     * Lists unsafe function call analysis results of a firmware.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the firmware analysis workspace.
-     * @param firmwareId The id of the firmware.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -172,12 +157,10 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UnsafeFunctionCallsResourceInner> listByFirmwareSinglePage(String resourceGroupName,
         String workspaceName, String firmwareId, Context context) {
-        final String accept = "application/json";
-        Response<UnsafeFunctionCallsResourceListResult> res
-            = service.listByFirmwareSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, firmwareId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UnsafeFunctionCallsResourceListResult> res = service.listByFirmwareSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, firmwareId,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -208,12 +191,10 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UnsafeFunctionCallsResourceInner>> listByFirmwareNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFirmwareNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UnsafeFunctionCallsResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFirmwareNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -243,10 +224,8 @@ public final class UnsafeFunctionCallsClientImpl implements UnsafeFunctionCallsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UnsafeFunctionCallsResourceInner> listByFirmwareNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<UnsafeFunctionCallsResourceListResult> res
-            = service.listByFirmwareNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFirmwareNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
