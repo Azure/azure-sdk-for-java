@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.frontdoor.fluent.NetworkExperimentProfilesClient;
@@ -210,6 +211,8 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an NetworkExperiment Profile by ProfileName.
      * 
@@ -224,11 +227,10 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProfileInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String profileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -251,9 +253,8 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProfileInner> getByResourceGroupWithResponse(String resourceGroupName, String profileName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -277,13 +278,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String profileName, ProfileInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -318,10 +315,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String profileName,
         ProfileInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -409,11 +405,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String profileName,
         ProfileUpdateModel parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -452,10 +446,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String profileName,
         ProfileUpdateModel parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, profileName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, profileName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -540,10 +533,10 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String profileName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, profileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -648,13 +641,12 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProfileInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -677,21 +669,6 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      * Gets a list of Network Experiment Profiles within a resource group under a subscription.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Network Experiment Profiles within a resource group under a subscription along with
-     * {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProfileInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Gets a list of Network Experiment Profiles within a resource group under a subscription.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -701,11 +678,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProfileInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<ProfileList> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -731,13 +706,12 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProfileInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -755,18 +729,6 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
     /**
      * Gets a list of Network Experiment Profiles under a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Network Experiment Profiles under a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProfileInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Gets a list of Network Experiment Profiles under a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -775,11 +737,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProfileInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ProfileList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -808,13 +768,10 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProfileInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -849,11 +806,9 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProfileInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProfileList> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -870,11 +825,10 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProfileInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -907,9 +861,8 @@ public final class NetworkExperimentProfilesClientImpl implements NetworkExperim
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProfileInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ProfileList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ProfileList> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

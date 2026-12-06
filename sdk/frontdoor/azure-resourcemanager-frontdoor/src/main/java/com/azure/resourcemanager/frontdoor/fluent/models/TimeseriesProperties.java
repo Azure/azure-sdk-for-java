@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.frontdoor.models.AggregationInterval;
 import com.azure.resourcemanager.frontdoor.models.TimeseriesDataPoint;
@@ -154,12 +153,8 @@ public final class TimeseriesProperties implements JsonSerializable<TimeseriesPr
      * @throws IOException If an error occurs while reading the TimeseriesProperties.
      */
     public static TimeseriesProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeseriesProperties deserializedTimeseriesProperties = new TimeseriesProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TimeseriesProperties::new, (deserializedTimeseriesProperties, fieldName, reader) -> {
                 if ("endpoint".equals(fieldName)) {
                     deserializedTimeseriesProperties.endpoint = reader.getString();
                 } else if ("startDateTimeUTC".equals(fieldName)) {
@@ -180,9 +175,6 @@ public final class TimeseriesProperties implements JsonSerializable<TimeseriesPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeseriesProperties;
-        });
+            });
     }
 }

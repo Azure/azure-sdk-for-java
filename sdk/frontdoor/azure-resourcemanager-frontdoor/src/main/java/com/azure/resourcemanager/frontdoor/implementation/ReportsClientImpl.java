@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.frontdoor.fluent.ReportsClient;
 import com.azure.resourcemanager.frontdoor.fluent.models.LatencyScorecardInner;
 import com.azure.resourcemanager.frontdoor.fluent.models.TimeseriesInner;
@@ -114,6 +115,8 @@ public final class ReportsClientImpl implements ReportsClient {
             @QueryParam("country") String country, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Latency Scorecard for a given Experiment.
      * 
@@ -134,12 +137,10 @@ public final class ReportsClientImpl implements ReportsClient {
     private Mono<Response<LatencyScorecardInner>> getLatencyScorecardsWithResponseAsync(String resourceGroupName,
         String profileName, String experimentName, LatencyScorecardAggregationInterval aggregationInterval,
         String endDateTimeUtc, String country) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getLatencyScorecards(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, profileName, experimentName, endDateTimeUtc,
-                country, aggregationInterval, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getLatencyScorecards(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, profileName,
+            experimentName, endDateTimeUtc, country, aggregationInterval, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -168,10 +169,9 @@ public final class ReportsClientImpl implements ReportsClient {
     public Response<LatencyScorecardInner> getLatencyScorecardsWithResponse(String resourceGroupName,
         String profileName, String experimentName, LatencyScorecardAggregationInterval aggregationInterval,
         String endDateTimeUtc, String country, Context context) {
-        final String accept = "application/json";
         return service.getLatencyScorecardsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, experimentName, endDateTimeUtc, country,
-            aggregationInterval, accept, context);
+            aggregationInterval, APPLICATION_JSON, context);
     }
 
     @Override
@@ -207,12 +207,11 @@ public final class ReportsClientImpl implements ReportsClient {
         String experimentName, OffsetDateTime startDateTimeUtc, OffsetDateTime endDateTimeUtc,
         TimeseriesAggregationInterval aggregationInterval, TimeseriesType timeseriesType, String endpointParam,
         String country) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getTimeseries(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.getTimeseries(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, profileName, experimentName, startDateTimeUtc,
-                endDateTimeUtc, aggregationInterval, timeseriesType, endpointParam, country, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                endDateTimeUtc, aggregationInterval, timeseriesType, endpointParam, country, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,10 +246,9 @@ public final class ReportsClientImpl implements ReportsClient {
         String experimentName, OffsetDateTime startDateTimeUtc, OffsetDateTime endDateTimeUtc,
         TimeseriesAggregationInterval aggregationInterval, TimeseriesType timeseriesType, String endpointParam,
         String country, Context context) {
-        final String accept = "application/json";
         return service.getTimeseriesSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, profileName, experimentName, startDateTimeUtc,
-            endDateTimeUtc, aggregationInterval, timeseriesType, endpointParam, country, accept, context);
+            endDateTimeUtc, aggregationInterval, timeseriesType, endpointParam, country, APPLICATION_JSON, context);
     }
 
     @Override

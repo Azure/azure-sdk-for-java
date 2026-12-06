@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.frontdoor.fluent.FrontendEndpointsClient;
@@ -166,6 +167,8 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Frontend endpoint with the specified name within the specified Front Door.
      * 
@@ -181,10 +184,9 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FrontendEndpointInner>> getWithResponseAsync(String resourceGroupName, String frontDoorName,
         String frontendEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -210,9 +212,8 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FrontendEndpointInner> getWithResponse(String resourceGroupName, String frontDoorName,
         String frontendEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, frontDoorName, frontendEndpointName, accept, context);
+            resourceGroupName, frontDoorName, frontendEndpointName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -235,13 +236,12 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FrontendEndpointInner>> listByFrontDoorSinglePageAsync(String resourceGroupName,
         String frontDoorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFrontDoor(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, accept, context))
-            .<PagedResponse<FrontendEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFrontDoor(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -265,22 +265,6 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param frontDoorName Name of the Front Door which is globally unique.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of FrontendEndpoint items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FrontendEndpointInner> listByFrontDoorSinglePage(String resourceGroupName,
-        String frontDoorName) {
-        return listByFrontDoorSinglePage(resourceGroupName, frontDoorName, Context.NONE);
-    }
-
-    /**
-     * Lists all of the frontend endpoints within a Front Door.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param frontDoorName Name of the Front Door which is globally unique.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -290,12 +274,10 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FrontendEndpointInner> listByFrontDoorSinglePage(String resourceGroupName,
         String frontDoorName, Context context) {
-        final String accept = "application/json";
         Response<FrontendEndpointsListResult> res
             = service.listByFrontDoorSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -327,12 +309,9 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> enableHttpsWithResponseAsync(String resourceGroupName,
         String frontDoorName, String frontendEndpointName, CustomHttpsConfiguration customHttpsConfiguration) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enableHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, contentType,
-                customHttpsConfiguration, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.enableHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, APPLICATION_JSON,
+            customHttpsConfiguration, context), () -> this.client.getContext());
     }
 
     /**
@@ -370,9 +349,8 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableHttpsWithResponse(String resourceGroupName, String frontDoorName,
         String frontendEndpointName, CustomHttpsConfiguration customHttpsConfiguration, Context context) {
-        final String contentType = "application/json";
         return service.enableHttpsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, APPLICATION_JSON,
             customHttpsConfiguration, context);
     }
 
@@ -463,10 +441,10 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableHttpsWithResponseAsync(String resourceGroupName,
         String frontDoorName, String frontendEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.disableHttps(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disableHttps(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, frontendEndpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -584,12 +562,10 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FrontendEndpointInner>> listByFrontDoorNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFrontDoorNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FrontendEndpointInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFrontDoorNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -618,10 +594,8 @@ public final class FrontendEndpointsClientImpl implements FrontendEndpointsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FrontendEndpointInner> listByFrontDoorNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FrontendEndpointsListResult> res
-            = service.listByFrontDoorNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFrontDoorNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

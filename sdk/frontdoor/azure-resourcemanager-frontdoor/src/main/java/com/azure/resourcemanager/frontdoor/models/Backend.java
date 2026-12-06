@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -357,12 +356,8 @@ public final class Backend implements JsonSerializable<Backend> {
      * @throws IOException If an error occurs while reading the Backend.
      */
     public static Backend fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Backend deserializedBackend = new Backend();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Backend::new, (deserializedBackend, fieldName, reader) -> {
                 if ("address".equals(fieldName)) {
                     deserializedBackend.address = reader.getString();
                 } else if ("privateLinkAlias".equals(fieldName)) {
@@ -390,9 +385,6 @@ public final class Backend implements JsonSerializable<Backend> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackend;
-        });
+            });
     }
 }

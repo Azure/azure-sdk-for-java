@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.frontdoor.fluent.RulesEnginesClient;
@@ -164,6 +165,8 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a Rules Engine Configuration with the specified name within the specified Front Door.
      * 
@@ -179,11 +182,9 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RulesEngineInner>> getWithResponseAsync(String resourceGroupName, String frontDoorName,
         String rulesEngineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -208,9 +209,8 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RulesEngineInner> getWithResponse(String resourceGroupName, String frontDoorName,
         String rulesEngineName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, frontDoorName, rulesEngineName, accept, context);
+            resourceGroupName, frontDoorName, rulesEngineName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,13 +236,9 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String frontDoorName, String rulesEngineName, RulesEngineInner rulesEngineParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, contentType, accept,
-                rulesEngineParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, APPLICATION_JSON,
+            APPLICATION_JSON, rulesEngineParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -284,11 +280,9 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String frontDoorName,
         String rulesEngineName, RulesEngineInner rulesEngineParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, contentType, accept,
-            rulesEngineParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, APPLICATION_JSON,
+            APPLICATION_JSON, rulesEngineParameters, context);
     }
 
     /**
@@ -383,10 +377,10 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String frontDoorName,
         String rulesEngineName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, rulesEngineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -503,13 +497,12 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RulesEngineInner>> listByFrontDoorSinglePageAsync(String resourceGroupName,
         String frontDoorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFrontDoor(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, accept, context))
-            .<PagedResponse<RulesEngineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFrontDoor(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -533,21 +526,6 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param frontDoorName Name of the Front Door which is globally unique.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of RulesEngine items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RulesEngineInner> listByFrontDoorSinglePage(String resourceGroupName, String frontDoorName) {
-        return listByFrontDoorSinglePage(resourceGroupName, frontDoorName, Context.NONE);
-    }
-
-    /**
-     * Lists all of the Rules Engine Configurations within a Front Door.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param frontDoorName Name of the Front Door which is globally unique.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -557,12 +535,10 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RulesEngineInner> listByFrontDoorSinglePage(String resourceGroupName, String frontDoorName,
         Context context) {
-        final String accept = "application/json";
         Response<RulesEngineListResult> res
             = service.listByFrontDoorSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -591,12 +567,10 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RulesEngineInner>> listByFrontDoorNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFrontDoorNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RulesEngineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFrontDoorNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -625,10 +599,8 @@ public final class RulesEnginesClientImpl implements RulesEnginesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RulesEngineInner> listByFrontDoorNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RulesEngineListResult> res
-            = service.listByFrontDoorNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFrontDoorNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

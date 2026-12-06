@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.frontdoor.models.State;
 import java.io.IOException;
@@ -67,20 +66,13 @@ public final class ProfileUpdateProperties implements JsonSerializable<ProfileUp
      * @throws IOException If an error occurs while reading the ProfileUpdateProperties.
      */
     public static ProfileUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProfileUpdateProperties deserializedProfileUpdateProperties = new ProfileUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProfileUpdateProperties::new, (deserializedProfileUpdateProperties, fieldName, reader) -> {
                 if ("enabledState".equals(fieldName)) {
                     deserializedProfileUpdateProperties.enabledState = State.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProfileUpdateProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.frontdoor.fluent.FrontDoorNameAvailabilitiesClient;
 import com.azure.resourcemanager.frontdoor.fluent.models.CheckNameAvailabilityOutputInner;
 import com.azure.resourcemanager.frontdoor.models.CheckNameAvailabilityInput;
@@ -76,6 +77,8 @@ public final class FrontDoorNameAvailabilitiesClientImpl implements FrontDoorNam
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Check the availability of a Front Door resource name.
      * 
@@ -89,12 +92,9 @@ public final class FrontDoorNameAvailabilitiesClientImpl implements FrontDoorNam
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityOutputInner>>
         checkWithResponseAsync(CheckNameAvailabilityInput checkFrontDoorNameAvailabilityInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.check(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-                accept, checkFrontDoorNameAvailabilityInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.check(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, checkFrontDoorNameAvailabilityInput, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -117,10 +117,8 @@ public final class FrontDoorNameAvailabilitiesClientImpl implements FrontDoorNam
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityOutputInner>
         checkWithResponse(CheckNameAvailabilityInput checkFrontDoorNameAvailabilityInput, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.checkSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            checkFrontDoorNameAvailabilityInput, context);
+        return service.checkSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, checkFrontDoorNameAvailabilityInput, context);
     }
 
     @Override

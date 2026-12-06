@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.frontdoor.models.KeyVaultCertificateSourceParametersVault;
 import java.io.IOException;
@@ -120,13 +119,9 @@ public final class KeyVaultCertificateSourceParameters
      * @throws IOException If an error occurs while reading the KeyVaultCertificateSourceParameters.
      */
     public static KeyVaultCertificateSourceParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KeyVaultCertificateSourceParameters deserializedKeyVaultCertificateSourceParameters
-                = new KeyVaultCertificateSourceParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KeyVaultCertificateSourceParameters::new,
+            (deserializedKeyVaultCertificateSourceParameters, fieldName, reader) -> {
                 if ("vault".equals(fieldName)) {
                     deserializedKeyVaultCertificateSourceParameters.vault
                         = KeyVaultCertificateSourceParametersVault.fromJson(reader);
@@ -137,9 +132,6 @@ public final class KeyVaultCertificateSourceParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKeyVaultCertificateSourceParameters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -67,12 +66,8 @@ public final class ManagedRuleSetExceptionList implements JsonSerializable<Manag
      * @throws IOException If an error occurs while reading the ManagedRuleSetExceptionList.
      */
     public static ManagedRuleSetExceptionList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedRuleSetExceptionList deserializedManagedRuleSetExceptionList = new ManagedRuleSetExceptionList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedRuleSetExceptionList::new, (deserializedManagedRuleSetExceptionList, fieldName, reader) -> {
                 if ("exceptions".equals(fieldName)) {
                     List<ManagedRuleSetException> exceptions
                         = reader.readArray(reader1 -> ManagedRuleSetException.fromJson(reader1));
@@ -80,9 +75,6 @@ public final class ManagedRuleSetExceptionList implements JsonSerializable<Manag
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedRuleSetExceptionList;
-        });
+            });
     }
 }

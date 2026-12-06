@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -127,12 +126,8 @@ public final class ManagedRuleDefinition implements JsonSerializable<ManagedRule
      * @throws IOException If an error occurs while reading the ManagedRuleDefinition.
      */
     public static ManagedRuleDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedRuleDefinition deserializedManagedRuleDefinition = new ManagedRuleDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedRuleDefinition::new, (deserializedManagedRuleDefinition, fieldName, reader) -> {
                 if ("ruleId".equals(fieldName)) {
                     deserializedManagedRuleDefinition.ruleId = reader.getString();
                 } else if ("defaultState".equals(fieldName)) {
@@ -150,9 +145,6 @@ public final class ManagedRuleDefinition implements JsonSerializable<ManagedRule
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedRuleDefinition;
-        });
+            });
     }
 }

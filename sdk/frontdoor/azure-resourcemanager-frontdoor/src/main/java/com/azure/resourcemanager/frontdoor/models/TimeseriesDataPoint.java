@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class TimeseriesDataPoint implements JsonSerializable<TimeseriesDat
      * @throws IOException If an error occurs while reading the TimeseriesDataPoint.
      */
     public static TimeseriesDataPoint fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeseriesDataPoint deserializedTimeseriesDataPoint = new TimeseriesDataPoint();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TimeseriesDataPoint::new, (deserializedTimeseriesDataPoint, fieldName, reader) -> {
                 if ("dateTimeUTC".equals(fieldName)) {
                     deserializedTimeseriesDataPoint.dateTimeUtc = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class TimeseriesDataPoint implements JsonSerializable<TimeseriesDat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeseriesDataPoint;
-        });
+            });
     }
 }

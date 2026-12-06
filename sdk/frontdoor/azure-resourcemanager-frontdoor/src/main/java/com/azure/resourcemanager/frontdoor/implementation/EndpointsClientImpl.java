@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.frontdoor.implementation;
 
+import static com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.frontdoor.fluent.EndpointsClient;
@@ -85,6 +86,8 @@ public final class EndpointsClientImpl implements EndpointsClient {
             @BodyParam("application/json") PurgeParameters contentFilePaths, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Removes a content from Front Door.
      * 
@@ -101,12 +104,9 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> purgeContentWithResponseAsync(String resourceGroupName,
         String frontDoorName, PurgeParameters contentFilePaths) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.purgeContent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, frontDoorName, contentType, contentFilePaths,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purgeContent(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, contentFilePaths,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -145,9 +145,9 @@ public final class EndpointsClientImpl implements EndpointsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> purgeContentWithResponse(String resourceGroupName, String frontDoorName,
         PurgeParameters contentFilePaths, Context context) {
-        final String contentType = "application/json";
         return service.purgeContentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, contentType, contentFilePaths, context);
+            this.client.getSubscriptionId(), resourceGroupName, frontDoorName, APPLICATION_JSON, contentFilePaths,
+            context);
     }
 
     /**

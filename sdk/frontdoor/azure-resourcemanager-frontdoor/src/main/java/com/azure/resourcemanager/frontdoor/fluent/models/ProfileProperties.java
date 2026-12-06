@@ -7,7 +7,6 @@ package com.azure.resourcemanager.frontdoor.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.frontdoor.models.NetworkExperimentResourceState;
 import com.azure.resourcemanager.frontdoor.models.State;
@@ -82,12 +81,8 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
      * @throws IOException If an error occurs while reading the ProfileProperties.
      */
     public static ProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProfileProperties deserializedProfileProperties = new ProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProfileProperties::new, (deserializedProfileProperties, fieldName, reader) -> {
                 if ("resourceState".equals(fieldName)) {
                     deserializedProfileProperties.resourceState
                         = NetworkExperimentResourceState.fromString(reader.getString());
@@ -96,9 +91,6 @@ public final class ProfileProperties implements JsonSerializable<ProfileProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProfileProperties;
-        });
+            });
     }
 }

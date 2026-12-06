@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -151,12 +150,8 @@ public final class CacheConfiguration implements JsonSerializable<CacheConfigura
      * @throws IOException If an error occurs while reading the CacheConfiguration.
      */
     public static CacheConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CacheConfiguration deserializedCacheConfiguration = new CacheConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.frontdoor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CacheConfiguration::new, (deserializedCacheConfiguration, fieldName, reader) -> {
                 if ("queryParameterStripDirective".equals(fieldName)) {
                     deserializedCacheConfiguration.queryParameterStripDirective
                         = FrontDoorQuery.fromString(reader.getString());
@@ -171,9 +166,6 @@ public final class CacheConfiguration implements JsonSerializable<CacheConfigura
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCacheConfiguration;
-        });
+            });
     }
 }
