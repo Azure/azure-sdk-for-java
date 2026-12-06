@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -71,21 +70,13 @@ public final class ClusterManagerPatchProperties implements JsonSerializable<Clu
      * @throws IOException If an error occurs while reading the ClusterManagerPatchProperties.
      */
     public static ClusterManagerPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterManagerPatchProperties deserializedClusterManagerPatchProperties
-                = new ClusterManagerPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterManagerPatchProperties::new, (deserializedClusterManagerPatchProperties, fieldName, reader) -> {
                 if ("rolloutRing".equals(fieldName)) {
                     deserializedClusterManagerPatchProperties.rolloutRing = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterManagerPatchProperties;
-        });
+            });
     }
 }
