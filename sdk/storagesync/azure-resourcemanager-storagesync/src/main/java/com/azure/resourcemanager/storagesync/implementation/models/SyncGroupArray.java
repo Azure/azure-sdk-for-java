@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.fluent.models.SyncGroupInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class SyncGroupArray implements JsonSerializable<SyncGroupArray> {
      * @throws IOException If an error occurs while reading the SyncGroupArray.
      */
     public static SyncGroupArray fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SyncGroupArray deserializedSyncGroupArray = new SyncGroupArray();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SyncGroupArray::new, (deserializedSyncGroupArray, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<SyncGroupInner> value = reader.readArray(reader1 -> SyncGroupInner.fromJson(reader1));
                     deserializedSyncGroupArray.value = value;
@@ -86,9 +81,6 @@ public final class SyncGroupArray implements JsonSerializable<SyncGroupArray> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSyncGroupArray;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservicessiterecovery.models.ClusterRecoveryPointProperties;
 import java.io.IOException;
@@ -112,12 +111,8 @@ public final class ClusterRecoveryPointInner implements JsonSerializable<Cluster
      * @throws IOException If an error occurs while reading the ClusterRecoveryPointInner.
      */
     public static ClusterRecoveryPointInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterRecoveryPointInner deserializedClusterRecoveryPointInner = new ClusterRecoveryPointInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ClusterRecoveryPointInner::new, (deserializedClusterRecoveryPointInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedClusterRecoveryPointInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class ClusterRecoveryPointInner implements JsonSerializable<Cluster
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterRecoveryPointInner;
-        });
+            });
     }
 }

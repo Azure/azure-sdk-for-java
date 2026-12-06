@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -115,12 +114,8 @@ public final class UpgradeOverrideSettings implements JsonSerializable<UpgradeOv
      * @throws IOException If an error occurs while reading the UpgradeOverrideSettings.
      */
     public static UpgradeOverrideSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpgradeOverrideSettings deserializedUpgradeOverrideSettings = new UpgradeOverrideSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpgradeOverrideSettings::new, (deserializedUpgradeOverrideSettings, fieldName, reader) -> {
                 if ("forceUpgrade".equals(fieldName)) {
                     deserializedUpgradeOverrideSettings.forceUpgrade = reader.getNullable(JsonReader::getBoolean);
                 } else if ("until".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class UpgradeOverrideSettings implements JsonSerializable<UpgradeOv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpgradeOverrideSettings;
-        });
+            });
     }
 }

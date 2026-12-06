@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.MongoUserDefinitionGetResultsInner;
 import java.io.IOException;
@@ -82,13 +81,8 @@ public final class MongoUserDefinitionListResult implements JsonSerializable<Mon
      * @throws IOException If an error occurs while reading the MongoUserDefinitionListResult.
      */
     public static MongoUserDefinitionListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoUserDefinitionListResult deserializedMongoUserDefinitionListResult
-                = new MongoUserDefinitionListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoUserDefinitionListResult::new, (deserializedMongoUserDefinitionListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<MongoUserDefinitionGetResultsInner> value
                         = reader.readArray(reader1 -> MongoUserDefinitionGetResultsInner.fromJson(reader1));
@@ -98,9 +92,6 @@ public final class MongoUserDefinitionListResult implements JsonSerializable<Mon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoUserDefinitionListResult;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AddressSpace;
 import com.azure.resourcemanager.network.models.ProvisioningState;
@@ -206,13 +205,9 @@ public final class P2SConnectionConfigurationProperties
      * @throws IOException If an error occurs while reading the P2SConnectionConfigurationProperties.
      */
     public static P2SConnectionConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            P2SConnectionConfigurationProperties deserializedP2SConnectionConfigurationProperties
-                = new P2SConnectionConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            P2SConnectionConfigurationProperties::new,
+            (deserializedP2SConnectionConfigurationProperties, fieldName, reader) -> {
                 if ("vpnClientAddressPool".equals(fieldName)) {
                     deserializedP2SConnectionConfigurationProperties.vpnClientAddressPool
                         = AddressSpace.fromJson(reader);
@@ -238,9 +233,6 @@ public final class P2SConnectionConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedP2SConnectionConfigurationProperties;
-        });
+            });
     }
 }

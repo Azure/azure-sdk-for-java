@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class OsProfileUpdate implements JsonSerializable<OsProfileUpdate> 
      * @throws IOException If an error occurs while reading the OsProfileUpdate.
      */
     public static OsProfileUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OsProfileUpdate deserializedOsProfileUpdate = new OsProfileUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OsProfileUpdate::new, (deserializedOsProfileUpdate, fieldName, reader) -> {
                 if ("computerName".equals(fieldName)) {
                     deserializedOsProfileUpdate.computerName = reader.getString();
                 } else if ("linuxConfiguration".equals(fieldName)) {
@@ -134,9 +129,6 @@ public final class OsProfileUpdate implements JsonSerializable<OsProfileUpdate> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOsProfileUpdate;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
 import java.io.IOException;
@@ -221,13 +220,9 @@ public final class AmazonS3LinkedServiceTypeProperties
      * @throws IOException If an error occurs while reading the AmazonS3LinkedServiceTypeProperties.
      */
     public static AmazonS3LinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AmazonS3LinkedServiceTypeProperties deserializedAmazonS3LinkedServiceTypeProperties
-                = new AmazonS3LinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AmazonS3LinkedServiceTypeProperties::new,
+            (deserializedAmazonS3LinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("authenticationType".equals(fieldName)) {
                     deserializedAmazonS3LinkedServiceTypeProperties.authenticationType = reader.readUntyped();
                 } else if ("accessKeyId".equals(fieldName)) {
@@ -243,9 +238,6 @@ public final class AmazonS3LinkedServiceTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAmazonS3LinkedServiceTypeProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.batch.models.AuthenticationMode;
 import com.azure.resourcemanager.batch.models.AutoStorageBaseProperties;
@@ -222,12 +221,8 @@ public final class BatchAccountUpdateProperties implements JsonSerializable<Batc
      * @throws IOException If an error occurs while reading the BatchAccountUpdateProperties.
      */
     public static BatchAccountUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchAccountUpdateProperties deserializedBatchAccountUpdateProperties = new BatchAccountUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BatchAccountUpdateProperties::new, (deserializedBatchAccountUpdateProperties, fieldName, reader) -> {
                 if ("autoStorage".equals(fieldName)) {
                     deserializedBatchAccountUpdateProperties.autoStorage = AutoStorageBaseProperties.fromJson(reader);
                 } else if ("encryption".equals(fieldName)) {
@@ -244,9 +239,6 @@ public final class BatchAccountUpdateProperties implements JsonSerializable<Batc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBatchAccountUpdateProperties;
-        });
+            });
     }
 }

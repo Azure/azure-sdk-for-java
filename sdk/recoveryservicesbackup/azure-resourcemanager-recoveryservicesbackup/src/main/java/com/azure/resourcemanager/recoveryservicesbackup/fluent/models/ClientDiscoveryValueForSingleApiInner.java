@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.recoveryservicesbackup.models.ClientDiscoveryDisplay;
 import com.azure.resourcemanager.recoveryservicesbackup.models.ClientDiscoveryForProperties;
@@ -104,13 +103,9 @@ public final class ClientDiscoveryValueForSingleApiInner
      * @throws IOException If an error occurs while reading the ClientDiscoveryValueForSingleApiInner.
      */
     public static ClientDiscoveryValueForSingleApiInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClientDiscoveryValueForSingleApiInner deserializedClientDiscoveryValueForSingleApiInner
-                = new ClientDiscoveryValueForSingleApiInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ClientDiscoveryValueForSingleApiInner::new,
+            (deserializedClientDiscoveryValueForSingleApiInner, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedClientDiscoveryValueForSingleApiInner.name = reader.getString();
                 } else if ("display".equals(fieldName)) {
@@ -123,9 +118,6 @@ public final class ClientDiscoveryValueForSingleApiInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClientDiscoveryValueForSingleApiInner;
-        });
+            });
     }
 }

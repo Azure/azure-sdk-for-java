@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.AllowedConnectionsResourceInner;
 import java.io.IOException;
@@ -81,12 +80,8 @@ public final class AllowedConnectionsList implements JsonSerializable<AllowedCon
      * @throws IOException If an error occurs while reading the AllowedConnectionsList.
      */
     public static AllowedConnectionsList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AllowedConnectionsList deserializedAllowedConnectionsList = new AllowedConnectionsList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AllowedConnectionsList::new, (deserializedAllowedConnectionsList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<AllowedConnectionsResourceInner> value
                         = reader.readArray(reader1 -> AllowedConnectionsResourceInner.fromJson(reader1));
@@ -96,9 +91,6 @@ public final class AllowedConnectionsList implements JsonSerializable<AllowedCon
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAllowedConnectionsList;
-        });
+            });
     }
 }

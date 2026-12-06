@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,12 +129,8 @@ public final class OsImageProperties implements JsonSerializable<OsImageProperti
      * @throws IOException If an error occurs while reading the OsImageProperties.
      */
     public static OsImageProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OsImageProperties deserializedOsImageProperties = new OsImageProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OsImageProperties::new, (deserializedOsImageProperties, fieldName, reader) -> {
                 if ("validatedSolutionRecipeVersion".equals(fieldName)) {
                     deserializedOsImageProperties.validatedSolutionRecipeVersion = reader.getString();
                 } else if ("composedImageVersion".equals(fieldName)) {
@@ -151,9 +146,6 @@ public final class OsImageProperties implements JsonSerializable<OsImageProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOsImageProperties;
-        });
+            });
     }
 }

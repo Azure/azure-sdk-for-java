@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -493,12 +492,8 @@ public final class WorkspaceCustomParameters implements JsonSerializable<Workspa
      * @throws IOException If an error occurs while reading the WorkspaceCustomParameters.
      */
     public static WorkspaceCustomParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceCustomParameters deserializedWorkspaceCustomParameters = new WorkspaceCustomParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceCustomParameters::new, (deserializedWorkspaceCustomParameters, fieldName, reader) -> {
                 if ("amlWorkspaceId".equals(fieldName)) {
                     deserializedWorkspaceCustomParameters.amlWorkspaceId
                         = WorkspaceCustomStringParameter.fromJson(reader);
@@ -549,9 +544,6 @@ public final class WorkspaceCustomParameters implements JsonSerializable<Workspa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceCustomParameters;
-        });
+            });
     }
 }

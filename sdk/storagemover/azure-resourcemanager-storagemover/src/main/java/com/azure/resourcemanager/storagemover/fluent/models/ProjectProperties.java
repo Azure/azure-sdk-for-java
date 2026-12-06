@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagemover.models.ProvisioningState;
 import java.io.IOException;
@@ -81,12 +80,8 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
      * @throws IOException If an error occurs while reading the ProjectProperties.
      */
     public static ProjectProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProjectProperties deserializedProjectProperties = new ProjectProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProjectProperties::new, (deserializedProjectProperties, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedProjectProperties.description = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -94,9 +89,6 @@ public final class ProjectProperties implements JsonSerializable<ProjectProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProjectProperties;
-        });
+            });
     }
 }

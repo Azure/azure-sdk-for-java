@@ -7,7 +7,6 @@ package com.azure.resourcemanager.platformvalidation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -130,12 +129,8 @@ public final class TestRunSummary implements JsonSerializable<TestRunSummary> {
      * @throws IOException If an error occurs while reading the TestRunSummary.
      */
     public static TestRunSummary fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TestRunSummary deserializedTestRunSummary = new TestRunSummary();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TestRunSummary::new, (deserializedTestRunSummary, fieldName, reader) -> {
                 if ("totalTests".equals(fieldName)) {
                     deserializedTestRunSummary.totalTests = reader.getNullable(JsonReader::getInt);
                 } else if ("passedTests".equals(fieldName)) {
@@ -151,9 +146,6 @@ public final class TestRunSummary implements JsonSerializable<TestRunSummary> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTestRunSummary;
-        });
+            });
     }
 }
