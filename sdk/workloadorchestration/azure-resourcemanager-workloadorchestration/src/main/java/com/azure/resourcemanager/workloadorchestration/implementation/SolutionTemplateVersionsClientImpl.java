@@ -343,13 +343,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, SolutionTemplateVersionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -387,11 +383,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, SolutionTemplateVersionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -488,13 +482,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SolutionTemplateVersionInner>> updateWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, SolutionTemplateVersionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -521,11 +511,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     public Response<SolutionTemplateVersionInner> updateWithResponse(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, SolutionTemplateVersionInner properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -550,11 +538,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1020,12 +1006,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> bulkReviewSolutionWithResponseAsync(String resourceGroupName,
         String solutionTemplateName, String solutionTemplateVersionName, BulkReviewSolutionParameter body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.bulkReviewSolution(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-                contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.bulkReviewSolution(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1063,10 +1046,9 @@ public final class SolutionTemplateVersionsClientImpl implements SolutionTemplat
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> bulkReviewSolutionWithResponse(String resourceGroupName, String solutionTemplateName,
         String solutionTemplateVersionName, BulkReviewSolutionParameter body, Context context) {
-        final String contentType = "application/json";
         return service.bulkReviewSolutionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, solutionTemplateName, solutionTemplateVersionName,
-            contentType, body, context);
+            APPLICATION_JSON, body, context);
     }
 
     /**

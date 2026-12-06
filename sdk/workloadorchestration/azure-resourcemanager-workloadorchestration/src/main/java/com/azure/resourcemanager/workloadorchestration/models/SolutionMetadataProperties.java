@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadorchestration.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,9 @@ public final class SolutionMetadataProperties implements JsonSerializable<Soluti
      * @throws IOException If an error occurs while reading the SolutionMetadataProperties.
      */
     public static SolutionMetadataProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SolutionMetadataProperties deserializedSolutionMetadataProperties = new SolutionMetadataProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.readObject(
+            jsonReader, SolutionMetadataProperties::new,
+            (deserializedSolutionMetadataProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedSolutionMetadataProperties.displayName = reader.getString();
                 } else if ("solutionTemplateId".equals(fieldName)) {
@@ -113,9 +109,6 @@ public final class SolutionMetadataProperties implements JsonSerializable<Soluti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSolutionMetadataProperties;
-        });
+            });
     }
 }

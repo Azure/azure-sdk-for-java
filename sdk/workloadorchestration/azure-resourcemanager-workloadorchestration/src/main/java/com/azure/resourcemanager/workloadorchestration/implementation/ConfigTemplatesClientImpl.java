@@ -549,11 +549,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> linkToHierarchiesWithResponseAsync(String resourceGroupName,
         String configTemplateName, HierarchySelector body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.linkToHierarchies(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.linkToHierarchies(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -588,9 +586,8 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> linkToHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
         HierarchySelector body, Context context) {
-        final String contentType = "application/json";
         return service.linkToHierarchiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -675,12 +672,9 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> unLinkFromHierarchiesWithResponseAsync(String resourceGroupName,
         String configTemplateName, HierarchySelector body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.unLinkFromHierarchies(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.unLinkFromHierarchies(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, configTemplateName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -715,9 +709,8 @@ public final class ConfigTemplatesClientImpl implements ConfigTemplatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> unLinkFromHierarchiesWithResponse(String resourceGroupName, String configTemplateName,
         HierarchySelector body, Context context) {
-        final String contentType = "application/json";
         return service.unLinkFromHierarchiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, contentType, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, configTemplateName, APPLICATION_JSON, body, context);
     }
 
     /**

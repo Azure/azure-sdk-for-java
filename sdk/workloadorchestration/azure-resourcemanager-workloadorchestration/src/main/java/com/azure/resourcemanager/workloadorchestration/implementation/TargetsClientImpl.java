@@ -1823,13 +1823,9 @@ public final class TargetsClientImpl implements TargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> unstageSolutionVersionWithResponseAsync(String resourceGroupName,
         String targetName, SolutionVersionParameter body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.unstageSolutionVersion(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, targetName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.unstageSolutionVersion(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, targetName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1864,10 +1860,9 @@ public final class TargetsClientImpl implements TargetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> unstageSolutionVersionWithResponse(String resourceGroupName, String targetName,
         SolutionVersionParameter body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.unstageSolutionVersionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, targetName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, targetName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
