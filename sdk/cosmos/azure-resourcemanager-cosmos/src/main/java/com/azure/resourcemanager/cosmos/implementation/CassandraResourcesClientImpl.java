@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.cosmos.implementation;
 
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cosmos.fluent.CassandraResourcesClient;
@@ -447,34 +449,40 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraKeyspaceThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraKeyspaceThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraKeyspaceThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -494,28 +502,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraKeyspaceThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraKeyspaceThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -546,37 +548,27 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateCassandraKeyspaceThroughputWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, ThroughputSettingsUpdateParameters updateThroughputParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateCassandraKeyspaceThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, contentType, accept, updateThroughputParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateCassandraKeyspaceThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, APPLICATION_JSON, updateThroughputParameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -598,36 +590,28 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> updateCassandraKeyspaceThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName,
         ThroughputSettingsUpdateParameters updateThroughputParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.updateCassandraKeyspaceThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, contentType, accept,
-            updateThroughputParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, updateThroughputParameters, context);
     }
 
     @Override
@@ -741,30 +725,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraKeyspaceToAutoscaleWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraKeyspaceToAutoscale(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraKeyspaceToAutoscale(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -783,28 +759,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraKeyspaceToAutoscaleWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraKeyspaceToAutoscale(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -906,30 +876,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraKeyspaceToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraKeyspaceToManualThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraKeyspaceToManualThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -948,29 +910,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraKeyspaceToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraKeyspaceToManualThroughput(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1074,33 +1030,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraTableThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String tableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraTableThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, tableName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraTableThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            tableName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1121,31 +1069,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraTableThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String tableName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraTableThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1177,40 +1120,32 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> updateCassandraTableThroughputWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName,
         ThroughputSettingsUpdateParameters updateThroughputParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateCassandraTableThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, tableName, contentType, accept, updateThroughputParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateCassandraTableThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName,
+                APPLICATION_JSON, APPLICATION_JSON, updateThroughputParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1233,39 +1168,31 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> updateCassandraTableThroughputWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName,
         ThroughputSettingsUpdateParameters updateThroughputParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.updateCassandraTableThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, contentType,
-            accept, updateThroughputParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            APPLICATION_JSON, updateThroughputParameters, context);
     }
 
     @Override
@@ -1383,33 +1310,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraTableToAutoscaleWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraTableToAutoscale(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, tableName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraTableToAutoscale(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            tableName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1429,31 +1348,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraTableToAutoscaleWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraTableToAutoscale(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1561,33 +1475,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraTableToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String tableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraTableToManualThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, tableName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraTableToManualThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            tableName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1607,31 +1513,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraTableToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String tableName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraTableToManualThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1740,33 +1641,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraViewThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String viewName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraViewThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, viewName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraViewThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            viewName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1787,31 +1680,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ThroughputSettingsGetResultsInner>> getCassandraViewThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String viewName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraViewThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -1843,40 +1731,32 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> updateCassandraViewThroughputWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName,
         ThroughputSettingsUpdateParameters updateThroughputParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateCassandraViewThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, viewName, contentType, accept, updateThroughputParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateCassandraViewThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName,
+                APPLICATION_JSON, APPLICATION_JSON, updateThroughputParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1898,39 +1778,31 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> updateCassandraViewThroughputWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName,
         ThroughputSettingsUpdateParameters updateThroughputParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        if (updateThroughputParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter updateThroughputParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(updateThroughputParameters, "updateThroughputParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             updateThroughputParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.updateCassandraViewThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, contentType,
-            accept, updateThroughputParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            APPLICATION_JSON, updateThroughputParameters, context);
     }
 
     @Override
@@ -2045,33 +1917,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraViewToAutoscaleWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraViewToAutoscale(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, viewName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraViewToAutoscale(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            viewName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2091,31 +1955,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraViewToAutoscaleWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraViewToAutoscale(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -2221,33 +2080,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> migrateCassandraViewToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String viewName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.migrateCassandraViewToManualThroughput(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, viewName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.migrateCassandraViewToManualThroughput(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            viewName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2267,31 +2118,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> migrateCassandraViewToManualThroughputWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, String viewName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.migrateCassandraViewToManualThroughput(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -2401,29 +2247,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CassandraKeyspaceGetResultsInner>>
         getCassandraKeyspaceWithResponseAsync(String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraKeyspace(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2442,28 +2281,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CassandraKeyspaceGetResultsInner>> getCassandraKeyspaceWithResponseAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -2493,37 +2326,30 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraKeyspaceWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName,
         CassandraKeyspaceCreateUpdateParameters createUpdateCassandraKeyspaceParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (createUpdateCassandraKeyspaceParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraKeyspaceParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraKeyspaceParameters, "createUpdateCassandraKeyspaceParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraKeyspaceParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createUpdateCassandraKeyspace(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, contentType, accept, createUpdateCassandraKeyspaceParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createUpdateCassandraKeyspace(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName,
+            APPLICATION_JSON, APPLICATION_JSON, createUpdateCassandraKeyspaceParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2544,36 +2370,30 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraKeyspaceWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName,
         CassandraKeyspaceCreateUpdateParameters createUpdateCassandraKeyspaceParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (createUpdateCassandraKeyspaceParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraKeyspaceParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraKeyspaceParameters, "createUpdateCassandraKeyspaceParameters"))
+            != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraKeyspaceParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createUpdateCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, contentType, accept,
-            createUpdateCassandraKeyspaceParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON,
+            APPLICATION_JSON, createUpdateCassandraKeyspaceParameters, context);
     }
 
     @Override
@@ -2686,29 +2506,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteCassandraKeyspaceWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(
-                context -> service.deleteCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2726,23 +2540,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteCassandraKeyspaceWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteCassandraKeyspace(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -2849,29 +2658,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraKeyspaceGetResultsInner>>
         listCassandraKeyspacesSinglePageAsync(String resourceGroupName, String accountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraKeyspaces(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<CassandraKeyspaceGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraKeyspaces(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2889,28 +2691,21 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraKeyspaceGetResultsInner>>
         listCassandraKeyspacesSinglePageAsync(String resourceGroupName, String accountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listCassandraKeyspaces(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -2958,33 +2753,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CassandraTableGetResultsInner>> getCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -3004,31 +2791,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CassandraTableGetResultsInner>> getCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -3060,40 +2842,33 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName,
         CassandraTableCreateUpdateParameters createUpdateCassandraTableParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        if (createUpdateCassandraTableParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraTableParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraTableParameters, "createUpdateCassandraTableParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraTableParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createUpdateCassandraTable(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, tableName, contentType, accept, createUpdateCassandraTableParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createUpdateCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName,
+                APPLICATION_JSON, APPLICATION_JSON, createUpdateCassandraTableParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3114,39 +2889,32 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName,
         CassandraTableCreateUpdateParameters createUpdateCassandraTableParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        if (createUpdateCassandraTableParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraTableParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraTableParameters, "createUpdateCassandraTableParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraTableParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createUpdateCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, contentType,
-            accept, createUpdateCassandraTableParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, APPLICATION_JSON,
+            APPLICATION_JSON, createUpdateCassandraTableParameters, context);
     }
 
     @Override
@@ -3264,31 +3032,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, tableName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3307,26 +3070,21 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteCassandraTableWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String tableName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (tableName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter tableName is required and cannot be null."));
+        if ((validationError = validateNotNull(tableName, "tableName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteCassandraTable(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -3439,31 +3197,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraTableGetResultsInner>>
         listCassandraTablesSinglePageAsync(String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCassandraTables(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context))
-            .<PagedResponse<CassandraTableGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraTables(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3482,31 +3235,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraTableGetResultsInner>> listCassandraTablesSinglePageAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service
-            .listCassandraTables(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraTables(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -3556,33 +3301,25 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CassandraViewGetResultsInner>> getCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -3602,31 +3339,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CassandraViewGetResultsInner>> getCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -3658,40 +3390,33 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName,
         CassandraViewCreateUpdateParameters createUpdateCassandraViewParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        if (createUpdateCassandraViewParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraViewParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraViewParameters, "createUpdateCassandraViewParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraViewParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createUpdateCassandraView(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                keyspaceName, viewName, contentType, accept, createUpdateCassandraViewParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createUpdateCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName,
+                APPLICATION_JSON, APPLICATION_JSON, createUpdateCassandraViewParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3712,39 +3437,32 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName,
         CassandraViewCreateUpdateParameters createUpdateCassandraViewParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        if (createUpdateCassandraViewParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraViewParameters is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(createUpdateCassandraViewParameters, "createUpdateCassandraViewParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraViewParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createUpdateCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, contentType,
-            accept, createUpdateCassandraViewParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, APPLICATION_JSON,
+            APPLICATION_JSON, createUpdateCassandraViewParameters, context);
     }
 
     @Override
@@ -3859,31 +3577,26 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, viewName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3902,26 +3615,21 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteCassandraViewWithResponseAsync(String resourceGroupName,
         String accountName, String keyspaceName, String viewName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        if (viewName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter viewName is required and cannot be null."));
+        if ((validationError = validateNotNull(viewName, "viewName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteCassandraView(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -4034,31 +3742,24 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraViewGetResultsInner>>
         listCassandraViewsSinglePageAsync(String resourceGroupName, String accountName, String keyspaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCassandraViews(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, keyspaceName, accept, context))
-            .<PagedResponse<CassandraViewGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service
+            .listCassandraViews(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4077,31 +3778,24 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraViewGetResultsInner>> listCassandraViewsSinglePageAsync(
         String resourceGroupName, String accountName, String keyspaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(keyspaceName, "keyspaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (keyspaceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter keyspaceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listCassandraViews(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, keyspaceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, accountName, keyspaceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4151,31 +3845,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CassandraRoleDefinitionResourceInner>> getCassandraRoleDefinitionWithResponseAsync(
         String resourceGroupName, String accountName, String roleDefinitionId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraRoleDefinition(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+            roleDefinitionId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -4194,29 +3879,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CassandraRoleDefinitionResourceInner>> getCassandraRoleDefinitionWithResponseAsync(
         String resourceGroupName, String accountName, String roleDefinitionId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -4248,38 +3927,29 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraRoleDefinitionWithResponseAsync(
         String resourceGroupName, String accountName, String roleDefinitionId,
         CassandraRoleDefinitionResourceInner createUpdateCassandraRoleDefinitionParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
-        }
-        if (createUpdateCassandraRoleDefinitionParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraRoleDefinitionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(createUpdateCassandraRoleDefinitionParameters,
+            "createUpdateCassandraRoleDefinitionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraRoleDefinitionParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createUpdateCassandraRoleDefinition(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                roleDefinitionId, contentType, accept, createUpdateCassandraRoleDefinitionParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createUpdateCassandraRoleDefinition(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+            roleDefinitionId, APPLICATION_JSON, APPLICATION_JSON, createUpdateCassandraRoleDefinitionParameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -4301,37 +3971,29 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraRoleDefinitionWithResponseAsync(
         String resourceGroupName, String accountName, String roleDefinitionId,
         CassandraRoleDefinitionResourceInner createUpdateCassandraRoleDefinitionParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
-        }
-        if (createUpdateCassandraRoleDefinitionParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraRoleDefinitionParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(createUpdateCassandraRoleDefinitionParameters,
+            "createUpdateCassandraRoleDefinitionParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraRoleDefinitionParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createUpdateCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, contentType, accept,
-            createUpdateCassandraRoleDefinitionParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, APPLICATION_JSON,
+            APPLICATION_JSON, createUpdateCassandraRoleDefinitionParameters, context);
     }
 
     @Override
@@ -4452,30 +4114,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteCassandraRoleDefinitionWithResponseAsync(String resourceGroupName,
         String accountName, String roleDefinitionId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(
-                context -> service.deleteCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, roleDefinitionId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4493,24 +4148,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteCassandraRoleDefinitionWithResponseAsync(String resourceGroupName,
         String accountName, String roleDefinitionId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (roleDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleDefinitionId, "roleDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteCassandraRoleDefinition(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -4619,29 +4268,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleDefinitionResourceInner>>
         listCassandraRoleDefinitionsSinglePageAsync(String resourceGroupName, String accountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraRoleDefinitions(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<CassandraRoleDefinitionResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraRoleDefinitions(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4659,28 +4301,21 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleDefinitionResourceInner>>
         listCassandraRoleDefinitionsSinglePageAsync(String resourceGroupName, String accountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listCassandraRoleDefinitions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4729,31 +4364,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CassandraRoleAssignmentResourceInner>> getCassandraRoleAssignmentWithResponseAsync(
         String resourceGroupName, String accountName, String roleAssignmentId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getCassandraRoleAssignment(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+            roleAssignmentId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -4772,29 +4398,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CassandraRoleAssignmentResourceInner>> getCassandraRoleAssignmentWithResponseAsync(
         String resourceGroupName, String accountName, String roleAssignmentId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -4826,38 +4446,29 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     public Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraRoleAssignmentWithResponseAsync(
         String resourceGroupName, String accountName, String roleAssignmentId,
         CassandraRoleAssignmentResourceInner createUpdateCassandraRoleAssignmentParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
-        }
-        if (createUpdateCassandraRoleAssignmentParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraRoleAssignmentParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(createUpdateCassandraRoleAssignmentParameters,
+            "createUpdateCassandraRoleAssignmentParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraRoleAssignmentParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createUpdateCassandraRoleAssignment(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
-                roleAssignmentId, contentType, accept, createUpdateCassandraRoleAssignmentParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createUpdateCassandraRoleAssignment(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName,
+            roleAssignmentId, APPLICATION_JSON, APPLICATION_JSON, createUpdateCassandraRoleAssignmentParameters,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -4879,37 +4490,29 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     private Mono<Response<Flux<ByteBuffer>>> createUpdateCassandraRoleAssignmentWithResponseAsync(
         String resourceGroupName, String accountName, String roleAssignmentId,
         CassandraRoleAssignmentResourceInner createUpdateCassandraRoleAssignmentParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
-        }
-        if (createUpdateCassandraRoleAssignmentParameters == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter createUpdateCassandraRoleAssignmentParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(createUpdateCassandraRoleAssignmentParameters,
+            "createUpdateCassandraRoleAssignmentParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             createUpdateCassandraRoleAssignmentParameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createUpdateCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, contentType, accept,
-            createUpdateCassandraRoleAssignmentParameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, APPLICATION_JSON,
+            APPLICATION_JSON, createUpdateCassandraRoleAssignmentParameters, context);
     }
 
     @Override
@@ -5030,30 +4633,23 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteCassandraRoleAssignmentWithResponseAsync(String resourceGroupName,
         String accountName, String roleAssignmentId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(
-                context -> service.deleteCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.deleteCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, roleAssignmentId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5071,24 +4667,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteCassandraRoleAssignmentWithResponseAsync(String resourceGroupName,
         String accountName, String roleAssignmentId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        if (roleAssignmentId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter roleAssignmentId is required and cannot be null."));
+        if ((validationError = validateNotNull(roleAssignmentId, "roleAssignmentId")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteCassandraRoleAssignment(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -5197,29 +4787,22 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleAssignmentResourceInner>>
         listCassandraRoleAssignmentsSinglePageAsync(String resourceGroupName, String accountName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraRoleAssignments(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context))
-            .<PagedResponse<CassandraRoleAssignmentResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraRoleAssignments(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5237,28 +4820,21 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleAssignmentResourceInner>>
         listCassandraRoleAssignmentsSinglePageAsync(String resourceGroupName, String accountName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(accountName, "accountName")) != null) {
+            return Mono.error(validationError);
         }
-        if (accountName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter accountName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listCassandraRoleAssignments(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                this.client.getSubscriptionId(), resourceGroupName, accountName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -5316,20 +4892,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraKeyspaceGetResultsInner>>
         listCassandraKeyspacesNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraKeyspacesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CassandraKeyspaceGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraKeyspacesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5346,18 +4920,16 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraKeyspaceGetResultsInner>>
         listCassandraKeyspacesNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listCassandraKeyspacesNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraKeyspacesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5372,20 +4944,17 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraTableGetResultsInner>> listCassandraTablesNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraTablesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CassandraTableGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listCassandraTablesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5402,18 +4971,16 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraTableGetResultsInner>> listCassandraTablesNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listCassandraTablesNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraTablesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5428,20 +4995,17 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraViewGetResultsInner>> listCassandraViewsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listCassandraViewsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CassandraViewGetResultsInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listCassandraViewsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5458,18 +5022,16 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraViewGetResultsInner>> listCassandraViewsNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listCassandraViewsNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraViewsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5485,19 +5047,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleDefinitionResourceInner>>
         listCassandraRoleDefinitionsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listCassandraRoleDefinitionsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CassandraRoleDefinitionResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraRoleDefinitionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5514,18 +5075,16 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleDefinitionResourceInner>>
         listCassandraRoleDefinitionsNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listCassandraRoleDefinitionsNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraRoleDefinitionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5541,19 +5100,18 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleAssignmentResourceInner>>
         listCassandraRoleAssignmentsNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listCassandraRoleAssignmentsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<CassandraRoleAssignmentResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listCassandraRoleAssignmentsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5570,17 +5128,15 @@ public final class CassandraResourcesClientImpl implements CassandraResourcesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CassandraRoleAssignmentResourceInner>>
         listCassandraRoleAssignmentsNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listCassandraRoleAssignmentsNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listCassandraRoleAssignmentsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

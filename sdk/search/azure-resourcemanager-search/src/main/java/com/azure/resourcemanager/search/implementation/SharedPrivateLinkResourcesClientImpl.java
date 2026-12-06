@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.search.implementation;
 
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.search.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.search.fluent.SharedPrivateLinkResourcesClient;
@@ -121,36 +123,41 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -170,30 +177,23 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedPrivateLinkResourceInner>> getWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, searchServiceName, sharedPrivateLinkResourceName, accept, context);
+            resourceGroupName, searchServiceName, sharedPrivateLinkResourceName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -225,39 +225,30 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner sharedPrivateLinkResource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResource == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedPrivateLinkResource is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResource, "sharedPrivateLinkResource")) != null) {
+            return Mono.error(validationError);
         } else {
             sharedPrivateLinkResource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                contentType, accept, sharedPrivateLinkResource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, sharedPrivateLinkResource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -280,38 +271,29 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String searchServiceName, String sharedPrivateLinkResourceName,
         SharedPrivateLinkResourceInner sharedPrivateLinkResource, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResource == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter sharedPrivateLinkResource is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResource, "sharedPrivateLinkResource")) != null) {
+            return Mono.error(validationError);
         } else {
             sharedPrivateLinkResource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-            contentType, accept, sharedPrivateLinkResource, context);
+            APPLICATION_JSON, APPLICATION_JSON, sharedPrivateLinkResource, context);
     }
 
     @Override
@@ -430,31 +412,23 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, searchServiceName, sharedPrivateLinkResourceName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -477,25 +451,19 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String searchServiceName,
         String sharedPrivateLinkResourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        if (sharedPrivateLinkResourceName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter sharedPrivateLinkResourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(sharedPrivateLinkResourceName, "sharedPrivateLinkResourceName"))
+            != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
@@ -614,29 +582,22 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceSinglePageAsync(String resourceGroupName,
         String searchServiceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByService(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, searchServiceName, accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByService(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, searchServiceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -654,29 +615,21 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceSinglePageAsync(String resourceGroupName,
         String searchServiceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(searchServiceName, "searchServiceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (searchServiceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter searchServiceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByService(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, searchServiceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, searchServiceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -732,19 +685,17 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServiceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SharedPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServiceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -761,17 +712,15 @@ public final class SharedPrivateLinkResourcesClientImpl implements SharedPrivate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SharedPrivateLinkResourceInner>> listByServiceNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByServiceNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByServiceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

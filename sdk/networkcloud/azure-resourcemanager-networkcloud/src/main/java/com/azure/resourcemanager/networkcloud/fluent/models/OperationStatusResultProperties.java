@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -98,13 +97,8 @@ public final class OperationStatusResultProperties implements JsonSerializable<O
      * @throws IOException If an error occurs while reading the OperationStatusResultProperties.
      */
     public static OperationStatusResultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationStatusResultProperties deserializedOperationStatusResultProperties
-                = new OperationStatusResultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationStatusResultProperties::new, (deserializedOperationStatusResultProperties, fieldName, reader) -> {
                 if ("exitCode".equals(fieldName)) {
                     deserializedOperationStatusResultProperties.exitCode = reader.getString();
                 } else if ("outputHead".equals(fieldName)) {
@@ -116,9 +110,6 @@ public final class OperationStatusResultProperties implements JsonSerializable<O
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationStatusResultProperties;
-        });
+            });
     }
 }

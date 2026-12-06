@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -104,13 +103,9 @@ public final class SoftDeletedDatabaseAccountResource implements JsonSerializabl
      * @throws IOException If an error occurs while reading the SoftDeletedDatabaseAccountResource.
      */
     public static SoftDeletedDatabaseAccountResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeletedDatabaseAccountResource deserializedSoftDeletedDatabaseAccountResource
-                = new SoftDeletedDatabaseAccountResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeletedDatabaseAccountResource::new,
+            (deserializedSoftDeletedDatabaseAccountResource, fieldName, reader) -> {
                 if ("locations".equals(fieldName)) {
                     List<Location> locations = reader.readArray(reader1 -> Location.fromJson(reader1));
                     deserializedSoftDeletedDatabaseAccountResource.locations = locations;
@@ -123,9 +118,6 @@ public final class SoftDeletedDatabaseAccountResource implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeletedDatabaseAccountResource;
-        });
+            });
     }
 }

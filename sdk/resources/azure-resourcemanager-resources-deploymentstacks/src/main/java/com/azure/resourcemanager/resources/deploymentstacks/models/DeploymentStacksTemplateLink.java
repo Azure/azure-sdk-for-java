@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resources.deploymentstacks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -178,12 +177,9 @@ public final class DeploymentStacksTemplateLink implements JsonSerializable<Depl
      * @throws IOException If an error occurs while reading the DeploymentStacksTemplateLink.
      */
     public static DeploymentStacksTemplateLink fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentStacksTemplateLink deserializedDeploymentStacksTemplateLink = new DeploymentStacksTemplateLink();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.deploymentstacks.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DeploymentStacksTemplateLink::new,
+            (deserializedDeploymentStacksTemplateLink, fieldName, reader) -> {
                 if ("uri".equals(fieldName)) {
                     deserializedDeploymentStacksTemplateLink.uri = reader.getString();
                 } else if ("id".equals(fieldName)) {
@@ -197,9 +193,6 @@ public final class DeploymentStacksTemplateLink implements JsonSerializable<Depl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentStacksTemplateLink;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicessiterecovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class EnableProtectionInput implements JsonSerializable<EnableProte
      * @throws IOException If an error occurs while reading the EnableProtectionInput.
      */
     public static EnableProtectionInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnableProtectionInput deserializedEnableProtectionInput = new EnableProtectionInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, EnableProtectionInput::new, (deserializedEnableProtectionInput, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedEnableProtectionInput.properties = EnableProtectionInputProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnableProtectionInput;
-        });
+            });
     }
 }

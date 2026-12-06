@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,21 +68,13 @@ public final class BareMetalMachinePatchProperties implements JsonSerializable<B
      * @throws IOException If an error occurs while reading the BareMetalMachinePatchProperties.
      */
     public static BareMetalMachinePatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BareMetalMachinePatchProperties deserializedBareMetalMachinePatchProperties
-                = new BareMetalMachinePatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BareMetalMachinePatchProperties::new, (deserializedBareMetalMachinePatchProperties, fieldName, reader) -> {
                 if ("machineDetails".equals(fieldName)) {
                     deserializedBareMetalMachinePatchProperties.machineDetails = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBareMetalMachinePatchProperties;
-        });
+            });
     }
 }

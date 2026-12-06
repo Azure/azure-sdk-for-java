@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -227,12 +226,8 @@ public final class TableVerticalLimitSettings implements JsonSerializable<TableV
      * @throws IOException If an error occurs while reading the TableVerticalLimitSettings.
      */
     public static TableVerticalLimitSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TableVerticalLimitSettings deserializedTableVerticalLimitSettings = new TableVerticalLimitSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TableVerticalLimitSettings::new, (deserializedTableVerticalLimitSettings, fieldName, reader) -> {
                 if ("enableEarlyTermination".equals(fieldName)) {
                     deserializedTableVerticalLimitSettings.enableEarlyTermination
                         = reader.getNullable(JsonReader::getBoolean);
@@ -253,9 +248,6 @@ public final class TableVerticalLimitSettings implements JsonSerializable<TableV
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTableVerticalLimitSettings;
-        });
+            });
     }
 }

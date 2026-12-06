@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appservice.implementation;
 
+import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,7 +22,6 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appservice.fluent.GlobalsClient;
 import com.azure.resourcemanager.appservice.fluent.models.DeletedSiteInner;
 import com.azure.resourcemanager.appservice.fluent.models.SnapshotInner;
@@ -84,25 +86,38 @@ public final class GlobalsClientImpl implements GlobalsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties3() {
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DeletedSiteInner>> getDeletedWebAppWithResponseAsync(String deletedSiteId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), deletedSiteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -122,21 +137,16 @@ public final class GlobalsClientImpl implements GlobalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeletedSiteInner>> getDeletedWebAppWithResponseAsync(String deletedSiteId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getDeletedWebApp(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deletedSiteId, accept, context);
+            this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -160,22 +170,17 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<SnapshotInner>>> getDeletedWebAppSnapshotsWithResponseAsync(String deletedSiteId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getDeletedWebAppSnapshots(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), deletedSiteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getDeletedWebAppSnapshots(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -196,21 +201,16 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<SnapshotInner>>> getDeletedWebAppSnapshotsWithResponseAsync(String deletedSiteId,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(deletedSiteId, "deletedSiteId")) != null) {
+            return Mono.error(validationError);
         }
-        if (deletedSiteId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter deletedSiteId is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getDeletedWebAppSnapshots(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), deletedSiteId, accept, context);
+            this.client.getSubscriptionId(), deletedSiteId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -236,24 +236,23 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> getSubscriptionOperationWithAsyncResponseWithResponseAsync(String location,
         String operationId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(),
-                this.client.getApiVersion(), location, operationId, this.client.getSubscriptionId(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(),
+                this.client.getApiVersion(), location, operationId, this.client.getSubscriptionId(), context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -275,19 +274,18 @@ public final class GlobalsClientImpl implements GlobalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> getSubscriptionOperationWithAsyncResponseWithResponseAsync(String location,
         String operationId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (location == null) {
-            return Mono.error(new IllegalArgumentException("Parameter location is required and cannot be null."));
+        if ((validationError = validateNotNull(location, "location")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.getSubscriptionOperationWithAsyncResponse(this.client.getEndpoint(), this.client.getApiVersion(),

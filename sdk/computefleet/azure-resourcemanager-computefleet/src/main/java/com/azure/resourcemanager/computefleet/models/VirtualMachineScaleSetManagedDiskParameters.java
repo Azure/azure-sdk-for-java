@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,13 +130,9 @@ public final class VirtualMachineScaleSetManagedDiskParameters
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetManagedDiskParameters.
      */
     public static VirtualMachineScaleSetManagedDiskParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetManagedDiskParameters deserializedVirtualMachineScaleSetManagedDiskParameters
-                = new VirtualMachineScaleSetManagedDiskParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetManagedDiskParameters::new,
+            (deserializedVirtualMachineScaleSetManagedDiskParameters, fieldName, reader) -> {
                 if ("storageAccountType".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetManagedDiskParameters.storageAccountType
                         = StorageAccountTypes.fromString(reader.getString());
@@ -150,9 +145,6 @@ public final class VirtualMachineScaleSetManagedDiskParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetManagedDiskParameters;
-        });
+            });
     }
 }

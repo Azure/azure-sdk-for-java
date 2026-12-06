@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.RestorableDatabaseAccountGetResultInner;
 import java.io.IOException;
@@ -83,13 +82,9 @@ public final class RestorableDatabaseAccountsListResult
      * @throws IOException If an error occurs while reading the RestorableDatabaseAccountsListResult.
      */
     public static RestorableDatabaseAccountsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableDatabaseAccountsListResult deserializedRestorableDatabaseAccountsListResult
-                = new RestorableDatabaseAccountsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableDatabaseAccountsListResult::new,
+            (deserializedRestorableDatabaseAccountsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<RestorableDatabaseAccountGetResultInner> value
                         = reader.readArray(reader1 -> RestorableDatabaseAccountGetResultInner.fromJson(reader1));
@@ -99,9 +94,6 @@ public final class RestorableDatabaseAccountsListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableDatabaseAccountsListResult;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import java.io.IOException;
@@ -92,13 +91,9 @@ public final class ApplicationGatewayAuthenticationCertificatePropertiesFormat
      */
     public static ApplicationGatewayAuthenticationCertificatePropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayAuthenticationCertificatePropertiesFormat deserializedApplicationGatewayAuthenticationCertificatePropertiesFormat
-                = new ApplicationGatewayAuthenticationCertificatePropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayAuthenticationCertificatePropertiesFormat::new,
+            (deserializedApplicationGatewayAuthenticationCertificatePropertiesFormat, fieldName, reader) -> {
                 if ("data".equals(fieldName)) {
                     deserializedApplicationGatewayAuthenticationCertificatePropertiesFormat.data = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class ApplicationGatewayAuthenticationCertificatePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayAuthenticationCertificatePropertiesFormat;
-        });
+            });
     }
 }

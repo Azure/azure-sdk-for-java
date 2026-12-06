@@ -10,6 +10,8 @@
 
 ### Other Changes
 
+- Upgraded `reactor-netty-http` from `1.3.7` to `1.3.9`.
+
 ## 1.0.0-beta.2 (2026-11-12)
 
 ### Features Added

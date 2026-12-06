@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,21 +66,14 @@ public final class ResourceSiteRecoveryTestFailoverCleanupParams
      * @throws IOException If an error occurs while reading the ResourceSiteRecoveryTestFailoverCleanupParams.
      */
     public static ResourceSiteRecoveryTestFailoverCleanupParams fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceSiteRecoveryTestFailoverCleanupParams deserializedResourceSiteRecoveryTestFailoverCleanupParams
-                = new ResourceSiteRecoveryTestFailoverCleanupParams();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceSiteRecoveryTestFailoverCleanupParams::new,
+            (deserializedResourceSiteRecoveryTestFailoverCleanupParams, fieldName, reader) -> {
                 if ("comments".equals(fieldName)) {
                     deserializedResourceSiteRecoveryTestFailoverCleanupParams.comments = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceSiteRecoveryTestFailoverCleanupParams;
-        });
+            });
     }
 }

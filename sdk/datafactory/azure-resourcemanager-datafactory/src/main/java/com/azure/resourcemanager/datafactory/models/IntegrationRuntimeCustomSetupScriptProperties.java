@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,13 +92,9 @@ public final class IntegrationRuntimeCustomSetupScriptProperties
      * @throws IOException If an error occurs while reading the IntegrationRuntimeCustomSetupScriptProperties.
      */
     public static IntegrationRuntimeCustomSetupScriptProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IntegrationRuntimeCustomSetupScriptProperties deserializedIntegrationRuntimeCustomSetupScriptProperties
-                = new IntegrationRuntimeCustomSetupScriptProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IntegrationRuntimeCustomSetupScriptProperties::new,
+            (deserializedIntegrationRuntimeCustomSetupScriptProperties, fieldName, reader) -> {
                 if ("blobContainerUri".equals(fieldName)) {
                     deserializedIntegrationRuntimeCustomSetupScriptProperties.blobContainerUri = reader.getString();
                 } else if ("sasToken".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class IntegrationRuntimeCustomSetupScriptProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIntegrationRuntimeCustomSetupScriptProperties;
-        });
+            });
     }
 }
