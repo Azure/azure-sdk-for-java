@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.EntityExpandResponseValue;
 import com.azure.resourcemanager.securityinsights.models.ExpansionResultsMetadata;
@@ -72,12 +71,8 @@ public final class EntityExpandResponseInner implements JsonSerializable<EntityE
      * @throws IOException If an error occurs while reading the EntityExpandResponseInner.
      */
     public static EntityExpandResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntityExpandResponseInner deserializedEntityExpandResponseInner = new EntityExpandResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntityExpandResponseInner::new, (deserializedEntityExpandResponseInner, fieldName, reader) -> {
                 if ("metaData".equals(fieldName)) {
                     deserializedEntityExpandResponseInner.metaData = ExpansionResultsMetadata.fromJson(reader);
                 } else if ("value".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class EntityExpandResponseInner implements JsonSerializable<EntityE
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntityExpandResponseInner;
-        });
+            });
     }
 }

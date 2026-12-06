@@ -7,7 +7,6 @@ package com.azure.resourcemanager.playwrighttesting.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -83,12 +82,8 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
      * @throws IOException If an error occurs while reading the QuotaProperties.
      */
     public static QuotaProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaProperties deserializedQuotaProperties = new QuotaProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.playwrighttesting.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaProperties::new, (deserializedQuotaProperties, fieldName, reader) -> {
                 if ("freeTrial".equals(fieldName)) {
                     deserializedQuotaProperties.freeTrial = FreeTrialProperties.fromJson(reader);
                 } else if ("offeringType".equals(fieldName)) {
@@ -98,9 +93,6 @@ public final class QuotaProperties implements JsonSerializable<QuotaProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaProperties;
-        });
+            });
     }
 }

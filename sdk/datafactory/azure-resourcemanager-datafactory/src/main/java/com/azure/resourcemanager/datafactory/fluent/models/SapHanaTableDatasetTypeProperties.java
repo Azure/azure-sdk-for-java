@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,13 +95,9 @@ public final class SapHanaTableDatasetTypeProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the SapHanaTableDatasetTypeProperties.
      */
     public static SapHanaTableDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SapHanaTableDatasetTypeProperties deserializedSapHanaTableDatasetTypeProperties
-                = new SapHanaTableDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SapHanaTableDatasetTypeProperties::new,
+            (deserializedSapHanaTableDatasetTypeProperties, fieldName, reader) -> {
                 if ("schema".equals(fieldName)) {
                     deserializedSapHanaTableDatasetTypeProperties.schema = reader.readUntyped();
                 } else if ("table".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class SapHanaTableDatasetTypeProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSapHanaTableDatasetTypeProperties;
-        });
+            });
     }
 }

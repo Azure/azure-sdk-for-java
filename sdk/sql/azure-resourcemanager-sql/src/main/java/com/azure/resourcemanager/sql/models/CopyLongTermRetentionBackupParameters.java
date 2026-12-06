@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.CopyLongTermRetentionBackupParametersProperties;
 import java.io.IOException;
@@ -208,22 +207,15 @@ public final class CopyLongTermRetentionBackupParameters
      * @throws IOException If an error occurs while reading the CopyLongTermRetentionBackupParameters.
      */
     public static CopyLongTermRetentionBackupParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CopyLongTermRetentionBackupParameters deserializedCopyLongTermRetentionBackupParameters
-                = new CopyLongTermRetentionBackupParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CopyLongTermRetentionBackupParameters::new,
+            (deserializedCopyLongTermRetentionBackupParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCopyLongTermRetentionBackupParameters.innerProperties
                         = CopyLongTermRetentionBackupParametersProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCopyLongTermRetentionBackupParameters;
-        });
+            });
     }
 }

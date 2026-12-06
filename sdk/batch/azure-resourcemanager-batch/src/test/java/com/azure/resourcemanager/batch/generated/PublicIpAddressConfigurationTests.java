@@ -16,27 +16,27 @@ public final class PublicIpAddressConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PublicIpAddressConfiguration model = BinaryData.fromString(
-            "{\"provision\":\"UserManaged\",\"ipAddressIds\":[\"ujmqlgkfbtndoa\",\"n\",\"bjcntujitc\"],\"ipFamilies\":[\"IPv6\"],\"ipTags\":[{\"ipTagType\":\"ae\",\"tag\":\"ojvdcpzfoqo\"}]}")
+            "{\"provision\":\"BatchManaged\",\"ipAddressIds\":[\"uhpkxkgymar\",\"qnajxqugj\"],\"ipFamilies\":[\"IPv6\",\"IPv4\",\"IPv6\"],\"ipTags\":[{\"ipTagType\":\"gssofwq\",\"tag\":\"qal\"}]}")
             .toObject(PublicIpAddressConfiguration.class);
-        Assertions.assertEquals(IpAddressProvisioningType.USER_MANAGED, model.provision());
-        Assertions.assertEquals("ujmqlgkfbtndoa", model.ipAddressIds().get(0));
+        Assertions.assertEquals(IpAddressProvisioningType.BATCH_MANAGED, model.provision());
+        Assertions.assertEquals("uhpkxkgymar", model.ipAddressIds().get(0));
         Assertions.assertEquals(IPFamily.IPV6, model.ipFamilies().get(0));
-        Assertions.assertEquals("ae", model.ipTags().get(0).ipTagType());
-        Assertions.assertEquals("ojvdcpzfoqo", model.ipTags().get(0).tag());
+        Assertions.assertEquals("gssofwq", model.ipTags().get(0).ipTagType());
+        Assertions.assertEquals("qal", model.ipTags().get(0).tag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PublicIpAddressConfiguration model
-            = new PublicIpAddressConfiguration().withProvision(IpAddressProvisioningType.USER_MANAGED)
-                .withIpAddressIds(Arrays.asList("ujmqlgkfbtndoa", "n", "bjcntujitc"))
-                .withIpFamilies(Arrays.asList(IPFamily.IPV6))
-                .withIpTags(Arrays.asList(new IPTag().withIpTagType("ae").withTag("ojvdcpzfoqo")));
+            = new PublicIpAddressConfiguration().withProvision(IpAddressProvisioningType.BATCH_MANAGED)
+                .withIpAddressIds(Arrays.asList("uhpkxkgymar", "qnajxqugj"))
+                .withIpFamilies(Arrays.asList(IPFamily.IPV6, IPFamily.IPV4, IPFamily.IPV6))
+                .withIpTags(Arrays.asList(new IPTag().withIpTagType("gssofwq").withTag("qal")));
         model = BinaryData.fromObject(model).toObject(PublicIpAddressConfiguration.class);
-        Assertions.assertEquals(IpAddressProvisioningType.USER_MANAGED, model.provision());
-        Assertions.assertEquals("ujmqlgkfbtndoa", model.ipAddressIds().get(0));
+        Assertions.assertEquals(IpAddressProvisioningType.BATCH_MANAGED, model.provision());
+        Assertions.assertEquals("uhpkxkgymar", model.ipAddressIds().get(0));
         Assertions.assertEquals(IPFamily.IPV6, model.ipFamilies().get(0));
-        Assertions.assertEquals("ae", model.ipTags().get(0).ipTagType());
-        Assertions.assertEquals("ojvdcpzfoqo", model.ipTags().get(0).tag());
+        Assertions.assertEquals("gssofwq", model.ipTags().get(0).ipTagType());
+        Assertions.assertEquals("qal", model.ipTags().get(0).tag());
     }
 }

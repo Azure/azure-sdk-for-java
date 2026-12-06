@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.MajorVersionUpgradePrecheckStatus;
 import java.io.IOException;
@@ -91,13 +90,9 @@ public final class StartMajorVersionUpgradePrecheckResponseInner
      * @throws IOException If an error occurs while reading the StartMajorVersionUpgradePrecheckResponseInner.
      */
     public static StartMajorVersionUpgradePrecheckResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StartMajorVersionUpgradePrecheckResponseInner deserializedStartMajorVersionUpgradePrecheckResponseInner
-                = new StartMajorVersionUpgradePrecheckResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, StartMajorVersionUpgradePrecheckResponseInner::new,
+            (deserializedStartMajorVersionUpgradePrecheckResponseInner, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedStartMajorVersionUpgradePrecheckResponseInner.name = reader.getString();
                 } else if ("createTime".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class StartMajorVersionUpgradePrecheckResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStartMajorVersionUpgradePrecheckResponseInner;
-        });
+            });
     }
 }

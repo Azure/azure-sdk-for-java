@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.resources.policy.implementation;
 
+import static com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.policy.fluent.PolicyTokensClient;
 import com.azure.resourcemanager.resources.policy.fluent.models.PolicyTokenResponseInner;
 import com.azure.resourcemanager.resources.policy.models.PolicyTokenRequest;
@@ -91,6 +92,8 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
             @BodyParam("application/json") PolicyTokenRequest parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Acquires a policy token.
      * 
@@ -105,12 +108,10 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyTokenResponseInner>> acquireWithResponseAsync(PolicyTokenRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acquire(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.acquire(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -132,10 +133,8 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyTokenResponseInner> acquireWithResponse(PolicyTokenRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acquireSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -160,12 +159,10 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PolicyTokenResponseInner>>
         acquireAtManagementGroupWithResponseAsync(String managementGroupName, PolicyTokenRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acquireAtManagementGroup(this.client.getEndpoint(), managementGroupName,
-                this.client.getApiVersion(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.acquireAtManagementGroup(this.client.getEndpoint(), managementGroupName,
+                this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -191,10 +188,8 @@ public final class PolicyTokensClientImpl implements PolicyTokensClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PolicyTokenResponseInner> acquireAtManagementGroupWithResponse(String managementGroupName,
         PolicyTokenRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acquireAtManagementGroupSync(this.client.getEndpoint(), managementGroupName,
-            this.client.getApiVersion(), contentType, accept, parameters, context);
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

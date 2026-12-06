@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.implementation;
 
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.GlobalRulestacksClient;
@@ -335,6 +336,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a GlobalRulestackResource.
      * 
@@ -346,11 +349,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GlobalRulestackResourceInner>> getWithResponseAsync(String globalRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -370,9 +370,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GlobalRulestackResourceInner> getWithResponse(String globalRulestackName, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName, accept,
-            context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -394,12 +393,10 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String globalRulestackName,
         GlobalRulestackResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                globalRulestackName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -432,10 +429,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String globalRulestackName,
         GlobalRulestackResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -517,12 +512,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GlobalRulestackResourceInner>> updateWithResponseAsync(String globalRulestackName,
         GlobalRulestackResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -546,10 +538,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GlobalRulestackResourceInner> updateWithResponse(String globalRulestackName,
         GlobalRulestackResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -569,10 +559,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String globalRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, context), () -> this.client.getContext());
     }
 
     /**
@@ -669,13 +657,10 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GlobalRulestackResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .<PagedResponse<GlobalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -693,18 +678,6 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     /**
      * List GlobalRulestackResource resources by Tenant.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GlobalRulestackResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GlobalRulestackResourceInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List GlobalRulestackResource resources by Tenant.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -713,11 +686,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GlobalRulestackResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<GlobalRulestackResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -743,10 +714,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> commitWithResponseAsync(String globalRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.commit(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.commit(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, context), () -> this.client.getContext());
     }
 
     /**
@@ -844,11 +813,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ChangelogInner>> getChangeLogWithResponseAsync(String globalRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getChangeLog(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getChangeLog(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -868,9 +834,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ChangelogInner> getChangeLogWithResponse(String globalRulestackName, Context context) {
-        final String accept = "application/json";
         return service.getChangeLogSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -895,11 +860,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AdvSecurityObjectListResponseInner>> listAdvancedSecurityObjectsWithResponseAsync(
         String globalRulestackName, AdvSecurityObjectTypeEnum type, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAdvancedSecurityObjects(this.client.getEndpoint(),
-                this.client.getApiVersion(), globalRulestackName, skip, top, type, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAdvancedSecurityObjects(this.client.getEndpoint(),
+            this.client.getApiVersion(), globalRulestackName, skip, top, type, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -925,9 +888,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AdvSecurityObjectListResponseInner> listAdvancedSecurityObjectsWithResponse(
         String globalRulestackName, AdvSecurityObjectTypeEnum type, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         return service.listAdvancedSecurityObjectsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            globalRulestackName, skip, top, type, accept, context);
+            globalRulestackName, skip, top, type, APPLICATION_JSON, context);
     }
 
     @Override
@@ -955,11 +917,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListAppIdResponseInner>> listAppIdsWithResponseAsync(String globalRulestackName,
         String appIdVersion, String appPrefix, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAppIds(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, appIdVersion, appPrefix, skip, top, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAppIds(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, appIdVersion, appPrefix, skip, top, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -985,9 +945,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListAppIdResponseInner> listAppIdsWithResponse(String globalRulestackName, String appIdVersion,
         String appPrefix, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         return service.listAppIdsSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            appIdVersion, appPrefix, skip, top, accept, context);
+            appIdVersion, appPrefix, skip, top, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1014,11 +973,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CountriesResponseInner>> listCountriesWithResponseAsync(String globalRulestackName,
         String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listCountries(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, skip, top, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listCountries(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, skip, top, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1042,9 +998,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CountriesResponseInner> listCountriesWithResponse(String globalRulestackName, String skip,
         Integer top, Context context) {
-        final String accept = "application/json";
         return service.listCountriesSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            skip, top, accept, context);
+            skip, top, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1066,11 +1021,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListFirewallsResponseInner>> listFirewallsWithResponseAsync(String globalRulestackName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listFirewalls(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1090,9 +1042,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListFirewallsResponseInner> listFirewallsWithResponse(String globalRulestackName, Context context) {
-        final String accept = "application/json";
         return service.listFirewallsSync(this.client.getEndpoint(), this.client.getApiVersion(), globalRulestackName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -1115,11 +1066,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PredefinedUrlCategoriesResponseInner>>
         listPredefinedUrlCategoriesWithResponseAsync(String globalRulestackName, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPredefinedUrlCategories(this.client.getEndpoint(),
-                this.client.getApiVersion(), globalRulestackName, skip, top, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listPredefinedUrlCategories(this.client.getEndpoint(),
+            this.client.getApiVersion(), globalRulestackName, skip, top, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1143,9 +1092,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PredefinedUrlCategoriesResponseInner>
         listPredefinedUrlCategoriesWithResponse(String globalRulestackName, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         return service.listPredefinedUrlCategoriesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            globalRulestackName, skip, top, accept, context);
+            globalRulestackName, skip, top, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1171,11 +1119,9 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityServicesResponseInner>> listSecurityServicesWithResponseAsync(
         String globalRulestackName, SecurityServicesTypeEnum type, String skip, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecurityServices(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, skip, top, type, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecurityServices(this.client.getEndpoint(),
+            this.client.getApiVersion(), globalRulestackName, skip, top, type, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1201,9 +1147,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityServicesResponseInner> listSecurityServicesWithResponse(String globalRulestackName,
         SecurityServicesTypeEnum type, String skip, Integer top, Context context) {
-        final String accept = "application/json";
         return service.listSecurityServicesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            globalRulestackName, skip, top, type, accept, context);
+            globalRulestackName, skip, top, type, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1226,10 +1171,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> revertWithResponseAsync(String globalRulestackName) {
-        return FluxUtil
-            .withContext(context -> service.revert(this.client.getEndpoint(), this.client.getApiVersion(),
-                globalRulestackName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.revert(this.client.getEndpoint(), this.client.getApiVersion(),
+            globalRulestackName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1270,11 +1213,10 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GlobalRulestackResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GlobalRulestackResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1303,10 +1245,8 @@ public final class GlobalRulestacksClientImpl implements GlobalRulestacksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GlobalRulestackResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<GlobalRulestackResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

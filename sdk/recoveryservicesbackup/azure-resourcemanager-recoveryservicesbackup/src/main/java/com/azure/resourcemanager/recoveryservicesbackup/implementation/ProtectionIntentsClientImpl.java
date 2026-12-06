@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.ProtectionIntentsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.PreValidateEnableBackupResponseInner;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.ProtectionIntentResourceInner;
@@ -142,6 +143,8 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
             @BodyParam("application/json") PreValidateEnableBackupRequest parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provides the details of the protection intent up item. This is an asynchronous operation. To know the status of
      * the operation,
@@ -160,12 +163,9 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectionIntentResourceInner>> getWithResponseAsync(String vaultName,
         String resourceGroupName, String fabricName, String intentObjectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -193,9 +193,8 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectionIntentResourceInner> getWithResponse(String vaultName, String resourceGroupName,
         String fabricName, String intentObjectName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, fabricName, intentObjectName, accept, context);
+            resourceGroupName, vaultName, fabricName, intentObjectName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -223,13 +222,9 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     private Mono<Response<ProtectionIntentResourceInner>> createOrUpdateWithResponseAsync(String vaultName,
         String resourceGroupName, String fabricName, String intentObjectName,
         ProtectionIntentResourceInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -257,11 +252,9 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     public Response<ProtectionIntentResourceInner> createOrUpdateWithResponse(String vaultName,
         String resourceGroupName, String fabricName, String intentObjectName, ProtectionIntentResourceInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName, contentType,
-            accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -287,10 +280,10 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String vaultName, String resourceGroupName, String fabricName,
         String intentObjectName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, fabricName, intentObjectName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,12 +336,10 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PreValidateEnableBackupResponseInner>> validateWithResponseAsync(String azureRegion,
         PreValidateEnableBackupRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(),
-                azureRegion, this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validate(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -374,10 +365,8 @@ public final class ProtectionIntentsClientImpl implements ProtectionIntentsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PreValidateEnableBackupResponseInner> validateWithResponse(String azureRegion,
         PreValidateEnableBackupRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateSync(this.client.getEndpoint(), this.client.getApiVersion(), azureRegion,
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

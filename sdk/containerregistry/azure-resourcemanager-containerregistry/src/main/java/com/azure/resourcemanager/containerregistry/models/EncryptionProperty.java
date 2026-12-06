@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class EncryptionProperty implements JsonSerializable<EncryptionProp
      * @throws IOException If an error occurs while reading the EncryptionProperty.
      */
     public static EncryptionProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionProperty deserializedEncryptionProperty = new EncryptionProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EncryptionProperty::new, (deserializedEncryptionProperty, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedEncryptionProperty.status = EncryptionStatus.fromString(reader.getString());
                 } else if ("keyVaultProperties".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class EncryptionProperty implements JsonSerializable<EncryptionProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionProperty;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -148,11 +147,8 @@ public final class RescoringOptions implements JsonSerializable<RescoringOptions
      */
     @Generated
     public static RescoringOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RescoringOptions deserializedRescoringOptions = new RescoringOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, RescoringOptions::new,
+            (deserializedRescoringOptions, fieldName, reader) -> {
                 if ("enableRescoring".equals(fieldName)) {
                     deserializedRescoringOptions.enableRescoring = reader.getNullable(JsonReader::getBoolean);
                 } else if ("defaultOversampling".equals(fieldName)) {
@@ -163,8 +159,6 @@ public final class RescoringOptions implements JsonSerializable<RescoringOptions
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedRescoringOptions;
-        });
+            });
     }
 }
