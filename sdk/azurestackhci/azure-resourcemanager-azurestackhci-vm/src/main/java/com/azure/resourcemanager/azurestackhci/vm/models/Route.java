@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.models.RouteProperties;
 import java.io.IOException;
@@ -130,12 +129,8 @@ public final class Route implements JsonSerializable<Route> {
      * @throws IOException If an error occurs while reading the Route.
      */
     public static Route fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Route deserializedRoute = new Route();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Route::new, (deserializedRoute, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedRoute.innerProperties = RouteProperties.fromJson(reader);
                 } else if ("name".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class Route implements JsonSerializable<Route> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoute;
-        });
+            });
     }
 }

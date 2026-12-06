@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayAdvancedRoutingConditionSet;
 import com.azure.resourcemanager.network.models.ApplicationGatewayAdvancedRoutingMap;
@@ -1340,13 +1339,9 @@ public final class ApplicationGatewayPropertiesFormat implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ApplicationGatewayPropertiesFormat.
      */
     public static ApplicationGatewayPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayPropertiesFormat deserializedApplicationGatewayPropertiesFormat
-                = new ApplicationGatewayPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayPropertiesFormat::new,
+            (deserializedApplicationGatewayPropertiesFormat, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedApplicationGatewayPropertiesFormat.sku = ApplicationGatewaySku.fromJson(reader);
                 } else if ("deploymentTier".equals(fieldName)) {
@@ -1508,9 +1503,6 @@ public final class ApplicationGatewayPropertiesFormat implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayPropertiesFormat;
-        });
+            });
     }
 }

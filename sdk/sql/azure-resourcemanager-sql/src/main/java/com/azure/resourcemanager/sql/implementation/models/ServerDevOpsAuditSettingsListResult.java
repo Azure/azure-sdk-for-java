@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.fluent.models.ServerDevOpsAuditingSettingsInner;
 import java.io.IOException;
@@ -82,13 +81,9 @@ public final class ServerDevOpsAuditSettingsListResult
      * @throws IOException If an error occurs while reading the ServerDevOpsAuditSettingsListResult.
      */
     public static ServerDevOpsAuditSettingsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerDevOpsAuditSettingsListResult deserializedServerDevOpsAuditSettingsListResult
-                = new ServerDevOpsAuditSettingsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerDevOpsAuditSettingsListResult::new,
+            (deserializedServerDevOpsAuditSettingsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ServerDevOpsAuditingSettingsInner> value
                         = reader.readArray(reader1 -> ServerDevOpsAuditingSettingsInner.fromJson(reader1));
@@ -98,9 +93,6 @@ public final class ServerDevOpsAuditSettingsListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerDevOpsAuditSettingsListResult;
-        });
+            });
     }
 }

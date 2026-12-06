@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -160,12 +159,8 @@ public final class SearchResult implements JsonSerializable<SearchResult> {
      * @throws IOException If an error occurs while reading the SearchResult.
      */
     public static SearchResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchResult deserializedSearchResult = new SearchResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SearchResult::new, (deserializedSearchResult, fieldName, reader) -> {
                 if ("solutionId".equals(fieldName)) {
                     deserializedSearchResult.solutionId = reader.getString();
                 } else if ("content".equals(fieldName)) {
@@ -185,9 +180,6 @@ public final class SearchResult implements JsonSerializable<SearchResult> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSearchResult;
-        });
+            });
     }
 }

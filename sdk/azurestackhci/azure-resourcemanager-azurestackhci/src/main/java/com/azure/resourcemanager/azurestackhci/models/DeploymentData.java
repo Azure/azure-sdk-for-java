@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -519,12 +518,8 @@ public final class DeploymentData implements JsonSerializable<DeploymentData> {
      * @throws IOException If an error occurs while reading the DeploymentData.
      */
     public static DeploymentData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeploymentData deserializedDeploymentData = new DeploymentData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeploymentData::new, (deserializedDeploymentData, fieldName, reader) -> {
                 if ("securitySettings".equals(fieldName)) {
                     deserializedDeploymentData.securitySettings = DeploymentSecuritySettings.fromJson(reader);
                 } else if ("observability".equals(fieldName)) {
@@ -571,9 +566,6 @@ public final class DeploymentData implements JsonSerializable<DeploymentData> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeploymentData;
-        });
+            });
     }
 }

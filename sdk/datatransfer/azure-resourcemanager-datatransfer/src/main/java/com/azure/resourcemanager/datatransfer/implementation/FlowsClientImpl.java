@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datatransfer.implementation;
 
+import static com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datatransfer.fluent.FlowsClient;
@@ -442,6 +443,8 @@ public final class FlowsClientImpl implements FlowsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets flow resource.
      * 
@@ -456,11 +459,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FlowInner>> getWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -484,9 +485,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FlowInner> getWithResponse(String resourceGroupName, String connectionName, String flowName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectionName, flowName, accept, context);
+            resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -510,13 +510,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName, FlowInner flow) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept, flow,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, flow, context), () -> this.client.getContext());
     }
 
     /**
@@ -553,11 +549,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectionName,
         String flowName, FlowInner flow, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept, flow,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, flow, context);
     }
 
     /**
@@ -645,13 +639,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName, FlowsPatch flow) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept, flow,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, flow, context), () -> this.client.getContext());
     }
 
     /**
@@ -688,11 +678,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String connectionName, String flowName,
         FlowsPatch flow, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept, flow,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, flow, context);
     }
 
     /**
@@ -776,10 +764,10 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -893,13 +881,12 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FlowInner>> listByConnectionSinglePageAsync(String resourceGroupName,
         String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, accept, context))
-            .<PagedResponse<FlowInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, connectionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -923,21 +910,6 @@ public final class FlowsClientImpl implements FlowsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param connectionName The name for the connection to perform the operation on.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return flows in a connection along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FlowInner> listByConnectionSinglePage(String resourceGroupName, String connectionName) {
-        return listByConnectionSinglePage(resourceGroupName, connectionName, Context.NONE);
-    }
-
-    /**
-     * Gets flows in a connection.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectionName The name for the connection to perform the operation on.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -947,12 +919,10 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FlowInner> listByConnectionSinglePage(String resourceGroupName, String connectionName,
         Context context) {
-        final String accept = "application/json";
         Response<FlowListResult> res
             = service.listByConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, connectionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -982,11 +952,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1020,9 +988,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> disableWithResponse(String resourceGroupName, String connectionName, String flowName,
         Context context) {
-        final String accept = "application/json";
         return service.disableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1102,11 +1069,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1140,9 +1105,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableWithResponse(String resourceGroupName, String connectionName, String flowName,
         Context context) {
-        final String accept = "application/json";
         return service.enableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1222,11 +1186,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generatePassphraseWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generatePassphrase(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generatePassphrase(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1261,9 +1223,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generatePassphraseWithResponse(String resourceGroupName, String connectionName,
         String flowName, Context context) {
-        final String accept = "application/json";
         return service.generatePassphraseSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1348,12 +1309,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetDestinationEndpointPortsResultInner>>
         getDestinationEndpointPortsWithResponseAsync(String resourceGroupName, String connectionName, String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getDestinationEndpointPorts(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDestinationEndpointPorts(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1378,9 +1336,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetDestinationEndpointPortsResultInner> getDestinationEndpointPortsWithResponse(
         String resourceGroupName, String connectionName, String flowName, Context context) {
-        final String accept = "application/json";
         return service.getDestinationEndpointPortsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1406,12 +1363,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetDestinationEndpointsResultInner>>
         getDestinationEndpointsWithResponseAsync(String resourceGroupName, String connectionName, String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getDestinationEndpoints(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getDestinationEndpoints(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1436,9 +1390,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetDestinationEndpointsResultInner> getDestinationEndpointsWithResponse(String resourceGroupName,
         String connectionName, String flowName, Context context) {
-        final String accept = "application/json";
         return service.getDestinationEndpointsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1464,11 +1417,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StreamSourceAddressesInner>> getSourceAddressesWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSourceAddresses(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSourceAddresses(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1493,9 +1444,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StreamSourceAddressesInner> getSourceAddressesWithResponse(String resourceGroupName,
         String connectionName, String flowName, Context context) {
-        final String accept = "application/json";
         return service.getSourceAddressesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1520,12 +1470,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GetStreamConnectionStringResultInner>>
         getStreamConnectionStringWithResponseAsync(String resourceGroupName, String connectionName, String flowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getStreamConnectionString(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getStreamConnectionString(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1550,9 +1497,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GetStreamConnectionStringResultInner> getStreamConnectionStringWithResponse(
         String resourceGroupName, String connectionName, String flowName, Context context) {
-        final String accept = "application/json";
         return service.getStreamConnectionStringSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1578,13 +1524,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> linkWithResponseAsync(String resourceGroupName, String connectionName,
         String flowName, ResourceBody flow) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.link(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept, flow,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.link(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, flow, context), () -> this.client.getContext());
     }
 
     /**
@@ -1621,10 +1563,8 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> linkWithResponse(String resourceGroupName, String connectionName, String flowName,
         ResourceBody flow, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.linkSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectionName, flowName, contentType, accept, flow, context);
+            resourceGroupName, connectionName, flowName, APPLICATION_JSON, APPLICATION_JSON, flow, context);
     }
 
     /**
@@ -1711,13 +1651,10 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setDestinationEndpointPortsWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName, SetDestinationEndpointPorts streamDestinationEndpointPorts) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setDestinationEndpointPorts(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName,
-                flowName, contentType, accept, streamDestinationEndpointPorts, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setDestinationEndpointPorts(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName,
+            APPLICATION_JSON, APPLICATION_JSON, streamDestinationEndpointPorts, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1756,11 +1693,9 @@ public final class FlowsClientImpl implements FlowsClient {
     private Response<BinaryData> setDestinationEndpointPortsWithResponse(String resourceGroupName,
         String connectionName, String flowName, SetDestinationEndpointPorts streamDestinationEndpointPorts,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setDestinationEndpointPortsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-            streamDestinationEndpointPorts, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, streamDestinationEndpointPorts, context);
     }
 
     /**
@@ -1852,13 +1787,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setDestinationEndpointsWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName, SetDestinationEndpoints streamDestinationEndpoints) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setDestinationEndpoints(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName,
-                flowName, contentType, accept, streamDestinationEndpoints, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setDestinationEndpoints(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName,
+            APPLICATION_JSON, APPLICATION_JSON, streamDestinationEndpoints, context), () -> this.client.getContext());
     }
 
     /**
@@ -1896,11 +1827,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setDestinationEndpointsWithResponse(String resourceGroupName, String connectionName,
         String flowName, SetDestinationEndpoints streamDestinationEndpoints, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setDestinationEndpointsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-            streamDestinationEndpoints, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, streamDestinationEndpoints, context);
     }
 
     /**
@@ -1991,13 +1920,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setPassphraseWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName, SetStreamPassphrase passphrase) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setPassphrase(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-                passphrase, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setPassphrase(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, passphrase, context), () -> this.client.getContext());
     }
 
     /**
@@ -2034,11 +1959,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setPassphraseWithResponse(String resourceGroupName, String connectionName,
         String flowName, SetStreamPassphrase passphrase, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setPassphraseSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-            passphrase, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, passphrase, context);
     }
 
     /**
@@ -2127,13 +2050,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setSourceAddressesWithResponseAsync(String resourceGroupName,
         String connectionName, String flowName, SetSourceAddresses sourceAddresses) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setSourceAddresses(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-                sourceAddresses, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setSourceAddresses(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, sourceAddresses, context), () -> this.client.getContext());
     }
 
     /**
@@ -2171,11 +2090,9 @@ public final class FlowsClientImpl implements FlowsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> setSourceAddressesWithResponse(String resourceGroupName, String connectionName,
         String flowName, SetSourceAddresses sourceAddresses, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.setSourceAddressesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, contentType, accept,
-            sourceAddresses, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectionName, flowName, APPLICATION_JSON,
+            APPLICATION_JSON, sourceAddresses, context);
     }
 
     /**
@@ -2260,12 +2177,10 @@ public final class FlowsClientImpl implements FlowsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FlowInner>> listByConnectionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByConnectionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FlowInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByConnectionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2294,10 +2209,8 @@ public final class FlowsClientImpl implements FlowsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FlowInner> listByConnectionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FlowListResult> res
-            = service.listByConnectionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByConnectionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

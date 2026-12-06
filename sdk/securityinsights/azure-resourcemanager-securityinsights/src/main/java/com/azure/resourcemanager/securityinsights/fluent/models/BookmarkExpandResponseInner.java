@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.BookmarkExpandResponseValue;
 import com.azure.resourcemanager.securityinsights.models.ExpansionResultsMetadata;
@@ -72,12 +71,8 @@ public final class BookmarkExpandResponseInner implements JsonSerializable<Bookm
      * @throws IOException If an error occurs while reading the BookmarkExpandResponseInner.
      */
     public static BookmarkExpandResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BookmarkExpandResponseInner deserializedBookmarkExpandResponseInner = new BookmarkExpandResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BookmarkExpandResponseInner::new, (deserializedBookmarkExpandResponseInner, fieldName, reader) -> {
                 if ("metaData".equals(fieldName)) {
                     deserializedBookmarkExpandResponseInner.metaData = ExpansionResultsMetadata.fromJson(reader);
                 } else if ("value".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class BookmarkExpandResponseInner implements JsonSerializable<Bookm
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBookmarkExpandResponseInner;
-        });
+            });
     }
 }

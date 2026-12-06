@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -90,12 +89,8 @@ public final class CapabilitiesCapabilities implements JsonSerializable<Capabili
      * @throws IOException If an error occurs while reading the CapabilitiesCapabilities.
      */
     public static CapabilitiesCapabilities fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilitiesCapabilities deserializedCapabilitiesCapabilities = new CapabilitiesCapabilities();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CapabilitiesCapabilities::new, (deserializedCapabilitiesCapabilities, fieldName, reader) -> {
                 if ("maxMemoryInGB".equals(fieldName)) {
                     deserializedCapabilitiesCapabilities.maxMemoryInGB = reader.getNullable(JsonReader::getFloat);
                 } else if ("maxCpu".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class CapabilitiesCapabilities implements JsonSerializable<Capabili
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilitiesCapabilities;
-        });
+            });
     }
 }

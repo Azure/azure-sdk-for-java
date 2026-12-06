@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dnsresolver.implementation;
 
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dnsresolver.fluent.DnsResolverPolicyVirtualNetworkLinksClient;
@@ -204,6 +205,8 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets properties of a DNS resolver policy virtual network link.
      * 
@@ -220,12 +223,9 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DnsResolverPolicyVirtualNetworkLinkInner>> getWithResponseAsync(String resourceGroupName,
         String dnsResolverPolicyName, String dnsResolverPolicyVirtualNetworkLinkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-                dnsResolverPolicyVirtualNetworkLinkName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
+            dnsResolverPolicyVirtualNetworkLinkName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -251,9 +251,9 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DnsResolverPolicyVirtualNetworkLinkInner> getWithResponse(String resourceGroupName,
         String dnsResolverPolicyName, String dnsResolverPolicyVirtualNetworkLinkName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, dnsResolverPolicyName, dnsResolverPolicyVirtualNetworkLinkName, accept, context);
+            resourceGroupName, dnsResolverPolicyName, dnsResolverPolicyVirtualNetworkLinkName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -286,12 +286,10 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String dnsResolverPolicyName, String dnsResolverPolicyVirtualNetworkLinkName,
         DnsResolverPolicyVirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, ifNoneMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
+            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -341,11 +339,10 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dnsResolverPolicyName,
         String dnsResolverPolicyVirtualNetworkLinkName, DnsResolverPolicyVirtualNetworkLinkInner parameters,
         String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, ifNoneMatch, contentType, accept, parameters, context);
+            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -403,32 +400,6 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
             .<DnsResolverPolicyVirtualNetworkLinkInner, DnsResolverPolicyVirtualNetworkLinkInner>getLroResult(mono,
                 this.client.getHttpPipeline(), DnsResolverPolicyVirtualNetworkLinkInner.class,
                 DnsResolverPolicyVirtualNetworkLinkInner.class, this.client.getContext());
-    }
-
-    /**
-     * Creates or updates a DNS resolver policy virtual network link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverPolicyName The name of the DNS resolver policy.
-     * @param dnsResolverPolicyVirtualNetworkLinkName The name of the DNS resolver policy virtual network link for the
-     * DNS resolver policy.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a DNS resolver policy virtual network link.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DnsResolverPolicyVirtualNetworkLinkInner>, DnsResolverPolicyVirtualNetworkLinkInner>
-        beginCreateOrUpdate(String resourceGroupName, String dnsResolverPolicyName,
-            String dnsResolverPolicyVirtualNetworkLinkName, DnsResolverPolicyVirtualNetworkLinkInner parameters,
-            String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, dnsResolverPolicyName, dnsResolverPolicyVirtualNetworkLinkName,
-            parameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -546,13 +517,10 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String dnsResolverPolicyName, String dnsResolverPolicyVirtualNetworkLinkName,
         DnsResolverPolicyVirtualNetworkLinkPatch parameters, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-                dnsResolverPolicyVirtualNetworkLinkName, ifMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
+            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -598,11 +566,9 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dnsResolverPolicyName,
         String dnsResolverPolicyVirtualNetworkLinkName, DnsResolverPolicyVirtualNetworkLinkPatch parameters,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, contentType, accept, parameters, context);
+            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -657,30 +623,6 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
             .<DnsResolverPolicyVirtualNetworkLinkInner, DnsResolverPolicyVirtualNetworkLinkInner>getLroResult(mono,
                 this.client.getHttpPipeline(), DnsResolverPolicyVirtualNetworkLinkInner.class,
                 DnsResolverPolicyVirtualNetworkLinkInner.class, this.client.getContext());
-    }
-
-    /**
-     * Updates a DNS resolver policy virtual network link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverPolicyName The name of the DNS resolver policy.
-     * @param dnsResolverPolicyVirtualNetworkLinkName The name of the DNS resolver policy virtual network link for the
-     * DNS resolver policy.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a DNS resolver policy virtual network link.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<DnsResolverPolicyVirtualNetworkLinkInner>, DnsResolverPolicyVirtualNetworkLinkInner>
-        beginUpdate(String resourceGroupName, String dnsResolverPolicyName,
-            String dnsResolverPolicyVirtualNetworkLinkName, DnsResolverPolicyVirtualNetworkLinkPatch parameters,
-            String ifMatch) {
-        return beginUpdate(resourceGroupName, dnsResolverPolicyName, dnsResolverPolicyVirtualNetworkLinkName,
-            parameters, ifMatch, Context.NONE);
     }
 
     @Override
@@ -787,11 +729,9 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String dnsResolverPolicyName, String dnsResolverPolicyVirtualNetworkLinkName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
-                dnsResolverPolicyVirtualNetworkLinkName, ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName,
+            dnsResolverPolicyVirtualNetworkLinkName, ifMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -881,27 +821,6 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
             dnsResolverPolicyVirtualNetworkLinkName, ifMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Deletes a DNS resolver policy virtual network link. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverPolicyName The name of the DNS resolver policy.
-     * @param dnsResolverPolicyVirtualNetworkLinkName The name of the DNS resolver policy virtual network link for the
-     * DNS resolver policy.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsResolverPolicyName,
-        String dnsResolverPolicyVirtualNetworkLinkName, String ifMatch) {
-        return beginDelete(resourceGroupName, dnsResolverPolicyName, dnsResolverPolicyVirtualNetworkLinkName, ifMatch,
-            Context.NONE);
     }
 
     @Override
@@ -995,14 +914,12 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner>> listSinglePageAsync(String resourceGroupName,
         String dnsResolverPolicyName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsResolverPolicyName, top, accept, context))
-            .<PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, dnsResolverPolicyName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1049,23 +966,6 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param dnsResolverPolicyName The name of the DNS resolver policy.
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DnsResolverPolicyVirtualNetworkLink list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner> listSinglePage(String resourceGroupName,
-        String dnsResolverPolicyName, Integer top) {
-        return listSinglePage(resourceGroupName, dnsResolverPolicyName, top, Context.NONE);
-    }
-
-    /**
-     * Lists DNS resolver policy virtual network links.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsResolverPolicyName The name of the DNS resolver policy.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1075,12 +975,10 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner> listSinglePage(String resourceGroupName,
         String dnsResolverPolicyName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<DnsResolverPolicyVirtualNetworkLinkListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, dnsResolverPolicyName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, dnsResolverPolicyName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1111,12 +1009,10 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1146,10 +1042,8 @@ public final class DnsResolverPolicyVirtualNetworkLinksClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DnsResolverPolicyVirtualNetworkLinkInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DnsResolverPolicyVirtualNetworkLinkListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

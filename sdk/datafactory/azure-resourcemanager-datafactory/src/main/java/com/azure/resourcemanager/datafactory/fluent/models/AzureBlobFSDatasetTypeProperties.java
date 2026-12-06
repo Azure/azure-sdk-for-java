@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.DatasetCompression;
 import com.azure.resourcemanager.datafactory.models.DatasetStorageFormat;
@@ -154,13 +153,9 @@ public final class AzureBlobFSDatasetTypeProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AzureBlobFSDatasetTypeProperties.
      */
     public static AzureBlobFSDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureBlobFSDatasetTypeProperties deserializedAzureBlobFSDatasetTypeProperties
-                = new AzureBlobFSDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureBlobFSDatasetTypeProperties::new,
+            (deserializedAzureBlobFSDatasetTypeProperties, fieldName, reader) -> {
                 if ("folderPath".equals(fieldName)) {
                     deserializedAzureBlobFSDatasetTypeProperties.folderPath = reader.readUntyped();
                 } else if ("fileName".equals(fieldName)) {
@@ -172,9 +167,6 @@ public final class AzureBlobFSDatasetTypeProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureBlobFSDatasetTypeProperties;
-        });
+            });
     }
 }

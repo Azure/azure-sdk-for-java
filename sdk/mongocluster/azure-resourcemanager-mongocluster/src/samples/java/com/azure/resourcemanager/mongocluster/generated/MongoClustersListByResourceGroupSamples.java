@@ -9,7 +9,7 @@ package com.azure.resourcemanager.mongocluster.generated;
  */
 public final class MongoClustersListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-09-01/MongoClusters_ListByResourceGroup.json
+     * x-ms-original-file: 2026-10-15-preview/MongoClusters_ListByResourceGroup.json
      */
     /**
      * Sample code: Lists the DocumentDB cluster resources in a resource group.
