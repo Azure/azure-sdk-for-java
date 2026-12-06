@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,12 +171,8 @@ public final class EncryptionDetails implements JsonSerializable<EncryptionDetai
      * @throws IOException If an error occurs while reading the EncryptionDetails.
      */
     public static EncryptionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionDetails deserializedEncryptionDetails = new EncryptionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, EncryptionDetails::new, (deserializedEncryptionDetails, fieldName, reader) -> {
                 if ("encryptionEnabled".equals(fieldName)) {
                     deserializedEncryptionDetails.encryptionEnabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("kekUrl".equals(fieldName)) {
@@ -191,9 +186,6 @@ public final class EncryptionDetails implements JsonSerializable<EncryptionDetai
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionDetails;
-        });
+            });
     }
 }

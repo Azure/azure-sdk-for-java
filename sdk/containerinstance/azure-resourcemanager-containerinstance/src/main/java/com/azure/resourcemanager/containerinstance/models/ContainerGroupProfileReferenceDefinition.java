@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,13 +104,9 @@ public final class ContainerGroupProfileReferenceDefinition
      * @throws IOException If an error occurs while reading the ContainerGroupProfileReferenceDefinition.
      */
     public static ContainerGroupProfileReferenceDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerGroupProfileReferenceDefinition deserializedContainerGroupProfileReferenceDefinition
-                = new ContainerGroupProfileReferenceDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerGroupProfileReferenceDefinition::new,
+            (deserializedContainerGroupProfileReferenceDefinition, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedContainerGroupProfileReferenceDefinition.id = reader.getString();
                 } else if ("revision".equals(fieldName)) {
@@ -120,9 +115,6 @@ public final class ContainerGroupProfileReferenceDefinition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerGroupProfileReferenceDefinition;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,21 +61,14 @@ public final class ElasticSnapshotProperties implements JsonSerializable<Elastic
      * @throws IOException If an error occurs while reading the ElasticSnapshotProperties.
      */
     public static ElasticSnapshotProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticSnapshotProperties deserializedElasticSnapshotProperties = new ElasticSnapshotProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticSnapshotProperties::new, (deserializedElasticSnapshotProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedElasticSnapshotProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticSnapshotProperties;
-        });
+            });
     }
 }

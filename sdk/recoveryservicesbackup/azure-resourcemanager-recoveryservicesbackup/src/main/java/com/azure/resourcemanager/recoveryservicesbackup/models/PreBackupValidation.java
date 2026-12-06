@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class PreBackupValidation implements JsonSerializable<PreBackupVali
      * @throws IOException If an error occurs while reading the PreBackupValidation.
      */
     public static PreBackupValidation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PreBackupValidation deserializedPreBackupValidation = new PreBackupValidation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, PreBackupValidation::new, (deserializedPreBackupValidation, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedPreBackupValidation.status = InquiryStatus.fromString(reader.getString());
                 } else if ("code".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class PreBackupValidation implements JsonSerializable<PreBackupVali
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPreBackupValidation;
-        });
+            });
     }
 }

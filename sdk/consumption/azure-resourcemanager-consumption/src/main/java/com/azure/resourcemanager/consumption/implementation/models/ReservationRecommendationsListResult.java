@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.fluent.models.ReservationRecommendationInner;
 import java.io.IOException;
@@ -85,13 +84,9 @@ public final class ReservationRecommendationsListResult
      * @throws IOException If an error occurs while reading the ReservationRecommendationsListResult.
      */
     public static ReservationRecommendationsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReservationRecommendationsListResult deserializedReservationRecommendationsListResult
-                = new ReservationRecommendationsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReservationRecommendationsListResult::new,
+            (deserializedReservationRecommendationsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ReservationRecommendationInner> value
                         = reader.readArray(reader1 -> ReservationRecommendationInner.fromJson(reader1));
@@ -103,9 +98,6 @@ public final class ReservationRecommendationsListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReservationRecommendationsListResult;
-        });
+            });
     }
 }

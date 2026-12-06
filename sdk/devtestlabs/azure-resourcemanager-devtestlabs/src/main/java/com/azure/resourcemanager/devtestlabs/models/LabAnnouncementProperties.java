@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -204,12 +203,8 @@ public final class LabAnnouncementProperties implements JsonSerializable<LabAnno
      * @throws IOException If an error occurs while reading the LabAnnouncementProperties.
      */
     public static LabAnnouncementProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabAnnouncementProperties deserializedLabAnnouncementProperties = new LabAnnouncementProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabAnnouncementProperties::new, (deserializedLabAnnouncementProperties, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedLabAnnouncementProperties.title = reader.getString();
                 } else if ("markdown".equals(fieldName)) {
@@ -228,9 +223,6 @@ public final class LabAnnouncementProperties implements JsonSerializable<LabAnno
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabAnnouncementProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,20 +73,13 @@ public final class AaaaRecord implements JsonSerializable<AaaaRecord> {
      * @throws IOException If an error occurs while reading the AaaaRecord.
      */
     public static AaaaRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AaaaRecord deserializedAaaaRecord = new AaaaRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader, AaaaRecord::new,
+            (deserializedAaaaRecord, fieldName, reader) -> {
                 if ("ipv6Address".equals(fieldName)) {
                     deserializedAaaaRecord.ipv6Address = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAaaaRecord;
-        });
+            });
     }
 }

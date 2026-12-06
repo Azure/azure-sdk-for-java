@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.sql.implementation;
 
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sql.fluent.LongTermRetentionBackupsClient;
@@ -408,38 +410,44 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<LongTermRetentionBackupInner>> getWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
+            backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -458,32 +466,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LongTermRetentionBackupInner>> getWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context);
+            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -514,33 +517,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
+            backupName, context), () -> this.client.getContext());
     }
 
     /**
@@ -559,27 +555,22 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
@@ -700,33 +691,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByDatabaseSinglePageAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, Boolean onlyLatestPerDatabase,
         DatabaseState databaseState) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, onlyLatestPerDatabase, databaseState, accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByDatabase(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    locationName, longTermRetentionServerName, longTermRetentionDatabaseName, onlyLatestPerDatabase,
+                    databaseState, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -748,33 +733,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByDatabaseSinglePageAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, Boolean onlyLatestPerDatabase,
         DatabaseState databaseState, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByDatabase(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 locationName, longTermRetentionServerName, longTermRetentionDatabaseName, onlyLatestPerDatabase,
-                databaseState, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                databaseState, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -848,40 +826,33 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> changeAccessTierWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         ChangeLongTermRetentionBackupAccessTierParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.changeAccessTier(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.changeAccessTier(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -902,39 +873,32 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> changeAccessTierWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         ChangeLongTermRetentionBackupAccessTierParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.changeAccessTier(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
-            backupName, contentType, accept, parameters, context);
+            backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1053,40 +1017,33 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> copyWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         CopyLongTermRetentionBackupParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.copy(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.copy(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1108,39 +1065,32 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> copyWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         CopyLongTermRetentionBackupParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.copy(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, contentType, accept,
-            parameters, context);
+            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -1261,34 +1211,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> lockTimeBasedImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.lockTimeBasedImmutability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.lockTimeBasedImmutability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1307,33 +1249,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> lockTimeBasedImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.lockTimeBasedImmutability(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
-            backupName, accept, context);
+            backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1443,34 +1379,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> removeLegalHoldImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeLegalHoldImmutability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.removeLegalHoldImmutability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1489,33 +1417,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> removeLegalHoldImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.removeLegalHoldImmutability(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
-            backupName, accept, context);
+            backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1625,34 +1547,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> removeTimeBasedImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeTimeBasedImmutability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.removeTimeBasedImmutability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1671,33 +1585,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> removeTimeBasedImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.removeTimeBasedImmutability(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
-            backupName, accept, context);
+            backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1807,34 +1715,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> setLegalHoldImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setLegalHoldImmutability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.setLegalHoldImmutability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1853,33 +1753,27 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> setLegalHoldImmutabilityWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.setLegalHoldImmutability(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), locationName, longTermRetentionServerName, longTermRetentionDatabaseName,
-            backupName, accept, context);
+            backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1990,40 +1884,33 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         UpdateLongTermRetentionBackupParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2045,39 +1932,32 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String locationName,
         String longTermRetentionServerName, String longTermRetentionDatabaseName, String backupName,
         UpdateLongTermRetentionBackupParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, contentType, accept,
-            parameters, context);
+            locationName, longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -2199,38 +2079,29 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<LongTermRetentionBackupInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -2251,37 +2122,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<LongTermRetentionBackupInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, accept, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -2314,37 +2178,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> deleteByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.deleteByResourceGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteByResourceGroup(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
+            longTermRetentionServerName, longTermRetentionDatabaseName, backupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2365,31 +2222,25 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> deleteByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.deleteByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -2517,38 +2368,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByResourceGroupDatabaseSinglePageAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, Boolean onlyLatestPerDatabase, DatabaseState databaseState) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service
+                .listByResourceGroupDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
                     this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                    longTermRetentionDatabaseName, onlyLatestPerDatabase, databaseState, accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                    longTermRetentionDatabaseName, onlyLatestPerDatabase, databaseState, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2572,37 +2415,29 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, Boolean onlyLatestPerDatabase, DatabaseState databaseState,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroupDatabase(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, onlyLatestPerDatabase, databaseState, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                longTermRetentionDatabaseName, onlyLatestPerDatabase, databaseState, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -2676,45 +2511,36 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> changeAccessTierByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, ChangeLongTermRetentionBackupAccessTierParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.changeAccessTierByResourceGroup(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.changeAccessTierByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2736,43 +2562,35 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> changeAccessTierByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, ChangeLongTermRetentionBackupAccessTierParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.changeAccessTierByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -2897,44 +2715,36 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> copyByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, CopyLongTermRetentionBackupParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.copyByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.copyByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2957,43 +2767,35 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> copyByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, CopyLongTermRetentionBackupParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.copyByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -3122,38 +2924,31 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> lockTimeBasedImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.lockTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(),
+        return withContext(
+            context -> service.lockTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3174,37 +2969,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> lockTimeBasedImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.lockTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, accept, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3326,38 +3114,31 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> removeLegalHoldImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(),
+        return withContext(
+            context -> service.removeLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3378,37 +3159,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> removeLegalHoldImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.removeLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-            longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context);
+            longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3530,38 +3304,31 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> removeTimeBasedImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.removeTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(),
+        return withContext(
+            context -> service.removeTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3582,37 +3349,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> removeTimeBasedImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.removeTimeBasedImmutabilityByResourceGroup(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-            longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context);
+            longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3734,38 +3494,31 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> setLegalHoldImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.setLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(),
+        return withContext(
+            context -> service.setLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                longTermRetentionServerName, longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3786,37 +3539,30 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> setLegalHoldImmutabilityByResourceGroupWithResponseAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         String longTermRetentionDatabaseName, String backupName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.setLegalHoldImmutabilityByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, accept, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -3938,45 +3684,36 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     public Mono<Response<Flux<ByteBuffer>>> updateByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, UpdateLongTermRetentionBackupParameters parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                    longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
+                longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -3999,43 +3736,35 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<Response<Flux<ByteBuffer>>> updateByResourceGroupWithResponseAsync(String resourceGroupName,
         String locationName, String longTermRetentionServerName, String longTermRetentionDatabaseName,
         String backupName, UpdateLongTermRetentionBackupParameters parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionDatabaseName, "longTermRetentionDatabaseName"))
+            != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionDatabaseName == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter longTermRetentionDatabaseName is required and cannot be null."));
+        if ((validationError = validateNotNull(backupName, "backupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (backupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter backupName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.updateByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-            longTermRetentionDatabaseName, backupName, contentType, accept, parameters, context);
+            longTermRetentionDatabaseName, backupName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -4178,25 +3907,19 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByLocationSinglePageAsync(String locationName,
         Boolean onlyLatestPerDatabase, DatabaseState databaseState, String skiptoken, Long top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, onlyLatestPerDatabase, databaseState, skiptoken, top,
-                accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByLocation(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    locationName, onlyLatestPerDatabase, databaseState, skiptoken, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4217,24 +3940,18 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByLocationSinglePageAsync(String locationName,
         Boolean onlyLatestPerDatabase, DatabaseState databaseState, String skiptoken, Long top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByLocation(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                locationName, onlyLatestPerDatabase, databaseState, skiptoken, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                locationName, onlyLatestPerDatabase, databaseState, skiptoken, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4317,29 +4034,23 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByServerSinglePageAsync(String locationName,
         String longTermRetentionServerName, Boolean onlyLatestPerDatabase, DatabaseState databaseState,
         String skiptoken, Long top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, longTermRetentionServerName, onlyLatestPerDatabase,
-                databaseState, skiptoken, top, accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    locationName, longTermRetentionServerName, onlyLatestPerDatabase, databaseState, skiptoken, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4362,29 +4073,22 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByServerSinglePageAsync(String locationName,
         String longTermRetentionServerName, Boolean onlyLatestPerDatabase, DatabaseState databaseState,
         String skiptoken, Long top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByServer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                locationName, longTermRetentionServerName, onlyLatestPerDatabase, databaseState, skiptoken, top, accept,
-                context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                locationName, longTermRetentionServerName, onlyLatestPerDatabase, databaseState, skiptoken, top,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4475,29 +4179,23 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByResourceGroupLocationSinglePageAsync(
         String resourceGroupName, String locationName, Boolean onlyLatestPerDatabase, DatabaseState databaseState,
         String skiptoken, Long top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroupLocation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                onlyLatestPerDatabase, databaseState, skiptoken, top, accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroupLocation(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, locationName, onlyLatestPerDatabase,
+                    databaseState, skiptoken, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4520,29 +4218,22 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByResourceGroupLocationSinglePageAsync(
         String resourceGroupName, String locationName, Boolean onlyLatestPerDatabase, DatabaseState databaseState,
         String skiptoken, Long top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroupLocation(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, locationName, onlyLatestPerDatabase, databaseState,
-                skiptoken, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                skiptoken, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4633,33 +4324,26 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByResourceGroupServerSinglePageAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         Boolean onlyLatestPerDatabase, DatabaseState databaseState, String skiptoken, Long top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroupServer(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, locationName,
-                longTermRetentionServerName, onlyLatestPerDatabase, databaseState, skiptoken, top, accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroupServer(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
+                    onlyLatestPerDatabase, databaseState, skiptoken, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4683,33 +4367,25 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByResourceGroupServerSinglePageAsync(
         String resourceGroupName, String locationName, String longTermRetentionServerName,
         Boolean onlyLatestPerDatabase, DatabaseState databaseState, String skiptoken, Long top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(locationName, "locationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (locationName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter locationName is required and cannot be null."));
+        if ((validationError = validateNotNull(longTermRetentionServerName, "longTermRetentionServerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (longTermRetentionServerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter longTermRetentionServerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByResourceGroupServer(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, locationName, longTermRetentionServerName,
-                onlyLatestPerDatabase, databaseState, skiptoken, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                onlyLatestPerDatabase, databaseState, skiptoken, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -4796,19 +4472,17 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByDatabaseNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByDatabaseNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4825,18 +4499,16 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByDatabaseNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByDatabaseNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4852,19 +4524,18 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupDatabaseNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByResourceGroupDatabaseNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroupDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4881,18 +4552,16 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupDatabaseNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupDatabaseNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupDatabaseNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4907,19 +4576,17 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByLocationNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4936,18 +4603,16 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByLocationNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByLocationNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -4962,19 +4627,17 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByServerNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -4991,18 +4654,16 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>> listByServerNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByServerNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5018,19 +4679,18 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupLocationNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByResourceGroupLocationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroupLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5047,18 +4707,16 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupLocationNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupLocationNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupLocationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -5074,20 +4732,18 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupServerNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupServerNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<LongTermRetentionBackupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroupServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -5104,17 +4760,15 @@ public final class LongTermRetentionBackupsClientImpl implements LongTermRetenti
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<LongTermRetentionBackupInner>>
         listByResourceGroupServerNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupServerNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupServerNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

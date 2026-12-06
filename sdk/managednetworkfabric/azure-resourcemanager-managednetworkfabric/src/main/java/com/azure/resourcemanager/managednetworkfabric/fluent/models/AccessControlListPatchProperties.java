@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.AccessControlListMatchConfigurationPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.AclType;
@@ -319,13 +318,9 @@ public final class AccessControlListPatchProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the AccessControlListPatchProperties.
      */
     public static AccessControlListPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessControlListPatchProperties deserializedAccessControlListPatchProperties
-                = new AccessControlListPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessControlListPatchProperties::new,
+            (deserializedAccessControlListPatchProperties, fieldName, reader) -> {
                 if ("configurationType".equals(fieldName)) {
                     deserializedAccessControlListPatchProperties.configurationType
                         = ConfigurationType.fromString(reader.getString());
@@ -360,9 +355,6 @@ public final class AccessControlListPatchProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessControlListPatchProperties;
-        });
+            });
     }
 }

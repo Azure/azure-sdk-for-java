@@ -10,48 +10,48 @@ import java.util.Collection;
 /**
  * OSType enums.
  */
-public final class BatchOSType extends ExpandableStringEnum<BatchOSType> {
+public final class OsType extends ExpandableStringEnum<OsType> {
 
     /**
      * The Linux operating system.
      */
     @Generated
-    public static final BatchOSType LINUX = fromString("linux");
+    public static final OsType LINUX = fromString("linux");
 
     /**
      * The Windows operating system.
      */
     @Generated
-    public static final BatchOSType WINDOWS = fromString("windows");
+    public static final OsType WINDOWS = fromString("windows");
 
     /**
-     * Creates a new instance of BatchOSType value.
+     * Creates a new instance of OsType value.
      *
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Generated
     @Deprecated
-    public BatchOSType() {
+    public OsType() {
     }
 
     /**
-     * Creates or finds a BatchOSType from its string representation.
+     * Creates or finds a OsType from its string representation.
      *
      * @param name a name to look for.
-     * @return the corresponding BatchOSType.
+     * @return the corresponding OsType.
      */
     @Generated
-    public static BatchOSType fromString(String name) {
-        return fromString(name, BatchOSType.class);
+    public static OsType fromString(String name) {
+        return fromString(name, OsType.class);
     }
 
     /**
-     * Gets known BatchOSType values.
+     * Gets known OsType values.
      *
-     * @return known BatchOSType values.
+     * @return known OsType values.
      */
     @Generated
-    public static Collection<BatchOSType> values() {
-        return values(BatchOSType.class);
+    public static Collection<OsType> values() {
+        return values(OsType.class);
     }
 }

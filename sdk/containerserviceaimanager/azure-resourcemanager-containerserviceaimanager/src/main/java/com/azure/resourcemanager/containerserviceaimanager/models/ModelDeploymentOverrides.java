@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerserviceaimanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -72,21 +71,14 @@ public final class ModelDeploymentOverrides implements JsonSerializable<ModelDep
      * @throws IOException If an error occurs while reading the ModelDeploymentOverrides.
      */
     public static ModelDeploymentOverrides fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ModelDeploymentOverrides deserializedModelDeploymentOverrides = new ModelDeploymentOverrides();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerserviceaimanager.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ModelDeploymentOverrides::new, (deserializedModelDeploymentOverrides, fieldName, reader) -> {
                 if ("values".equals(fieldName)) {
                     Map<String, String> values = reader.readMap(reader1 -> reader1.getString());
                     deserializedModelDeploymentOverrides.values = values;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedModelDeploymentOverrides;
-        });
+            });
     }
 }

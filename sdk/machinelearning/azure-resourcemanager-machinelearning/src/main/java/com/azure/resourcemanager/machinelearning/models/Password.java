@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class Password implements JsonSerializable<Password> {
      * @throws IOException If an error occurs while reading the Password.
      */
     public static Password fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Password deserializedPassword = new Password();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Password::new, (deserializedPassword, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedPassword.name = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class Password implements JsonSerializable<Password> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPassword;
-        });
+            });
     }
 }

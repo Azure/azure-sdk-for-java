@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.batch.models.AllocationState;
 import com.azure.resourcemanager.batch.models.ApplicationPackageReference;
@@ -775,12 +774,8 @@ public final class PoolProperties implements JsonSerializable<PoolProperties> {
      * @throws IOException If an error occurs while reading the PoolProperties.
      */
     public static PoolProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolProperties deserializedPoolProperties = new PoolProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolProperties::new, (deserializedPoolProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedPoolProperties.displayName = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
@@ -845,9 +840,6 @@ public final class PoolProperties implements JsonSerializable<PoolProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolProperties;
-        });
+            });
     }
 }

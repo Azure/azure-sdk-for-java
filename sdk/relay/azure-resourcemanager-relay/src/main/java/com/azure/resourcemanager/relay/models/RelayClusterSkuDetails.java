@@ -7,7 +7,6 @@ package com.azure.resourcemanager.relay.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class RelayClusterSkuDetails implements JsonSerializable<RelayClust
      * @throws IOException If an error occurs while reading the RelayClusterSkuDetails.
      */
     public static RelayClusterSkuDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RelayClusterSkuDetails deserializedRelayClusterSkuDetails = new RelayClusterSkuDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RelayClusterSkuDetails::new, (deserializedRelayClusterSkuDetails, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedRelayClusterSkuDetails.name = RelayClusterSkuName.fromString(reader.getString());
                 } else if ("tier".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class RelayClusterSkuDetails implements JsonSerializable<RelayClust
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRelayClusterSkuDetails;
-        });
+            });
     }
 }
