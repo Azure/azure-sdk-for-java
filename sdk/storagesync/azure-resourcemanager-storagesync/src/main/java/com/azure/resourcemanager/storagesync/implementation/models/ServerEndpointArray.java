@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.fluent.models.ServerEndpointInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class ServerEndpointArray implements JsonSerializable<ServerEndpoin
      * @throws IOException If an error occurs while reading the ServerEndpointArray.
      */
     public static ServerEndpointArray fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerEndpointArray deserializedServerEndpointArray = new ServerEndpointArray();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerEndpointArray::new, (deserializedServerEndpointArray, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ServerEndpointInner> value
                         = reader.readArray(reader1 -> ServerEndpointInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class ServerEndpointArray implements JsonSerializable<ServerEndpoin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerEndpointArray;
-        });
+            });
     }
 }

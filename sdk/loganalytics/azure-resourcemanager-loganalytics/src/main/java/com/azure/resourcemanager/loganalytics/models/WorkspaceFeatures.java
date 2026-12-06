@@ -7,7 +7,6 @@ package com.azure.resourcemanager.loganalytics.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -264,13 +263,8 @@ public final class WorkspaceFeatures implements JsonSerializable<WorkspaceFeatur
      * @throws IOException If an error occurs while reading the WorkspaceFeatures.
      */
     public static WorkspaceFeatures fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceFeatures deserializedWorkspaceFeatures = new WorkspaceFeatures();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceFeatures::new, (deserializedWorkspaceFeatures, fieldName, reader) -> {
                 if ("enableDataExport".equals(fieldName)) {
                     deserializedWorkspaceFeatures.enableDataExport = reader.getNullable(JsonReader::getBoolean);
                 } else if ("immediatePurgeDataOn30Days".equals(fieldName)) {
@@ -292,16 +286,12 @@ public final class WorkspaceFeatures implements JsonSerializable<WorkspaceFeatur
                 } else if ("dataAuthorizationMode".equals(fieldName)) {
                     deserializedWorkspaceFeatures.dataAuthorizationMode = reader.getNullable(JsonReader::getBoolean);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedWorkspaceFeatures.additionalProperties == null) {
+                        deserializedWorkspaceFeatures.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedWorkspaceFeatures.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedWorkspaceFeatures.additionalProperties = additionalProperties;
-
-            return deserializedWorkspaceFeatures;
-        });
+            });
     }
 }

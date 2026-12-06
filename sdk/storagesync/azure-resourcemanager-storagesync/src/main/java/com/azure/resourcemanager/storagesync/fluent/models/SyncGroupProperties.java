@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class SyncGroupProperties implements JsonSerializable<SyncGroupProp
      * @throws IOException If an error occurs while reading the SyncGroupProperties.
      */
     public static SyncGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SyncGroupProperties deserializedSyncGroupProperties = new SyncGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SyncGroupProperties::new, (deserializedSyncGroupProperties, fieldName, reader) -> {
                 if ("uniqueId".equals(fieldName)) {
                     deserializedSyncGroupProperties.uniqueId = reader.getString();
                 } else if ("syncGroupStatus".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class SyncGroupProperties implements JsonSerializable<SyncGroupProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSyncGroupProperties;
-        });
+            });
     }
 }

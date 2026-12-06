@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AddressSpace;
 import com.azure.resourcemanager.network.models.BgpSettings;
@@ -190,13 +189,9 @@ public final class LocalNetworkGatewayPropertiesFormat
      * @throws IOException If an error occurs while reading the LocalNetworkGatewayPropertiesFormat.
      */
     public static LocalNetworkGatewayPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LocalNetworkGatewayPropertiesFormat deserializedLocalNetworkGatewayPropertiesFormat
-                = new LocalNetworkGatewayPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LocalNetworkGatewayPropertiesFormat::new,
+            (deserializedLocalNetworkGatewayPropertiesFormat, fieldName, reader) -> {
                 if ("localNetworkAddressSpace".equals(fieldName)) {
                     deserializedLocalNetworkGatewayPropertiesFormat.localNetworkAddressSpace
                         = AddressSpace.fromJson(reader);
@@ -214,9 +209,6 @@ public final class LocalNetworkGatewayPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLocalNetworkGatewayPropertiesFormat;
-        });
+            });
     }
 }

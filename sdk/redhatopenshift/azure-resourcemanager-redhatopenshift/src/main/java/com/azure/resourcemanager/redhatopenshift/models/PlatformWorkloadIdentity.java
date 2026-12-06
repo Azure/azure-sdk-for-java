@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class PlatformWorkloadIdentity implements JsonSerializable<Platform
      * @throws IOException If an error occurs while reading the PlatformWorkloadIdentity.
      */
     public static PlatformWorkloadIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlatformWorkloadIdentity deserializedPlatformWorkloadIdentity = new PlatformWorkloadIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlatformWorkloadIdentity::new, (deserializedPlatformWorkloadIdentity, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedPlatformWorkloadIdentity.resourceId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -109,9 +104,6 @@ public final class PlatformWorkloadIdentity implements JsonSerializable<Platform
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlatformWorkloadIdentity;
-        });
+            });
     }
 }

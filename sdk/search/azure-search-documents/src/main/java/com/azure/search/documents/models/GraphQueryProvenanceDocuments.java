@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -68,20 +67,13 @@ public final class GraphQueryProvenanceDocuments implements JsonSerializable<Gra
      */
     @Generated
     public static GraphQueryProvenanceDocuments fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GraphQueryProvenanceDocuments deserializedGraphQueryProvenanceDocuments
-                = new GraphQueryProvenanceDocuments();
-            Map<String, GraphQueryProvenanceDocument> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-                if (additionalProperties == null) {
-                    additionalProperties = new LinkedHashMap<>();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            GraphQueryProvenanceDocuments::new, (deserializedGraphQueryProvenanceDocuments, fieldName, reader) -> {
+                if (deserializedGraphQueryProvenanceDocuments.additionalProperties == null) {
+                    deserializedGraphQueryProvenanceDocuments.additionalProperties = new LinkedHashMap<>();
                 }
-                additionalProperties.put(fieldName, GraphQueryProvenanceDocument.fromJson(reader));
-            }
-            deserializedGraphQueryProvenanceDocuments.additionalProperties = additionalProperties;
-            return deserializedGraphQueryProvenanceDocuments;
-        });
+                deserializedGraphQueryProvenanceDocuments.additionalProperties.put(fieldName,
+                    GraphQueryProvenanceDocument.fromJson(reader));
+            });
     }
 }

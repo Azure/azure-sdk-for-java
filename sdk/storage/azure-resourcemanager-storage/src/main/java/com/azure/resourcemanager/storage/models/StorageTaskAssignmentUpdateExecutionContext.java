@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -107,13 +106,9 @@ public final class StorageTaskAssignmentUpdateExecutionContext
      * @throws IOException If an error occurs while reading the StorageTaskAssignmentUpdateExecutionContext.
      */
     public static StorageTaskAssignmentUpdateExecutionContext fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageTaskAssignmentUpdateExecutionContext deserializedStorageTaskAssignmentUpdateExecutionContext
-                = new StorageTaskAssignmentUpdateExecutionContext();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageTaskAssignmentUpdateExecutionContext::new,
+            (deserializedStorageTaskAssignmentUpdateExecutionContext, fieldName, reader) -> {
                 if ("target".equals(fieldName)) {
                     deserializedStorageTaskAssignmentUpdateExecutionContext.target = ExecutionTarget.fromJson(reader);
                 } else if ("trigger".equals(fieldName)) {
@@ -122,9 +117,6 @@ public final class StorageTaskAssignmentUpdateExecutionContext
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageTaskAssignmentUpdateExecutionContext;
-        });
+            });
     }
 }

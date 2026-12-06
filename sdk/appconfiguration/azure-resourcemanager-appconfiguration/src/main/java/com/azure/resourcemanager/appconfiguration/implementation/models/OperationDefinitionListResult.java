@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appconfiguration.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appconfiguration.fluent.models.OperationDefinitionInner;
 import java.io.IOException;
@@ -71,13 +70,8 @@ public final class OperationDefinitionListResult implements JsonSerializable<Ope
      * @throws IOException If an error occurs while reading the OperationDefinitionListResult.
      */
     public static OperationDefinitionListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationDefinitionListResult deserializedOperationDefinitionListResult
-                = new OperationDefinitionListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationDefinitionListResult::new, (deserializedOperationDefinitionListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<OperationDefinitionInner> value
                         = reader.readArray(reader1 -> OperationDefinitionInner.fromJson(reader1));
@@ -87,9 +81,6 @@ public final class OperationDefinitionListResult implements JsonSerializable<Ope
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationDefinitionListResult;
-        });
+            });
     }
 }

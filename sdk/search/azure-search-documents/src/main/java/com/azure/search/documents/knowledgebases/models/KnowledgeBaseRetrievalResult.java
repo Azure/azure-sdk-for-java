@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,11 +96,8 @@ public final class KnowledgeBaseRetrievalResult implements JsonSerializable<Know
      */
     @Generated
     public static KnowledgeBaseRetrievalResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KnowledgeBaseRetrievalResult deserializedKnowledgeBaseRetrievalResult = new KnowledgeBaseRetrievalResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            KnowledgeBaseRetrievalResult::new, (deserializedKnowledgeBaseRetrievalResult, fieldName, reader) -> {
                 if ("response".equals(fieldName)) {
                     List<KnowledgeBaseMessage> response
                         = reader.readArray(reader1 -> KnowledgeBaseMessage.fromJson(reader1));
@@ -120,9 +116,7 @@ public final class KnowledgeBaseRetrievalResult implements JsonSerializable<Know
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedKnowledgeBaseRetrievalResult;
-        });
+            });
     }
 
     /*

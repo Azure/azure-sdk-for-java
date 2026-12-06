@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -167,12 +166,8 @@ public final class ClusterReplicationProperties implements JsonSerializable<Clus
      * @throws IOException If an error occurs while reading the ClusterReplicationProperties.
      */
     public static ClusterReplicationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterReplicationProperties deserializedClusterReplicationProperties = new ClusterReplicationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterReplicationProperties::new, (deserializedClusterReplicationProperties, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedClusterReplicationProperties.location = reader.getString();
                 } else if ("enabled".equals(fieldName)) {
@@ -192,9 +187,6 @@ public final class ClusterReplicationProperties implements JsonSerializable<Clus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterReplicationProperties;
-        });
+            });
     }
 }

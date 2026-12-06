@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.fluent.models.RegisteredServerInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class RegisteredServerArray implements JsonSerializable<RegisteredS
      * @throws IOException If an error occurs while reading the RegisteredServerArray.
      */
     public static RegisteredServerArray fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegisteredServerArray deserializedRegisteredServerArray = new RegisteredServerArray();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegisteredServerArray::new, (deserializedRegisteredServerArray, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<RegisteredServerInner> value
                         = reader.readArray(reader1 -> RegisteredServerInner.fromJson(reader1));
@@ -87,9 +82,6 @@ public final class RegisteredServerArray implements JsonSerializable<RegisteredS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegisteredServerArray;
-        });
+            });
     }
 }

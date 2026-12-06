@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,13 +93,9 @@ public final class FetchSecondaryRPsRequestParameters implements JsonSerializabl
      * @throws IOException If an error occurs while reading the FetchSecondaryRPsRequestParameters.
      */
     public static FetchSecondaryRPsRequestParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FetchSecondaryRPsRequestParameters deserializedFetchSecondaryRPsRequestParameters
-                = new FetchSecondaryRPsRequestParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FetchSecondaryRPsRequestParameters::new,
+            (deserializedFetchSecondaryRPsRequestParameters, fieldName, reader) -> {
                 if ("sourceRegion".equals(fieldName)) {
                     deserializedFetchSecondaryRPsRequestParameters.sourceRegion = reader.getString();
                 } else if ("sourceBackupInstanceId".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class FetchSecondaryRPsRequestParameters implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFetchSecondaryRPsRequestParameters;
-        });
+            });
     }
 }

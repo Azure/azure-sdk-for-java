@@ -10,6 +10,12 @@
 
 ### Other Changes
 
+## 2.63.2 (2026-12-02)
+
+### Features Added
+
+- Package API versions: Compute to `2026-04-01`, ComputeDisk to `2026-03-02`, ComputeGallery to `2026-03-03`, and ComputeSku to `2021-07-01`.
+
 ## 2.63.1 (2026-11-02)
 
 ### Other Changes

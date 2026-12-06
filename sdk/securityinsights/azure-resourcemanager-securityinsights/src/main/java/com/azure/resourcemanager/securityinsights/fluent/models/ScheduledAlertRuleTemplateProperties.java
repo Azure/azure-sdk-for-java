@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.securityinsights.models.AlertDetailsOverride;
 import com.azure.resourcemanager.securityinsights.models.AlertRuleTemplateDataSource;
@@ -390,13 +389,9 @@ public final class ScheduledAlertRuleTemplateProperties
      * @throws IOException If an error occurs while reading the ScheduledAlertRuleTemplateProperties.
      */
     public static ScheduledAlertRuleTemplateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledAlertRuleTemplateProperties deserializedScheduledAlertRuleTemplateProperties
-                = new ScheduledAlertRuleTemplateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledAlertRuleTemplateProperties::new,
+            (deserializedScheduledAlertRuleTemplateProperties, fieldName, reader) -> {
                 if ("alertRulesCreatedByTemplateCount".equals(fieldName)) {
                     deserializedScheduledAlertRuleTemplateProperties.alertRulesCreatedByTemplateCount
                         = reader.getNullable(JsonReader::getInt);
@@ -466,9 +461,6 @@ public final class ScheduledAlertRuleTemplateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledAlertRuleTemplateProperties;
-        });
+            });
     }
 }

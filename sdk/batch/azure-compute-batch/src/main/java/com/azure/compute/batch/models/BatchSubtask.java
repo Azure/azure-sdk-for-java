@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -281,11 +280,8 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
      */
     @Generated
     public static BatchSubtask fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchSubtask deserializedBatchSubtask = new BatchSubtask();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchSubtask::new,
+            (deserializedBatchSubtask, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedBatchSubtask.id = reader.getNullable(JsonReader::getInt);
                 } else if ("nodeInfo".equals(fieldName)) {
@@ -317,8 +313,6 @@ public final class BatchSubtask implements JsonSerializable<BatchSubtask> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchSubtask;
-        });
+            });
     }
 }

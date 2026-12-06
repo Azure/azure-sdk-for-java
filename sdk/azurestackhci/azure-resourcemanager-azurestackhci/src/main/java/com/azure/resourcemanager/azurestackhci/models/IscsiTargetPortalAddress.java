@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class IscsiTargetPortalAddress implements JsonSerializable<IscsiTar
      * @throws IOException If an error occurs while reading the IscsiTargetPortalAddress.
      */
     public static IscsiTargetPortalAddress fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IscsiTargetPortalAddress deserializedIscsiTargetPortalAddress = new IscsiTargetPortalAddress();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IscsiTargetPortalAddress::new, (deserializedIscsiTargetPortalAddress, fieldName, reader) -> {
                 if ("ipAddress".equals(fieldName)) {
                     deserializedIscsiTargetPortalAddress.ipAddress = reader.getString();
                 } else if ("nextHop".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class IscsiTargetPortalAddress implements JsonSerializable<IscsiTar
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIscsiTargetPortalAddress;
-        });
+            });
     }
 }
