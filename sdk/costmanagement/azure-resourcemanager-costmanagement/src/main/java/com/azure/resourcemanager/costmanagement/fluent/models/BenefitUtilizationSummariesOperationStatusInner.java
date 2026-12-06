@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.models.AsyncOperationStatusProperties;
 import com.azure.resourcemanager.costmanagement.models.BenefitUtilizationSummariesRequest;
@@ -92,13 +91,9 @@ public final class BenefitUtilizationSummariesOperationStatusInner
      * @throws IOException If an error occurs while reading the BenefitUtilizationSummariesOperationStatusInner.
      */
     public static BenefitUtilizationSummariesOperationStatusInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BenefitUtilizationSummariesOperationStatusInner deserializedBenefitUtilizationSummariesOperationStatusInner
-                = new BenefitUtilizationSummariesOperationStatusInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BenefitUtilizationSummariesOperationStatusInner::new,
+            (deserializedBenefitUtilizationSummariesOperationStatusInner, fieldName, reader) -> {
                 if ("input".equals(fieldName)) {
                     deserializedBenefitUtilizationSummariesOperationStatusInner.input
                         = BenefitUtilizationSummariesRequest.fromJson(reader);
@@ -111,9 +106,6 @@ public final class BenefitUtilizationSummariesOperationStatusInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBenefitUtilizationSummariesOperationStatusInner;
-        });
+            });
     }
 }

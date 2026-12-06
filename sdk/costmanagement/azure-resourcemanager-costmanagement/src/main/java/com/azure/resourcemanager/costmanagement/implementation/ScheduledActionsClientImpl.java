@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.ScheduledActionsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.CheckNameAvailabilityResponseInner;
 import com.azure.resourcemanager.costmanagement.fluent.models.ScheduledActionInner;
@@ -294,6 +295,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the private scheduled action by name.
      * 
@@ -306,11 +309,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledActionInner>> getWithResponseAsync(String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), name,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -330,8 +330,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledActionInner> getWithResponse(String name, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), name, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -355,12 +354,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledActionInner>> createOrUpdateWithResponseAsync(String name,
         ScheduledActionInner scheduledAction, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), name,
-                ifMatch, contentType, accept, scheduledAction, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            name, ifMatch, APPLICATION_JSON, APPLICATION_JSON, scheduledAction, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -384,10 +380,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledActionInner> createOrUpdateWithResponse(String name, ScheduledActionInner scheduledAction,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), name, ifMatch,
-            contentType, accept, scheduledAction, context);
+            APPLICATION_JSON, APPLICATION_JSON, scheduledAction, context);
     }
 
     @Override
@@ -408,10 +402,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String name) {
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -451,12 +444,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listSinglePageAsync(String filter) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), filter, accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -490,20 +482,6 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      * List all private scheduled actions.
      * 
      * @param filter May be used to filter scheduled actions by properties/viewId. Supported operator is 'eq'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return scheduled actions list result along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionInner> listSinglePage(String filter) {
-        return listSinglePage(filter, Context.NONE);
-    }
-
-    /**
-     * List all private scheduled actions.
-     * 
-     * @param filter May be used to filter scheduled actions by properties/viewId. Supported operator is 'eq'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -512,11 +490,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listSinglePage(String filter, Context context) {
-        final String accept = "application/json";
-        Response<ScheduledActionListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScheduledActionListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -544,9 +520,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> runWithResponseAsync(String name) {
-        return FluxUtil
-            .withContext(context -> service.run(this.client.getEndpoint(), this.client.getApiVersion(), name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.run(this.client.getEndpoint(), this.client.getApiVersion(), name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -588,11 +564,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledActionInner>> getByScopeWithResponseAsync(String scope, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            name, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -613,9 +586,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledActionInner> getByScopeWithResponse(String scope, String name, Context context) {
-        final String accept = "application/json";
-        return service.getByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, name, accept,
-            context);
+        return service.getByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, name,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -640,12 +612,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledActionInner>> createOrUpdateByScopeWithResponseAsync(String scope, String name,
         ScheduledActionInner scheduledAction, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateByScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, name, ifMatch, contentType, accept, scheduledAction, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdateByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+                name, ifMatch, APPLICATION_JSON, APPLICATION_JSON, scheduledAction, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -671,10 +641,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledActionInner> createOrUpdateByScopeWithResponse(String scope, String name,
         ScheduledActionInner scheduledAction, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, name,
-            ifMatch, contentType, accept, scheduledAction, context);
+            ifMatch, APPLICATION_JSON, APPLICATION_JSON, scheduledAction, context);
     }
 
     @Override
@@ -696,10 +664,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteByScopeWithResponseAsync(String scope, String name) {
-        return FluxUtil
-            .withContext(context -> service.deleteByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteByScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, name, context), () -> this.client.getContext());
     }
 
     /**
@@ -741,13 +707,12 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listByScopeSinglePageAsync(String scope, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                filter, accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, filter, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -787,21 +752,6 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      * 
      * @param scope undefined.
      * @param filter May be used to filter scheduled actions by properties/viewId. Supported operator is 'eq'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return scheduled actions list result along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionInner> listByScopeSinglePage(String scope, String filter) {
-        return listByScopeSinglePage(scope, filter, Context.NONE);
-    }
-
-    /**
-     * List all shared scheduled actions within the given scope.
-     * 
-     * @param scope undefined.
-     * @param filter May be used to filter scheduled actions by properties/viewId. Supported operator is 'eq'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -810,11 +760,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listByScopeSinglePage(String scope, String filter, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res = service.listByScopeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), scope, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), scope, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -843,9 +791,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> runByScopeWithResponseAsync(String scope, String name) {
-        return FluxUtil.withContext(
-            context -> service.runByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.runByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -887,12 +835,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityRequest checkNameAvailabilityRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, checkNameAvailabilityRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
+                APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -915,10 +861,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner>
         checkNameAvailabilityWithResponse(CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-            accept, checkNameAvailabilityRequest, context);
+        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context);
     }
 
     @Override
@@ -954,12 +898,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResponseInner>> checkNameAvailabilityByScopeWithResponseAsync(
         String scope, CheckNameAvailabilityRequest checkNameAvailabilityRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailabilityByScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, contentType, accept, checkNameAvailabilityRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkNameAvailabilityByScope(this.client.getEndpoint(), this.client.getApiVersion(),
+                scope, APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -996,10 +938,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResponseInner> checkNameAvailabilityByScopeWithResponse(String scope,
         CheckNameAvailabilityRequest checkNameAvailabilityRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilityByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            contentType, accept, checkNameAvailabilityRequest, context);
+            APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityRequest, context);
     }
 
     @Override
@@ -1020,11 +960,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1053,11 +992,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1071,12 +1008,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listByScopeNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1105,10 +1040,8 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listByScopeNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res
-            = service.listByScopeNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByScopeNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

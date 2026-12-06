@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -99,12 +98,8 @@ public final class CostAllocationRuleDetails implements JsonSerializable<CostAll
      * @throws IOException If an error occurs while reading the CostAllocationRuleDetails.
      */
     public static CostAllocationRuleDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CostAllocationRuleDetails deserializedCostAllocationRuleDetails = new CostAllocationRuleDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CostAllocationRuleDetails::new, (deserializedCostAllocationRuleDetails, fieldName, reader) -> {
                 if ("sourceResources".equals(fieldName)) {
                     List<SourceCostAllocationResource> sourceResources
                         = reader.readArray(reader1 -> SourceCostAllocationResource.fromJson(reader1));
@@ -116,9 +111,6 @@ public final class CostAllocationRuleDetails implements JsonSerializable<CostAll
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCostAllocationRuleDetails;
-        });
+            });
     }
 }

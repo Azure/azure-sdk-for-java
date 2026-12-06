@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class PivotProperties implements JsonSerializable<PivotProperties> 
      * @throws IOException If an error occurs while reading the PivotProperties.
      */
     public static PivotProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PivotProperties deserializedPivotProperties = new PivotProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PivotProperties::new, (deserializedPivotProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedPivotProperties.type = PivotType.fromString(reader.getString());
                 } else if ("name".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class PivotProperties implements JsonSerializable<PivotProperties> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPivotProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class QueryColumn implements JsonSerializable<QueryColumn> {
      * @throws IOException If an error occurs while reading the QueryColumn.
      */
     public static QueryColumn fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryColumn deserializedQueryColumn = new QueryColumn();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QueryColumn::new, (deserializedQueryColumn, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedQueryColumn.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class QueryColumn implements JsonSerializable<QueryColumn> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQueryColumn;
-        });
+            });
     }
 }

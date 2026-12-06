@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.models.AccumulatedType;
 import com.azure.resourcemanager.costmanagement.models.ChartType;
@@ -491,12 +490,8 @@ public final class ViewProperties implements JsonSerializable<ViewProperties> {
      * @throws IOException If an error occurs while reading the ViewProperties.
      */
     public static ViewProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ViewProperties deserializedViewProperties = new ViewProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ViewProperties::new, (deserializedViewProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedViewProperties.displayName = reader.getString();
                 } else if ("scope".equals(fieldName)) {
@@ -528,9 +523,6 @@ public final class ViewProperties implements JsonSerializable<ViewProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedViewProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.models.ForecastColumn;
 import java.io.IOException;
@@ -88,12 +87,8 @@ public final class ForecastProperties implements JsonSerializable<ForecastProper
      * @throws IOException If an error occurs while reading the ForecastProperties.
      */
     public static ForecastProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ForecastProperties deserializedForecastProperties = new ForecastProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ForecastProperties::new, (deserializedForecastProperties, fieldName, reader) -> {
                 if ("nextLink".equals(fieldName)) {
                     deserializedForecastProperties.nextLink = reader.getString();
                 } else if ("columns".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class ForecastProperties implements JsonSerializable<ForecastProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedForecastProperties;
-        });
+            });
     }
 }

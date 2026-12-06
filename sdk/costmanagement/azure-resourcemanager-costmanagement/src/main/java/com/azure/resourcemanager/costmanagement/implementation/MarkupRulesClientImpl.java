@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.MarkupRulesClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.MarkupRuleInner;
 import com.azure.resourcemanager.costmanagement.implementation.models.MarkupRulePagedResponse;
@@ -152,6 +153,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a markup rule by name for a billing account and billing profile.
      * 
@@ -167,11 +170,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MarkupRuleInner>> getWithResponseAsync(String billingAccountId, String billingProfileId,
         String ruleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, ruleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            billingAccountId, billingProfileId, ruleName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -195,9 +195,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MarkupRuleInner> getWithResponse(String billingAccountId, String billingProfileId, String ruleName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            billingProfileId, ruleName, accept, context);
+            billingProfileId, ruleName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -221,12 +220,10 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MarkupRuleInner>> createOrUpdateWithResponseAsync(String billingAccountId,
         String billingProfileId, String ruleName, MarkupRuleInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, ruleName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
+                billingProfileId, ruleName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -252,10 +249,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MarkupRuleInner> createOrUpdateWithResponse(String billingAccountId, String billingProfileId,
         String ruleName, MarkupRuleInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            billingProfileId, ruleName, contentType, accept, resource, context);
+            billingProfileId, ruleName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     @Override
@@ -280,10 +275,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String billingAccountId, String billingProfileId,
         String ruleName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, ruleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            billingAccountId, billingProfileId, ruleName, context), () -> this.client.getContext());
     }
 
     /**
@@ -328,13 +321,12 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MarkupRuleInner>> listSinglePageAsync(String billingAccountId, String billingProfileId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, accept, context))
-            .<PagedResponse<MarkupRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId, billingProfileId,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -358,21 +350,6 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
      * 
      * @param billingAccountId BillingAccount ID.
      * @param billingProfileId BillingProfile ID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return markup rule list result along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MarkupRuleInner> listSinglePage(String billingAccountId, String billingProfileId) {
-        return listSinglePage(billingAccountId, billingProfileId, Context.NONE);
-    }
-
-    /**
-     * List all markup rules for a billing account and billing profile.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param billingProfileId BillingProfile ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -382,11 +359,9 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MarkupRuleInner> listSinglePage(String billingAccountId, String billingProfileId,
         Context context) {
-        final String accept = "application/json";
         Response<MarkupRulePagedResponse> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingProfileId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            billingAccountId, billingProfileId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -413,11 +388,10 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MarkupRuleInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MarkupRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -446,10 +420,8 @@ public final class MarkupRulesClientImpl implements MarkupRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MarkupRuleInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MarkupRulePagedResponse> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

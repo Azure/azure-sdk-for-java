@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.BenefitRecommendationsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.BenefitRecommendationModelInner;
 import com.azure.resourcemanager.costmanagement.implementation.models.BenefitRecommendationsListResult;
@@ -99,6 +100,8 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List of recommendations for purchasing savings plan.
      * 
@@ -124,13 +127,12 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitRecommendationModelInner>> listSinglePageAsync(String billingScope, String filter,
         String orderby, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), filter,
-                orderby, expand, billingScope, accept, context))
-            .<PagedResponse<BenefitRecommendationModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), filter, orderby, expand, billingScope,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -200,33 +202,6 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
      * @param orderby May be used to order the recommendations by: properties/armSkuName. For the savings plan, the
      * results are in order by default. There is no need to use this clause.
      * @param expand May be used to expand the properties by: properties/usage, properties/allRecommendationDetails.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing benefit recommendations along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BenefitRecommendationModelInner> listSinglePage(String billingScope, String filter,
-        String orderby, String expand) {
-        return listSinglePage(billingScope, filter, orderby, expand, Context.NONE);
-    }
-
-    /**
-     * List of recommendations for purchasing savings plan.
-     * 
-     * @param billingScope The scope associated with benefit recommendation operations. This includes
-     * '/subscriptions/{subscriptionId}/' for subscription scope,
-     * '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resource group scope,
-     * /providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for enterprise agreement scope, and
-     * '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}/billingProfiles/{billingProfileId}' for billing
-     * profile scope.
-     * @param filter Can be used to filter benefitRecommendations by: properties/scope with allowed values ['Single',
-     * 'Shared'] and default value 'Shared'; and properties/lookBackPeriod with allowed values ['Last7Days',
-     * 'Last30Days', 'Last60Days'] and default value 'Last60Days'; properties/term with allowed values ['P1Y', 'P3Y']
-     * and default value 'P3Y'; properties/subscriptionId; properties/resourceGroup.
-     * @param orderby May be used to order the recommendations by: properties/armSkuName. For the savings plan, the
-     * results are in order by default. There is no need to use this clause.
-     * @param expand May be used to expand the properties by: properties/usage, properties/allRecommendationDetails.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -236,11 +211,9 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitRecommendationModelInner> listSinglePage(String billingScope, String filter,
         String orderby, String expand, Context context) {
-        final String accept = "application/json";
         Response<BenefitRecommendationsListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), filter, orderby, expand, billingScope, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), filter, orderby, expand, billingScope, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -272,11 +245,10 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitRecommendationModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BenefitRecommendationModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -305,10 +277,8 @@ public final class BenefitRecommendationsClientImpl implements BenefitRecommenda
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitRecommendationModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BenefitRecommendationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

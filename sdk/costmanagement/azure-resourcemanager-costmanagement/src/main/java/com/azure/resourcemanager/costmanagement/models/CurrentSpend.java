@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class CurrentSpend implements JsonSerializable<CurrentSpend> {
      * @throws IOException If an error occurs while reading the CurrentSpend.
      */
     public static CurrentSpend fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CurrentSpend deserializedCurrentSpend = new CurrentSpend();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CurrentSpend::new, (deserializedCurrentSpend, fieldName, reader) -> {
                 if ("amount".equals(fieldName)) {
                     deserializedCurrentSpend.amount = reader.getNullable(JsonReader::getDouble);
                 } else if ("unit".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class CurrentSpend implements JsonSerializable<CurrentSpend> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCurrentSpend;
-        });
+            });
     }
 }

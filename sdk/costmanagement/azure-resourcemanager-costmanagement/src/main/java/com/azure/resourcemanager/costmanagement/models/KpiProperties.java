@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class KpiProperties implements JsonSerializable<KpiProperties> {
      * @throws IOException If an error occurs while reading the KpiProperties.
      */
     public static KpiProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KpiProperties deserializedKpiProperties = new KpiProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            KpiProperties::new, (deserializedKpiProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedKpiProperties.type = KpiType.fromString(reader.getString());
                 } else if ("id".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class KpiProperties implements JsonSerializable<KpiProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKpiProperties;
-        });
+            });
     }
 }

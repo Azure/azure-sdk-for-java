@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.fluent.models.ViewInner;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class ViewListResult implements JsonSerializable<ViewListResult> {
      * @throws IOException If an error occurs while reading the ViewListResult.
      */
     public static ViewListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ViewListResult deserializedViewListResult = new ViewListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ViewListResult::new, (deserializedViewListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ViewInner> value = reader.readArray(reader1 -> ViewInner.fromJson(reader1));
                     deserializedViewListResult.value = value;
@@ -85,9 +80,6 @@ public final class ViewListResult implements JsonSerializable<ViewListResult> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedViewListResult;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.costmanagement.fluent.PriceSheetsClient;
@@ -120,6 +121,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a URL to download the pricesheet for an invoice. The operation is supported for billing accounts with
      * agreement type Microsoft Partner Agreement or Microsoft Customer Agreement.
@@ -136,11 +139,10 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> downloadByInvoiceWithResponseAsync(String billingAccountName,
         String billingProfileName, String invoiceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.downloadByInvoice(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountName, billingProfileName, invoiceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.downloadByInvoice(this.client.getEndpoint(), this.client.getApiVersion(),
+                billingAccountName, billingProfileName, invoiceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -177,9 +179,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> downloadByInvoiceWithResponse(String billingAccountName, String billingProfileName,
         String invoiceName, Context context) {
-        final String accept = "application/json";
         return service.downloadByInvoiceSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountName,
-            billingProfileName, invoiceName, accept, context);
+            billingProfileName, invoiceName, APPLICATION_JSON, context);
     }
 
     /**
@@ -275,11 +276,9 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> downloadByBillingProfileWithResponseAsync(String billingAccountName,
         String billingProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.downloadByBillingProfile(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountName, billingProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.downloadByBillingProfile(this.client.getEndpoint(),
+            this.client.getApiVersion(), billingAccountName, billingProfileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -326,9 +325,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> downloadByBillingProfileWithResponse(String billingAccountName,
         String billingProfileName, Context context) {
-        final String accept = "application/json";
         return service.downloadByBillingProfileSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountName, billingProfileName, accept, context);
+            billingAccountName, billingProfileName, APPLICATION_JSON, context);
     }
 
     /**
@@ -453,11 +451,9 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> downloadByBillingAccountWithResponseAsync(String billingAccountId,
         String billingPeriodName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.downloadByBillingAccount(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountId, billingPeriodName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.downloadByBillingAccount(this.client.getEndpoint(),
+            this.client.getApiVersion(), billingAccountId, billingPeriodName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -536,9 +532,8 @@ public final class PriceSheetsClientImpl implements PriceSheetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> downloadByBillingAccountWithResponse(String billingAccountId, String billingPeriodName,
         Context context) {
-        final String accept = "application/json";
         return service.downloadByBillingAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingPeriodName, accept, context);
+            billingAccountId, billingPeriodName, APPLICATION_JSON, context);
     }
 
     /**

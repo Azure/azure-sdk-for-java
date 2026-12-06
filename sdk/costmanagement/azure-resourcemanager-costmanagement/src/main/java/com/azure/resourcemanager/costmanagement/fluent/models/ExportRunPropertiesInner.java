@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.models.ExecutionStatus;
 import com.azure.resourcemanager.costmanagement.models.ExecutionType;
@@ -237,12 +236,8 @@ public final class ExportRunPropertiesInner implements JsonSerializable<ExportRu
      * @throws IOException If an error occurs while reading the ExportRunPropertiesInner.
      */
     public static ExportRunPropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportRunPropertiesInner deserializedExportRunPropertiesInner = new ExportRunPropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportRunPropertiesInner::new, (deserializedExportRunPropertiesInner, fieldName, reader) -> {
                 if ("executionType".equals(fieldName)) {
                     deserializedExportRunPropertiesInner.executionType = ExecutionType.fromString(reader.getString());
                 } else if ("status".equals(fieldName)) {
@@ -275,9 +270,6 @@ public final class ExportRunPropertiesInner implements JsonSerializable<ExportRu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportRunPropertiesInner;
-        });
+            });
     }
 }

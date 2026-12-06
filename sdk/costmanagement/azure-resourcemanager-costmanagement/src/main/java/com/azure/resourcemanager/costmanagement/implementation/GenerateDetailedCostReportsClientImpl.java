@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.costmanagement.fluent.GenerateDetailedCostReportsClient;
@@ -81,6 +82,8 @@ public final class GenerateDetailedCostReportsClientImpl implements GenerateDeta
             @BodyParam("application/json") GenerateDetailedCostReportDefinition parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Generates the detailed cost report for provided date range, billing period(only enterprise customers) or Invoice
      * ID asynchronously at a certain scope. Call returns a 202 with header Azure-Consumption-AsyncOperation providing a
@@ -99,12 +102,8 @@ public final class GenerateDetailedCostReportsClientImpl implements GenerateDeta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOperationWithResponseAsync(String scope,
         GenerateDetailedCostReportDefinition parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOperation(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -145,10 +144,8 @@ public final class GenerateDetailedCostReportsClientImpl implements GenerateDeta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOperationWithResponse(String scope,
         GenerateDetailedCostReportDefinition parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOperationSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, contentType,
-            accept, parameters, context);
+        return service.createOperationSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**

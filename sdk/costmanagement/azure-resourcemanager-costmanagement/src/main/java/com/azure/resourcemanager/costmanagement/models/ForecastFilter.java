@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -145,12 +144,8 @@ public final class ForecastFilter implements JsonSerializable<ForecastFilter> {
      * @throws IOException If an error occurs while reading the ForecastFilter.
      */
     public static ForecastFilter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ForecastFilter deserializedForecastFilter = new ForecastFilter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ForecastFilter::new, (deserializedForecastFilter, fieldName, reader) -> {
                 if ("and".equals(fieldName)) {
                     List<ForecastFilter> and = reader.readArray(reader1 -> ForecastFilter.fromJson(reader1));
                     deserializedForecastFilter.and = and;
@@ -164,9 +159,6 @@ public final class ForecastFilter implements JsonSerializable<ForecastFilter> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedForecastFilter;
-        });
+            });
     }
 }

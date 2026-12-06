@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class ExportSchedule implements JsonSerializable<ExportSchedule> {
      * @throws IOException If an error occurs while reading the ExportSchedule.
      */
     public static ExportSchedule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportSchedule deserializedExportSchedule = new ExportSchedule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportSchedule::new, (deserializedExportSchedule, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedExportSchedule.status = StatusType.fromString(reader.getString());
                 } else if ("recurrence".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class ExportSchedule implements JsonSerializable<ExportSchedule> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportSchedule;
-        });
+            });
     }
 }

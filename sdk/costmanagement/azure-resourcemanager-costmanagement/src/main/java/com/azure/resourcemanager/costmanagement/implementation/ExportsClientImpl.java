@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.ExportsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.ExportExecutionListResultInner;
 import com.azure.resourcemanager.costmanagement.fluent.models.ExportInner;
@@ -165,6 +166,8 @@ public final class ExportsClientImpl implements ExportsClient {
             @PathParam("exportName") String exportName, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * The operation to get the export for the defined scope by export name.
      * 
@@ -179,11 +182,8 @@ public final class ExportsClientImpl implements ExportsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExportInner>> getWithResponseAsync(String scope, String exportName, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                exportName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            exportName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -205,9 +205,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExportInner> getWithResponse(String scope, String exportName, String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, exportName, expand,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -232,12 +231,9 @@ public final class ExportsClientImpl implements ExportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExportInner>> createOrUpdateWithResponseAsync(String scope, String exportName,
         ExportInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, exportName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, exportName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -262,10 +258,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExportInner> createOrUpdateWithResponse(String scope, String exportName, ExportInner parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, exportName,
-            contentType, accept, parameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -286,10 +280,8 @@ public final class ExportsClientImpl implements ExportsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String scope, String exportName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                exportName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            exportName, context), () -> this.client.getContext());
     }
 
     /**
@@ -342,11 +334,8 @@ public final class ExportsClientImpl implements ExportsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExportListResultInner>> listWithResponseAsync(String scope, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, expand,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -377,8 +366,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExportListResultInner> listWithResponse(String scope, String expand, Context context) {
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, expand, accept, context);
+        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, expand, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -402,10 +391,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> executeWithResponseAsync(String scope, String exportName,
         ExportRunRequest parameters) {
-        return FluxUtil
-            .withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                exportName, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            exportName, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -453,11 +440,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExportExecutionListResultInner>> getExecutionHistoryWithResponseAsync(String scope,
         String exportName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getExecutionHistory(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, exportName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getExecutionHistory(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, exportName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -479,9 +463,8 @@ public final class ExportsClientImpl implements ExportsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExportExecutionListResultInner> getExecutionHistoryWithResponse(String scope, String exportName,
         Context context) {
-        final String accept = "application/json";
         return service.getExecutionHistorySync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            exportName, accept, context);
+            exportName, APPLICATION_JSON, context);
     }
 
     @Override

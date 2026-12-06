@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.SettingsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.SettingInner;
 import com.azure.resourcemanager.costmanagement.fluent.models.SettingsListResultInner;
@@ -126,6 +127,8 @@ public final class SettingsClientImpl implements SettingsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the setting from the given scope by name.
      * 
@@ -139,11 +142,8 @@ public final class SettingsClientImpl implements SettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingInner>> getByScopeWithResponseAsync(String scope, SettingType type) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                type, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            type, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -164,9 +164,8 @@ public final class SettingsClientImpl implements SettingsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingInner> getByScopeWithResponse(String scope, SettingType type, Context context) {
-        final String accept = "application/json";
-        return service.getByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, type, accept,
-            context);
+        return service.getByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, type,
+            APPLICATION_JSON, context);
     }
 
     @Override
@@ -189,12 +188,9 @@ public final class SettingsClientImpl implements SettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingInner>> createOrUpdateByScopeWithResponseAsync(String scope, SettingType type,
         SettingInner setting) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateByScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), scope, type, contentType, accept, setting, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdateByScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, type, APPLICATION_JSON, APPLICATION_JSON, setting, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -218,10 +214,8 @@ public final class SettingsClientImpl implements SettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingInner> createOrUpdateByScopeWithResponse(String scope, SettingType type,
         SettingInner setting, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateByScopeSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, type,
-            contentType, accept, setting, context);
+            APPLICATION_JSON, APPLICATION_JSON, setting, context);
     }
 
     @Override
@@ -242,10 +236,8 @@ public final class SettingsClientImpl implements SettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteByScopeWithResponseAsync(String scope, SettingType type) {
-        return FluxUtil
-            .withContext(context -> service.deleteByScope(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                type, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteByScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, type, context), () -> this.client.getContext());
     }
 
     /**
@@ -286,11 +278,8 @@ public final class SettingsClientImpl implements SettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SettingsListResultInner>> listWithResponseAsync(String scope) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -310,8 +299,8 @@ public final class SettingsClientImpl implements SettingsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SettingsListResultInner> listWithResponse(String scope, Context context) {
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept, context);
+        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, APPLICATION_JSON,
+            context);
     }
 
     @Override

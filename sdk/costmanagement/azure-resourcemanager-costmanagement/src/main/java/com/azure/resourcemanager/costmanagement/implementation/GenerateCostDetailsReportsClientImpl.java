@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -24,7 +26,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.costmanagement.fluent.GenerateCostDetailsReportsClient;
@@ -99,6 +100,8 @@ public final class GenerateCostDetailsReportsClientImpl implements GenerateCostD
             @BodyParam("application/json") GenerateCostDetailsReportRequestDefinition parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the result of the specified operation. This link is provided in the CostDetails creation request response
      * Location header.
@@ -114,11 +117,9 @@ public final class GenerateCostDetailsReportsClientImpl implements GenerateCostD
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> getOperationResultsWithResponseAsync(String scope, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOperationResults(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOperationResults(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -153,9 +154,8 @@ public final class GenerateCostDetailsReportsClientImpl implements GenerateCostD
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> getOperationResultsWithResponse(String scope, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getOperationResultsSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-            operationId, accept, context);
+            operationId, APPLICATION_JSON, context);
     }
 
     /**
@@ -249,12 +249,8 @@ public final class GenerateCostDetailsReportsClientImpl implements GenerateCostD
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOperationWithResponseAsync(String scope,
         GenerateCostDetailsReportRequestDefinition parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOperation(this.client.getEndpoint(), this.client.getApiVersion(),
-                scope, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOperation(this.client.getEndpoint(), this.client.getApiVersion(),
+            scope, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -309,10 +305,8 @@ public final class GenerateCostDetailsReportsClientImpl implements GenerateCostD
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOperationWithResponse(String scope,
         GenerateCostDetailsReportRequestDefinition parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOperationSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, contentType,
-            accept, parameters, context);
+        return service.createOperationSync(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**

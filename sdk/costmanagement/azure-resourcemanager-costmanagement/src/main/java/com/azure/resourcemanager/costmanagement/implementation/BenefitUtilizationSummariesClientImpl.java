@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.BenefitUtilizationSummariesClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.BenefitUtilizationSummaryInner;
 import com.azure.resourcemanager.costmanagement.implementation.models.BenefitUtilizationSummariesListResult;
@@ -210,6 +211,8 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists savings plan utilization summaries for the enterprise agreement scope. Supported at grain values: 'Daily'
      * and 'Monthly'.
@@ -226,13 +229,12 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listByBillingAccountIdSinglePageAsync(String billingAccountId, GrainParameter grainParameter, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByBillingAccountId(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountId, grainParameter, filter, accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingAccountId(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
+                    grainParameter, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -279,24 +281,6 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
      * @param billingAccountId BillingAccount ID.
      * @param grainParameter Grain.
      * @param filter Supports filtering by properties/benefitId, properties/benefitOrderId and properties/usageDate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of benefit utilization summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BenefitUtilizationSummaryInner> listByBillingAccountIdSinglePage(String billingAccountId,
-        GrainParameter grainParameter, String filter) {
-        return listByBillingAccountIdSinglePage(billingAccountId, grainParameter, filter, Context.NONE);
-    }
-
-    /**
-     * Lists savings plan utilization summaries for the enterprise agreement scope. Supported at grain values: 'Daily'
-     * and 'Monthly'.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param grainParameter Grain.
-     * @param filter Supports filtering by properties/benefitId, properties/benefitOrderId and properties/usageDate.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -306,12 +290,10 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listByBillingAccountIdSinglePage(String billingAccountId,
         GrainParameter grainParameter, String filter, Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
             = service.listByBillingAccountIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, grainParameter, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                billingAccountId, grainParameter, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -347,14 +329,12 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>> listByBillingProfileIdSinglePageAsync(
         String billingAccountId, String billingProfileId, GrainParameter grainParameter, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByBillingProfileId(this.client.getEndpoint(), this.client.getApiVersion(),
-                    billingAccountId, billingProfileId, grainParameter, filter, accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingProfileId(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
+                    billingProfileId, grainParameter, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -404,25 +384,6 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
      * @param billingProfileId Billing Profile ID.
      * @param grainParameter Grain.
      * @param filter Supports filtering by properties/benefitId, properties/benefitOrderId and properties/usageDate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of benefit utilization summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BenefitUtilizationSummaryInner> listByBillingProfileIdSinglePage(String billingAccountId,
-        String billingProfileId, GrainParameter grainParameter, String filter) {
-        return listByBillingProfileIdSinglePage(billingAccountId, billingProfileId, grainParameter, filter,
-            Context.NONE);
-    }
-
-    /**
-     * Lists savings plan utilization summaries for billing profile. Supported at grain values: 'Daily' and 'Monthly'.
-     * 
-     * @param billingAccountId BillingAccount ID.
-     * @param billingProfileId Billing Profile ID.
-     * @param grainParameter Grain.
-     * @param filter Supports filtering by properties/benefitId, properties/benefitOrderId and properties/usageDate.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -432,12 +393,10 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listByBillingProfileIdSinglePage(String billingAccountId,
         String billingProfileId, GrainParameter grainParameter, String filter, Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
             = service.listByBillingProfileIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, grainParameter, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                billingAccountId, billingProfileId, grainParameter, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -473,13 +432,12 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listBySavingsPlanOrderSinglePageAsync(String savingsPlanOrderId, String filter, GrainParameter grainParameter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySavingsPlanOrder(this.client.getEndpoint(),
-                this.client.getApiVersion(), filter, grainParameter, savingsPlanOrderId, accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySavingsPlanOrder(this.client.getEndpoint(), this.client.getApiVersion(), filter, grainParameter,
+                    savingsPlanOrderId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,23 +481,6 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
      * @param savingsPlanOrderId Savings plan order ID.
      * @param filter Supports filtering by properties/usageDate.
      * @param grainParameter Grain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of benefit utilization summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanOrderSinglePage(String savingsPlanOrderId,
-        String filter, GrainParameter grainParameter) {
-        return listBySavingsPlanOrderSinglePage(savingsPlanOrderId, filter, grainParameter, Context.NONE);
-    }
-
-    /**
-     * Lists the savings plan utilization summaries for daily or monthly grain.
-     * 
-     * @param savingsPlanOrderId Savings plan order ID.
-     * @param filter Supports filtering by properties/usageDate.
-     * @param grainParameter Grain.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -549,12 +490,10 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanOrderSinglePage(String savingsPlanOrderId,
         String filter, GrainParameter grainParameter, Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
             = service.listBySavingsPlanOrderSync(this.client.getEndpoint(), this.client.getApiVersion(), filter,
-                grainParameter, savingsPlanOrderId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                grainParameter, savingsPlanOrderId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -590,13 +529,12 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>> listBySavingsPlanIdSinglePageAsync(
         String savingsPlanOrderId, String savingsPlanId, String filter, GrainParameter grainParameter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySavingsPlanId(this.client.getEndpoint(), this.client.getApiVersion(),
-                filter, grainParameter, savingsPlanOrderId, savingsPlanId, accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySavingsPlanId(this.client.getEndpoint(), this.client.getApiVersion(), filter, grainParameter,
+                    savingsPlanOrderId, savingsPlanId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -646,24 +584,6 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
      * @param savingsPlanId Savings plan ID.
      * @param filter Supports filtering by properties/usageDate.
      * @param grainParameter Grain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of benefit utilization summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanIdSinglePage(String savingsPlanOrderId,
-        String savingsPlanId, String filter, GrainParameter grainParameter) {
-        return listBySavingsPlanIdSinglePage(savingsPlanOrderId, savingsPlanId, filter, grainParameter, Context.NONE);
-    }
-
-    /**
-     * Lists the savings plan utilization summaries for daily or monthly grain.
-     * 
-     * @param savingsPlanOrderId Savings plan order ID.
-     * @param savingsPlanId Savings plan ID.
-     * @param filter Supports filtering by properties/usageDate.
-     * @param grainParameter Grain.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -673,11 +593,10 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanIdSinglePage(String savingsPlanOrderId,
         String savingsPlanId, String filter, GrainParameter grainParameter, Context context) {
-        final String accept = "application/json";
-        Response<BenefitUtilizationSummariesListResult> res = service.listBySavingsPlanIdSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), filter, grainParameter, savingsPlanOrderId, savingsPlanId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<BenefitUtilizationSummariesListResult> res
+            = service.listBySavingsPlanIdSync(this.client.getEndpoint(), this.client.getApiVersion(), filter,
+                grainParameter, savingsPlanOrderId, savingsPlanId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -711,13 +630,11 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listByBillingAccountIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByBillingAccountIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingAccountIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -747,11 +664,9 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listByBillingAccountIdNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
-            = service.listByBillingAccountIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByBillingAccountIdNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -767,13 +682,11 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listByBillingProfileIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByBillingProfileIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByBillingProfileIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -803,11 +716,9 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listByBillingProfileIdNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
-            = service.listByBillingProfileIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByBillingProfileIdNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -823,13 +734,11 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listBySavingsPlanOrderNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySavingsPlanOrderNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySavingsPlanOrderNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -859,11 +768,9 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanOrderNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
-            = service.listBySavingsPlanOrderNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySavingsPlanOrderNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -879,13 +786,10 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BenefitUtilizationSummaryInner>>
         listBySavingsPlanIdNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySavingsPlanIdNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BenefitUtilizationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySavingsPlanIdNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -915,10 +819,8 @@ public final class BenefitUtilizationSummariesClientImpl implements BenefitUtili
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BenefitUtilizationSummaryInner> listBySavingsPlanIdNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<BenefitUtilizationSummariesListResult> res
-            = service.listBySavingsPlanIdNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySavingsPlanIdNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

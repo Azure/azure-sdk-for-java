@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ForecastColumn implements JsonSerializable<ForecastColumn> {
      * @throws IOException If an error occurs while reading the ForecastColumn.
      */
     public static ForecastColumn fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ForecastColumn deserializedForecastColumn = new ForecastColumn();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ForecastColumn::new, (deserializedForecastColumn, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedForecastColumn.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ForecastColumn implements JsonSerializable<ForecastColumn> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedForecastColumn;
-        });
+            });
     }
 }

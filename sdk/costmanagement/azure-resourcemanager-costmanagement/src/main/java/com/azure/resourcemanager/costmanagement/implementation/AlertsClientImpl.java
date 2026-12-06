@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +24,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.AlertsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.AlertInner;
 import com.azure.resourcemanager.costmanagement.fluent.models.AlertsResultInner;
@@ -134,6 +135,8 @@ public final class AlertsClientImpl implements AlertsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the alert for the scope by alert ID.
      * 
@@ -146,11 +149,8 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> getWithResponseAsync(String scope, String alertId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope, alertId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            alertId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -171,8 +171,8 @@ public final class AlertsClientImpl implements AlertsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertInner> getWithResponse(String scope, String alertId, Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, alertId, accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, alertId, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -195,12 +195,8 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> dismissWithResponseAsync(String scope, String alertId,
         DismissAlertPayload parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.dismiss(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                alertId, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.dismiss(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            alertId, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -223,10 +219,8 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertInner> dismissWithResponse(String scope, String alertId, DismissAlertPayload parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.dismissSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, alertId, contentType,
-            accept, parameters, context);
+        return service.dismissSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, alertId,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -256,11 +250,8 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsResultInner>> listWithResponseAsync(String scope) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -290,8 +281,8 @@ public final class AlertsClientImpl implements AlertsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertsResultInner> listWithResponse(String scope, Context context) {
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, accept, context);
+        return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -315,11 +306,10 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertsResultInner>> listExternalWithResponseAsync(
         ExternalCloudProviderType externalCloudProviderType, String externalCloudProviderId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listExternal(this.client.getEndpoint(), this.client.getApiVersion(),
-                externalCloudProviderType, externalCloudProviderId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listExternal(this.client.getEndpoint(), this.client.getApiVersion(),
+                externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -345,9 +335,8 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertsResultInner> listExternalWithResponse(ExternalCloudProviderType externalCloudProviderType,
         String externalCloudProviderId, Context context) {
-        final String accept = "application/json";
         return service.listExternalSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            externalCloudProviderType, externalCloudProviderId, accept, context);
+            externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON, context);
     }
 
     @Override

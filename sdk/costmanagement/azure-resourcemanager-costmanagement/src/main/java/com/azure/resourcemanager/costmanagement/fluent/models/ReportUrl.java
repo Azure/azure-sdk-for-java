@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.costmanagement.models.ReservationReportSchema;
 import java.io.IOException;
@@ -77,12 +76,8 @@ public final class ReportUrl implements JsonSerializable<ReportUrl> {
      * @throws IOException If an error occurs while reading the ReportUrl.
      */
     public static ReportUrl fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReportUrl deserializedReportUrl = new ReportUrl();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReportUrl::new, (deserializedReportUrl, fieldName, reader) -> {
                 if ("reportUrl".equals(fieldName)) {
                     deserializedReportUrl.reportUrl = ReservationReportSchema.fromString(reader.getString());
                 } else if ("validUntil".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class ReportUrl implements JsonSerializable<ReportUrl> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReportUrl;
-        });
+            });
     }
 }

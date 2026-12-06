@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.costmanagement.fluent.GenerateReservationDetailsReportsClient;
@@ -100,6 +101,8 @@ public final class GenerateReservationDetailsReportsClientImpl implements Genera
             @QueryParam("endDate") String endDate, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Generates the reservations details report for provided date range asynchronously based on enrollment id. The
      * Reservation usage details can be viewed only by certain enterprise roles. For more details on the roles see,
@@ -117,11 +120,8 @@ public final class GenerateReservationDetailsReportsClientImpl implements Genera
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> byBillingAccountIdWithResponseAsync(String billingAccountId,
         String startDate, String endDate) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.byBillingAccountId(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, startDate, endDate, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.byBillingAccountId(this.client.getEndpoint(), this.client.getApiVersion(),
+            billingAccountId, startDate, endDate, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -160,9 +160,8 @@ public final class GenerateReservationDetailsReportsClientImpl implements Genera
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> byBillingAccountIdWithResponse(String billingAccountId, String startDate,
         String endDate, Context context) {
-        final String accept = "application/json";
         return service.byBillingAccountIdSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            startDate, endDate, accept, context);
+            startDate, endDate, APPLICATION_JSON, context);
     }
 
     /**
@@ -256,11 +255,10 @@ public final class GenerateReservationDetailsReportsClientImpl implements Genera
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> byBillingProfileIdWithResponseAsync(String billingAccountId,
         String billingProfileId, String startDate, String endDate) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.byBillingProfileId(this.client.getEndpoint(), this.client.getApiVersion(),
-                billingAccountId, billingProfileId, startDate, endDate, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.byBillingProfileId(this.client.getEndpoint(), this.client.getApiVersion(),
+                billingAccountId, billingProfileId, startDate, endDate, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -303,9 +301,8 @@ public final class GenerateReservationDetailsReportsClientImpl implements Genera
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> byBillingProfileIdWithResponse(String billingAccountId, String billingProfileId,
         String startDate, String endDate, Context context) {
-        final String accept = "application/json";
         return service.byBillingProfileIdSync(this.client.getEndpoint(), this.client.getApiVersion(), billingAccountId,
-            billingProfileId, startDate, endDate, accept, context);
+            billingProfileId, startDate, endDate, APPLICATION_JSON, context);
     }
 
     /**

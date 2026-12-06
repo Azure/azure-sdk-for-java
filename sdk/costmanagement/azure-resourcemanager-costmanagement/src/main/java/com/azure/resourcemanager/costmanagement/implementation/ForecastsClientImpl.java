@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.ForecastsClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.ForecastResultInner;
 import com.azure.resourcemanager.costmanagement.models.ExternalCloudProviderType;
@@ -98,6 +99,8 @@ public final class ForecastsClientImpl implements ForecastsClient {
             @BodyParam("application/json") ForecastDefinition parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the forecast charges for scope defined.
      * 
@@ -124,12 +127,8 @@ public final class ForecastsClientImpl implements ForecastsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ForecastResultInner>> usageWithResponseAsync(String scope, ForecastDefinition parameters,
         String filter) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usage(this.client.getEndpoint(), this.client.getApiVersion(), filter, scope,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.usage(this.client.getEndpoint(), this.client.getApiVersion(), filter,
+            scope, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -162,10 +161,8 @@ public final class ForecastsClientImpl implements ForecastsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ForecastResultInner> usageWithResponse(String scope, ForecastDefinition parameters, String filter,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.usageSync(this.client.getEndpoint(), this.client.getApiVersion(), filter, scope, contentType,
-            accept, parameters, context);
+        return service.usageSync(this.client.getEndpoint(), this.client.getApiVersion(), filter, scope,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -195,13 +192,9 @@ public final class ForecastsClientImpl implements ForecastsClient {
     private Mono<Response<ForecastResultInner>> externalCloudProviderUsageWithResponseAsync(
         ExternalCloudProviderType externalCloudProviderType, String externalCloudProviderId,
         ForecastDefinition parameters, String filter) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.externalCloudProviderUsage(this.client.getEndpoint(),
-                this.client.getApiVersion(), filter, externalCloudProviderType, externalCloudProviderId, contentType,
-                accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.externalCloudProviderUsage(this.client.getEndpoint(),
+            this.client.getApiVersion(), filter, externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -231,10 +224,9 @@ public final class ForecastsClientImpl implements ForecastsClient {
     public Response<ForecastResultInner> externalCloudProviderUsageWithResponse(
         ExternalCloudProviderType externalCloudProviderType, String externalCloudProviderId,
         ForecastDefinition parameters, String filter, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.externalCloudProviderUsageSync(this.client.getEndpoint(), this.client.getApiVersion(), filter,
-            externalCloudProviderType, externalCloudProviderId, contentType, accept, parameters, context);
+            externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -466,12 +465,8 @@ public final class MCAPriceSheetProperties implements JsonSerializable<MCAPriceS
      * @throws IOException If an error occurs while reading the MCAPriceSheetProperties.
      */
     public static MCAPriceSheetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MCAPriceSheetProperties deserializedMCAPriceSheetProperties = new MCAPriceSheetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MCAPriceSheetProperties::new, (deserializedMCAPriceSheetProperties, fieldName, reader) -> {
                 if ("billingAccountID".equals(fieldName)) {
                     deserializedMCAPriceSheetProperties.billingAccountID = reader.getString();
                 } else if ("billingAccountName".equals(fieldName)) {
@@ -529,9 +524,6 @@ public final class MCAPriceSheetProperties implements JsonSerializable<MCAPriceS
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMCAPriceSheetProperties;
-        });
+            });
     }
 }

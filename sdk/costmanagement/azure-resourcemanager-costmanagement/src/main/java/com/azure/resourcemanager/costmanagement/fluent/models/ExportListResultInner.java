@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -55,21 +54,14 @@ public final class ExportListResultInner implements JsonSerializable<ExportListR
      * @throws IOException If an error occurs while reading the ExportListResultInner.
      */
     public static ExportListResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportListResultInner deserializedExportListResultInner = new ExportListResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportListResultInner::new, (deserializedExportListResultInner, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ExportInner> value = reader.readArray(reader1 -> ExportInner.fromJson(reader1));
                     deserializedExportListResultInner.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportListResultInner;
-        });
+            });
     }
 }

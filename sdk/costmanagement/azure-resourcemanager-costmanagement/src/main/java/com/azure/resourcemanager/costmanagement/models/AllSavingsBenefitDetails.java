@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -176,12 +175,8 @@ public final class AllSavingsBenefitDetails implements JsonSerializable<AllSavin
      * @throws IOException If an error occurs while reading the AllSavingsBenefitDetails.
      */
     public static AllSavingsBenefitDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AllSavingsBenefitDetails deserializedAllSavingsBenefitDetails = new AllSavingsBenefitDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AllSavingsBenefitDetails::new, (deserializedAllSavingsBenefitDetails, fieldName, reader) -> {
                 if ("overageCost".equals(fieldName)) {
                     deserializedAllSavingsBenefitDetails.overageCost
                         = reader.getNullable(nonNullReader -> new BigDecimal(nonNullReader.getString()));
@@ -212,9 +207,6 @@ public final class AllSavingsBenefitDetails implements JsonSerializable<AllSavin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAllSavingsBenefitDetails;
-        });
+            });
     }
 }

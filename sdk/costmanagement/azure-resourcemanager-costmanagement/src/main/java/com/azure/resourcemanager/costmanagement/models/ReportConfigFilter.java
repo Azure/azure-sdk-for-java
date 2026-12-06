@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -145,12 +144,8 @@ public final class ReportConfigFilter implements JsonSerializable<ReportConfigFi
      * @throws IOException If an error occurs while reading the ReportConfigFilter.
      */
     public static ReportConfigFilter fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReportConfigFilter deserializedReportConfigFilter = new ReportConfigFilter();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReportConfigFilter::new, (deserializedReportConfigFilter, fieldName, reader) -> {
                 if ("and".equals(fieldName)) {
                     List<ReportConfigFilter> and = reader.readArray(reader1 -> ReportConfigFilter.fromJson(reader1));
                     deserializedReportConfigFilter.and = and;
@@ -164,9 +159,6 @@ public final class ReportConfigFilter implements JsonSerializable<ReportConfigFi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReportConfigFilter;
-        });
+            });
     }
 }

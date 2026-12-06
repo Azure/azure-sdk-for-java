@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -187,13 +186,9 @@ public final class GenerateDetailedCostReportDefinition
      * @throws IOException If an error occurs while reading the GenerateDetailedCostReportDefinition.
      */
     public static GenerateDetailedCostReportDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenerateDetailedCostReportDefinition deserializedGenerateDetailedCostReportDefinition
-                = new GenerateDetailedCostReportDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GenerateDetailedCostReportDefinition::new,
+            (deserializedGenerateDetailedCostReportDefinition, fieldName, reader) -> {
                 if ("metric".equals(fieldName)) {
                     deserializedGenerateDetailedCostReportDefinition.metric
                         = GenerateDetailedCostReportMetricType.fromString(reader.getString());
@@ -209,9 +204,6 @@ public final class GenerateDetailedCostReportDefinition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenerateDetailedCostReportDefinition;
-        });
+            });
     }
 }

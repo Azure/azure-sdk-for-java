@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class AlertPropertiesDefinition implements JsonSerializable<AlertPr
      * @throws IOException If an error occurs while reading the AlertPropertiesDefinition.
      */
     public static AlertPropertiesDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertPropertiesDefinition deserializedAlertPropertiesDefinition = new AlertPropertiesDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertPropertiesDefinition::new, (deserializedAlertPropertiesDefinition, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAlertPropertiesDefinition.type = AlertType.fromString(reader.getString());
                 } else if ("category".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class AlertPropertiesDefinition implements JsonSerializable<AlertPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertPropertiesDefinition;
-        });
+            });
     }
 }

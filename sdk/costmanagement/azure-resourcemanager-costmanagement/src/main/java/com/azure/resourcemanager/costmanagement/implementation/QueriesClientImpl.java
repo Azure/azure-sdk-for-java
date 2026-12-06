@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.costmanagement.fluent.QueriesClient;
 import com.azure.resourcemanager.costmanagement.fluent.models.QueryResultInner;
 import com.azure.resourcemanager.costmanagement.models.ExternalCloudProviderType;
@@ -95,6 +96,8 @@ public final class QueriesClientImpl implements QueriesClient {
             @BodyParam("application/json") QueryDefinition parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Query the usage data for scope defined.
      * 
@@ -118,12 +121,8 @@ public final class QueriesClientImpl implements QueriesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<QueryResultInner>> usageWithResponseAsync(String scope, QueryDefinition parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usage(this.client.getEndpoint(), this.client.getApiVersion(), scope,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.usage(this.client.getEndpoint(), this.client.getApiVersion(), scope,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -155,10 +154,8 @@ public final class QueriesClientImpl implements QueriesClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<QueryResultInner> usageWithResponse(String scope, QueryDefinition parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.usageSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, contentType, accept,
-            parameters, context);
+        return service.usageSync(this.client.getEndpoint(), this.client.getApiVersion(), scope, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context);
     }
 
     @Override
@@ -184,13 +181,9 @@ public final class QueriesClientImpl implements QueriesClient {
     private Mono<Response<QueryResultInner>> usageByExternalCloudProviderTypeWithResponseAsync(
         ExternalCloudProviderType externalCloudProviderType, String externalCloudProviderId,
         QueryDefinition parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.usageByExternalCloudProviderType(this.client.getEndpoint(),
-                this.client.getApiVersion(), externalCloudProviderType, externalCloudProviderId, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.usageByExternalCloudProviderType(this.client.getEndpoint(),
+            this.client.getApiVersion(), externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON,
+            APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -219,10 +212,9 @@ public final class QueriesClientImpl implements QueriesClient {
     public Response<QueryResultInner> usageByExternalCloudProviderTypeWithResponse(
         ExternalCloudProviderType externalCloudProviderType, String externalCloudProviderId, QueryDefinition parameters,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.usageByExternalCloudProviderTypeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            externalCloudProviderType, externalCloudProviderId, contentType, accept, parameters, context);
+            externalCloudProviderType, externalCloudProviderId, APPLICATION_JSON, APPLICATION_JSON, parameters,
+            context);
     }
 
     @Override

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.costmanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -94,12 +93,8 @@ public final class ExportDataset implements JsonSerializable<ExportDataset> {
      * @throws IOException If an error occurs while reading the ExportDataset.
      */
     public static ExportDataset fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportDataset deserializedExportDataset = new ExportDataset();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportDataset::new, (deserializedExportDataset, fieldName, reader) -> {
                 if ("granularity".equals(fieldName)) {
                     deserializedExportDataset.granularity = GranularityType.fromString(reader.getString());
                 } else if ("configuration".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class ExportDataset implements JsonSerializable<ExportDataset> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportDataset;
-        });
+            });
     }
 }

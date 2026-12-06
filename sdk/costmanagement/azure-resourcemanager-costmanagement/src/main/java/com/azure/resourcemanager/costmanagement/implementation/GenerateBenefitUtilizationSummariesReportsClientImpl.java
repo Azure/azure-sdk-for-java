@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.costmanagement.implementation;
 
+import static com.azure.resourcemanager.costmanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.costmanagement.fluent.GenerateBenefitUtilizationSummariesReportsClient;
@@ -182,6 +183,8 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Triggers generation of a benefit utilization summaries report for the provided billing account. This API supports
      * only enrollment accounts.
@@ -197,13 +200,10 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateByBillingAccountWithResponseAsync(String billingAccountId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.generateByBillingAccount(this.client.getEndpoint(), this.client.getApiVersion(),
-                    billingAccountId, contentType, accept, benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.generateByBillingAccount(this.client.getEndpoint(), this.client.getApiVersion(),
+                billingAccountId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -238,10 +238,8 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateByBillingAccountWithResponse(String billingAccountId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateByBillingAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            billingAccountId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context);
     }
 
     /**
@@ -340,13 +338,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateByBillingProfileWithResponseAsync(String billingAccountId,
         String billingProfileId, BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateByBillingProfile(this.client.getEndpoint(),
-                this.client.getApiVersion(), billingAccountId, billingProfileId, contentType, accept,
-                benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateByBillingProfile(this.client.getEndpoint(),
+            this.client.getApiVersion(), billingAccountId, billingProfileId, APPLICATION_JSON, APPLICATION_JSON,
+            benefitUtilizationSummariesRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -384,10 +378,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateByBillingProfileWithResponse(String billingAccountId, String billingProfileId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateByBillingProfileSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            billingAccountId, billingProfileId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            billingAccountId, billingProfileId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest,
+            context);
     }
 
     /**
@@ -489,13 +482,10 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateByReservationOrderIdWithResponseAsync(String reservationOrderId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.generateByReservationOrderId(this.client.getEndpoint(), this.client.getApiVersion(),
-                    reservationOrderId, contentType, accept, benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.generateByReservationOrderId(this.client.getEndpoint(), this.client.getApiVersion(),
+                reservationOrderId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -529,10 +519,8 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateByReservationOrderIdWithResponse(String reservationOrderId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateByReservationOrderIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            reservationOrderId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            reservationOrderId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context);
     }
 
     /**
@@ -628,13 +616,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateByReservationIdWithResponseAsync(String reservationOrderId,
         String reservationId, BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateByReservationId(this.client.getEndpoint(),
-                this.client.getApiVersion(), reservationOrderId, reservationId, contentType, accept,
-                benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateByReservationId(this.client.getEndpoint(),
+            this.client.getApiVersion(), reservationOrderId, reservationId, APPLICATION_JSON, APPLICATION_JSON,
+            benefitUtilizationSummariesRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -670,10 +654,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateByReservationIdWithResponse(String reservationOrderId, String reservationId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateByReservationIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            reservationOrderId, reservationId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            reservationOrderId, reservationId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest,
+            context);
     }
 
     /**
@@ -774,13 +757,10 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateBySavingsPlanOrderIdWithResponseAsync(String savingsPlanOrderId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.generateBySavingsPlanOrderId(this.client.getEndpoint(), this.client.getApiVersion(),
-                    savingsPlanOrderId, contentType, accept, benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.generateBySavingsPlanOrderId(this.client.getEndpoint(), this.client.getApiVersion(),
+                savingsPlanOrderId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -814,10 +794,8 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateBySavingsPlanOrderIdWithResponse(String savingsPlanOrderId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateBySavingsPlanOrderIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            savingsPlanOrderId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            savingsPlanOrderId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest, context);
     }
 
     /**
@@ -913,13 +891,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> generateBySavingsPlanIdWithResponseAsync(String savingsPlanOrderId,
         String savingsPlanId, BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateBySavingsPlanId(this.client.getEndpoint(),
-                this.client.getApiVersion(), savingsPlanOrderId, savingsPlanId, contentType, accept,
-                benefitUtilizationSummariesRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateBySavingsPlanId(this.client.getEndpoint(),
+            this.client.getApiVersion(), savingsPlanOrderId, savingsPlanId, APPLICATION_JSON, APPLICATION_JSON,
+            benefitUtilizationSummariesRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -955,10 +929,9 @@ public final class GenerateBenefitUtilizationSummariesReportsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> generateBySavingsPlanIdWithResponse(String savingsPlanOrderId, String savingsPlanId,
         BenefitUtilizationSummariesRequest benefitUtilizationSummariesRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.generateBySavingsPlanIdSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            savingsPlanOrderId, savingsPlanId, contentType, accept, benefitUtilizationSummariesRequest, context);
+            savingsPlanOrderId, savingsPlanId, APPLICATION_JSON, APPLICATION_JSON, benefitUtilizationSummariesRequest,
+            context);
     }
 
     /**
