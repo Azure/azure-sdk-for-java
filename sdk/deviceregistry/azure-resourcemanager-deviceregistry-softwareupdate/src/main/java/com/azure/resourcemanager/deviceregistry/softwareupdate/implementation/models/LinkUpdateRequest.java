@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.softwareupdate.implementation.m
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -147,12 +146,8 @@ public final class LinkUpdateRequest implements JsonSerializable<LinkUpdateReque
      * @throws IOException If an error occurs while reading the LinkUpdateRequest.
      */
     public static LinkUpdateRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinkUpdateRequest deserializedLinkUpdateRequest = new LinkUpdateRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.softwareupdate.implementation.ResourceManagerUtils
+            .readObject(jsonReader, LinkUpdateRequest::new, (deserializedLinkUpdateRequest, fieldName, reader) -> {
                 if ("namespaceResourceId".equals(fieldName)) {
                     deserializedLinkUpdateRequest.namespaceResourceId = reader.getString();
                 } else if ("namespaceUuid".equals(fieldName)) {
@@ -164,9 +159,6 @@ public final class LinkUpdateRequest implements JsonSerializable<LinkUpdateReque
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkUpdateRequest;
-        });
+            });
     }
 }

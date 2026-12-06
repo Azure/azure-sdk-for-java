@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceregistry.softwareupdate.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceregistry.softwareupdate.models.ProvisioningState;
 import java.io.IOException;
@@ -86,13 +85,9 @@ public final class UpdateInstancePropertiesInner implements JsonSerializable<Upd
      * @throws IOException If an error occurs while reading the UpdateInstancePropertiesInner.
      */
     public static UpdateInstancePropertiesInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateInstancePropertiesInner deserializedUpdateInstancePropertiesInner
-                = new UpdateInstancePropertiesInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceregistry.softwareupdate.implementation.ResourceManagerUtils.readObject(
+            jsonReader, UpdateInstancePropertiesInner::new,
+            (deserializedUpdateInstancePropertiesInner, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedUpdateInstancePropertiesInner.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -103,9 +98,6 @@ public final class UpdateInstancePropertiesInner implements JsonSerializable<Upd
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateInstancePropertiesInner;
-        });
+            });
     }
 }
