@@ -135,7 +135,8 @@ public final class BlobContainerProperties {
         this.isImmutableStorageWithVersioningEnabled = hd.isXMsImmutableStorageWithVersioningEnabled();
         this.isBlobAccessPointContainer = hd.isXMsIsBlobAccessPointContainer();
         this.blobAccessPointConfigurationName = hd.getXMsBlobAccessPointConfigurationName();
-        this.blobAccessPointConfigurationUniqueId = hd.getXMsBlobAccessPointConfigurationUniqueId();    }
+        this.blobAccessPointConfigurationUniqueId = hd.getXMsBlobAccessPointConfigurationUniqueId();
+    }
 
     /**
      * Gets the metadata associated with the container.

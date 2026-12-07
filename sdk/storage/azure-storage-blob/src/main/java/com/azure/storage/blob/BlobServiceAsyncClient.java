@@ -387,11 +387,11 @@ public final class BlobServiceAsyncClient {
         try {
             options = options == null ? new BlobContainerCreateOptions() : options;
             return createBlobContainerWithResponseInternal(containerName, options, context).onErrorResume(
-                    t -> ModelHelper.isConflictWithErrorCode(t, BlobErrorCode.CONTAINER_ALREADY_EXISTS), t -> {
-                        HttpResponse response = ((BlobStorageException) t).getResponse();
-                        return Mono.just(new SimpleResponse<>(response.getRequest(), response.getStatusCode(),
-                            response.getHeaders(), this.getBlobContainerAsyncClient(containerName)));
-                    });
+                t -> ModelHelper.isConflictWithErrorCode(t, BlobErrorCode.CONTAINER_ALREADY_EXISTS), t -> {
+                    HttpResponse response = ((BlobStorageException) t).getResponse();
+                    return Mono.just(new SimpleResponse<>(response.getRequest(), response.getStatusCode(),
+                        response.getHeaders(), this.getBlobContainerAsyncClient(containerName)));
+                });
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);
         }

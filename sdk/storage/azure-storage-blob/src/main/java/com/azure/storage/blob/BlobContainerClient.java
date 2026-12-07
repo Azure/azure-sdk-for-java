@@ -470,8 +470,8 @@ public final class BlobContainerClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> createWithResponse(Map<String, String> metadata, PublicAccessType accessType,
         Duration timeout, Context context) {
-        return createWithResponse(new BlobContainerCreateOptions().setMetadata(metadata).setPublicAccessType(accessType),
-            timeout, context);
+        return createWithResponse(
+            new BlobContainerCreateOptions().setMetadata(metadata).setPublicAccessType(accessType), timeout, context);
     }
 
     /**
