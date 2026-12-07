@@ -77,6 +77,7 @@ com.azure:azure-communication-sms;1.2.1;1.3.0-beta.1
 com.azure:azure-compute-batch;1.0.0-beta.6;1.0.0
 com.azure:azure-containers-containerregistry;1.3.1;1.4.0-beta.1
 com.azure:azure-containers-containerregistry-perf;1.0.0-beta.1;1.0.0-beta.1
+com.azure:azure-contoso-widgetmanager;1.0.0-beta.1;1.0.0-beta.1
 com.azure:azure-core;1.62.0;1.63.0-beta.1
 com.azure:azure-core-amqp;2.13.1;2.14.0-beta.1
 com.azure:azure-core-experimental;1.0.0-beta.72;1.0.0-beta.73
