@@ -5,6 +5,9 @@
 ### Features Added
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
+- Added support for Blob Access Point containers for service version `2027-05-07`. Containers can be bound to a Blob
+  Access Point configuration at creation via `BlobContainerCreateOptions`, and `BlobContainerProperties` and
+  `BlobContainerItemProperties` now report the binding.
 
 ### Breaking Changes
 
