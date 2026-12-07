@@ -4,4 +4,12 @@
     xmlns="https://github.com/spotbugs/filter/4.10.0"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="https://github.com/spotbugs/filter/4.10.0 https://raw.githubusercontent.com/spotbugs/spotbugs/4.10.0/spotbugs/etc/findbugsfilter.xsd">
+  <Match>
+    <Or>
+      <Class name="com.azure.ai.contentsafety.models.AgentContext"/>
+      <Class name="com.azure.ai.contentsafety.models.AgentEvaluationRequestBinding"/>
+      <Class name="com.azure.ai.contentsafety.models.AgentPolicyEvaluationReceipt"/>
+    </Or>
+    <Bug pattern="SS_SHOULD_BE_STATIC"/>
+  </Match>
 </FindBugsFilter>
