@@ -4,6 +4,8 @@
 
 package com.azure.ai.translation.document.implementation;
 
+import static com.azure.ai.translation.document.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.ai.translation.document.DocumentTranslationServiceVersion;
 import com.azure.ai.translation.document.models.TranslationStatusResult;
 import com.azure.core.annotation.BodyParam;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -179,8 +180,7 @@ public final class DocumentTranslationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<Void>> translation(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
-            RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Post("/document/batches")
         @ExpectedResponses({ 202 })
@@ -190,8 +190,7 @@ public final class DocumentTranslationClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<Void> translationSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
-            RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Get("/document/batches")
         @ExpectedResponses({ 200 })
@@ -356,6 +355,8 @@ public final class DocumentTranslationClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Submit a document translation request to the Document Translation service
      * 
@@ -431,10 +432,8 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> translationWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.translation(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), contentType, accept, body, requestOptions, context));
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -512,9 +511,7 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<Void> translationWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.translationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
+        return service.translationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
             body, requestOptions, Context.NONE);
     }
 
@@ -1016,12 +1013,11 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTranslationStatusesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listTranslationStatuses(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1357,11 +1353,10 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTranslationStatusesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listTranslationStatusesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1595,9 +1590,9 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getDocumentStatusWithResponseAsync(String translationId, String documentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getDocumentStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), translationId, documentId, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getDocumentStatus(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                translationId, documentId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1651,9 +1646,8 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getDocumentStatusWithResponse(String translationId, String documentId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getDocumentStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), translationId,
-            documentId, accept, requestOptions, Context.NONE);
+            documentId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1710,9 +1704,8 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getTranslationStatusWithResponseAsync(String translationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getTranslationStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), translationId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), translationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1768,9 +1761,8 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getTranslationStatusWithResponse(String translationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getTranslationStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            translationId, accept, requestOptions, Context.NONE);
+            translationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1831,9 +1823,8 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> cancelTranslationWithResponseAsync(String translationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.cancelTranslation(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), translationId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), translationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1893,9 +1884,8 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> cancelTranslationWithResponse(String translationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.cancelTranslationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), translationId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2046,12 +2036,11 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDocumentStatusesSinglePageAsync(String translationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listDocumentStatuses(this.getEndpoint(),
-                this.getServiceVersion().getVersion(), translationId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getServiceVersion().getVersion(), translationId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2376,11 +2365,10 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDocumentStatusesSinglePage(String translationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listDocumentStatusesSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), translationId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getServiceVersion().getVersion(), translationId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2599,9 +2587,8 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getSupportedFormatsWithResponseAsync(String type, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getSupportedFormats(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), type, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), type, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2646,9 +2633,8 @@ public final class DocumentTranslationClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getSupportedFormatsWithResponse(String type, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSupportedFormatsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), type, accept,
-            requestOptions, Context.NONE);
+        return service.getSupportedFormatsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), type,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2703,12 +2689,11 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listTranslationStatusesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(context -> service.listTranslationStatusesNext(nextLink, this.getEndpoint(), accept,
+            .withContext(context -> service.listTranslationStatusesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2762,11 +2747,10 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listTranslationStatusesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listTranslationStatusesNextSync(nextLink, this.getEndpoint(), accept,
-            requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listTranslationStatusesNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2818,11 +2802,11 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listDocumentStatusesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listDocumentStatusesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil
+            .withContext(context -> service.listDocumentStatusesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2874,11 +2858,10 @@ public final class DocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listDocumentStatusesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listDocumentStatusesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listDocumentStatusesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

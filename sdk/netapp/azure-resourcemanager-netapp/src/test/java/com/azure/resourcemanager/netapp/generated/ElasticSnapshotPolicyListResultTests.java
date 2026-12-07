@@ -14,24 +14,24 @@ public final class ElasticSnapshotPolicyListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1401279651,\"minute\":1236103657},\"dailySchedule\":{\"snapshotsToKeep\":512397755,\"hour\":204772746,\"minute\":1829804009},\"weeklySchedule\":{\"snapshotsToKeep\":488183187,\"days\":[\"Saturday\"],\"hour\":2056787,\"minute\":1402000127},\"monthlySchedule\":{\"snapshotsToKeep\":405825776,\"daysOfMonth\":[1320824273,765217570,51098214,429988434],\"hour\":2064090558,\"minute\":202407711},\"policyStatus\":\"Disabled\",\"provisioningState\":\"Updating\"},\"eTag\":\"pnodawopqhe\",\"location\":\"ptmcgsbostzelnd\",\"tags\":{\"neqvcwwyyurmo\":\"utmzlbiojlvfhrbb\",\"rsnm\":\"hppr\"},\"id\":\"k\",\"name\":\"yzejnhlbk\",\"type\":\"bzpcpiljhahzvec\"},{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":771946842,\"minute\":320038857},\"dailySchedule\":{\"snapshotsToKeep\":1717475306,\"hour\":36238226,\"minute\":1944558428},\"weeklySchedule\":{\"snapshotsToKeep\":848413713,\"days\":[\"Sunday\",\"Tuesday\",\"Thursday\",\"Saturday\"],\"hour\":47628840,\"minute\":659521357},\"monthlySchedule\":{\"snapshotsToKeep\":407191024,\"daysOfMonth\":[1895381601],\"hour\":53099782,\"minute\":334650465},\"policyStatus\":\"Disabled\",\"provisioningState\":\"Failed\"},\"eTag\":\"xap\",\"location\":\"og\",\"tags\":{\"pud\":\"o\",\"yawbzasqbu\":\"dabtqwp\",\"oguyaip\":\"ljgkyex\",\"waz\":\"dsdaultxijjumf\"},\"id\":\"nqnm\",\"name\":\"jng\",\"type\":\"qdqx\"}],\"nextLink\":\"jw\"}")
+            "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1669443889,\"minute\":421768288},\"dailySchedule\":{\"snapshotsToKeep\":1339510924,\"hour\":103329344,\"minute\":1951523520},\"weeklySchedule\":{\"snapshotsToKeep\":688552710,\"days\":[\"Saturday\",\"Sunday\"],\"hour\":1366759744,\"minute\":1135076177},\"monthlySchedule\":{\"snapshotsToKeep\":49415369,\"daysOfMonth\":[1942149440,363300411,544551306],\"hour\":921709774,\"minute\":1170067597},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Failed\"},\"eTag\":\"iljhahz\",\"location\":\"chndbnwie\",\"tags\":{\"fqsfa\":\"ewjwiuubw\",\"wexjkmfxapjwogq\":\"aqtferr\",\"awbzasqb\":\"nobpudcdabtqwpw\"},\"id\":\"clj\",\"name\":\"kyexaoguyaipi\",\"type\":\"sdaultxij\"}],\"nextLink\":\"mfqwa\"}")
             .toObject(ElasticSnapshotPolicyListResult.class);
-        Assertions.assertEquals("ptmcgsbostzelnd", model.value().get(0).location());
-        Assertions.assertEquals("utmzlbiojlvfhrbb", model.value().get(0).tags().get("neqvcwwyyurmo"));
-        Assertions.assertEquals(1401279651, model.value().get(0).properties().hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1236103657, model.value().get(0).properties().hourlySchedule().minute());
-        Assertions.assertEquals(512397755, model.value().get(0).properties().dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(204772746, model.value().get(0).properties().dailySchedule().hour());
-        Assertions.assertEquals(1829804009, model.value().get(0).properties().dailySchedule().minute());
-        Assertions.assertEquals(488183187, model.value().get(0).properties().weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals("chndbnwie", model.value().get(0).location());
+        Assertions.assertEquals("ewjwiuubw", model.value().get(0).tags().get("fqsfa"));
+        Assertions.assertEquals(1669443889, model.value().get(0).properties().hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(421768288, model.value().get(0).properties().hourlySchedule().minute());
+        Assertions.assertEquals(1339510924, model.value().get(0).properties().dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(103329344, model.value().get(0).properties().dailySchedule().hour());
+        Assertions.assertEquals(1951523520, model.value().get(0).properties().dailySchedule().minute());
+        Assertions.assertEquals(688552710, model.value().get(0).properties().weeklySchedule().snapshotsToKeep());
         Assertions.assertEquals(DayOfWeek.SATURDAY, model.value().get(0).properties().weeklySchedule().days().get(0));
-        Assertions.assertEquals(2056787, model.value().get(0).properties().weeklySchedule().hour());
-        Assertions.assertEquals(1402000127, model.value().get(0).properties().weeklySchedule().minute());
-        Assertions.assertEquals(405825776, model.value().get(0).properties().monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1320824273, model.value().get(0).properties().monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(2064090558, model.value().get(0).properties().monthlySchedule().hour());
-        Assertions.assertEquals(202407711, model.value().get(0).properties().monthlySchedule().minute());
-        Assertions.assertEquals(PolicyStatus.DISABLED, model.value().get(0).properties().policyStatus());
-        Assertions.assertEquals("jw", model.nextLink());
+        Assertions.assertEquals(1366759744, model.value().get(0).properties().weeklySchedule().hour());
+        Assertions.assertEquals(1135076177, model.value().get(0).properties().weeklySchedule().minute());
+        Assertions.assertEquals(49415369, model.value().get(0).properties().monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1942149440, model.value().get(0).properties().monthlySchedule().daysOfMonth().get(0));
+        Assertions.assertEquals(921709774, model.value().get(0).properties().monthlySchedule().hour());
+        Assertions.assertEquals(1170067597, model.value().get(0).properties().monthlySchedule().minute());
+        Assertions.assertEquals(PolicyStatus.ENABLED, model.value().get(0).properties().policyStatus());
+        Assertions.assertEquals("mfqwa", model.nextLink());
     }
 }

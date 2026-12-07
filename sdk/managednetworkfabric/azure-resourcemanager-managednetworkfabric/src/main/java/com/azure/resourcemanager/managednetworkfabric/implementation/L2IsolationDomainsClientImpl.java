@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.L2IsolationDomainsClient;
@@ -283,6 +284,8 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Implements L2 Isolation Domain GET method.
      * 
@@ -297,11 +300,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<L2IsolationDomainInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -321,35 +323,15 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Implements L2 Isolation Domain GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<L2IsolationDomainInner> getByResourceGroupWithResponse(String resourceGroupName,
         String l2IsolationDomainName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Implements L2 Isolation Domain GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public L2IsolationDomainInner getByResourceGroup(String resourceGroupName, String l2IsolationDomainName) {
         return getByResourceGroupWithResponse(resourceGroupName, l2IsolationDomainName, Context.NONE).getValue();
@@ -371,13 +353,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -395,11 +373,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            Context.NONE);
+        return createWithResponse(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
     /**
@@ -418,11 +392,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -446,39 +418,14 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             this.client.getContext());
     }
 
-    /**
-     * Creates layer 2 network connectivity between compute nodes within a rack and across racks.The configuration is
-     * applied on the devices only after the isolation domain is enabled.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<L2IsolationDomainInner>, L2IsolationDomainInner> beginCreate(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainInner body) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, l2IsolationDomainName, body);
-        return this.client.<L2IsolationDomainInner, L2IsolationDomainInner>getLroResult(response,
-            L2IsolationDomainInner.class, L2IsolationDomainInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * Creates layer 2 network connectivity between compute nodes within a rack and across racks.The configuration is
-     * applied on the devices only after the isolation domain is enabled.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<L2IsolationDomainInner>, L2IsolationDomainInner> beginCreate(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainInner body, Context context) {
@@ -506,41 +453,19 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates layer 2 network connectivity between compute nodes within a rack and across racks.The configuration is
-     * applied on the devices only after the isolation domain is enabled.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public L2IsolationDomainInner create(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainInner body) {
-        return beginCreate(resourceGroupName, l2IsolationDomainName, body).getFinalResult();
+        return create(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * Creates layer 2 network connectivity between compute nodes within a rack and across racks.The configuration is
-     * applied on the devices only after the isolation domain is enabled.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public L2IsolationDomainInner create(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainInner body, Context context) {
-        return beginCreate(resourceGroupName, l2IsolationDomainName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, l2IsolationDomainName, body, context));
     }
 
     /**
@@ -558,13 +483,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -581,11 +502,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
     /**
@@ -603,11 +520,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainPatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -630,37 +545,14 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             this.client.getContext());
     }
 
-    /**
-     * API to update certain properties of the L2 Isolation Domain resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body API to update certain properties of the L2 Isolation Domain resource..
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<L2IsolationDomainInner>, L2IsolationDomainInner> beginUpdate(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainPatch body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, l2IsolationDomainName, body);
-        return this.client.<L2IsolationDomainInner, L2IsolationDomainInner>getLroResult(response,
-            L2IsolationDomainInner.class, L2IsolationDomainInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the L2 Isolation Domain resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body API to update certain properties of the L2 Isolation Domain resource..
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<L2IsolationDomainInner>, L2IsolationDomainInner> beginUpdate(String resourceGroupName,
         String l2IsolationDomainName, L2IsolationDomainPatch body, Context context) {
@@ -687,39 +579,19 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * API to update certain properties of the L2 Isolation Domain resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body API to update certain properties of the L2 Isolation Domain resource..
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public L2IsolationDomainInner update(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainPatch body) {
-        return beginUpdate(resourceGroupName, l2IsolationDomainName, body).getFinalResult();
+        return update(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the L2 Isolation Domain resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body API to update certain properties of the L2 Isolation Domain resource..
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the L2 Isolation Domain resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public L2IsolationDomainInner update(String resourceGroupName, String l2IsolationDomainName,
         L2IsolationDomainPatch body, Context context) {
-        return beginUpdate(resourceGroupName, l2IsolationDomainName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, l2IsolationDomainName, body, context));
     }
 
     /**
@@ -735,10 +607,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -753,8 +625,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String l2IsolationDomainName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
     /**
@@ -793,33 +664,13 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             this.client.getContext());
     }
 
-    /**
-     * Deletes layer 2 connectivity between compute nodes by managed by named L2 Isolation name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String l2IsolationDomainName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, l2IsolationDomainName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Deletes layer 2 connectivity between compute nodes by managed by named L2 Isolation name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String l2IsolationDomainName,
         Context context) {
@@ -843,33 +694,16 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes layer 2 connectivity between compute nodes by managed by named L2 Isolation name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String l2IsolationDomainName) {
-        beginDelete(resourceGroupName, l2IsolationDomainName).getFinalResult();
+        delete(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Deletes layer 2 connectivity between compute nodes by managed by named L2 Isolation name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String l2IsolationDomainName, Context context) {
-        beginDelete(resourceGroupName, l2IsolationDomainName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, l2IsolationDomainName, context));
     }
 
     /**
@@ -884,13 +718,12 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<L2IsolationDomainInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<L2IsolationDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -912,24 +745,6 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      * Displays L2IsolationDomains list by resource group GET method.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<L2IsolationDomainInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<L2IsolationDomainsListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Displays L2IsolationDomains list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -939,38 +754,18 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<L2IsolationDomainsListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Displays L2IsolationDomains list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<L2IsolationDomainInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Displays L2IsolationDomains list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<L2IsolationDomainInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -987,13 +782,12 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<L2IsolationDomainInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<L2IsolationDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1012,22 +806,6 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     /**
      * Displays L2IsolationDomains list by subscription GET method.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<L2IsolationDomainInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<L2IsolationDomainsListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Displays L2IsolationDomains list by subscription GET method.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1036,34 +814,18 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<L2IsolationDomainsListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Displays L2IsolationDomains list by subscription GET method.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<L2IsolationDomainInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Displays L2IsolationDomains list by subscription GET method.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of L2IsolationDomain items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<L2IsolationDomainInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1085,13 +847,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1108,11 +866,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            Context.NONE);
+        return updateAdministrativeStateWithResponse(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
     /**
@@ -1130,11 +884,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1159,40 +911,15 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             UpdateAdministrativeStateResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Enables isolation domain across the fabric or on specified racks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<UpdateAdministrativeStateResponseInner>, UpdateAdministrativeStateResponseInner>
         beginUpdateAdministrativeState(String resourceGroupName, String l2IsolationDomainName,
             UpdateAdministrativeState body) {
-        Response<BinaryData> response
-            = updateAdministrativeStateWithResponse(resourceGroupName, l2IsolationDomainName, body);
-        return this.client.<UpdateAdministrativeStateResponseInner, UpdateAdministrativeStateResponseInner>getLroResult(
-            response, UpdateAdministrativeStateResponseInner.class, UpdateAdministrativeStateResponseInner.class,
-            Context.NONE);
+        return beginUpdateAdministrativeState(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * Enables isolation domain across the fabric or on specified racks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<UpdateAdministrativeStateResponseInner>, UpdateAdministrativeStateResponseInner>
         beginUpdateAdministrativeState(String resourceGroupName, String l2IsolationDomainName,
@@ -1222,39 +949,19 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Enables isolation domain across the fabric or on specified racks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpdateAdministrativeStateResponseInner updateAdministrativeState(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body) {
-        return beginUpdateAdministrativeState(resourceGroupName, l2IsolationDomainName, body).getFinalResult();
+        return updateAdministrativeState(resourceGroupName, l2IsolationDomainName, body, Context.NONE);
     }
 
-    /**
-     * Enables isolation domain across the fabric or on specified racks.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpdateAdministrativeStateResponseInner updateAdministrativeState(String resourceGroupName,
         String l2IsolationDomainName, UpdateAdministrativeState body, Context context) {
-        return beginUpdateAdministrativeState(resourceGroupName, l2IsolationDomainName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdateAdministrativeState(resourceGroupName, l2IsolationDomainName, body, context));
     }
 
     /**
@@ -1271,12 +978,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateConfigurationWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1292,9 +997,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName,
         String l2IsolationDomainName) {
-        final String accept = "application/json";
-        return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, Context.NONE);
+        return validateConfigurationWithResponse(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
     /**
@@ -1311,9 +1014,8 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName,
         String l2IsolationDomainName, Context context) {
-        final String accept = "application/json";
         return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1336,35 +1038,14 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             ValidateConfigurationResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Validates the configuration of the resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String l2IsolationDomainName) {
-        Response<BinaryData> response = validateConfigurationWithResponse(resourceGroupName, l2IsolationDomainName);
-        return this.client.<ValidateConfigurationResponseInner, ValidateConfigurationResponseInner>getLroResult(
-            response, ValidateConfigurationResponseInner.class, ValidateConfigurationResponseInner.class, Context.NONE);
+        return beginValidateConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Validates the configuration of the resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String l2IsolationDomainName, Context context) {
@@ -1391,37 +1072,19 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Validates the configuration of the resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName,
         String l2IsolationDomainName) {
-        return beginValidateConfiguration(resourceGroupName, l2IsolationDomainName).getFinalResult();
+        return validateConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Validates the configuration of the resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName,
         String l2IsolationDomainName, Context context) {
-        return beginValidateConfiguration(resourceGroupName, l2IsolationDomainName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginValidateConfiguration(resourceGroupName, l2IsolationDomainName, context));
     }
 
     /**
@@ -1438,11 +1101,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> commitConfigurationWithResponseAsync(String resourceGroupName,
         String l2IsolationDomainName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.commitConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.commitConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1458,9 +1120,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> commitConfigurationWithResponse(String resourceGroupName,
         String l2IsolationDomainName) {
-        final String accept = "application/json";
-        return service.commitConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, Context.NONE);
+        return commitConfigurationWithResponse(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
     /**
@@ -1477,9 +1137,8 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> commitConfigurationWithResponse(String resourceGroupName, String l2IsolationDomainName,
         Context context) {
-        final String accept = "application/json";
         return service.commitConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, l2IsolationDomainName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1504,38 +1163,15 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
                 CommonPostActionResponseForStateUpdateInner.class, this.client.getContext());
     }
 
-    /**
-     * Commits the configuration of the given resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
         beginCommitConfiguration(String resourceGroupName, String l2IsolationDomainName) {
-        Response<BinaryData> response = commitConfigurationWithResponse(resourceGroupName, l2IsolationDomainName);
-        return this.client
-            .<CommonPostActionResponseForStateUpdateInner, CommonPostActionResponseForStateUpdateInner>getLroResult(
-                response, CommonPostActionResponseForStateUpdateInner.class,
-                CommonPostActionResponseForStateUpdateInner.class, Context.NONE);
+        return beginCommitConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Commits the configuration of the given resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
@@ -1565,37 +1201,19 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Commits the configuration of the given resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner commitConfiguration(String resourceGroupName,
         String l2IsolationDomainName) {
-        return beginCommitConfiguration(resourceGroupName, l2IsolationDomainName).getFinalResult();
+        return commitConfiguration(resourceGroupName, l2IsolationDomainName, Context.NONE);
     }
 
-    /**
-     * Commits the configuration of the given resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param l2IsolationDomainName Name of the L2 Isolation Domain.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner commitConfiguration(String resourceGroupName,
         String l2IsolationDomainName, Context context) {
-        return beginCommitConfiguration(resourceGroupName, l2IsolationDomainName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCommitConfiguration(resourceGroupName, l2IsolationDomainName, context));
     }
 
     /**
@@ -1610,13 +1228,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<L2IsolationDomainInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<L2IsolationDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1630,11 +1245,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<L2IsolationDomainsListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1649,11 +1260,9 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<L2IsolationDomainsListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1668,13 +1277,10 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<L2IsolationDomainInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<L2IsolationDomainInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1688,11 +1294,7 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<L2IsolationDomainsListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1707,10 +1309,8 @@ public final class L2IsolationDomainsClientImpl implements L2IsolationDomainsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<L2IsolationDomainInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<L2IsolationDomainsListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

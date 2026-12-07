@@ -13,22 +13,21 @@ public final class ScheduledActionsRetryPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledActionsRetryPolicy model = BinaryData
-            .fromString(
-                "{\"retryCount\":764858532,\"retryWindowInMinutes\":1053374921,\"onFailureAction\":\"Hibernate\"}")
+            .fromString("{\"retryCount\":823284571,\"retryWindowInMinutes\":1233839644,\"onFailureAction\":\"Delete\"}")
             .toObject(ScheduledActionsRetryPolicy.class);
-        Assertions.assertEquals(764858532, model.retryCount());
-        Assertions.assertEquals(1053374921, model.retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE, model.onFailureAction());
+        Assertions.assertEquals(823284571, model.retryCount());
+        Assertions.assertEquals(1233839644, model.retryWindowInMinutes());
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE, model.onFailureAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduledActionsRetryPolicy model = new ScheduledActionsRetryPolicy().withRetryCount(764858532)
-            .withRetryWindowInMinutes(1053374921)
-            .withOnFailureAction(ScheduledActionsResourceOperationType.HIBERNATE);
+        ScheduledActionsRetryPolicy model = new ScheduledActionsRetryPolicy().withRetryCount(823284571)
+            .withRetryWindowInMinutes(1233839644)
+            .withOnFailureAction(ScheduledActionsResourceOperationType.DELETE);
         model = BinaryData.fromObject(model).toObject(ScheduledActionsRetryPolicy.class);
-        Assertions.assertEquals(764858532, model.retryCount());
-        Assertions.assertEquals(1053374921, model.retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE, model.onFailureAction());
+        Assertions.assertEquals(823284571, model.retryCount());
+        Assertions.assertEquals(1233839644, model.retryWindowInMinutes());
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE, model.onFailureAction());
     }
 }

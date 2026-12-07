@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.compute.bulkactions.fluent.ScheduledActionExtensionsClient;
 import com.azure.resourcemanager.compute.bulkactions.fluent.models.ScheduledActionResourcesInner;
 import com.azure.resourcemanager.compute.bulkactions.implementation.models.ScheduledActionResourcesListResult;
@@ -97,8 +98,10 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
-     * Lists scheduled actions associated with the specified VM.
+     * Lists recurring bulk actions associated with the specified VM.
      * 
      * @param resourceUri The fully qualified Azure resource ID of the compute resource.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -109,17 +112,16 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionResourcesInner>> listByVmsSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVms(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, accept, context))
-            .<PagedResponse<ScheduledActionResourcesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByVms(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
-     * Lists scheduled actions associated with the specified VM.
+     * Lists recurring bulk actions associated with the specified VM.
      * 
      * @param resourceUri The fully qualified Azure resource ID of the compute resource.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -134,25 +136,7 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
     }
 
     /**
-     * Lists scheduled actions associated with the specified VM.
-     * 
-     * @param resourceUri The fully qualified Azure resource ID of the compute resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledActionResources list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionResourcesInner> listByVmsSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<ScheduledActionResourcesListResult> res = service.listByVmsSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists scheduled actions associated with the specified VM.
+     * Lists recurring bulk actions associated with the specified VM.
      * 
      * @param resourceUri The fully qualified Azure resource ID of the compute resource.
      * @param context The context to associate with this operation.
@@ -163,40 +147,18 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourcesInner> listByVmsSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionResourcesListResult> res = service.listByVmsSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists scheduled actions associated with the specified VM.
-     * 
-     * @param resourceUri The fully qualified Azure resource ID of the compute resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledActionResources list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionResourcesInner> listByVms(String resourceUri) {
-        return new PagedIterable<>(() -> listByVmsSinglePage(resourceUri),
-            nextLink -> listByVmsNextSinglePage(nextLink));
+        return listByVms(resourceUri, Context.NONE);
     }
 
-    /**
-     * Lists scheduled actions associated with the specified VM.
-     * 
-     * @param resourceUri The fully qualified Azure resource ID of the compute resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledActionResources list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionResourcesInner> listByVms(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listByVmsSinglePage(resourceUri, context),
@@ -215,12 +177,10 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionResourcesInner>> listByVmsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByVmsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionResourcesInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByVmsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -234,11 +194,7 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourcesInner> listByVmsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ScheduledActionResourcesListResult> res
-            = service.listByVmsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByVmsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -253,10 +209,8 @@ public final class ScheduledActionExtensionsClientImpl implements ScheduledActio
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourcesInner> listByVmsNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionResourcesListResult> res
-            = service.listByVmsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByVmsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

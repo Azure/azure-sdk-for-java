@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ApiEntityReference;
 import com.azure.resourcemanager.compute.models.IpVersion;
@@ -42,6 +41,12 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
      * IPv6. Default is taken as IPv4. Possible values are: 'IPv4' and 'IPv6'.
      */
     private IpVersion privateIpAddressVersion;
+
+    /*
+     * The private IP address prefix length. If specified and the allocation method is dynamic, the service will
+     * allocate a CIDR block instead of a single IP address.
+     */
+    private Integer privateIPAddressPrefixLength;
 
     /*
      * Specifies an array of references to backend address pools of application gateways. A scale set can reference
@@ -158,6 +163,29 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
     public VirtualMachineScaleSetIPConfigurationProperties
         withPrivateIpAddressVersion(IpVersion privateIpAddressVersion) {
         this.privateIpAddressVersion = privateIpAddressVersion;
+        return this;
+    }
+
+    /**
+     * Get the privateIPAddressPrefixLength property: The private IP address prefix length. If specified and the
+     * allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address.
+     * 
+     * @return the privateIPAddressPrefixLength value.
+     */
+    public Integer privateIPAddressPrefixLength() {
+        return this.privateIPAddressPrefixLength;
+    }
+
+    /**
+     * Set the privateIPAddressPrefixLength property: The private IP address prefix length. If specified and the
+     * allocation method is dynamic, the service will allocate a CIDR block instead of a single IP address.
+     * 
+     * @param privateIPAddressPrefixLength the privateIPAddressPrefixLength value to set.
+     * @return the VirtualMachineScaleSetIPConfigurationProperties object itself.
+     */
+    public VirtualMachineScaleSetIPConfigurationProperties
+        withPrivateIPAddressPrefixLength(Integer privateIPAddressPrefixLength) {
+        this.privateIPAddressPrefixLength = privateIPAddressPrefixLength;
         return this;
     }
 
@@ -282,6 +310,7 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
         jsonWriter.writeJsonField("publicIPAddressConfiguration", this.publicIpAddressConfiguration);
         jsonWriter.writeStringField("privateIPAddressVersion",
             this.privateIpAddressVersion == null ? null : this.privateIpAddressVersion.toString());
+        jsonWriter.writeNumberField("privateIPAddressPrefixLength", this.privateIPAddressPrefixLength);
         jsonWriter.writeArrayField("applicationGatewayBackendAddressPools", this.applicationGatewayBackendAddressPools,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("applicationSecurityGroups", this.applicationSecurityGroups,
@@ -302,13 +331,9 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
      * @throws IOException If an error occurs while reading the VirtualMachineScaleSetIPConfigurationProperties.
      */
     public static VirtualMachineScaleSetIPConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetIPConfigurationProperties deserializedVirtualMachineScaleSetIPConfigurationProperties
-                = new VirtualMachineScaleSetIPConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetIPConfigurationProperties::new,
+            (deserializedVirtualMachineScaleSetIPConfigurationProperties, fieldName, reader) -> {
                 if ("subnet".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetIPConfigurationProperties.subnet
                         = ApiEntityReference.fromJson(reader);
@@ -321,6 +346,9 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
                 } else if ("privateIPAddressVersion".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetIPConfigurationProperties.privateIpAddressVersion
                         = IpVersion.fromString(reader.getString());
+                } else if ("privateIPAddressPrefixLength".equals(fieldName)) {
+                    deserializedVirtualMachineScaleSetIPConfigurationProperties.privateIPAddressPrefixLength
+                        = reader.getNullable(JsonReader::getInt);
                 } else if ("applicationGatewayBackendAddressPools".equals(fieldName)) {
                     List<SubResource> applicationGatewayBackendAddressPools
                         = reader.readArray(reader1 -> SubResource.fromJson(reader1));
@@ -344,9 +372,6 @@ public final class VirtualMachineScaleSetIPConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetIPConfigurationProperties;
-        });
+            });
     }
 }

@@ -14,10 +14,10 @@ public final class ScheduledActionResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledActionResourceInner model = BinaryData.fromString(
-            "{\"name\":\"ogtqxepnylbf\",\"id\":\"ajlyjtlvofqzhv\",\"type\":\"ibyfmo\",\"resourceId\":\"uxrkjp\",\"notificationSettings\":[{\"destination\":\"xfzwi\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}]}")
+            "{\"name\":\"nraauzz\",\"id\":\"tj\",\"type\":\"ysdzhez\",\"resourceId\":\"wva\",\"notificationSettings\":[{\"destination\":\"uvvfonkp\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"kvylauyavl\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"sttijfybvp\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]}")
             .toObject(ScheduledActionResourceInner.class);
-        Assertions.assertEquals("uxrkjp", model.resourceId());
-        Assertions.assertEquals("xfzwi", model.notificationSettings().get(0).destination());
+        Assertions.assertEquals("wva", model.resourceId());
+        Assertions.assertEquals("uvvfonkp", model.notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.notificationSettings().get(0).language());
         Assertions.assertTrue(model.notificationSettings().get(0).disabled());

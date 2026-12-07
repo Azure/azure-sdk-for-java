@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.AccessControlListsClient;
@@ -283,6 +284,8 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Implements Access Control List GET method.
      * 
@@ -297,11 +300,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessControlListInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String accessControlListName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -321,35 +323,15 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Implements Access Control List GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessControlListInner> getByResourceGroupWithResponse(String resourceGroupName,
         String accessControlListName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Implements Access Control List GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessControlListInner getByResourceGroup(String resourceGroupName, String accessControlListName) {
         return getByResourceGroupWithResponse(resourceGroupName, accessControlListName, Context.NONE).getValue();
@@ -370,13 +352,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String accessControlListName, AccessControlListInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -393,11 +371,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String accessControlListName,
         AccessControlListInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            Context.NONE);
+        return createWithResponse(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
     /**
@@ -415,11 +389,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String accessControlListName,
         AccessControlListInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -442,37 +414,14 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             this.client.getContext());
     }
 
-    /**
-     * Implements Access Control List PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessControlListInner>, AccessControlListInner> beginCreate(String resourceGroupName,
         String accessControlListName, AccessControlListInner body) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, accessControlListName, body);
-        return this.client.<AccessControlListInner, AccessControlListInner>getLroResult(response,
-            AccessControlListInner.class, AccessControlListInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * Implements Access Control List PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessControlListInner>, AccessControlListInner> beginCreate(String resourceGroupName,
         String accessControlListName, AccessControlListInner body, Context context) {
@@ -499,39 +448,19 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements Access Control List PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessControlListInner create(String resourceGroupName, String accessControlListName,
         AccessControlListInner body) {
-        return beginCreate(resourceGroupName, accessControlListName, body).getFinalResult();
+        return create(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * Implements Access Control List PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessControlListInner create(String resourceGroupName, String accessControlListName,
         AccessControlListInner body, Context context) {
-        return beginCreate(resourceGroupName, accessControlListName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, accessControlListName, body, context));
     }
 
     /**
@@ -549,13 +478,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String accessControlListName, AccessControlListPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -572,11 +497,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accessControlListName,
         AccessControlListPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
     /**
@@ -594,11 +515,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String accessControlListName,
         AccessControlListPatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -621,37 +540,14 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             this.client.getContext());
     }
 
-    /**
-     * API to update certain properties of the Access Control List resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Access Control List properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessControlListInner>, AccessControlListInner> beginUpdate(String resourceGroupName,
         String accessControlListName, AccessControlListPatch body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, accessControlListName, body);
-        return this.client.<AccessControlListInner, AccessControlListInner>getLroResult(response,
-            AccessControlListInner.class, AccessControlListInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the Access Control List resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Access Control List properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessControlListInner>, AccessControlListInner> beginUpdate(String resourceGroupName,
         String accessControlListName, AccessControlListPatch body, Context context) {
@@ -678,39 +574,19 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * API to update certain properties of the Access Control List resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Access Control List properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessControlListInner update(String resourceGroupName, String accessControlListName,
         AccessControlListPatch body) {
-        return beginUpdate(resourceGroupName, accessControlListName, body).getFinalResult();
+        return update(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the Access Control List resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Access Control List properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Access Control List resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessControlListInner update(String resourceGroupName, String accessControlListName,
         AccessControlListPatch body, Context context) {
-        return beginUpdate(resourceGroupName, accessControlListName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, accessControlListName, body, context));
     }
 
     /**
@@ -726,10 +602,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String accessControlListName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -744,8 +620,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accessControlListName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, accessControlListName, Context.NONE);
     }
 
     /**
@@ -784,33 +659,13 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             this.client.getContext());
     }
 
-    /**
-     * Implements Access Control List DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accessControlListName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, accessControlListName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements Access Control List DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accessControlListName,
         Context context) {
@@ -834,33 +689,16 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements Access Control List DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accessControlListName) {
-        beginDelete(resourceGroupName, accessControlListName).getFinalResult();
+        delete(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements Access Control List DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accessControlListName, Context context) {
-        beginDelete(resourceGroupName, accessControlListName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, accessControlListName, context));
     }
 
     /**
@@ -875,13 +713,12 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessControlListInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AccessControlListInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -903,24 +740,6 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      * Implements AccessControlLists list by resource group GET method.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccessControlListInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<AccessControlListsListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Implements AccessControlLists list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -930,38 +749,18 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<AccessControlListsListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Implements AccessControlLists list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessControlListInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Implements AccessControlLists list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessControlListInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -978,13 +777,12 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessControlListInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AccessControlListInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1003,22 +801,6 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     /**
      * Implements AccessControlLists list by subscription GET method.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccessControlListInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<AccessControlListsListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Implements AccessControlLists list by subscription GET method.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1027,34 +809,18 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AccessControlListsListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Implements AccessControlLists list by subscription GET method.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessControlListInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Implements AccessControlLists list by subscription GET method.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of AccessControlList items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessControlListInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1076,13 +842,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String accessControlListName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accessControlListName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accessControlListName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1099,11 +861,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String accessControlListName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            Context.NONE);
+        return updateAdministrativeStateWithResponse(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
     /**
@@ -1121,11 +879,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String accessControlListName, UpdateAdministrativeState body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1150,40 +906,15 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             UpdateAdministrativeStateResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<UpdateAdministrativeStateResponseInner>, UpdateAdministrativeStateResponseInner>
         beginUpdateAdministrativeState(String resourceGroupName, String accessControlListName,
             UpdateAdministrativeState body) {
-        Response<BinaryData> response
-            = updateAdministrativeStateWithResponse(resourceGroupName, accessControlListName, body);
-        return this.client.<UpdateAdministrativeStateResponseInner, UpdateAdministrativeStateResponseInner>getLroResult(
-            response, UpdateAdministrativeStateResponseInner.class, UpdateAdministrativeStateResponseInner.class,
-            Context.NONE);
+        return beginUpdateAdministrativeState(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<UpdateAdministrativeStateResponseInner>, UpdateAdministrativeStateResponseInner>
         beginUpdateAdministrativeState(String resourceGroupName, String accessControlListName,
@@ -1213,39 +944,19 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpdateAdministrativeStateResponseInner updateAdministrativeState(String resourceGroupName,
         String accessControlListName, UpdateAdministrativeState body) {
-        return beginUpdateAdministrativeState(resourceGroupName, accessControlListName, body).getFinalResult();
+        return updateAdministrativeState(resourceGroupName, accessControlListName, body, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update Administrative State Response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpdateAdministrativeStateResponseInner updateAdministrativeState(String resourceGroupName,
         String accessControlListName, UpdateAdministrativeState body, Context context) {
-        return beginUpdateAdministrativeState(resourceGroupName, accessControlListName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdateAdministrativeState(resourceGroupName, accessControlListName, body, context));
     }
 
     /**
@@ -1262,11 +973,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resyncWithResponseAsync(String resourceGroupName,
         String accessControlListName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1281,9 +991,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String accessControlListName) {
-        final String accept = "application/json";
-        return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, Context.NONE);
+        return resyncWithResponse(resourceGroupName, accessControlListName, Context.NONE);
     }
 
     /**
@@ -1300,9 +1008,8 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String accessControlListName,
         Context context) {
-        final String accept = "application/json";
         return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1326,38 +1033,15 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
                 CommonPostActionResponseForStateUpdateInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
         beginResync(String resourceGroupName, String accessControlListName) {
-        Response<BinaryData> response = resyncWithResponse(resourceGroupName, accessControlListName);
-        return this.client
-            .<CommonPostActionResponseForStateUpdateInner, CommonPostActionResponseForStateUpdateInner>getLroResult(
-                response, CommonPostActionResponseForStateUpdateInner.class,
-                CommonPostActionResponseForStateUpdateInner.class, Context.NONE);
+        return beginResync(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
@@ -1386,36 +1070,17 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner resync(String resourceGroupName, String accessControlListName) {
-        return beginResync(resourceGroupName, accessControlListName).getFinalResult();
+        return resync(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner resync(String resourceGroupName, String accessControlListName,
         Context context) {
-        return beginResync(resourceGroupName, accessControlListName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginResync(resourceGroupName, accessControlListName, context));
     }
 
     /**
@@ -1432,12 +1097,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateConfigurationWithResponseAsync(String resourceGroupName,
         String accessControlListName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1453,9 +1116,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName,
         String accessControlListName) {
-        final String accept = "application/json";
-        return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, Context.NONE);
+        return validateConfigurationWithResponse(resourceGroupName, accessControlListName, Context.NONE);
     }
 
     /**
@@ -1472,9 +1133,8 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName,
         String accessControlListName, Context context) {
-        final String accept = "application/json";
         return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accessControlListName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1497,35 +1157,14 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             ValidateConfigurationResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String accessControlListName) {
-        Response<BinaryData> response = validateConfigurationWithResponse(resourceGroupName, accessControlListName);
-        return this.client.<ValidateConfigurationResponseInner, ValidateConfigurationResponseInner>getLroResult(
-            response, ValidateConfigurationResponseInner.class, ValidateConfigurationResponseInner.class, Context.NONE);
+        return beginValidateConfiguration(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String accessControlListName, Context context) {
@@ -1552,37 +1191,19 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName,
         String accessControlListName) {
-        return beginValidateConfiguration(resourceGroupName, accessControlListName).getFinalResult();
+        return validateConfiguration(resourceGroupName, accessControlListName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accessControlListName Name of the Access Control List.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName,
         String accessControlListName, Context context) {
-        return beginValidateConfiguration(resourceGroupName, accessControlListName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginValidateConfiguration(resourceGroupName, accessControlListName, context));
     }
 
     /**
@@ -1597,13 +1218,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessControlListInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccessControlListInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1617,11 +1235,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AccessControlListsListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1636,11 +1250,9 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AccessControlListsListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1655,13 +1267,10 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessControlListInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccessControlListInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1675,11 +1284,7 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AccessControlListsListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1694,10 +1299,8 @@ public final class AccessControlListsClientImpl implements AccessControlListsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessControlListInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AccessControlListsListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -29,80 +29,82 @@ public final class ScheduledActionUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledActionUpdate model = BinaryData.fromString(
-            "{\"tags\":{\"hernntiewdjc\":\"sjc\",\"gohbuffkmrq\":\"bquwrbehw\",\"oe\":\"mvvhmxtdrjfuta\"},\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Deallocate\",\"startTime\":\"2021-07-31T19:11:24Z\",\"endTime\":\"2021-09-17T08:59:25Z\",\"schedule\":{\"scheduledTime\":\"cpmguaadraufact\",\"timeZone\":\"hzovaj\",\"requestedWeekDays\":[\"Thursday\",\"Friday\",\"Tuesday\",\"Sunday\"],\"requestedMonths\":[\"August\",\"January\"],\"requestedDaysOfTheMonth\":[1978709221,693666625],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":382484088,\"retryWindowInMinutes\":1782711093,\"onFailureAction\":\"Delete\"}},\"deadlineType\":\"CompleteBy\"},\"notificationSettings\":[{\"destination\":\"nrdsutujbazpjuoh\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}],\"disabled\":true}}")
+            "{\"tags\":{\"akkud\":\"xccybvpa\",\"wjplma\":\"px\"},\"properties\":{\"resourceType\":\"VirtualMachineScaleSet\",\"actionType\":\"Hibernate\",\"startTime\":\"2021-06-15T01:23:49Z\",\"endTime\":\"2021-07-05T16:33:29Z\",\"schedule\":{\"scheduledTime\":\"kdbdgiogsj\",\"timeZone\":\"nwqjnoba\",\"requestedWeekDays\":[\"All\"],\"requestedMonths\":[\"September\",\"September\",\"January\",\"March\"],\"requestedDaysOfTheMonth\":[229604659,266106906,951600936,1471640459],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":328676113,\"retryWindowInMinutes\":1245666604,\"onFailureAction\":\"Create\"}},\"deadlineType\":\"CompleteBy\"},\"notificationSettings\":[{\"destination\":\"wvvb\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"lchpodbzevwrdn\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}],\"disabled\":true}}")
             .toObject(ScheduledActionUpdate.class);
-        Assertions.assertEquals("sjc", model.tags().get("hernntiewdjc"));
+        Assertions.assertEquals("xccybvpa", model.tags().get("akkud"));
         Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE_SCALE_SET, model.properties().resourceType());
-        Assertions.assertEquals(ScheduledActionType.DEALLOCATE, model.properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-31T19:11:24Z"), model.properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-17T08:59:25Z"), model.properties().endTime());
-        Assertions.assertEquals("cpmguaadraufact", model.properties().schedule().scheduledTime());
-        Assertions.assertEquals("hzovaj", model.properties().schedule().timeZone());
-        Assertions.assertEquals(WeekDay.THURSDAY, model.properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.AUGUST, model.properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(1978709221, model.properties().schedule().requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(382484088,
+        Assertions.assertEquals(ScheduledActionType.HIBERNATE, model.properties().actionType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-15T01:23:49Z"), model.properties().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-05T16:33:29Z"), model.properties().endTime());
+        Assertions.assertEquals("kdbdgiogsj", model.properties().schedule().scheduledTime());
+        Assertions.assertEquals("nwqjnoba", model.properties().schedule().timeZone());
+        Assertions.assertEquals(WeekDay.ALL, model.properties().schedule().requestedWeekDays().get(0));
+        Assertions.assertEquals(Month.SEPTEMBER, model.properties().schedule().requestedMonths().get(0));
+        Assertions.assertEquals(229604659, model.properties().schedule().requestedDaysOfTheMonth().get(0));
+        Assertions.assertEquals(328676113,
             model.properties().schedule().executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1782711093,
+        Assertions.assertEquals(1245666604,
             model.properties().schedule().executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE,
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.CREATE,
             model.properties().schedule().executionParameters().retryPolicy().onFailureAction());
         Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY, model.properties().schedule().deadlineType());
-        Assertions.assertEquals("nrdsutujbazpjuoh", model.properties().notificationSettings().get(0).destination());
+        Assertions.assertEquals("wvvb", model.properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.properties().notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.properties().notificationSettings().get(0).language());
-        Assertions.assertTrue(model.properties().notificationSettings().get(0).disabled());
+        Assertions.assertFalse(model.properties().notificationSettings().get(0).disabled());
         Assertions.assertTrue(model.properties().disabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduledActionUpdate model = new ScheduledActionUpdate()
-            .withTags(mapOf("hernntiewdjc", "sjc", "gohbuffkmrq", "bquwrbehw", "oe", "mvvhmxtdrjfuta"))
-            .withProperties(
-                new ScheduledActionUpdateProperties().withResourceType(ResourceType.VIRTUAL_MACHINE_SCALE_SET)
-                    .withActionType(ScheduledActionType.DEALLOCATE)
-                    .withStartTime(OffsetDateTime.parse("2021-07-31T19:11:24Z"))
-                    .withEndTime(OffsetDateTime.parse("2021-09-17T08:59:25Z"))
-                    .withSchedule(new ScheduledActionsScheduleUpdate().withScheduledTime("cpmguaadraufact")
-                        .withTimeZone("hzovaj")
-                        .withRequestedWeekDays(
-                            Arrays.asList(WeekDay.THURSDAY, WeekDay.FRIDAY, WeekDay.TUESDAY, WeekDay.SUNDAY))
-                        .withRequestedMonths(Arrays.asList(Month.AUGUST, Month.JANUARY))
-                        .withRequestedDaysOfTheMonth(Arrays.asList(1978709221, 693666625))
-                        .withExecutionParameters(new ScheduledActionsExecutionParameters()
-                            .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(382484088)
-                                .withRetryWindowInMinutes(1782711093)
-                                .withOnFailureAction(ScheduledActionsResourceOperationType.DELETE)))
-                        .withDeadlineType(ScheduledActionsDeadlineType.COMPLETE_BY))
-                    .withNotificationSettings(
-                        Arrays.asList(new NotificationProperties().withDestination("nrdsutujbazpjuoh")
-                            .withType(NotificationType.EMAIL)
-                            .withLanguage(Language.EN_US)
-                            .withDisabled(true)))
-                    .withDisabled(true));
+        ScheduledActionUpdate model = new ScheduledActionUpdate().withTags(mapOf("akkud", "xccybvpa", "wjplma", "px"))
+            .withProperties(new ScheduledActionUpdateProperties()
+                .withResourceType(ResourceType.VIRTUAL_MACHINE_SCALE_SET)
+                .withActionType(ScheduledActionType.HIBERNATE)
+                .withStartTime(OffsetDateTime.parse("2021-06-15T01:23:49Z"))
+                .withEndTime(OffsetDateTime.parse("2021-07-05T16:33:29Z"))
+                .withSchedule(new ScheduledActionsScheduleUpdate().withScheduledTime("kdbdgiogsj")
+                    .withTimeZone("nwqjnoba")
+                    .withRequestedWeekDays(Arrays.asList(WeekDay.ALL))
+                    .withRequestedMonths(Arrays.asList(Month.SEPTEMBER, Month.SEPTEMBER, Month.JANUARY, Month.MARCH))
+                    .withRequestedDaysOfTheMonth(Arrays.asList(229604659, 266106906, 951600936, 1471640459))
+                    .withExecutionParameters(new ScheduledActionsExecutionParameters()
+                        .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(328676113)
+                            .withRetryWindowInMinutes(1245666604)
+                            .withOnFailureAction(ScheduledActionsResourceOperationType.CREATE)))
+                    .withDeadlineType(ScheduledActionsDeadlineType.COMPLETE_BY))
+                .withNotificationSettings(Arrays.asList(
+                    new NotificationProperties().withDestination("wvvb")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(false),
+                    new NotificationProperties().withDestination("lchpodbzevwrdn")
+                        .withType(NotificationType.EMAIL)
+                        .withLanguage(Language.EN_US)
+                        .withDisabled(false)))
+                .withDisabled(true));
         model = BinaryData.fromObject(model).toObject(ScheduledActionUpdate.class);
-        Assertions.assertEquals("sjc", model.tags().get("hernntiewdjc"));
+        Assertions.assertEquals("xccybvpa", model.tags().get("akkud"));
         Assertions.assertEquals(ResourceType.VIRTUAL_MACHINE_SCALE_SET, model.properties().resourceType());
-        Assertions.assertEquals(ScheduledActionType.DEALLOCATE, model.properties().actionType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-31T19:11:24Z"), model.properties().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-17T08:59:25Z"), model.properties().endTime());
-        Assertions.assertEquals("cpmguaadraufact", model.properties().schedule().scheduledTime());
-        Assertions.assertEquals("hzovaj", model.properties().schedule().timeZone());
-        Assertions.assertEquals(WeekDay.THURSDAY, model.properties().schedule().requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.AUGUST, model.properties().schedule().requestedMonths().get(0));
-        Assertions.assertEquals(1978709221, model.properties().schedule().requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(382484088,
+        Assertions.assertEquals(ScheduledActionType.HIBERNATE, model.properties().actionType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-15T01:23:49Z"), model.properties().startTime());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-05T16:33:29Z"), model.properties().endTime());
+        Assertions.assertEquals("kdbdgiogsj", model.properties().schedule().scheduledTime());
+        Assertions.assertEquals("nwqjnoba", model.properties().schedule().timeZone());
+        Assertions.assertEquals(WeekDay.ALL, model.properties().schedule().requestedWeekDays().get(0));
+        Assertions.assertEquals(Month.SEPTEMBER, model.properties().schedule().requestedMonths().get(0));
+        Assertions.assertEquals(229604659, model.properties().schedule().requestedDaysOfTheMonth().get(0));
+        Assertions.assertEquals(328676113,
             model.properties().schedule().executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1782711093,
+        Assertions.assertEquals(1245666604,
             model.properties().schedule().executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE,
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.CREATE,
             model.properties().schedule().executionParameters().retryPolicy().onFailureAction());
         Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY, model.properties().schedule().deadlineType());
-        Assertions.assertEquals("nrdsutujbazpjuoh", model.properties().notificationSettings().get(0).destination());
+        Assertions.assertEquals("wvvb", model.properties().notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.properties().notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.properties().notificationSettings().get(0).language());
-        Assertions.assertTrue(model.properties().notificationSettings().get(0).disabled());
+        Assertions.assertFalse(model.properties().notificationSettings().get(0).disabled());
         Assertions.assertTrue(model.properties().disabled());
     }
 

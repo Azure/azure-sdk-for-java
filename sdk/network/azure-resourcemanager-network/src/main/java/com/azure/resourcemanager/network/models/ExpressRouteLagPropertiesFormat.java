@@ -8,8 +8,8 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.network.fluent.models.ExpressRouteLagAuthorizationInner;
 import com.azure.resourcemanager.network.fluent.models.ExpressRouteLagLinkInner;
 import java.io.IOException;
 import java.util.List;
@@ -62,6 +62,13 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
      * Reference the ExpressRoute circuit(s) that are provisioned on this ExpressRouteLag resource.
      */
     private List<SubResource> circuits;
+
+    /*
+     * ExpressRouteLagAuthorizations Child-Resources
+     * 
+     * The set of authorizations of the ExpressRouteLag resource.
+     */
+    private List<ExpressRouteLagAuthorizationInner> authorizations;
 
     /*
      * The date and time when the ExpressRouteLag was allocated.
@@ -228,6 +235,30 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
     }
 
     /**
+     * Get the authorizations property: ExpressRouteLagAuthorizations Child-Resources
+     * 
+     * The set of authorizations of the ExpressRouteLag resource.
+     * 
+     * @return the authorizations value.
+     */
+    public List<ExpressRouteLagAuthorizationInner> authorizations() {
+        return this.authorizations;
+    }
+
+    /**
+     * Set the authorizations property: ExpressRouteLagAuthorizations Child-Resources
+     * 
+     * The set of authorizations of the ExpressRouteLag resource.
+     * 
+     * @param authorizations the authorizations value to set.
+     * @return the ExpressRouteLagPropertiesFormat object itself.
+     */
+    public ExpressRouteLagPropertiesFormat withAuthorizations(List<ExpressRouteLagAuthorizationInner> authorizations) {
+        this.authorizations = authorizations;
+        return this;
+    }
+
+    /**
      * Get the allocationDate property: The date and time when the ExpressRouteLag was allocated.
      * 
      * @return the allocationDate value.
@@ -343,6 +374,9 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
         if (links() != null) {
             links().forEach(e -> e.validate());
         }
+        if (authorizations() != null) {
+            authorizations().forEach(e -> e.validate());
+        }
     }
 
     /**
@@ -355,6 +389,8 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
         jsonWriter.writeNumberField("bandwidthInGbps", this.bandwidthInGbps);
         jsonWriter.writeStringField("encapsulation", this.encapsulation == null ? null : this.encapsulation.toString());
         jsonWriter.writeArrayField("links", this.links, (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("authorizations", this.authorizations,
+            (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("billingType", this.billingType == null ? null : this.billingType.toString());
         jsonWriter.writeNumberField("numberOfPorts", this.numberOfPorts);
         jsonWriter.writeNumberField("minimumActivePortsRequired", this.minimumActivePortsRequired);
@@ -371,13 +407,8 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the ExpressRouteLagPropertiesFormat.
      */
     public static ExpressRouteLagPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteLagPropertiesFormat deserializedExpressRouteLagPropertiesFormat
-                = new ExpressRouteLagPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteLagPropertiesFormat::new, (deserializedExpressRouteLagPropertiesFormat, fieldName, reader) -> {
                 if ("peeringLocation".equals(fieldName)) {
                     deserializedExpressRouteLagPropertiesFormat.peeringLocation = reader.getString();
                 } else if ("bandwidthInGbps".equals(fieldName)) {
@@ -400,6 +431,10 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
                 } else if ("circuits".equals(fieldName)) {
                     List<SubResource> circuits = reader.readArray(reader1 -> SubResource.fromJson(reader1));
                     deserializedExpressRouteLagPropertiesFormat.circuits = circuits;
+                } else if ("authorizations".equals(fieldName)) {
+                    List<ExpressRouteLagAuthorizationInner> authorizations
+                        = reader.readArray(reader1 -> ExpressRouteLagAuthorizationInner.fromJson(reader1));
+                    deserializedExpressRouteLagPropertiesFormat.authorizations = authorizations;
                 } else if ("allocationDate".equals(fieldName)) {
                     deserializedExpressRouteLagPropertiesFormat.allocationDate = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
@@ -421,9 +456,6 @@ public final class ExpressRouteLagPropertiesFormat implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteLagPropertiesFormat;
-        });
+            });
     }
 }

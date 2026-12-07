@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.IpPrefixesClient;
@@ -212,6 +213,8 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Implements IP Prefix GET method.
      * 
@@ -225,11 +228,10 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IpPrefixInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String ipPrefixName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -248,35 +250,15 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Implements IP Prefix GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IpPrefixInner> getByResourceGroupWithResponse(String resourceGroupName, String ipPrefixName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Implements IP Prefix GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IpPrefixInner getByResourceGroup(String resourceGroupName, String ipPrefixName) {
         return getByResourceGroupWithResponse(resourceGroupName, ipPrefixName, Context.NONE).getValue();
@@ -296,12 +278,9 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String ipPrefixName,
         IpPrefixInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -317,10 +296,7 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String ipPrefixName, IpPrefixInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, Context.NONE);
+        return createWithResponse(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
     /**
@@ -338,10 +314,9 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String ipPrefixName, IpPrefixInner body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -363,37 +338,14 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             IpPrefixInner.class, IpPrefixInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements IP Prefix PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IpPrefixInner>, IpPrefixInner> beginCreate(String resourceGroupName,
         String ipPrefixName, IpPrefixInner body) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, ipPrefixName, body);
-        return this.client.<IpPrefixInner, IpPrefixInner>getLroResult(response, IpPrefixInner.class,
-            IpPrefixInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
-    /**
-     * Implements IP Prefix PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IpPrefixInner>, IpPrefixInner> beginCreate(String resourceGroupName,
         String ipPrefixName, IpPrefixInner body, Context context) {
@@ -419,37 +371,16 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements IP Prefix PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IpPrefixInner create(String resourceGroupName, String ipPrefixName, IpPrefixInner body) {
-        return beginCreate(resourceGroupName, ipPrefixName, body).getFinalResult();
+        return create(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
-    /**
-     * Implements IP Prefix PUT method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IpPrefixInner create(String resourceGroupName, String ipPrefixName, IpPrefixInner body, Context context) {
-        return beginCreate(resourceGroupName, ipPrefixName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, ipPrefixName, body, context));
     }
 
     /**
@@ -466,12 +397,9 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String ipPrefixName,
         IpPrefixPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -487,10 +415,7 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String ipPrefixName, IpPrefixPatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, Context.NONE);
+        return updateWithResponse(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
     /**
@@ -508,10 +433,9 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String ipPrefixName, IpPrefixPatch body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**
@@ -533,37 +457,14 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             IpPrefixInner.class, IpPrefixInner.class, this.client.getContext());
     }
 
-    /**
-     * API to update certain properties of the IP Prefix resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body IP Prefix properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IpPrefixInner>, IpPrefixInner> beginUpdate(String resourceGroupName,
         String ipPrefixName, IpPrefixPatch body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, ipPrefixName, body);
-        return this.client.<IpPrefixInner, IpPrefixInner>getLroResult(response, IpPrefixInner.class,
-            IpPrefixInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the IP Prefix resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body IP Prefix properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<IpPrefixInner>, IpPrefixInner> beginUpdate(String resourceGroupName,
         String ipPrefixName, IpPrefixPatch body, Context context) {
@@ -589,37 +490,16 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * API to update certain properties of the IP Prefix resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body IP Prefix properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IpPrefixInner update(String resourceGroupName, String ipPrefixName, IpPrefixPatch body) {
-        return beginUpdate(resourceGroupName, ipPrefixName, body).getFinalResult();
+        return update(resourceGroupName, ipPrefixName, body, Context.NONE);
     }
 
-    /**
-     * API to update certain properties of the IP Prefix resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param body IP Prefix properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the IP Prefix resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IpPrefixInner update(String resourceGroupName, String ipPrefixName, IpPrefixPatch body, Context context) {
-        return beginUpdate(resourceGroupName, ipPrefixName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, ipPrefixName, body, context));
     }
 
     /**
@@ -634,10 +514,10 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String ipPrefixName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -652,8 +532,7 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String ipPrefixName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ipPrefixName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, ipPrefixName, Context.NONE);
     }
 
     /**
@@ -690,33 +569,13 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
             this.client.getContext());
     }
 
-    /**
-     * Implements IP Prefix DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String ipPrefixName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, ipPrefixName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, ipPrefixName, Context.NONE);
     }
 
-    /**
-     * Implements IP Prefix DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String ipPrefixName,
         Context context) {
@@ -739,33 +598,16 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
         return beginDeleteAsync(resourceGroupName, ipPrefixName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements IP Prefix DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String ipPrefixName) {
-        beginDelete(resourceGroupName, ipPrefixName).getFinalResult();
+        delete(resourceGroupName, ipPrefixName, Context.NONE);
     }
 
-    /**
-     * Implements IP Prefix DELETE method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ipPrefixName Name of the IP Prefix.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String ipPrefixName, Context context) {
-        beginDelete(resourceGroupName, ipPrefixName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, ipPrefixName, context));
     }
 
     /**
@@ -780,13 +622,12 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IpPrefixInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<IpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -808,24 +649,6 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      * Implements IpPrefixes list by resource group GET method.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IpPrefixInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<IpPrefixesListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Implements IpPrefixes list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -834,38 +657,18 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<IpPrefixesListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Implements IpPrefixes list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IpPrefixInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Implements IpPrefixes list by resource group GET method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IpPrefixInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -882,13 +685,12 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IpPrefixInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<IpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -907,22 +709,6 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
     /**
      * Implements IpPrefixes list by subscription GET method.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<IpPrefixInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<IpPrefixesListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Implements IpPrefixes list by subscription GET method.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -931,34 +717,18 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<IpPrefixesListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Implements IpPrefixes list by subscription GET method.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IpPrefixInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Implements IpPrefixes list by subscription GET method.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of IpPrefix items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<IpPrefixInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -977,13 +747,10 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IpPrefixInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -997,11 +764,7 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IpPrefixesListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1016,11 +779,9 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<IpPrefixesListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1035,13 +796,10 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IpPrefixInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<IpPrefixInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1055,11 +813,7 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<IpPrefixesListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1074,10 +828,8 @@ public final class IpPrefixesClientImpl implements IpPrefixesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<IpPrefixInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<IpPrefixesListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

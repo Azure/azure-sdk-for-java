@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class SkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Sku model = BinaryData.fromString("{\"name\":\"ac\",\"tier\":\"MemoryOptimized\"}").toObject(Sku.class);
-        Assertions.assertEquals("ac", model.name());
-        Assertions.assertEquals(SkuTier.MEMORY_OPTIMIZED, model.tier());
+        Sku model = BinaryData.fromString("{\"name\":\"xl\",\"tier\":\"Burstable\"}").toObject(Sku.class);
+        Assertions.assertEquals("xl", model.name());
+        Assertions.assertEquals(SkuTier.BURSTABLE, model.tier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Sku model = new Sku().withName("ac").withTier(SkuTier.MEMORY_OPTIMIZED);
+        Sku model = new Sku().withName("xl").withTier(SkuTier.BURSTABLE);
         model = BinaryData.fromObject(model).toObject(Sku.class);
-        Assertions.assertEquals("ac", model.name());
-        Assertions.assertEquals(SkuTier.MEMORY_OPTIMIZED, model.tier());
+        Assertions.assertEquals("xl", model.name());
+        Assertions.assertEquals(SkuTier.BURSTABLE, model.tier());
     }
 }

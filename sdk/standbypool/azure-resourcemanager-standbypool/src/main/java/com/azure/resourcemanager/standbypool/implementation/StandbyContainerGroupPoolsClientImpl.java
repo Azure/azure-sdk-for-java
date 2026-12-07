@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.standbypool.implementation;
 
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.standbypool.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.standbypool.fluent.StandbyContainerGroupPoolsClient;
@@ -221,6 +222,8 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a StandbyContainerGroupPoolResource.
      * 
@@ -234,11 +237,9 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandbyContainerGroupPoolResourceInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String standbyContainerGroupPoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -258,35 +259,16 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandbyContainerGroupPoolResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String standbyContainerGroupPoolName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandbyContainerGroupPoolResourceInner getByResourceGroup(String resourceGroupName,
         String standbyContainerGroupPoolName) {
@@ -308,13 +290,9 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -331,11 +309,7 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, standbyContainerGroupPoolName, resource, Context.NONE);
     }
 
     /**
@@ -353,11 +327,9 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -382,40 +354,15 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             StandbyContainerGroupPoolResourceInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StandbyContainerGroupPoolResourceInner>, StandbyContainerGroupPoolResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String standbyContainerGroupPoolName,
             StandbyContainerGroupPoolResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, standbyContainerGroupPoolName, resource);
-        return this.client.<StandbyContainerGroupPoolResourceInner, StandbyContainerGroupPoolResourceInner>getLroResult(
-            response, StandbyContainerGroupPoolResourceInner.class, StandbyContainerGroupPoolResourceInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, standbyContainerGroupPoolName, resource, Context.NONE);
     }
 
-    /**
-     * Create a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StandbyContainerGroupPoolResourceInner>, StandbyContainerGroupPoolResourceInner>
         beginCreateOrUpdate(String resourceGroupName, String standbyContainerGroupPoolName,
@@ -445,40 +392,19 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandbyContainerGroupPoolResourceInner createOrUpdate(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, standbyContainerGroupPoolName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, standbyContainerGroupPoolName, resource, Context.NONE);
     }
 
-    /**
-     * Create a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandbyContainerGroupPoolResourceInner createOrUpdate(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, standbyContainerGroupPoolName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, standbyContainerGroupPoolName, resource, context));
     }
 
     /**
@@ -494,10 +420,10 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String standbyContainerGroupPoolName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -512,8 +438,7 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String standbyContainerGroupPoolName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, standbyContainerGroupPoolName, Context.NONE);
     }
 
     /**
@@ -553,34 +478,14 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             this.client.getContext());
     }
 
-    /**
-     * Delete a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName,
         String standbyContainerGroupPoolName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, standbyContainerGroupPoolName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, standbyContainerGroupPoolName, Context.NONE);
     }
 
-    /**
-     * Delete a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName,
         String standbyContainerGroupPoolName, Context context) {
@@ -604,33 +509,16 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String standbyContainerGroupPoolName) {
-        beginDelete(resourceGroupName, standbyContainerGroupPoolName).getFinalResult();
+        delete(resourceGroupName, standbyContainerGroupPoolName, Context.NONE);
     }
 
-    /**
-     * Delete a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String standbyContainerGroupPoolName, Context context) {
-        beginDelete(resourceGroupName, standbyContainerGroupPoolName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, standbyContainerGroupPoolName, context));
     }
 
     /**
@@ -647,13 +535,9 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StandbyContainerGroupPoolResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -674,39 +558,16 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StandbyContainerGroupPoolResourceInner> updateWithResponse(String resourceGroupName,
         String standbyContainerGroupPoolName, StandbyContainerGroupPoolResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, standbyContainerGroupPoolName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Update a StandbyContainerGroupPoolResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param standbyContainerGroupPoolName Name of the standby container group pool.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StandbyContainerGroupPoolResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StandbyContainerGroupPoolResourceInner update(String resourceGroupName, String standbyContainerGroupPoolName,
         StandbyContainerGroupPoolResourceUpdate properties) {
@@ -727,13 +588,12 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyContainerGroupPoolResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<StandbyContainerGroupPoolResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,26 +616,6 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      * List StandbyContainerGroupPoolResource resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StandbyContainerGroupPoolResourceInner>
-        listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<StandbyContainerGroupPoolResourceListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List StandbyContainerGroupPoolResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -785,41 +625,19 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner>
         listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<StandbyContainerGroupPoolResourceListResult> res
             = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List StandbyContainerGroupPoolResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandbyContainerGroupPoolResourceInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List StandbyContainerGroupPoolResource resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandbyContainerGroupPoolResourceInner> listByResourceGroup(String resourceGroupName,
         Context context) {
@@ -837,13 +655,12 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyContainerGroupPoolResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<StandbyContainerGroupPoolResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -863,22 +680,6 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     /**
      * List StandbyContainerGroupPoolResource resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StandbyContainerGroupPoolResourceInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<StandbyContainerGroupPoolResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List StandbyContainerGroupPoolResource resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -887,36 +688,18 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<StandbyContainerGroupPoolResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List StandbyContainerGroupPoolResource resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandbyContainerGroupPoolResourceInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List StandbyContainerGroupPoolResource resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StandbyContainerGroupPoolResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StandbyContainerGroupPoolResourceInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -936,13 +719,10 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyContainerGroupPoolResourceInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StandbyContainerGroupPoolResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -956,11 +736,7 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<StandbyContainerGroupPoolResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -976,11 +752,9 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<StandbyContainerGroupPoolResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -996,13 +770,10 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StandbyContainerGroupPoolResourceInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StandbyContainerGroupPoolResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1016,11 +787,7 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<StandbyContainerGroupPoolResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1036,10 +803,8 @@ public final class StandbyContainerGroupPoolsClientImpl implements StandbyContai
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StandbyContainerGroupPoolResourceInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<StandbyContainerGroupPoolResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

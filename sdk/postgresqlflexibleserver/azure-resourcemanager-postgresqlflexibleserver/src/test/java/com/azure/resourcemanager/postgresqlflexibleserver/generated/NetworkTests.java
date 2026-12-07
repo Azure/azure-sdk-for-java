@@ -13,21 +13,21 @@ public final class NetworkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Network model = BinaryData.fromString(
-            "{\"publicNetworkAccess\":\"Enabled\",\"delegatedSubnetResourceId\":\"yqbexrmcqibycno\",\"privateDnsZoneArmResourceId\":\"knme\"}")
+            "{\"publicNetworkAccess\":\"Enabled\",\"delegatedSubnetResourceId\":\"wtgh\",\"privateDnsZoneArmResourceId\":\"blcg\"}")
             .toObject(Network.class);
         Assertions.assertEquals(ServerPublicNetworkAccessState.ENABLED, model.publicNetworkAccess());
-        Assertions.assertEquals("yqbexrmcqibycno", model.delegatedSubnetResourceId());
-        Assertions.assertEquals("knme", model.privateDnsZoneArmResourceId());
+        Assertions.assertEquals("wtgh", model.delegatedSubnetResourceId());
+        Assertions.assertEquals("blcg", model.privateDnsZoneArmResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         Network model = new Network().withPublicNetworkAccess(ServerPublicNetworkAccessState.ENABLED)
-            .withDelegatedSubnetResourceId("yqbexrmcqibycno")
-            .withPrivateDnsZoneArmResourceId("knme");
+            .withDelegatedSubnetResourceId("wtgh")
+            .withPrivateDnsZoneArmResourceId("blcg");
         model = BinaryData.fromObject(model).toObject(Network.class);
         Assertions.assertEquals(ServerPublicNetworkAccessState.ENABLED, model.publicNetworkAccess());
-        Assertions.assertEquals("yqbexrmcqibycno", model.delegatedSubnetResourceId());
-        Assertions.assertEquals("knme", model.privateDnsZoneArmResourceId());
+        Assertions.assertEquals("wtgh", model.delegatedSubnetResourceId());
+        Assertions.assertEquals("blcg", model.privateDnsZoneArmResourceId());
     }
 }

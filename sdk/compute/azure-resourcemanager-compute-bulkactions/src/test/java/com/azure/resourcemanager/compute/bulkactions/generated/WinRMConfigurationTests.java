@@ -15,20 +15,20 @@ public final class WinRMConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         WinRMConfiguration model = BinaryData.fromString(
-            "{\"listeners\":[{\"protocol\":\"Https\",\"certificateUrl\":\"sfwxosowzxc\"},{\"protocol\":\"Http\",\"certificateUrl\":\"jooxdjebw\"},{\"protocol\":\"Https\",\"certificateUrl\":\"wfvovbv\"}]}")
+            "{\"listeners\":[{\"protocol\":\"Https\",\"certificateUrl\":\"gw\"},{\"protocol\":\"Https\",\"certificateUrl\":\"v\"},{\"protocol\":\"Https\",\"certificateUrl\":\"begibtnmxiebwwa\"}]}")
             .toObject(WinRMConfiguration.class);
         Assertions.assertEquals(ProtocolTypes.HTTPS, model.listeners().get(0).protocol());
-        Assertions.assertEquals("sfwxosowzxc", model.listeners().get(0).certificateUrl());
+        Assertions.assertEquals("gw", model.listeners().get(0).certificateUrl());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        WinRMConfiguration model = new WinRMConfiguration().withListeners(
-            Arrays.asList(new WinRMListener().withProtocol(ProtocolTypes.HTTPS).withCertificateUrl("sfwxosowzxc"),
-                new WinRMListener().withProtocol(ProtocolTypes.HTTP).withCertificateUrl("jooxdjebw"),
-                new WinRMListener().withProtocol(ProtocolTypes.HTTPS).withCertificateUrl("wfvovbv")));
+        WinRMConfiguration model = new WinRMConfiguration()
+            .withListeners(Arrays.asList(new WinRMListener().withProtocol(ProtocolTypes.HTTPS).withCertificateUrl("gw"),
+                new WinRMListener().withProtocol(ProtocolTypes.HTTPS).withCertificateUrl("v"),
+                new WinRMListener().withProtocol(ProtocolTypes.HTTPS).withCertificateUrl("begibtnmxiebwwa")));
         model = BinaryData.fromObject(model).toObject(WinRMConfiguration.class);
         Assertions.assertEquals(ProtocolTypes.HTTPS, model.listeners().get(0).protocol());
-        Assertions.assertEquals("sfwxosowzxc", model.listeners().get(0).certificateUrl());
+        Assertions.assertEquals("gw", model.listeners().get(0).certificateUrl());
     }
 }

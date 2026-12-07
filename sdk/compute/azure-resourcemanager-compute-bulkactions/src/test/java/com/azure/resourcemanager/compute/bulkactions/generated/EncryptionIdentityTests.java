@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class EncryptionIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EncryptionIdentity model = BinaryData.fromString("{\"userAssignedIdentityResourceId\":\"pagao\"}")
-            .toObject(EncryptionIdentity.class);
-        Assertions.assertEquals("pagao", model.userAssignedIdentityResourceId());
+        EncryptionIdentity model
+            = BinaryData.fromString("{\"userAssignedIdentityResourceId\":\"anvx\"}").toObject(EncryptionIdentity.class);
+        Assertions.assertEquals("anvx", model.userAssignedIdentityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EncryptionIdentity model = new EncryptionIdentity().withUserAssignedIdentityResourceId("pagao");
+        EncryptionIdentity model = new EncryptionIdentity().withUserAssignedIdentityResourceId("anvx");
         model = BinaryData.fromObject(model).toObject(EncryptionIdentity.class);
-        Assertions.assertEquals("pagao", model.userAssignedIdentityResourceId());
+        Assertions.assertEquals("anvx", model.userAssignedIdentityResourceId());
     }
 }

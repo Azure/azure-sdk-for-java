@@ -13,11 +13,11 @@ public final class AdministratorMicrosoftEntraPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdministratorMicrosoftEntraProperties model = BinaryData.fromString(
-            "{\"principalType\":\"ServicePrincipal\",\"principalName\":\"zsjqlh\",\"objectId\":\"r\",\"tenantId\":\"deibqip\"}")
+            "{\"principalType\":\"Unknown\",\"principalName\":\"ho\",\"objectId\":\"qzudphq\",\"tenantId\":\"vdkfwynwcvtbvk\"}")
             .toObject(AdministratorMicrosoftEntraProperties.class);
-        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principalType());
-        Assertions.assertEquals("zsjqlh", model.principalName());
-        Assertions.assertEquals("r", model.objectId());
-        Assertions.assertEquals("deibqip", model.tenantId());
+        Assertions.assertEquals(PrincipalType.UNKNOWN, model.principalType());
+        Assertions.assertEquals("ho", model.principalName());
+        Assertions.assertEquals("qzudphq", model.objectId());
+        Assertions.assertEquals("vdkfwynwcvtbvk", model.tenantId());
     }
 }

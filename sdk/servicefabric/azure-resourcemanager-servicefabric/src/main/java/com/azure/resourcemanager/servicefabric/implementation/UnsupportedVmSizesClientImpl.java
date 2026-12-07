@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.servicefabric.implementation;
 
+import static com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.servicefabric.fluent.UnsupportedVmSizesClient;
 import com.azure.resourcemanager.servicefabric.fluent.models.VMSizeResourceInner;
 import com.azure.resourcemanager.servicefabric.implementation.models.VMSizesResult;
@@ -111,6 +112,8 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get unsupported vm size for Service Fabric Clusters.
      * 
@@ -124,11 +127,10 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VMSizeResourceInner>> getWithResponseAsync(String location, String vmSize) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, vmSize, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, vmSize, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -146,34 +148,14 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
         return getWithResponseAsync(location, vmSize).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get unsupported vm size for Service Fabric Clusters.
-     * 
-     * @param location The name of the Azure region.
-     * @param vmSize VM Size name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return unsupported vm size for Service Fabric Clusters along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VMSizeResourceInner> getWithResponse(String location, String vmSize, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, vmSize, accept, context);
+            location, vmSize, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get unsupported vm size for Service Fabric Clusters.
-     * 
-     * @param location The name of the Azure region.
-     * @param vmSize VM Size name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return unsupported vm size for Service Fabric Clusters.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VMSizeResourceInner get(String location, String vmSize) {
         return getWithResponse(location, vmSize, Context.NONE).getValue();
@@ -191,13 +173,12 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VMSizeResourceInner>> listSinglePageAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .<PagedResponse<VMSizeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), location,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -219,24 +200,6 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      * Get the lists of unsupported vm sizes for Service Fabric Clusters.
      * 
      * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the lists of unsupported vm sizes for Service Fabric Clusters along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VMSizeResourceInner> listSinglePage(String location) {
-        final String accept = "application/json";
-        Response<VMSizesResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the lists of unsupported vm sizes for Service Fabric Clusters.
-     * 
-     * @param location The name of the Azure region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -245,39 +208,18 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VMSizeResourceInner> listSinglePage(String location, Context context) {
-        final String accept = "application/json";
         Response<VMSizesResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the lists of unsupported vm sizes for Service Fabric Clusters.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the lists of unsupported vm sizes for Service Fabric Clusters as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VMSizeResourceInner> list(String location) {
-        return new PagedIterable<>(() -> listSinglePage(location), nextLink -> listNextSinglePage(nextLink));
+        return list(location, Context.NONE);
     }
 
-    /**
-     * Get the lists of unsupported vm sizes for Service Fabric Clusters.
-     * 
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the lists of unsupported vm sizes for Service Fabric Clusters as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VMSizeResourceInner> list(String location, Context context) {
         return new PagedIterable<>(() -> listSinglePage(location, context),
@@ -298,11 +240,10 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VMSizeResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VMSizeResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,10 +259,7 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VMSizeResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<VMSizesResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -338,9 +276,8 @@ public final class UnsupportedVmSizesClientImpl implements UnsupportedVmSizesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VMSizeResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<VMSizesResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<VMSizesResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.bulkactions.fluent.ScheduledActionsClient;
@@ -399,37 +400,38 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
-     * Gets the specified scheduled action.
+     * Gets the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified scheduled action along with {@link Response} on successful completion of {@link Mono}.
+     * @return the specified recurring bulk action along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledActionInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * Gets the specified scheduled action.
+     * Gets the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified scheduled action on successful completion of {@link Mono}.
+     * @return the specified recurring bulk action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ScheduledActionInner> getByResourceGroupAsync(String resourceGroupName, String scheduledActionName) {
@@ -437,123 +439,92 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified scheduled action along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledActionInner> getByResourceGroupWithResponse(String resourceGroupName,
         String scheduledActionName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified scheduled action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledActionInner getByResourceGroup(String resourceGroupName, String scheduledActionName) {
         return getByResourceGroupWithResponse(resourceGroupName, scheduledActionName, Context.NONE).getValue();
     }
 
     /**
-     * Creates or updates a scheduled action.
+     * Creates or updates a recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param resource The recurring bulk action to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String scheduledActionName, ScheduledActionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
-     * Creates or updates a scheduled action.
+     * Creates or updates a recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param resource The recurring bulk action to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String scheduledActionName,
         ScheduledActionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, scheduledActionName, resource, Context.NONE);
     }
 
     /**
-     * Creates or updates a scheduled action.
+     * Creates or updates a recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param resource The recurring bulk action to create or update.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String scheduledActionName,
         ScheduledActionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
-     * Creates or updates a scheduled action.
+     * Creates or updates a recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param resource The recurring bulk action to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a recurring action that operates on specified compute resources.
+     * @return the {@link PollerFlux} for polling of a recurring bulk action that operates on specified compute
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ScheduledActionInner>, ScheduledActionInner>
@@ -564,39 +535,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             ScheduledActionInner.class, ScheduledActionInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ScheduledActionInner>, ScheduledActionInner>
         beginCreateOrUpdate(String resourceGroupName, String scheduledActionName, ScheduledActionInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, scheduledActionName, resource);
-        return this.client.<ScheduledActionInner, ScheduledActionInner>getLroResult(response,
-            ScheduledActionInner.class, ScheduledActionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, scheduledActionName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ScheduledActionInner>, ScheduledActionInner> beginCreateOrUpdate(
         String resourceGroupName, String scheduledActionName, ScheduledActionInner resource, Context context) {
@@ -607,16 +553,17 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Creates or updates a scheduled action.
+     * Creates or updates a recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param resource The recurring bulk action to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources on successful completion of {@link Mono}.
+     * @return a recurring bulk action that operates on specified compute resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ScheduledActionInner> createOrUpdateAsync(String resourceGroupName, String scheduledActionName,
@@ -625,124 +572,93 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledActionInner createOrUpdate(String resourceGroupName, String scheduledActionName,
         ScheduledActionInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, scheduledActionName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, scheduledActionName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param resource The scheduled action to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledActionInner createOrUpdate(String resourceGroupName, String scheduledActionName,
         ScheduledActionInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, scheduledActionName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, scheduledActionName, resource, context));
     }
 
     /**
-     * Updates the specified scheduled action.
+     * Updates the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param properties The recurring bulk action properties to update. Omitted properties keep their current values.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String scheduledActionName, ScheduledActionUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
-     * Updates the specified scheduled action.
+     * Updates the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param properties The recurring bulk action properties to update. Omitted properties keep their current values.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String scheduledActionName,
         ScheduledActionUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, scheduledActionName, properties, Context.NONE);
     }
 
     /**
-     * Updates the specified scheduled action.
+     * Updates the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param properties The recurring bulk action properties to update. Omitted properties keep their current values.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources along with {@link Response}.
+     * @return a recurring bulk action that operates on specified compute resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String scheduledActionName,
         ScheduledActionUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
-     * Updates the specified scheduled action.
+     * Updates the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param properties The recurring bulk action properties to update. Omitted properties keep their current values.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a recurring action that operates on specified compute resources.
+     * @return the {@link PollerFlux} for polling of a recurring bulk action that operates on specified compute
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<Void>, Void> beginUpdateAsync(String resourceGroupName, String scheduledActionName,
@@ -753,38 +669,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Updates the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String scheduledActionName,
         ScheduledActionUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, scheduledActionName, properties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpdate(resourceGroupName, scheduledActionName, properties, Context.NONE);
     }
 
-    /**
-     * Updates the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a recurring action that operates on specified compute resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String scheduledActionName,
         ScheduledActionUpdate properties, Context context) {
@@ -793,16 +685,17 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Updates the specified scheduled action.
+     * Updates the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param properties The recurring bulk action properties to update. Omitted properties keep their current values.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a recurring action that operates on specified compute resources on successful completion of {@link Mono}.
+     * @return a recurring bulk action that operates on specified compute resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Void> updateAsync(String resourceGroupName, String scheduledActionName,
@@ -811,46 +704,25 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String scheduledActionName, ScheduledActionUpdate properties) {
-        beginUpdate(resourceGroupName, scheduledActionName, properties).getFinalResult();
+        update(resourceGroupName, scheduledActionName, properties, Context.NONE);
     }
 
-    /**
-     * Updates the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param properties The scheduled action properties to update. Omitted properties keep their current values.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String scheduledActionName, ScheduledActionUpdate properties,
         Context context) {
-        beginUpdate(resourceGroupName, scheduledActionName, properties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, scheduledActionName, properties, context));
     }
 
     /**
-     * Deletes the specified scheduled action.
+     * Deletes the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -859,18 +731,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String scheduledActionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * Deletes the specified scheduled action.
+     * Deletes the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -878,16 +750,15 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String scheduledActionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
     /**
-     * Deletes the specified scheduled action.
+     * Deletes the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -902,11 +773,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Deletes the specified scheduled action.
+     * Deletes the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -919,35 +790,13 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String scheduledActionName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, scheduledActionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String scheduledActionName,
         Context context) {
@@ -956,11 +805,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Deletes the specified scheduled action.
+     * Deletes the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -972,39 +821,20 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String scheduledActionName) {
-        beginDelete(resourceGroupName, scheduledActionName).getFinalResult();
+        delete(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String scheduledActionName, Context context) {
-        beginDelete(resourceGroupName, scheduledActionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, scheduledActionName, context));
     }
 
     /**
-     * Lists scheduled actions in the specified resource group.
+     * Lists recurring bulk actions in the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1015,17 +845,16 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
-     * Lists scheduled actions in the specified resource group.
+     * Lists recurring bulk actions in the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1040,25 +869,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Lists scheduled actions in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ScheduledActionListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists scheduled actions in the specified resource group.
+     * Lists recurring bulk actions in the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
@@ -1070,38 +881,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists scheduled actions in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Lists scheduled actions in the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1109,7 +900,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Lists scheduled actions in the specified subscription.
+     * Lists recurring bulk actions in the specified subscription.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1118,17 +909,16 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
-     * Lists scheduled actions in the specified subscription.
+     * Lists recurring bulk actions in the specified subscription.
      * 
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1141,23 +931,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Lists scheduled actions in the specified subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ScheduledActionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists scheduled actions in the specified subscription.
+     * Lists recurring bulk actions in the specified subscription.
      * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -1167,34 +941,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists scheduled actions in the specified subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Lists scheduled actions in the specified subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScheduledAction list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1202,39 +960,38 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Lists resources associated with the specified scheduled action.
+     * Lists resources associated with the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
+     * @return a paged list of compute resources associated with a recurring bulk action along with
+     * {@link PagedResponse} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionResourceInner>> listResourcesSinglePageAsync(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context))
-            .<PagedResponse<ScheduledActionResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listResources(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, scheduledActionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
-     * Lists resources associated with the specified scheduled action.
+     * Lists resources associated with the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action as paginated response with
+     * @return a paged list of compute resources associated with a recurring bulk action as paginated response with
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
@@ -1245,82 +1002,35 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Lists resources associated with the specified scheduled action.
+     * Lists resources associated with the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScheduledActionResourceInner> listResourcesSinglePage(String resourceGroupName,
-        String scheduledActionName) {
-        final String accept = "application/json";
-        Response<ResourceListResponse> res
-            = service.listResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists resources associated with the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse}.
+     * @return a paged list of compute resources associated with a recurring bulk action along with
+     * {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourceInner> listResourcesSinglePage(String resourceGroupName,
         String scheduledActionName, Context context) {
-        final String accept = "application/json";
         Response<ResourceListResponse> res
             = service.listResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists resources associated with the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionResourceInner> listResources(String resourceGroupName,
         String scheduledActionName) {
-        return new PagedIterable<>(() -> listResourcesSinglePage(resourceGroupName, scheduledActionName),
-            nextLink -> listResourcesNextSinglePage(nextLink));
+        return listResources(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Lists resources associated with the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ScheduledActionResourceInner> listResources(String resourceGroupName,
         String scheduledActionName, Context context) {
@@ -1329,86 +1039,77 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Adds resources to the specified scheduled action.
+     * Adds resources to the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to add to the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> attachResourcesWithResponseAsync(String resourceGroupName,
         String scheduledActionName, ResourceAttachRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.attachResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.attachResources(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
-     * Adds resources to the specified scheduled action.
+     * Adds resources to the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to add to the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> attachResourcesWithResponse(String resourceGroupName, String scheduledActionName,
         ResourceAttachRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.attachResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            Context.NONE);
+        return attachResourcesWithResponse(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
     /**
-     * Adds resources to the specified scheduled action.
+     * Adds resources to the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to add to the recurring bulk action.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> attachResourcesWithResponse(String resourceGroupName, String scheduledActionName,
         ResourceAttachRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.attachResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
-     * Adds resources to the specified scheduled action.
+     * Adds resources to the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to add to the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of a scheduled action operation for targeted resources.
+     * @return the {@link PollerFlux} for polling of results of a recurring bulk action operation for targeted
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
@@ -1420,39 +1121,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Adds resources to the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
         beginAttachResources(String resourceGroupName, String scheduledActionName, ResourceAttachRequest body) {
-        Response<BinaryData> response = attachResourcesWithResponse(resourceGroupName, scheduledActionName, body);
-        return this.client.<ResourceOperationResponseInner, ResourceOperationResponseInner>getLroResult(response,
-            ResourceOperationResponseInner.class, ResourceOperationResponseInner.class, Context.NONE);
+        return beginAttachResources(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Adds resources to the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginAttachResources(
         String resourceGroupName, String scheduledActionName, ResourceAttachRequest body, Context context) {
@@ -1463,16 +1139,17 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Adds resources to the specified scheduled action.
+     * Adds resources to the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to add to the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> attachResourcesAsync(String resourceGroupName,
@@ -1481,124 +1158,93 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Adds resources to the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner attachResources(String resourceGroupName, String scheduledActionName,
         ResourceAttachRequest body) {
-        return beginAttachResources(resourceGroupName, scheduledActionName, body).getFinalResult();
+        return attachResources(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Adds resources to the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to add to the scheduled action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner attachResources(String resourceGroupName, String scheduledActionName,
         ResourceAttachRequest body, Context context) {
-        return beginAttachResources(resourceGroupName, scheduledActionName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginAttachResources(resourceGroupName, scheduledActionName, body, context));
     }
 
     /**
-     * Removes resources from the specified scheduled action.
+     * Removes resources from the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to remove from the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> detachResourcesWithResponseAsync(String resourceGroupName,
         String scheduledActionName, ResourceDetachRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.detachResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.detachResources(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
-     * Removes resources from the specified scheduled action.
+     * Removes resources from the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to remove from the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachResourcesWithResponse(String resourceGroupName, String scheduledActionName,
         ResourceDetachRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.detachResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            Context.NONE);
+        return detachResourcesWithResponse(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
     /**
-     * Removes resources from the specified scheduled action.
+     * Removes resources from the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to remove from the recurring bulk action.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detachResourcesWithResponse(String resourceGroupName, String scheduledActionName,
         ResourceDetachRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.detachResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
-     * Removes resources from the specified scheduled action.
+     * Removes resources from the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to remove from the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of a scheduled action operation for targeted resources.
+     * @return the {@link PollerFlux} for polling of results of a recurring bulk action operation for targeted
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
@@ -1610,39 +1256,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Removes resources from the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
         beginDetachResources(String resourceGroupName, String scheduledActionName, ResourceDetachRequest body) {
-        Response<BinaryData> response = detachResourcesWithResponse(resourceGroupName, scheduledActionName, body);
-        return this.client.<ResourceOperationResponseInner, ResourceOperationResponseInner>getLroResult(response,
-            ResourceOperationResponseInner.class, ResourceOperationResponseInner.class, Context.NONE);
+        return beginDetachResources(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Removes resources from the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginDetachResources(
         String resourceGroupName, String scheduledActionName, ResourceDetachRequest body, Context context) {
@@ -1653,16 +1274,17 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Removes resources from the specified scheduled action.
+     * Removes resources from the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
+     * @param body The resources to remove from the recurring bulk action.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> detachResourcesAsync(String resourceGroupName,
@@ -1671,79 +1293,54 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Removes resources from the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner detachResources(String resourceGroupName, String scheduledActionName,
         ResourceDetachRequest body) {
-        return beginDetachResources(resourceGroupName, scheduledActionName, body).getFinalResult();
+        return detachResources(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Removes resources from the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to remove from the scheduled action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner detachResources(String resourceGroupName, String scheduledActionName,
         ResourceDetachRequest body, Context context) {
-        return beginDetachResources(resourceGroupName, scheduledActionName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginDetachResources(resourceGroupName, scheduledActionName, body, context));
     }
 
     /**
-     * Updates resource-specific settings for the specified scheduled action.
+     * Updates resource-specific settings for the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resource-specific settings to update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ResourceOperationResponseInner>> patchResourcesWithResponseAsync(String resourceGroupName,
         String scheduledActionName, ResourcePatchRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.patchResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.patchResources(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
-     * Updates resource-specific settings for the specified scheduled action.
+     * Updates resource-specific settings for the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resource-specific settings to update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> patchResourcesAsync(String resourceGroupName,
@@ -1752,41 +1349,16 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates resource-specific settings for the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resource-specific settings to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ResourceOperationResponseInner> patchResourcesWithResponse(String resourceGroupName,
         String scheduledActionName, ResourcePatchRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.patchResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
-    /**
-     * Updates resource-specific settings for the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resource-specific settings to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner patchResources(String resourceGroupName, String scheduledActionName,
         ResourcePatchRequest body) {
@@ -1794,11 +1366,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Disables the specified scheduled action so future occurrences do not run.
+     * Disables the specified recurring bulk action so future occurrences do not run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1807,18 +1379,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableWithResponseAsync(String resourceGroupName,
         String scheduledActionName) {
-        return FluxUtil
-            .withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * Disables the specified scheduled action so future occurrences do not run.
+     * Disables the specified recurring bulk action so future occurrences do not run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1826,16 +1398,15 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> disableWithResponse(String resourceGroupName, String scheduledActionName) {
-        return service.disableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, Context.NONE);
+        return disableWithResponse(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
     /**
-     * Disables the specified scheduled action so future occurrences do not run.
+     * Disables the specified recurring bulk action so future occurrences do not run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1850,11 +1421,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Disables the specified scheduled action so future occurrences do not run.
+     * Disables the specified recurring bulk action so future occurrences do not run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1867,35 +1438,13 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Disables the specified scheduled action so future occurrences do not run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDisable(String resourceGroupName, String scheduledActionName) {
-        Response<BinaryData> response = disableWithResponse(resourceGroupName, scheduledActionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDisable(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Disables the specified scheduled action so future occurrences do not run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDisable(String resourceGroupName, String scheduledActionName,
         Context context) {
@@ -1904,11 +1453,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Disables the specified scheduled action so future occurrences do not run.
+     * Disables the specified recurring bulk action so future occurrences do not run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1920,43 +1469,24 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Disables the specified scheduled action so future occurrences do not run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void disable(String resourceGroupName, String scheduledActionName) {
-        beginDisable(resourceGroupName, scheduledActionName).getFinalResult();
+        disable(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Disables the specified scheduled action so future occurrences do not run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void disable(String resourceGroupName, String scheduledActionName, Context context) {
-        beginDisable(resourceGroupName, scheduledActionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDisable(resourceGroupName, scheduledActionName, context));
     }
 
     /**
-     * Enables the specified scheduled action so new occurrences run.
+     * Enables the specified recurring bulk action so new occurrences run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1965,18 +1495,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> enableWithResponseAsync(String resourceGroupName,
         String scheduledActionName) {
-        return FluxUtil
-            .withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * Enables the specified scheduled action so new occurrences run.
+     * Enables the specified recurring bulk action so new occurrences run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1984,16 +1514,15 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableWithResponse(String resourceGroupName, String scheduledActionName) {
-        return service.enableSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, Context.NONE);
+        return enableWithResponse(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
     /**
-     * Enables the specified scheduled action so new occurrences run.
+     * Enables the specified recurring bulk action so new occurrences run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2008,11 +1537,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Enables the specified scheduled action so new occurrences run.
+     * Enables the specified recurring bulk action so new occurrences run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -2025,35 +1554,13 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Enables the specified scheduled action so new occurrences run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginEnable(String resourceGroupName, String scheduledActionName) {
-        Response<BinaryData> response = enableWithResponse(resourceGroupName, scheduledActionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginEnable(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Enables the specified scheduled action so new occurrences run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginEnable(String resourceGroupName, String scheduledActionName,
         Context context) {
@@ -2062,11 +1569,11 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Enables the specified scheduled action so new occurrences run.
+     * Enables the specified recurring bulk action so new occurrences run.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -2078,122 +1585,94 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Enables the specified scheduled action so new occurrences run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void enable(String resourceGroupName, String scheduledActionName) {
-        beginEnable(resourceGroupName, scheduledActionName).getFinalResult();
+        enable(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Enables the specified scheduled action so new occurrences run.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void enable(String resourceGroupName, String scheduledActionName, Context context) {
-        beginEnable(resourceGroupName, scheduledActionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginEnable(resourceGroupName, scheduledActionName, context));
     }
 
     /**
-     * Cancels the next occurrence of the specified scheduled action.
+     * Cancels the next occurrence of the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cancelNextOccurrenceWithResponseAsync(String resourceGroupName,
         String scheduledActionName, CancelOccurrenceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancelNextOccurrence(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancelNextOccurrence(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, scheduledActionName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
-     * Cancels the next occurrence of the specified scheduled action.
+     * Cancels the next occurrence of the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelNextOccurrenceWithResponse(String resourceGroupName, String scheduledActionName,
         CancelOccurrenceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.cancelNextOccurrenceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            Context.NONE);
+        return cancelNextOccurrenceWithResponse(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
     /**
-     * Cancels the next occurrence of the specified scheduled action.
+     * Cancels the next occurrence of the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelNextOccurrenceWithResponse(String resourceGroupName, String scheduledActionName,
         CancelOccurrenceRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.cancelNextOccurrenceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
-     * Cancels the next occurrence of the specified scheduled action.
+     * Cancels the next occurrence of the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of a scheduled action operation for targeted resources.
+     * @return the {@link PollerFlux} for polling of results of a recurring bulk action operation for targeted
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
@@ -2206,41 +1685,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Cancels the next occurrence of the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
         beginCancelNextOccurrence(String resourceGroupName, String scheduledActionName, CancelOccurrenceRequest body) {
-        Response<BinaryData> response = cancelNextOccurrenceWithResponse(resourceGroupName, scheduledActionName, body);
-        return this.client.<ResourceOperationResponseInner, ResourceOperationResponseInner>getLroResult(response,
-            ResourceOperationResponseInner.class, ResourceOperationResponseInner.class, Context.NONE);
+        return beginCancelNextOccurrence(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Cancels the next occurrence of the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
         beginCancelNextOccurrence(String resourceGroupName, String scheduledActionName, CancelOccurrenceRequest body,
@@ -2252,17 +1704,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Cancels the next occurrence of the specified scheduled action.
+     * Cancels the next occurrence of the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> cancelNextOccurrenceAsync(String resourceGroupName,
@@ -2271,117 +1724,88 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Cancels the next occurrence of the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner cancelNextOccurrence(String resourceGroupName, String scheduledActionName,
         CancelOccurrenceRequest body) {
-        return beginCancelNextOccurrence(resourceGroupName, scheduledActionName, body).getFinalResult();
+        return cancelNextOccurrence(resourceGroupName, scheduledActionName, body, Context.NONE);
     }
 
-    /**
-     * Cancels the next occurrence of the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param body The resources to cancel in the next occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner cancelNextOccurrence(String resourceGroupName, String scheduledActionName,
         CancelOccurrenceRequest body, Context context) {
-        return beginCancelNextOccurrence(resourceGroupName, scheduledActionName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCancelNextOccurrence(resourceGroupName, scheduledActionName, body, context));
     }
 
     /**
-     * Runs the specified scheduled action immediately.
+     * Runs the specified recurring bulk action immediately.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action along with {@link Response} on successful completion of
-     * {@link Mono}.
+     * @return one scheduled execution of a recurring bulk action along with {@link Response} on successful completion
+     * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> triggerManualOccurrenceWithResponseAsync(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.triggerManualOccurrence(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.triggerManualOccurrence(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * Runs the specified scheduled action immediately.
+     * Runs the specified recurring bulk action immediately.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action along with {@link Response}.
+     * @return one scheduled execution of a recurring bulk action along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerManualOccurrenceWithResponse(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return service.triggerManualOccurrenceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, Context.NONE);
+        return triggerManualOccurrenceWithResponse(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
     /**
-     * Runs the specified scheduled action immediately.
+     * Runs the specified recurring bulk action immediately.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action along with {@link Response}.
+     * @return one scheduled execution of a recurring bulk action along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> triggerManualOccurrenceWithResponse(String resourceGroupName,
         String scheduledActionName, Context context) {
-        final String accept = "application/json";
         return service.triggerManualOccurrenceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context);
     }
 
     /**
-     * Runs the specified scheduled action immediately.
+     * Runs the specified recurring bulk action immediately.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of one scheduled execution of a scheduled action.
+     * @return the {@link PollerFlux} for polling of one scheduled execution of a recurring bulk action.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<OccurrenceInner>, OccurrenceInner>
@@ -2392,37 +1816,14 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             OccurrenceInner.class, OccurrenceInner.class, this.client.getContext());
     }
 
-    /**
-     * Runs the specified scheduled action immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of one scheduled execution of a scheduled action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OccurrenceInner>, OccurrenceInner>
         beginTriggerManualOccurrence(String resourceGroupName, String scheduledActionName) {
-        Response<BinaryData> response = triggerManualOccurrenceWithResponse(resourceGroupName, scheduledActionName);
-        return this.client.<OccurrenceInner, OccurrenceInner>getLroResult(response, OccurrenceInner.class,
-            OccurrenceInner.class, Context.NONE);
+        return beginTriggerManualOccurrence(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Runs the specified scheduled action immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of one scheduled execution of a scheduled action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OccurrenceInner>, OccurrenceInner>
         beginTriggerManualOccurrence(String resourceGroupName, String scheduledActionName, Context context) {
@@ -2433,15 +1834,15 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
     }
 
     /**
-     * Runs the specified scheduled action immediately.
+     * Runs the specified recurring bulk action immediately.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action on successful completion of {@link Mono}.
+     * @return one scheduled execution of a recurring bulk action on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<OccurrenceInner> triggerManualOccurrenceAsync(String resourceGroupName, String scheduledActionName) {
@@ -2449,38 +1850,18 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Runs the specified scheduled action immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OccurrenceInner triggerManualOccurrence(String resourceGroupName, String scheduledActionName) {
-        return beginTriggerManualOccurrence(resourceGroupName, scheduledActionName).getFinalResult();
+        return triggerManualOccurrence(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Runs the specified scheduled action immediately.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return one scheduled execution of a scheduled action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OccurrenceInner triggerManualOccurrence(String resourceGroupName, String scheduledActionName,
         Context context) {
-        return beginTriggerManualOccurrence(resourceGroupName, scheduledActionName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginTriggerManualOccurrence(resourceGroupName, scheduledActionName, context));
     }
 
     /**
@@ -2495,13 +1876,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2515,11 +1893,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ScheduledActionListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2534,11 +1908,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2553,13 +1925,10 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2573,11 +1942,7 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ScheduledActionListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2592,11 +1957,9 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScheduledActionListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2606,17 +1969,15 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
+     * @return a paged list of compute resources associated with a recurring bulk action along with
+     * {@link PagedResponse} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScheduledActionResourceInner>> listResourcesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScheduledActionResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2626,15 +1987,12 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse}.
+     * @return a paged list of compute resources associated with a recurring bulk action along with
+     * {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourceInner> listResourcesNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ResourceListResponse> res
-            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listResourcesNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2645,14 +2003,13 @@ public final class ScheduledActionsClientImpl implements ScheduledActionsClient 
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paged list of compute resources associated with a scheduled action along with {@link PagedResponse}.
+     * @return a paged list of compute resources associated with a recurring bulk action along with
+     * {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScheduledActionResourceInner> listResourcesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ResourceListResponse> res
-            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

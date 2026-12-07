@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class TopicsRelatedLink implements JsonSerializable<TopicsRelatedLi
      * @throws IOException If an error occurs while reading the TopicsRelatedLink.
      */
     public static TopicsRelatedLink fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TopicsRelatedLink deserializedTopicsRelatedLink = new TopicsRelatedLink();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TopicsRelatedLink::new, (deserializedTopicsRelatedLink, fieldName, reader) -> {
                 if ("related".equals(fieldName)) {
                     deserializedTopicsRelatedLink.related = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTopicsRelatedLink;
-        });
+            });
     }
 }

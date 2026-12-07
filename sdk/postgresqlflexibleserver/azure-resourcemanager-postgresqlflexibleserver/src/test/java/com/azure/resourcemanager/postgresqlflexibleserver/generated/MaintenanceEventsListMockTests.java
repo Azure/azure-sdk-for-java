@@ -22,7 +22,7 @@ public final class MaintenanceEventsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"maintenanceEventId\":\"qehgpd\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"jqatucoigebxn\",\"status\":\"Complete\",\"startTime\":\"2021-10-21T06:39:35Z\",\"endTime\":\"2020-12-20T07:16:56Z\",\"estimatedDowntime\":\"pbnwgfmxjgcg\",\"deferrable\":true,\"deferralDeadline\":\"2020-12-30T06:48:55Z\",\"rescheduledFrom\":\"2021-06-27T01:54:55Z\",\"lastUpdatedTime\":\"2021-02-01T01:22:01Z\",\"originalStartTime\":\"2020-12-31T13:20:30Z\"},\"id\":\"y\",\"name\":\"naquflq\",\"type\":\"ctqhamzjrwdk\"}]}";
+            = "{\"value\":[{\"properties\":{\"maintenanceEventId\":\"qmhrpqp\",\"maintenanceType\":\"PlannedMaintenance\",\"description\":\"mkoisqcssf\",\"status\":\"Canceled\",\"startTime\":\"2021-06-29T15:08:13Z\",\"endTime\":\"2021-11-12T08:35:42Z\",\"estimatedDowntime\":\"mcs\",\"deferrable\":false,\"deferralDeadline\":\"2021-12-10T14:48:26Z\",\"rescheduledFrom\":\"2021-11-13T12:40:48Z\",\"lastUpdatedTime\":\"2021-01-27T02:07:40Z\",\"originalStartTime\":\"2020-12-20T09:21:57Z\"},\"id\":\"zsylollgt\",\"name\":\"czzydmxzjij\",\"type\":\"vuaurk\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,7 +32,7 @@ public final class MaintenanceEventsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<MaintenanceEventResource> response = manager.maintenanceEvents()
-            .list("ewmrswnjlxu", "rhwpus", MaintenanceEventStatusFilter.PAST, com.azure.core.util.Context.NONE);
+            .list("ac", "u", MaintenanceEventStatusFilter.PAST, com.azure.core.util.Context.NONE);
 
     }
 }

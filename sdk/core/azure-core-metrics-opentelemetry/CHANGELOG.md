@@ -1,5 +1,31 @@
 # Release History
 
+## 1.0.0-beta.43 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.0.0-beta.42 (2026-12-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
+
+## 1.0.0-beta.41 (2026-10-27)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to `1.61.0`.
+
 ## 1.0.0-beta.40 (2026-09-29)
 
 ### Other Changes

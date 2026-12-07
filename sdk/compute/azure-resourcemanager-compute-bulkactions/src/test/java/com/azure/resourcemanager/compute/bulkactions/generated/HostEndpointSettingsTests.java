@@ -12,19 +12,19 @@ import org.junit.jupiter.api.Assertions;
 public final class HostEndpointSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HostEndpointSettings model
-            = BinaryData.fromString("{\"mode\":\"Disabled\",\"inVMAccessControlProfileReferenceId\":\"s\"}")
-                .toObject(HostEndpointSettings.class);
-        Assertions.assertEquals(Modes.DISABLED, model.mode());
-        Assertions.assertEquals("s", model.inVMAccessControlProfileReferenceId());
+        HostEndpointSettings model = BinaryData
+            .fromString("{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"ormrlxqtvcofudfl\"}")
+            .toObject(HostEndpointSettings.class);
+        Assertions.assertEquals(Modes.ENFORCE, model.mode());
+        Assertions.assertEquals("ormrlxqtvcofudfl", model.inVMAccessControlProfileReferenceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        HostEndpointSettings model
-            = new HostEndpointSettings().withMode(Modes.DISABLED).withInVMAccessControlProfileReferenceId("s");
+        HostEndpointSettings model = new HostEndpointSettings().withMode(Modes.ENFORCE)
+            .withInVMAccessControlProfileReferenceId("ormrlxqtvcofudfl");
         model = BinaryData.fromObject(model).toObject(HostEndpointSettings.class);
-        Assertions.assertEquals(Modes.DISABLED, model.mode());
-        Assertions.assertEquals("s", model.inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(Modes.ENFORCE, model.mode());
+        Assertions.assertEquals("ormrlxqtvcofudfl", model.inVMAccessControlProfileReferenceId());
     }
 }

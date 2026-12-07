@@ -7,12 +7,11 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * Settings that control how the scheduled action operation is executed.
+ * Settings that control how the recurring bulk action operation is executed.
  */
 @Fluent
 public final class ScheduledActionsExecutionParameters
@@ -67,22 +66,15 @@ public final class ScheduledActionsExecutionParameters
      * @throws IOException If an error occurs while reading the ScheduledActionsExecutionParameters.
      */
     public static ScheduledActionsExecutionParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledActionsExecutionParameters deserializedScheduledActionsExecutionParameters
-                = new ScheduledActionsExecutionParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledActionsExecutionParameters::new,
+            (deserializedScheduledActionsExecutionParameters, fieldName, reader) -> {
                 if ("retryPolicy".equals(fieldName)) {
                     deserializedScheduledActionsExecutionParameters.retryPolicy
                         = ScheduledActionsRetryPolicy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledActionsExecutionParameters;
-        });
+            });
     }
 }

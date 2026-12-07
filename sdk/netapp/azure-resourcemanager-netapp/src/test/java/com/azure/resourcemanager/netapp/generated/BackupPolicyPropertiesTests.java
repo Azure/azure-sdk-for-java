@@ -12,24 +12,24 @@ public final class BackupPolicyPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPolicyProperties model = BinaryData.fromString(
-            "{\"backupPolicyId\":\"puqujmqlgkfbtn\",\"provisioningState\":\"aongbj\",\"dailyBackupsToKeep\":626230231,\"weeklyBackupsToKeep\":1376846032,\"monthlyBackupsToKeep\":1062686421,\"volumesAssigned\":635729957,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"waezkojvd\",\"volumeResourceId\":\"zfoqouicybxar\",\"backupsCount\":1685402148,\"policyEnabled\":false},{\"volumeName\":\"oxciqopidoamcio\",\"volumeResourceId\":\"khazxkhnzbonlwn\",\"backupsCount\":2021684240,\"policyEnabled\":false},{\"volumeName\":\"dwbwhkszzcmrvexz\",\"volumeResourceId\":\"bt\",\"backupsCount\":125773376,\"policyEnabled\":false},{\"volumeName\":\"oyzko\",\"volumeResourceId\":\"tlmngu\",\"backupsCount\":1953532777,\"policyEnabled\":false}]}")
+            "{\"backupPolicyId\":\"ivwitqscywugg\",\"provisioningState\":\"luhczbw\",\"dailyBackupsToKeep\":1174203733,\"weeklyBackupsToKeep\":19957652,\"monthlyBackupsToKeep\":1127329459,\"volumesAssigned\":538424722,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"swe\",\"volumeResourceId\":\"qwdxggicc\",\"backupsCount\":1758343782,\"policyEnabled\":false},{\"volumeName\":\"exmk\",\"volumeResourceId\":\"lstvlzywe\",\"backupsCount\":1722395859,\"policyEnabled\":true},{\"volumeName\":\"sdtclusiypbs\",\"volumeResourceId\":\"ytguslf\",\"backupsCount\":1285451884,\"policyEnabled\":true}]}")
             .toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(626230231, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1376846032, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1062686421, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1174203733, model.dailyBackupsToKeep());
+        Assertions.assertEquals(19957652, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(1127329459, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(626230231)
-            .withWeeklyBackupsToKeep(1376846032)
-            .withMonthlyBackupsToKeep(1062686421)
+        BackupPolicyProperties model = new BackupPolicyProperties().withDailyBackupsToKeep(1174203733)
+            .withWeeklyBackupsToKeep(19957652)
+            .withMonthlyBackupsToKeep(1127329459)
             .withEnabled(false);
         model = BinaryData.fromObject(model).toObject(BackupPolicyProperties.class);
-        Assertions.assertEquals(626230231, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1376846032, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1062686421, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(1174203733, model.dailyBackupsToKeep());
+        Assertions.assertEquals(19957652, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(1127329459, model.monthlyBackupsToKeep());
         Assertions.assertFalse(model.enabled());
     }
 }

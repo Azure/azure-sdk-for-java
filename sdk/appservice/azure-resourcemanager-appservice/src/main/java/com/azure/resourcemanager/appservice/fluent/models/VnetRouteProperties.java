@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.RouteType;
 import java.io.IOException;
@@ -147,12 +146,8 @@ public final class VnetRouteProperties implements JsonSerializable<VnetRouteProp
      * @throws IOException If an error occurs while reading the VnetRouteProperties.
      */
     public static VnetRouteProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VnetRouteProperties deserializedVnetRouteProperties = new VnetRouteProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VnetRouteProperties::new, (deserializedVnetRouteProperties, fieldName, reader) -> {
                 if ("startAddress".equals(fieldName)) {
                     deserializedVnetRouteProperties.startAddress = reader.getString();
                 } else if ("endAddress".equals(fieldName)) {
@@ -162,9 +157,6 @@ public final class VnetRouteProperties implements JsonSerializable<VnetRouteProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVnetRouteProperties;
-        });
+            });
     }
 }

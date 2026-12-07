@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class ThreatIntelligenceKillChainPhase implements JsonSerializable<
      * @throws IOException If an error occurs while reading the ThreatIntelligenceKillChainPhase.
      */
     public static ThreatIntelligenceKillChainPhase fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ThreatIntelligenceKillChainPhase deserializedThreatIntelligenceKillChainPhase
-                = new ThreatIntelligenceKillChainPhase();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ThreatIntelligenceKillChainPhase::new,
+            (deserializedThreatIntelligenceKillChainPhase, fieldName, reader) -> {
                 if ("killChainName".equals(fieldName)) {
                     deserializedThreatIntelligenceKillChainPhase.killChainName = reader.getString();
                 } else if ("phaseName".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class ThreatIntelligenceKillChainPhase implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedThreatIntelligenceKillChainPhase;
-        });
+            });
     }
 }

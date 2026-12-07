@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.oracledatabase.fluent.FlexComponentsClient;
 import com.azure.resourcemanager.oracledatabase.fluent.models.FlexComponentInner;
 import com.azure.resourcemanager.oracledatabase.implementation.models.FlexComponentListResult;
@@ -116,6 +117,8 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a FlexComponent.
      * 
@@ -128,11 +131,10 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FlexComponentInner>> getWithResponseAsync(String location, String flexComponentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, flexComponentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, flexComponentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,34 +152,14 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
         return getWithResponseAsync(location, flexComponentName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a FlexComponent.
-     * 
-     * @param location The name of the Azure region.
-     * @param flexComponentName The name of the FlexComponent.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FlexComponent along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FlexComponentInner> getWithResponse(String location, String flexComponentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, flexComponentName, accept, context);
+            location, flexComponentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a FlexComponent.
-     * 
-     * @param location The name of the Azure region.
-     * @param flexComponentName The name of the FlexComponent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a FlexComponent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FlexComponentInner get(String location, String flexComponentName) {
         return getWithResponse(location, flexComponentName, Context.NONE).getValue();
@@ -196,13 +178,12 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FlexComponentInner>> listByParentSinglePageAsync(String location, SystemShapes shape) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, shape, accept, context))
-            .<PagedResponse<FlexComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, shape, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -242,25 +223,6 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      * 
      * @param location The name of the Azure region.
      * @param shape If provided, filters the results for the given shape.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FlexComponent list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FlexComponentInner> listByParentSinglePage(String location, SystemShapes shape) {
-        final String accept = "application/json";
-        Response<FlexComponentListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, shape, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List FlexComponent resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param shape If provided, filters the results for the given shape.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -270,40 +232,19 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FlexComponentInner> listByParentSinglePage(String location, SystemShapes shape,
         Context context) {
-        final String accept = "application/json";
         Response<FlexComponentListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, shape, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), location, shape, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List FlexComponent resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FlexComponent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FlexComponentInner> listByParent(String location) {
         final SystemShapes shape = null;
-        return new PagedIterable<>(() -> listByParentSinglePage(location, shape),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(location, shape, Context.NONE);
     }
 
-    /**
-     * List FlexComponent resources by SubscriptionLocationResource.
-     * 
-     * @param location The name of the Azure region.
-     * @param shape If provided, filters the results for the given shape.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a FlexComponent list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FlexComponentInner> listByParent(String location, SystemShapes shape, Context context) {
         return new PagedIterable<>(() -> listByParentSinglePage(location, shape, context),
@@ -322,12 +263,10 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FlexComponentInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FlexComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -341,11 +280,7 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FlexComponentInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<FlexComponentListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -360,10 +295,8 @@ public final class FlexComponentsClientImpl implements FlexComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FlexComponentInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FlexComponentListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

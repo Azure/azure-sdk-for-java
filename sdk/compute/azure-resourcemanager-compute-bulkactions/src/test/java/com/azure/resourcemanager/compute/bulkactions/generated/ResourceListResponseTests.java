@@ -14,13 +14,13 @@ public final class ResourceListResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceListResponse model = BinaryData.fromString(
-            "{\"value\":[{\"name\":\"dabg\",\"id\":\"vudtjuewbcihx\",\"type\":\"whcjyxcc\",\"resourceId\":\"bvpa\",\"notificationSettings\":[{\"destination\":\"kudzpxgwj\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"stcyohpfkyrkdbd\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]},{\"name\":\"jkmnwq\",\"id\":\"nobaiyhddviacegf\",\"type\":\"ntfpmvmemfnc\",\"resourceId\":\"dwvvba\",\"notificationSettings\":[{\"destination\":\"l\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"db\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"dnhfuk\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}]},{\"name\":\"swsmys\",\"id\":\"uluqypfc\",\"type\":\"er\",\"resourceId\":\"hp\",\"notificationSettings\":[{\"destination\":\"f\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true},{\"destination\":\"widf\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":true}]},{\"name\":\"uunnoxyhkxgqdd\",\"id\":\"i\",\"type\":\"fhoqca\",\"resourceId\":\"ewda\",\"notificationSettings\":[{\"destination\":\"jvlpjxxkzbr\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"vsiykzkdncjdxon\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]}],\"nextLink\":\"ulapzwyrp\"}")
+            "{\"value\":[{\"name\":\"tcktyhjtqedcgzu\",\"id\":\"wmmrq\",\"type\":\"rr\",\"resourceId\":\"vpglydz\",\"notificationSettings\":[{\"destination\":\"vqeevtoep\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"wytpzdmovz\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"wzqa\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"ur\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]},{\"name\":\"cx\",\"id\":\"dticokpvzml\",\"type\":\"mldgxobfirc\",\"resourceId\":\"npkc\",\"notificationSettings\":[{\"destination\":\"zriykhy\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false},{\"destination\":\"lboxqvkjl\",\"type\":\"Email\",\"language\":\"en-us\",\"disabled\":false}]}],\"nextLink\":\"ynhdwdigum\"}")
             .toObject(ResourceListResponse.class);
-        Assertions.assertEquals("bvpa", model.value().get(0).resourceId());
-        Assertions.assertEquals("kudzpxgwj", model.value().get(0).notificationSettings().get(0).destination());
+        Assertions.assertEquals("vpglydz", model.value().get(0).resourceId());
+        Assertions.assertEquals("vqeevtoep", model.value().get(0).notificationSettings().get(0).destination());
         Assertions.assertEquals(NotificationType.EMAIL, model.value().get(0).notificationSettings().get(0).type());
         Assertions.assertEquals(Language.EN_US, model.value().get(0).notificationSettings().get(0).language());
-        Assertions.assertTrue(model.value().get(0).notificationSettings().get(0).disabled());
-        Assertions.assertEquals("ulapzwyrp", model.nextLink());
+        Assertions.assertFalse(model.value().get(0).notificationSettings().get(0).disabled());
+        Assertions.assertEquals("ynhdwdigum", model.nextLink());
     }
 }

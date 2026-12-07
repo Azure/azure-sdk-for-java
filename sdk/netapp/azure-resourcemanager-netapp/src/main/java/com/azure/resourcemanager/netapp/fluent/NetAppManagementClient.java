@@ -201,6 +201,48 @@ public interface NetAppManagementClient {
     ActiveDirectoryConfigsClient getActiveDirectoryConfigs();
 
     /**
+     * Gets the ExternalClustersClient object to access its operations.
+     * 
+     * @return the ExternalClustersClient object.
+     */
+    ExternalClustersClient getExternalClusters();
+
+    /**
+     * Gets the ClusterPeersClient object to access its operations.
+     * 
+     * @return the ClusterPeersClient object.
+     */
+    ClusterPeersClient getClusterPeers();
+
+    /**
+     * Gets the ExternalSvmsClient object to access its operations.
+     * 
+     * @return the ExternalSvmsClient object.
+     */
+    ExternalSvmsClient getExternalSvms();
+
+    /**
+     * Gets the SvmPeersClient object to access its operations.
+     * 
+     * @return the SvmPeersClient object.
+     */
+    SvmPeersClient getSvmPeers();
+
+    /**
+     * Gets the ExternalCachesClient object to access its operations.
+     * 
+     * @return the ExternalCachesClient object.
+     */
+    ExternalCachesClient getExternalCaches();
+
+    /**
+     * Gets the ExternalCacheConnectionsClient object to access its operations.
+     * 
+     * @return the ExternalCacheConnectionsClient object.
+     */
+    ExternalCacheConnectionsClient getExternalCacheConnections();
+
+    /**
      * Gets the NetAppResourceQuotaLimitsClient object to access its operations.
      * 
      * @return the NetAppResourceQuotaLimitsClient object.
@@ -248,13 +290,6 @@ public interface NetAppManagementClient {
      * @return the BackupsUnderVolumesClient object.
      */
     BackupsUnderVolumesClient getBackupsUnderVolumes();
-
-    /**
-     * Gets the SubvolumesClient object to access its operations.
-     * 
-     * @return the SubvolumesClient object.
-     */
-    SubvolumesClient getSubvolumes();
 
     /**
      * Gets the NetAppResourcesClient object to access its operations.

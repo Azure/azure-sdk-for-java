@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerservicefleet.implementation;
 
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservicefleet.fluent.ClusterMeshProfilesClient;
@@ -191,6 +192,8 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ClusterMeshProfile.
      * 
@@ -205,11 +208,9 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterMeshProfileInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String clusterMeshProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, clusterMeshProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, clusterMeshProfileName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -230,37 +231,15 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ClusterMeshProfile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterMeshProfileInner> getWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, clusterMeshProfileName, accept, context);
+            resourceGroupName, fleetName, clusterMeshProfileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ClusterMeshProfile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMeshProfileInner get(String resourceGroupName, String fleetName, String clusterMeshProfileName) {
         return getWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, Context.NONE).getValue();
@@ -284,13 +263,11 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, ClusterMeshProfileInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName,
-                clusterMeshProfileName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                clusterMeshProfileName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -310,11 +287,8 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, ClusterMeshProfileInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, clusterMeshProfileName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -336,11 +310,9 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, ClusterMeshProfileInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, clusterMeshProfileName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -394,71 +366,17 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             this.client.getContext());
     }
 
-    /**
-     * Create a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginCreateOrUpdate(
-        String resourceGroupName, String fleetName, String clusterMeshProfileName, ClusterMeshProfileInner resource,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, clusterMeshProfileName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<ClusterMeshProfileInner, ClusterMeshProfileInner>getLroResult(response,
-            ClusterMeshProfileInner.class, ClusterMeshProfileInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String clusterMeshProfileName, ClusterMeshProfileInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, clusterMeshProfileName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<ClusterMeshProfileInner, ClusterMeshProfileInner>getLroResult(response,
-            ClusterMeshProfileInner.class, ClusterMeshProfileInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, fleetName, clusterMeshProfileName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String clusterMeshProfileName, ClusterMeshProfileInner resource,
@@ -513,48 +431,23 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cluster mesh profile stores the general information about the mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMeshProfileInner createOrUpdate(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, ClusterMeshProfileInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, fleetName, clusterMeshProfileName, resource, ifMatch, ifNoneMatch)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, fleetName, clusterMeshProfileName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cluster mesh profile stores the general information about the mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMeshProfileInner createOrUpdate(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, ClusterMeshProfileInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, fleetName, clusterMeshProfileName, resource, ifMatch, ifNoneMatch,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, fleetName,
+            clusterMeshProfileName, resource, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -572,9 +465,9 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -592,9 +485,7 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
     /**
@@ -659,59 +550,15 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             this.client.getContext());
     }
 
-    /**
-     * Delete a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
-        String clusterMeshProfileName, String ifMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String clusterMeshProfileName) {
         final String ifMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch, Context context) {
@@ -757,38 +604,19 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String clusterMeshProfileName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch).getFinalResult();
+        delete(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a ClusterMeshProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String clusterMeshProfileName, String ifMatch,
         Context context) {
-        beginDelete(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, context));
     }
 
     /**
@@ -805,13 +633,12 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterMeshProfileInner>> listByFleetSinglePageAsync(String resourceGroupName,
         String fleetName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleet(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, accept, context))
-            .<PagedResponse<ClusterMeshProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFleet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, fleetName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -835,26 +662,6 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param fleetName The name of the Fleet resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterMeshProfile list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClusterMeshProfileInner> listByFleetSinglePage(String resourceGroupName, String fleetName) {
-        final String accept = "application/json";
-        Response<ClusterMeshProfileListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ClusterMeshProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -864,41 +671,19 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMeshProfileInner> listByFleetSinglePage(String resourceGroupName, String fleetName,
         Context context) {
-        final String accept = "application/json";
         Response<ClusterMeshProfileListResult> res
             = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, fleetName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ClusterMeshProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterMeshProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterMeshProfileInner> listByFleet(String resourceGroupName, String fleetName) {
-        return new PagedIterable<>(() -> listByFleetSinglePage(resourceGroupName, fleetName),
-            nextLink -> listByFleetNextSinglePage(nextLink));
+        return listByFleet(resourceGroupName, fleetName, Context.NONE);
     }
 
-    /**
-     * List ClusterMeshProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ClusterMeshProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterMeshProfileInner> listByFleet(String resourceGroupName, String fleetName,
         Context context) {
@@ -922,12 +707,9 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> applyWithResponseAsync(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.apply(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.apply(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -945,10 +727,7 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch) {
-        final String accept = "application/json";
-        return service.applySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName, accept,
-            Context.NONE);
+        return applyWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
     /**
@@ -967,10 +746,9 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> applyWithResponse(String resourceGroupName, String fleetName,
         String clusterMeshProfileName, String ifMatch, Context context) {
-        final String accept = "application/json";
         return service.applySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, clusterMeshProfileName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -1019,64 +797,15 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             this.client.getContext());
     }
 
-    /**
-     * Applies the cluster mesh profile to selected fleet members.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginApply(String resourceGroupName,
-        String fleetName, String clusterMeshProfileName, String ifMatch) {
-        Response<BinaryData> response
-            = applyWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch);
-        return this.client.<ClusterMeshProfileInner, ClusterMeshProfileInner>getLroResult(response,
-            ClusterMeshProfileInner.class, ClusterMeshProfileInner.class, Context.NONE);
-    }
-
-    /**
-     * Applies the cluster mesh profile to selected fleet members.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginApply(String resourceGroupName,
         String fleetName, String clusterMeshProfileName) {
         final String ifMatch = null;
-        Response<BinaryData> response
-            = applyWithResponse(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch);
-        return this.client.<ClusterMeshProfileInner, ClusterMeshProfileInner>getLroResult(response,
-            ClusterMeshProfileInner.class, ClusterMeshProfileInner.class, Context.NONE);
+        return beginApply(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Applies the cluster mesh profile to selected fleet members.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a cluster mesh profile stores the general information about the
-     * mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMeshProfileInner>, ClusterMeshProfileInner> beginApply(String resourceGroupName,
         String fleetName, String clusterMeshProfileName, String ifMatch, Context context) {
@@ -1126,40 +855,19 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Applies the cluster mesh profile to selected fleet members.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cluster mesh profile stores the general information about the mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMeshProfileInner apply(String resourceGroupName, String fleetName, String clusterMeshProfileName) {
         final String ifMatch = null;
-        return beginApply(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch).getFinalResult();
+        return apply(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Applies the cluster mesh profile to selected fleet members.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param clusterMeshProfileName The name of the ClusterMeshProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a cluster mesh profile stores the general information about the mesh.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMeshProfileInner apply(String resourceGroupName, String fleetName, String clusterMeshProfileName,
         String ifMatch, Context context) {
-        return beginApply(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginApply(resourceGroupName, fleetName, clusterMeshProfileName, ifMatch, context));
     }
 
     /**
@@ -1174,12 +882,10 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterMeshProfileInner>> listByFleetNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClusterMeshProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1193,11 +899,7 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMeshProfileInner> listByFleetNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ClusterMeshProfileListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFleetNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1212,10 +914,8 @@ public final class ClusterMeshProfilesClientImpl implements ClusterMeshProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMeshProfileInner> listByFleetNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ClusterMeshProfileListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

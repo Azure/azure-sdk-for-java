@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datafactory.implementation;
 
+import static com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.datafactory.fluent.ExposureControlsClient;
 import com.azure.resourcemanager.datafactory.fluent.models.ExposureControlBatchResponseInner;
 import com.azure.resourcemanager.datafactory.fluent.models.ExposureControlResponseInner;
@@ -117,6 +118,8 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
             @BodyParam("application/json") ExposureControlRequest exposureControlRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get exposure control feature for specific factory.
      * 
@@ -132,13 +135,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlResponseInner>> getFeatureValueByFactoryWithResponseAsync(
         String resourceGroupName, String factoryName, ExposureControlRequest exposureControlRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFeatureValueByFactory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                contentType, accept, exposureControlRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFeatureValueByFactory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -159,39 +158,16 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get exposure control feature for specific factory.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param exposureControlRequest The exposure control request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exposure control feature for specific factory along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlResponseInner> getFeatureValueByFactoryWithResponse(String resourceGroupName,
         String factoryName, ExposureControlRequest exposureControlRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getFeatureValueByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
             exposureControlRequest, context);
     }
 
-    /**
-     * Get exposure control feature for specific factory.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param exposureControlRequest The exposure control request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exposure control feature for specific factory.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExposureControlResponseInner getFeatureValueByFactory(String resourceGroupName, String factoryName,
         ExposureControlRequest exposureControlRequest) {
@@ -214,13 +190,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlBatchResponseInner>> queryFeatureValuesByFactoryWithResponseAsync(
         String resourceGroupName, String factoryName, ExposureControlBatchRequest exposureControlBatchRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryFeatureValuesByFactory(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
-                contentType, accept, exposureControlBatchRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryFeatureValuesByFactory(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, factoryName,
+            APPLICATION_JSON, APPLICATION_JSON, exposureControlBatchRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -241,39 +213,16 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get list of exposure control features for specific factory.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param exposureControlBatchRequest The exposure control request for list of features.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of exposure control features for specific factory along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlBatchResponseInner> queryFeatureValuesByFactoryWithResponse(String resourceGroupName,
         String factoryName, ExposureControlBatchRequest exposureControlBatchRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryFeatureValuesByFactorySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, factoryName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, factoryName, APPLICATION_JSON, APPLICATION_JSON,
             exposureControlBatchRequest, context);
     }
 
-    /**
-     * Get list of exposure control features for specific factory.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param factoryName The factory name.
-     * @param exposureControlBatchRequest The exposure control request for list of features.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of exposure control features for specific factory.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExposureControlBatchResponseInner queryFeatureValuesByFactory(String resourceGroupName, String factoryName,
         ExposureControlBatchRequest exposureControlBatchRequest) {
@@ -295,12 +244,9 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExposureControlResponseInner>> getFeatureValueWithResponseAsync(String locationId,
         ExposureControlRequest exposureControlRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getFeatureValue(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationId, contentType, accept, exposureControlRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getFeatureValue(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), locationId, APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -320,36 +266,16 @@ public final class ExposureControlsClientImpl implements ExposureControlsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get exposure control feature for specific location.
-     * 
-     * @param locationId The location identifier.
-     * @param exposureControlRequest The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exposure control feature for specific location along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExposureControlResponseInner> getFeatureValueWithResponse(String locationId,
         ExposureControlRequest exposureControlRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getFeatureValueSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), locationId, contentType, accept, exposureControlRequest, context);
+            this.client.getSubscriptionId(), locationId, APPLICATION_JSON, APPLICATION_JSON, exposureControlRequest,
+            context);
     }
 
-    /**
-     * Get exposure control feature for specific location.
-     * 
-     * @param locationId The location identifier.
-     * @param exposureControlRequest The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exposure control feature for specific location.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExposureControlResponseInner getFeatureValue(String locationId,
         ExposureControlRequest exposureControlRequest) {

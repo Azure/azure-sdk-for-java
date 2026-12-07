@@ -7,12 +7,11 @@ package com.azure.resourcemanager.compute.bulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * Retry settings for a scheduled action operation.
+ * Retry settings for a recurring bulk action operation.
  */
 @Fluent
 public final class ScheduledActionsRetryPolicy implements JsonSerializable<ScheduledActionsRetryPolicy> {
@@ -119,12 +118,8 @@ public final class ScheduledActionsRetryPolicy implements JsonSerializable<Sched
      * @throws IOException If an error occurs while reading the ScheduledActionsRetryPolicy.
      */
     public static ScheduledActionsRetryPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledActionsRetryPolicy deserializedScheduledActionsRetryPolicy = new ScheduledActionsRetryPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledActionsRetryPolicy::new, (deserializedScheduledActionsRetryPolicy, fieldName, reader) -> {
                 if ("retryCount".equals(fieldName)) {
                     deserializedScheduledActionsRetryPolicy.retryCount = reader.getNullable(JsonReader::getInt);
                 } else if ("retryWindowInMinutes".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class ScheduledActionsRetryPolicy implements JsonSerializable<Sched
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledActionsRetryPolicy;
-        });
+            });
     }
 }

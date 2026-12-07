@@ -19,42 +19,42 @@ public final class ScheduledActionsScheduleUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ScheduledActionsScheduleUpdate model = BinaryData.fromString(
-            "{\"scheduledTime\":\"ork\",\"timeZone\":\"lywjhh\",\"requestedWeekDays\":[\"Thursday\",\"All\"],\"requestedMonths\":[\"June\",\"September\",\"September\"],\"requestedDaysOfTheMonth\":[601340793,581700333,486711131,1723847557],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":1119272163,\"retryWindowInMinutes\":1002806414,\"onFailureAction\":\"Hibernate\"}},\"deadlineType\":\"CompleteBy\"}")
+            "{\"scheduledTime\":\"l\",\"timeZone\":\"x\",\"requestedWeekDays\":[\"Tuesday\"],\"requestedMonths\":[\"All\",\"June\",\"July\"],\"requestedDaysOfTheMonth\":[1985792970,704618732,542957889,1129591709],\"executionParameters\":{\"retryPolicy\":{\"retryCount\":728133751,\"retryWindowInMinutes\":1333047825,\"onFailureAction\":\"Delete\"}},\"deadlineType\":\"InitiateAt\"}")
             .toObject(ScheduledActionsScheduleUpdate.class);
-        Assertions.assertEquals("ork", model.scheduledTime());
-        Assertions.assertEquals("lywjhh", model.timeZone());
-        Assertions.assertEquals(WeekDay.THURSDAY, model.requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.JUNE, model.requestedMonths().get(0));
-        Assertions.assertEquals(601340793, model.requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(1119272163, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1002806414, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE,
+        Assertions.assertEquals("l", model.scheduledTime());
+        Assertions.assertEquals("x", model.timeZone());
+        Assertions.assertEquals(WeekDay.TUESDAY, model.requestedWeekDays().get(0));
+        Assertions.assertEquals(Month.ALL, model.requestedMonths().get(0));
+        Assertions.assertEquals(1985792970, model.requestedDaysOfTheMonth().get(0));
+        Assertions.assertEquals(728133751, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1333047825, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE,
             model.executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY, model.deadlineType());
+        Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT, model.deadlineType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ScheduledActionsScheduleUpdate model = new ScheduledActionsScheduleUpdate().withScheduledTime("ork")
-            .withTimeZone("lywjhh")
-            .withRequestedWeekDays(Arrays.asList(WeekDay.THURSDAY, WeekDay.ALL))
-            .withRequestedMonths(Arrays.asList(Month.JUNE, Month.SEPTEMBER, Month.SEPTEMBER))
-            .withRequestedDaysOfTheMonth(Arrays.asList(601340793, 581700333, 486711131, 1723847557))
+        ScheduledActionsScheduleUpdate model = new ScheduledActionsScheduleUpdate().withScheduledTime("l")
+            .withTimeZone("x")
+            .withRequestedWeekDays(Arrays.asList(WeekDay.TUESDAY))
+            .withRequestedMonths(Arrays.asList(Month.ALL, Month.JUNE, Month.JULY))
+            .withRequestedDaysOfTheMonth(Arrays.asList(1985792970, 704618732, 542957889, 1129591709))
             .withExecutionParameters(new ScheduledActionsExecutionParameters()
-                .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(1119272163)
-                    .withRetryWindowInMinutes(1002806414)
-                    .withOnFailureAction(ScheduledActionsResourceOperationType.HIBERNATE)))
-            .withDeadlineType(ScheduledActionsDeadlineType.COMPLETE_BY);
+                .withRetryPolicy(new ScheduledActionsRetryPolicy().withRetryCount(728133751)
+                    .withRetryWindowInMinutes(1333047825)
+                    .withOnFailureAction(ScheduledActionsResourceOperationType.DELETE)))
+            .withDeadlineType(ScheduledActionsDeadlineType.INITIATE_AT);
         model = BinaryData.fromObject(model).toObject(ScheduledActionsScheduleUpdate.class);
-        Assertions.assertEquals("ork", model.scheduledTime());
-        Assertions.assertEquals("lywjhh", model.timeZone());
-        Assertions.assertEquals(WeekDay.THURSDAY, model.requestedWeekDays().get(0));
-        Assertions.assertEquals(Month.JUNE, model.requestedMonths().get(0));
-        Assertions.assertEquals(601340793, model.requestedDaysOfTheMonth().get(0));
-        Assertions.assertEquals(1119272163, model.executionParameters().retryPolicy().retryCount());
-        Assertions.assertEquals(1002806414, model.executionParameters().retryPolicy().retryWindowInMinutes());
-        Assertions.assertEquals(ScheduledActionsResourceOperationType.HIBERNATE,
+        Assertions.assertEquals("l", model.scheduledTime());
+        Assertions.assertEquals("x", model.timeZone());
+        Assertions.assertEquals(WeekDay.TUESDAY, model.requestedWeekDays().get(0));
+        Assertions.assertEquals(Month.ALL, model.requestedMonths().get(0));
+        Assertions.assertEquals(1985792970, model.requestedDaysOfTheMonth().get(0));
+        Assertions.assertEquals(728133751, model.executionParameters().retryPolicy().retryCount());
+        Assertions.assertEquals(1333047825, model.executionParameters().retryPolicy().retryWindowInMinutes());
+        Assertions.assertEquals(ScheduledActionsResourceOperationType.DELETE,
             model.executionParameters().retryPolicy().onFailureAction());
-        Assertions.assertEquals(ScheduledActionsDeadlineType.COMPLETE_BY, model.deadlineType());
+        Assertions.assertEquals(ScheduledActionsDeadlineType.INITIATE_AT, model.deadlineType());
     }
 }

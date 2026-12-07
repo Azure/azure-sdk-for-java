@@ -31,31 +31,31 @@ public final class VirtualMachineNetworkInterfaceConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualMachineNetworkInterfaceConfigurationProperties model = BinaryData.fromString(
-            "{\"primary\":true,\"deleteOption\":\"Detach\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":true,\"enableFpga\":false,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"ytjrybnwjewgdr\"},\"dnsSettings\":{\"dnsServers\":[\"naenqpehindo\",\"gmifthnzd\",\"dslgnayqigynduh\",\"vhqlkthumaqo\"]},\"ipConfigurations\":[{\"name\":\"gycdu\",\"properties\":{\"subnet\":{\"id\":\"gccymvaolpssl\"},\"primary\":false,\"publicIPAddressConfiguration\":{\"name\":\"mdnbbglzpswiy\",\"properties\":{\"idleTimeoutInMinutes\":1596263349,\"deleteOption\":\"Detach\",\"dnsSettings\":{\"domainNameLabel\":\"dxssadbzm\"},\"ipTags\":[{},{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv4\",\"publicIPAllocationMethod\":\"Static\"},\"sku\":{\"name\":\"Standard\",\"tier\":\"Regional\"},\"tags\":{\"bhhxsrzdzuc\":\"ncblylpst\",\"ntnev\":\"rsc\",\"tmweriofzpyq\":\"iwjmygtdssls\",\"hhszh\":\"emwabnet\"}},\"privateIPAddressVersion\":\"IPv6\",\"applicationSecurityGroups\":[{\"id\":\"iwubmwmbesldnk\"},{\"id\":\"tppjflcx\"},{\"id\":\"aokonzmnsik\"},{\"id\":\"kqze\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"l\"},{\"id\":\"zxmhhvhgu\"},{\"id\":\"odkwobd\"},{\"id\":\"xtibqdxbxwakbog\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"lkzgxhuriplbp\"},{\"id\":\"xunkbebxmubyynt\"},{\"id\":\"rbqtkoie\"}]}},{\"name\":\"seotgqrllt\",\"properties\":{\"subnet\":{\"id\":\"auwzizxbmpgc\"},\"primary\":true,\"publicIPAddressConfiguration\":{\"name\":\"zmuvpbttdumorppx\",\"properties\":{\"idleTimeoutInMinutes\":1702938248,\"deleteOption\":\"Detach\",\"dnsSettings\":{\"domainNameLabel\":\"bhjpglkfgohdne\"},\"ipTags\":[{},{},{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv4\",\"publicIPAllocationMethod\":\"Static\"},\"sku\":{\"name\":\"Basic\",\"tier\":\"Regional\"},\"tags\":{\"wwquuvxzxclvithh\":\"kd\",\"hcohfwdsjnk\":\"zonosgg\",\"swacffgdkzz\":\"ljuti\"}},\"privateIPAddressVersion\":\"IPv6\",\"applicationSecurityGroups\":[{\"id\":\"qcrailvpnppfufl\"},{\"id\":\"dmhdlxyjr\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"afcnih\"},{\"id\":\"qapnedgfbcv\"},{\"id\":\"vq\"},{\"id\":\"keqdcvdrhvoods\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"bzdopcj\"},{\"id\":\"nhdldwmgxcx\"},{\"id\":\"lpmutwuoegrpkhj\"},{\"id\":\"iyq\"}]}},{\"name\":\"luicpdggkzzlvmbm\",\"properties\":{\"subnet\":{\"id\":\"odfvuefywsbp\"},\"primary\":false,\"publicIPAddressConfiguration\":{\"name\":\"yhrfouyftaakcpw\",\"properties\":{\"idleTimeoutInMinutes\":1777343462,\"deleteOption\":\"Detach\",\"dnsSettings\":{\"domainNameLabel\":\"nubexk\"},\"ipTags\":[{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv4\",\"publicIPAllocationMethod\":\"Dynamic\"},\"sku\":{\"name\":\"Standard\",\"tier\":\"Regional\"},\"tags\":{\"jqg\":\"pomgkopkwhojvp\",\"apvhelxprgly\":\"ysmocmbqfqvmkcxo\",\"uejrjxgc\":\"tddckcb\"}},\"privateIPAddressVersion\":\"IPv6\",\"applicationSecurityGroups\":[{\"id\":\"osx\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"hzoymibmrqy\"},{\"id\":\"ahwfluszdtmhrk\"},{\"id\":\"fyyvoq\"},{\"id\":\"piexpbtgiw\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"nwashrtd\"},{\"id\":\"cnqxwbpokulpi\"}]}},{\"name\":\"jwaa\",\"properties\":{\"subnet\":{\"id\":\"i\"},\"primary\":true,\"publicIPAddressConfiguration\":{\"name\":\"uqerpqlpqwc\",\"properties\":{\"idleTimeoutInMinutes\":1945025825,\"deleteOption\":\"Detach\",\"dnsSettings\":{\"domainNameLabel\":\"butauvfb\"},\"ipTags\":[{},{},{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv4\",\"publicIPAllocationMethod\":\"Static\"},\"sku\":{\"name\":\"Standard\",\"tier\":\"Regional\"},\"tags\":{\"ichkoymkcdyhb\":\"fnndl\"}},\"privateIPAddressVersion\":\"IPv4\",\"applicationSecurityGroups\":[{\"id\":\"reqnovvqfov\"},{\"id\":\"xywsuws\"},{\"id\":\"s\"},{\"id\":\"sytgadgvraea\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"nzar\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"uu\"},{\"id\":\"fqka\"},{\"id\":\"wiipfpub\"},{\"id\":\"bwwift\"}]}}],\"dscpConfiguration\":{\"id\":\"kvpuvksgplsaknyn\"},\"auxiliaryMode\":\"Floating\",\"auxiliarySku\":\"A8\"}")
+            "{\"primary\":true,\"deleteOption\":\"Detach\",\"enableAcceleratedNetworking\":true,\"disableTcpStateTracking\":false,\"enableFpga\":false,\"enableIPForwarding\":false,\"networkSecurityGroup\":{\"id\":\"dckcbc\"},\"dnsSettings\":{\"dnsServers\":[\"jxgciqibrh\",\"sxsdqrhzoymibm\",\"qyib\"]},\"ipConfigurations\":[{\"name\":\"wfluszdt\",\"properties\":{\"subnet\":{\"id\":\"wofyyvoqacpiexp\"},\"primary\":true,\"publicIPAddressConfiguration\":{\"name\":\"wbwo\",\"properties\":{\"idleTimeoutInMinutes\":1273171944,\"deleteOption\":\"Delete\",\"dnsSettings\":{\"domainNameLabel\":\"tdtkcn\"},\"ipTags\":[{},{},{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv6\",\"publicIPAllocationMethod\":\"Dynamic\"},\"sku\":{\"name\":\"Basic\",\"tier\":\"Regional\"},\"tags\":{\"yuq\":\"asipqiio\",\"wcciuqgbdbu\":\"rpqlp\"}},\"privateIPAddressVersion\":\"IPv6\",\"applicationSecurityGroups\":[{\"id\":\"tkuwhhmhykojo\"},{\"id\":\"fnndl\"},{\"id\":\"chkoymkcdyh\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"pwdreqnovvqf\"},{\"id\":\"ljxywsu\"},{\"id\":\"yrs\"},{\"id\":\"sytgadgvraea\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"nzar\"}]}},{\"name\":\"wlquuijfqkace\",\"properties\":{\"subnet\":{\"id\":\"fpubjibwwi\"},\"primary\":true,\"publicIPAddressConfiguration\":{\"name\":\"qkvpuvksgplsakn\",\"properties\":{\"idleTimeoutInMinutes\":1486406311,\"deleteOption\":\"Delete\",\"dnsSettings\":{\"domainNameLabel\":\"jphuopxodlqi\"},\"ipTags\":[{},{}],\"publicIPPrefix\":{},\"publicIPAddressVersion\":\"IPv6\",\"publicIPAllocationMethod\":\"Dynamic\"},\"sku\":{\"name\":\"Basic\",\"tier\":\"Global\"},\"tags\":{\"zbchckqqzqioxiy\":\"srmslyzr\"}},\"privateIPAddressVersion\":\"IPv6\",\"applicationSecurityGroups\":[{\"id\":\"nkedyatrwyhqmib\"},{\"id\":\"hwit\"}],\"applicationGatewayBackendAddressPools\":[{\"id\":\"yynpcdpumnzgmwz\"},{\"id\":\"abikns\"},{\"id\":\"gj\"},{\"id\":\"bldtlww\"}],\"loadBalancerBackendAddressPools\":[{\"id\":\"m\"},{\"id\":\"cvokotllxdyhg\"},{\"id\":\"ocogj\"},{\"id\":\"dtbnnha\"}]}}],\"dscpConfiguration\":{\"id\":\"crkvcikhnv\"},\"auxiliaryMode\":\"None\",\"auxiliarySku\":\"A1\"}")
             .toObject(VirtualMachineNetworkInterfaceConfigurationProperties.class);
         Assertions.assertTrue(model.primary());
         Assertions.assertEquals(DeleteOptions.DETACH, model.deleteOption());
         Assertions.assertTrue(model.enableAcceleratedNetworking());
-        Assertions.assertTrue(model.disableTcpStateTracking());
+        Assertions.assertFalse(model.disableTcpStateTracking());
         Assertions.assertFalse(model.enableFpga());
         Assertions.assertFalse(model.enableIPForwarding());
-        Assertions.assertEquals("ytjrybnwjewgdr", model.networkSecurityGroup().id());
-        Assertions.assertEquals("naenqpehindo", model.dnsSettings().dnsServers().get(0));
-        Assertions.assertEquals("gycdu", model.ipConfigurations().get(0).name());
-        Assertions.assertEquals("gccymvaolpssl", model.ipConfigurations().get(0).properties().subnet().id());
-        Assertions.assertFalse(model.ipConfigurations().get(0).properties().primary());
-        Assertions.assertEquals("mdnbbglzpswiy",
+        Assertions.assertEquals("dckcbc", model.networkSecurityGroup().id());
+        Assertions.assertEquals("jxgciqibrh", model.dnsSettings().dnsServers().get(0));
+        Assertions.assertEquals("wfluszdt", model.ipConfigurations().get(0).name());
+        Assertions.assertEquals("wofyyvoqacpiexp", model.ipConfigurations().get(0).properties().subnet().id());
+        Assertions.assertTrue(model.ipConfigurations().get(0).properties().primary());
+        Assertions.assertEquals("wbwo",
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().name());
-        Assertions.assertEquals(1596263349,
+        Assertions.assertEquals(1273171944,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .idleTimeoutInMinutes());
-        Assertions.assertEquals(DeleteOptions.DETACH,
+        Assertions.assertEquals(DeleteOptions.DELETE,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().properties().deleteOption());
-        Assertions.assertEquals("dxssadbzm",
+        Assertions.assertEquals("tdtkcn",
             model.ipConfigurations()
                 .get(0)
                 .properties()
@@ -63,37 +63,37 @@ public final class VirtualMachineNetworkInterfaceConfigurationPropertiesTests {
                 .properties()
                 .dnsSettings()
                 .domainNameLabel());
-        Assertions.assertEquals(IPVersions.IPV4,
+        Assertions.assertEquals(IPVersions.IPV6,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .publicIPAddressVersion());
-        Assertions.assertEquals(PublicIPAllocationMethod.STATIC,
+        Assertions.assertEquals(PublicIPAllocationMethod.DYNAMIC,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .publicIPAllocationMethod());
-        Assertions.assertEquals(PublicIPAddressSkuName.STANDARD,
+        Assertions.assertEquals(PublicIPAddressSkuName.BASIC,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().sku().name());
         Assertions.assertEquals(PublicIPAddressSkuTier.REGIONAL,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().sku().tier());
-        Assertions.assertEquals("ncblylpst",
-            model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().tags().get("bhhxsrzdzuc"));
+        Assertions.assertEquals("asipqiio",
+            model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().tags().get("yuq"));
         Assertions.assertEquals(IPVersions.IPV6,
             model.ipConfigurations().get(0).properties().privateIPAddressVersion());
-        Assertions.assertEquals("iwubmwmbesldnk",
+        Assertions.assertEquals("tkuwhhmhykojo",
             model.ipConfigurations().get(0).properties().applicationSecurityGroups().get(0).id());
-        Assertions.assertEquals("l",
+        Assertions.assertEquals("pwdreqnovvqf",
             model.ipConfigurations().get(0).properties().applicationGatewayBackendAddressPools().get(0).id());
-        Assertions.assertEquals("lkzgxhuriplbp",
+        Assertions.assertEquals("nzar",
             model.ipConfigurations().get(0).properties().loadBalancerBackendAddressPools().get(0).id());
-        Assertions.assertEquals("kvpuvksgplsaknyn", model.dscpConfiguration().id());
-        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.FLOATING, model.auxiliaryMode());
-        Assertions.assertEquals(NetworkInterfaceAuxiliarySku.A8, model.auxiliarySku());
+        Assertions.assertEquals("crkvcikhnv", model.dscpConfiguration().id());
+        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.NONE, model.auxiliaryMode());
+        Assertions.assertEquals(NetworkInterfaceAuxiliarySku.A1, model.auxiliarySku());
     }
 
     @org.junit.jupiter.api.Test
@@ -102,155 +102,94 @@ public final class VirtualMachineNetworkInterfaceConfigurationPropertiesTests {
             = new VirtualMachineNetworkInterfaceConfigurationProperties().withPrimary(true)
                 .withDeleteOption(DeleteOptions.DETACH)
                 .withEnableAcceleratedNetworking(true)
-                .withDisableTcpStateTracking(true)
+                .withDisableTcpStateTracking(false)
                 .withEnableFpga(false)
                 .withEnableIPForwarding(false)
-                .withNetworkSecurityGroup(new SubResource().withId("ytjrybnwjewgdr"))
+                .withNetworkSecurityGroup(new SubResource().withId("dckcbc"))
                 .withDnsSettings(new VirtualMachineNetworkInterfaceDnsSettingsConfiguration()
-                    .withDnsServers(Arrays.asList("naenqpehindo", "gmifthnzd", "dslgnayqigynduh", "vhqlkthumaqo")))
+                    .withDnsServers(Arrays.asList("jxgciqibrh", "sxsdqrhzoymibm", "qyib")))
                 .withIpConfigurations(
                     Arrays.asList(
-                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("gycdu")
+                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("wfluszdt")
                             .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()
-                                .withSubnet(new SubResource().withId("gccymvaolpssl"))
-                                .withPrimary(false)
-                                .withPublicIPAddressConfiguration(
-                                    new VirtualMachinePublicIPAddressConfiguration().withName("mdnbbglzpswiy")
-                                        .withProperties(new VirtualMachinePublicIPAddressConfigurationProperties()
-                                            .withIdleTimeoutInMinutes(1596263349)
-                                            .withDeleteOption(DeleteOptions.DETACH)
-                                            .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration()
-                                                .withDomainNameLabel("dxssadbzm"))
-                                            .withIpTags(Arrays.asList(new VirtualMachineIpTag(),
-                                                new VirtualMachineIpTag(), new VirtualMachineIpTag()))
-                                            .withPublicIPPrefix(new SubResource())
-                                            .withPublicIPAddressVersion(IPVersions.IPV4)
-                                            .withPublicIPAllocationMethod(PublicIPAllocationMethod.STATIC))
-                                        .withSku(new PublicIPAddressSku().withName(PublicIPAddressSkuName.STANDARD)
-                                            .withTier(PublicIPAddressSkuTier.REGIONAL))
-                                        .withTags(mapOf("bhhxsrzdzuc", "ncblylpst", "ntnev", "rsc", "tmweriofzpyq",
-                                            "iwjmygtdssls", "hhszh", "emwabnet")))
-                                .withPrivateIPAddressVersion(IPVersions.IPV6)
-                                .withApplicationSecurityGroups(Arrays.asList(
-                                    new SubResource().withId("iwubmwmbesldnk"), new SubResource().withId("tppjflcx"),
-                                    new SubResource().withId("aokonzmnsik"), new SubResource().withId("kqze")))
-                                .withApplicationGatewayBackendAddressPools(Arrays.asList(
-                                    new SubResource().withId("l"), new SubResource().withId("zxmhhvhgu"),
-                                    new SubResource().withId("odkwobd"), new SubResource().withId("xtibqdxbxwakbog")))
-                                .withLoadBalancerBackendAddressPools(
-                                    Arrays.asList(new SubResource().withId("lkzgxhuriplbp"),
-                                        new SubResource().withId("xunkbebxmubyynt"),
-                                        new SubResource().withId("rbqtkoie")))),
-                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("seotgqrllt")
-                            .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()
-                                .withSubnet(new SubResource().withId("auwzizxbmpgc"))
+                                .withSubnet(new SubResource().withId("wofyyvoqacpiexp"))
                                 .withPrimary(true)
                                 .withPublicIPAddressConfiguration(new VirtualMachinePublicIPAddressConfiguration()
-                                    .withName("zmuvpbttdumorppx")
+                                    .withName("wbwo")
                                     .withProperties(new VirtualMachinePublicIPAddressConfigurationProperties()
-                                        .withIdleTimeoutInMinutes(1702938248)
-                                        .withDeleteOption(DeleteOptions.DETACH)
+                                        .withIdleTimeoutInMinutes(1273171944)
+                                        .withDeleteOption(DeleteOptions.DELETE)
                                         .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration()
-                                            .withDomainNameLabel("bhjpglkfgohdne"))
+                                            .withDomainNameLabel("tdtkcn"))
                                         .withIpTags(Arrays.asList(new VirtualMachineIpTag(), new VirtualMachineIpTag(),
                                             new VirtualMachineIpTag(), new VirtualMachineIpTag()))
                                         .withPublicIPPrefix(new SubResource())
-                                        .withPublicIPAddressVersion(IPVersions.IPV4)
-                                        .withPublicIPAllocationMethod(PublicIPAllocationMethod.STATIC))
+                                        .withPublicIPAddressVersion(IPVersions.IPV6)
+                                        .withPublicIPAllocationMethod(PublicIPAllocationMethod.DYNAMIC))
                                     .withSku(new PublicIPAddressSku().withName(PublicIPAddressSkuName.BASIC)
                                         .withTier(PublicIPAddressSkuTier.REGIONAL))
-                                    .withTags(mapOf("wwquuvxzxclvithh", "kd", "hcohfwdsjnk", "zonosgg", "swacffgdkzz",
-                                        "ljuti")))
+                                    .withTags(mapOf("yuq", "asipqiio", "wcciuqgbdbu", "rpqlp")))
                                 .withPrivateIPAddressVersion(IPVersions.IPV6)
-                                .withApplicationSecurityGroups(Arrays.asList(
-                                    new SubResource().withId("qcrailvpnppfufl"), new SubResource().withId("dmhdlxyjr")))
-                                .withApplicationGatewayBackendAddressPools(Arrays
-                                    .asList(new SubResource().withId("afcnih"), new SubResource().withId("qapnedgfbcv"),
-                                        new SubResource().withId("vq"), new SubResource().withId("keqdcvdrhvoods")))
-                                .withLoadBalancerBackendAddressPools(Arrays.asList(new SubResource().withId("bzdopcj"),
-                                    new SubResource().withId("nhdldwmgxcx"),
-                                    new SubResource().withId("lpmutwuoegrpkhj"), new SubResource().withId("iyq")))),
-                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("luicpdggkzzlvmbm")
-                            .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()
-                                .withSubnet(new SubResource().withId("odfvuefywsbp"))
-                                .withPrimary(false)
-                                .withPublicIPAddressConfiguration(new VirtualMachinePublicIPAddressConfiguration()
-                                    .withName("yhrfouyftaakcpw")
-                                    .withProperties(new VirtualMachinePublicIPAddressConfigurationProperties()
-                                        .withIdleTimeoutInMinutes(1777343462)
-                                        .withDeleteOption(DeleteOptions.DETACH)
-                                        .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration()
-                                            .withDomainNameLabel("nubexk"))
-                                        .withIpTags(Arrays.asList(new VirtualMachineIpTag(), new VirtualMachineIpTag()))
-                                        .withPublicIPPrefix(new SubResource())
-                                        .withPublicIPAddressVersion(IPVersions.IPV4)
-                                        .withPublicIPAllocationMethod(PublicIPAllocationMethod.DYNAMIC))
-                                    .withSku(new PublicIPAddressSku().withName(PublicIPAddressSkuName.STANDARD)
-                                        .withTier(PublicIPAddressSkuTier.REGIONAL))
-                                    .withTags(mapOf("jqg", "pomgkopkwhojvp", "apvhelxprgly", "ysmocmbqfqvmkcxo",
-                                        "uejrjxgc", "tddckcb")))
-                                .withPrivateIPAddressVersion(IPVersions.IPV6)
-                                .withApplicationSecurityGroups(Arrays.asList(new SubResource().withId("osx")))
+                                .withApplicationSecurityGroups(Arrays.asList(new SubResource().withId("tkuwhhmhykojo"),
+                                    new SubResource().withId("fnndl"), new SubResource().withId("chkoymkcdyh")))
                                 .withApplicationGatewayBackendAddressPools(Arrays.asList(
-                                    new SubResource().withId("hzoymibmrqy"), new SubResource().withId("ahwfluszdtmhrk"),
-                                    new SubResource().withId("fyyvoq"), new SubResource().withId("piexpbtgiw")))
-                                .withLoadBalancerBackendAddressPools(Arrays.asList(new SubResource().withId("nwashrtd"),
-                                    new SubResource().withId("cnqxwbpokulpi")))),
-                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("jwaa")
+                                    new SubResource().withId("pwdreqnovvqf"), new SubResource().withId("ljxywsu"),
+                                    new SubResource().withId("yrs"), new SubResource().withId("sytgadgvraea")))
+                                .withLoadBalancerBackendAddressPools(Arrays.asList(new SubResource().withId("nzar")))),
+                        new VirtualMachineNetworkInterfaceIPConfiguration().withName("wlquuijfqkace")
                             .withProperties(new VirtualMachineNetworkInterfaceIPConfigurationProperties()
-                                .withSubnet(new SubResource().withId("i"))
+                                .withSubnet(new SubResource().withId("fpubjibwwi"))
                                 .withPrimary(true)
                                 .withPublicIPAddressConfiguration(new VirtualMachinePublicIPAddressConfiguration()
-                                    .withName("uqerpqlpqwc")
+                                    .withName("qkvpuvksgplsakn")
                                     .withProperties(new VirtualMachinePublicIPAddressConfigurationProperties()
-                                        .withIdleTimeoutInMinutes(1945025825)
-                                        .withDeleteOption(DeleteOptions.DETACH)
+                                        .withIdleTimeoutInMinutes(1486406311)
+                                        .withDeleteOption(DeleteOptions.DELETE)
                                         .withDnsSettings(new VirtualMachinePublicIPAddressDnsSettingsConfiguration()
-                                            .withDomainNameLabel("butauvfb"))
-                                        .withIpTags(Arrays.asList(new VirtualMachineIpTag(), new VirtualMachineIpTag(),
-                                            new VirtualMachineIpTag(), new VirtualMachineIpTag()))
+                                            .withDomainNameLabel("jphuopxodlqi"))
+                                        .withIpTags(Arrays.asList(new VirtualMachineIpTag(), new VirtualMachineIpTag()))
                                         .withPublicIPPrefix(new SubResource())
-                                        .withPublicIPAddressVersion(IPVersions.IPV4)
-                                        .withPublicIPAllocationMethod(PublicIPAllocationMethod.STATIC))
-                                    .withSku(new PublicIPAddressSku().withName(PublicIPAddressSkuName.STANDARD)
-                                        .withTier(PublicIPAddressSkuTier.REGIONAL))
-                                    .withTags(mapOf("ichkoymkcdyhb", "fnndl")))
-                                .withPrivateIPAddressVersion(IPVersions.IPV4)
+                                        .withPublicIPAddressVersion(IPVersions.IPV6)
+                                        .withPublicIPAllocationMethod(PublicIPAllocationMethod.DYNAMIC))
+                                    .withSku(new PublicIPAddressSku().withName(PublicIPAddressSkuName.BASIC)
+                                        .withTier(PublicIPAddressSkuTier.GLOBAL))
+                                    .withTags(mapOf("zbchckqqzqioxiy", "srmslyzr")))
+                                .withPrivateIPAddressVersion(IPVersions.IPV6)
                                 .withApplicationSecurityGroups(Arrays.asList(
-                                    new SubResource().withId("reqnovvqfov"), new SubResource().withId("xywsuws"),
-                                    new SubResource().withId("s"), new SubResource().withId("sytgadgvraea")))
-                                .withApplicationGatewayBackendAddressPools(
-                                    Arrays.asList(new SubResource().withId("nzar")))
-                                .withLoadBalancerBackendAddressPools(
-                                    Arrays.asList(new SubResource().withId("uu"), new SubResource().withId("fqka"),
-                                        new SubResource().withId("wiipfpub"), new SubResource().withId("bwwift"))))))
-                .withDscpConfiguration(new SubResource().withId("kvpuvksgplsaknyn"))
-                .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.FLOATING)
-                .withAuxiliarySku(NetworkInterfaceAuxiliarySku.A8);
+                                    new SubResource().withId("nkedyatrwyhqmib"), new SubResource().withId("hwit")))
+                                .withApplicationGatewayBackendAddressPools(Arrays.asList(
+                                    new SubResource().withId("yynpcdpumnzgmwz"), new SubResource().withId("abikns"),
+                                    new SubResource().withId("gj"), new SubResource().withId("bldtlww")))
+                                .withLoadBalancerBackendAddressPools(Arrays.asList(new SubResource().withId("m"),
+                                    new SubResource().withId("cvokotllxdyhg"), new SubResource().withId("ocogj"),
+                                    new SubResource().withId("dtbnnha"))))))
+                .withDscpConfiguration(new SubResource().withId("crkvcikhnv"))
+                .withAuxiliaryMode(NetworkInterfaceAuxiliaryMode.NONE)
+                .withAuxiliarySku(NetworkInterfaceAuxiliarySku.A1);
         model = BinaryData.fromObject(model).toObject(VirtualMachineNetworkInterfaceConfigurationProperties.class);
         Assertions.assertTrue(model.primary());
         Assertions.assertEquals(DeleteOptions.DETACH, model.deleteOption());
         Assertions.assertTrue(model.enableAcceleratedNetworking());
-        Assertions.assertTrue(model.disableTcpStateTracking());
+        Assertions.assertFalse(model.disableTcpStateTracking());
         Assertions.assertFalse(model.enableFpga());
         Assertions.assertFalse(model.enableIPForwarding());
-        Assertions.assertEquals("ytjrybnwjewgdr", model.networkSecurityGroup().id());
-        Assertions.assertEquals("naenqpehindo", model.dnsSettings().dnsServers().get(0));
-        Assertions.assertEquals("gycdu", model.ipConfigurations().get(0).name());
-        Assertions.assertEquals("gccymvaolpssl", model.ipConfigurations().get(0).properties().subnet().id());
-        Assertions.assertFalse(model.ipConfigurations().get(0).properties().primary());
-        Assertions.assertEquals("mdnbbglzpswiy",
+        Assertions.assertEquals("dckcbc", model.networkSecurityGroup().id());
+        Assertions.assertEquals("jxgciqibrh", model.dnsSettings().dnsServers().get(0));
+        Assertions.assertEquals("wfluszdt", model.ipConfigurations().get(0).name());
+        Assertions.assertEquals("wofyyvoqacpiexp", model.ipConfigurations().get(0).properties().subnet().id());
+        Assertions.assertTrue(model.ipConfigurations().get(0).properties().primary());
+        Assertions.assertEquals("wbwo",
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().name());
-        Assertions.assertEquals(1596263349,
+        Assertions.assertEquals(1273171944,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .idleTimeoutInMinutes());
-        Assertions.assertEquals(DeleteOptions.DETACH,
+        Assertions.assertEquals(DeleteOptions.DELETE,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().properties().deleteOption());
-        Assertions.assertEquals("dxssadbzm",
+        Assertions.assertEquals("tdtkcn",
             model.ipConfigurations()
                 .get(0)
                 .properties()
@@ -258,37 +197,37 @@ public final class VirtualMachineNetworkInterfaceConfigurationPropertiesTests {
                 .properties()
                 .dnsSettings()
                 .domainNameLabel());
-        Assertions.assertEquals(IPVersions.IPV4,
+        Assertions.assertEquals(IPVersions.IPV6,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .publicIPAddressVersion());
-        Assertions.assertEquals(PublicIPAllocationMethod.STATIC,
+        Assertions.assertEquals(PublicIPAllocationMethod.DYNAMIC,
             model.ipConfigurations()
                 .get(0)
                 .properties()
                 .publicIPAddressConfiguration()
                 .properties()
                 .publicIPAllocationMethod());
-        Assertions.assertEquals(PublicIPAddressSkuName.STANDARD,
+        Assertions.assertEquals(PublicIPAddressSkuName.BASIC,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().sku().name());
         Assertions.assertEquals(PublicIPAddressSkuTier.REGIONAL,
             model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().sku().tier());
-        Assertions.assertEquals("ncblylpst",
-            model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().tags().get("bhhxsrzdzuc"));
+        Assertions.assertEquals("asipqiio",
+            model.ipConfigurations().get(0).properties().publicIPAddressConfiguration().tags().get("yuq"));
         Assertions.assertEquals(IPVersions.IPV6,
             model.ipConfigurations().get(0).properties().privateIPAddressVersion());
-        Assertions.assertEquals("iwubmwmbesldnk",
+        Assertions.assertEquals("tkuwhhmhykojo",
             model.ipConfigurations().get(0).properties().applicationSecurityGroups().get(0).id());
-        Assertions.assertEquals("l",
+        Assertions.assertEquals("pwdreqnovvqf",
             model.ipConfigurations().get(0).properties().applicationGatewayBackendAddressPools().get(0).id());
-        Assertions.assertEquals("lkzgxhuriplbp",
+        Assertions.assertEquals("nzar",
             model.ipConfigurations().get(0).properties().loadBalancerBackendAddressPools().get(0).id());
-        Assertions.assertEquals("kvpuvksgplsaknyn", model.dscpConfiguration().id());
-        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.FLOATING, model.auxiliaryMode());
-        Assertions.assertEquals(NetworkInterfaceAuxiliarySku.A8, model.auxiliarySku());
+        Assertions.assertEquals("crkvcikhnv", model.dscpConfiguration().id());
+        Assertions.assertEquals(NetworkInterfaceAuxiliaryMode.NONE, model.auxiliaryMode());
+        Assertions.assertEquals(NetworkInterfaceAuxiliarySku.A1, model.auxiliarySku());
     }
 
     // Use "Map.of" if available

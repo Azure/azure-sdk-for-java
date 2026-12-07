@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.RaiExternalSafetyProvidersClient;
@@ -119,6 +120,8 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
             @PathParam("safetyProviderName") String safetyProviderName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified external safety provider associated with the Subscription.
      * 
@@ -132,11 +135,10 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiExternalSafetyProviderSchemaInner>> getWithResponseAsync(String safetyProviderName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -155,34 +157,14 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
         return getWithResponseAsync(safetyProviderName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified external safety provider associated with the Subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified external safety provider associated with the Subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiExternalSafetyProviderSchemaInner> getWithResponse(String safetyProviderName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            safetyProviderName, accept, context);
+            safetyProviderName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified external safety provider associated with the Subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified external safety provider associated with the Subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiExternalSafetyProviderSchemaInner get(String safetyProviderName) {
         return getWithResponse(safetyProviderName, Context.NONE).getValue();
@@ -203,12 +185,9 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiExternalSafetyProviderSchemaInner>> createOrUpdateWithResponseAsync(
         String safetyProviderName, RaiExternalSafetyProviderSchemaInner safetyProvider) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, contentType, accept, safetyProvider, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, APPLICATION_JSON, safetyProvider,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -229,38 +208,16 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create the rai safety provider associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @param safetyProvider Properties describing the rai external safety provider.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services Rai External Safety provider Schema along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiExternalSafetyProviderSchemaInner> createOrUpdateWithResponse(String safetyProviderName,
         RaiExternalSafetyProviderSchemaInner safetyProvider, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), safetyProviderName, contentType, accept, safetyProvider, context);
+            this.client.getSubscriptionId(), safetyProviderName, APPLICATION_JSON, APPLICATION_JSON, safetyProvider,
+            context);
     }
 
-    /**
-     * Create the rai safety provider associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @param safetyProvider Properties describing the rai external safety provider.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services Rai External Safety provider Schema.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiExternalSafetyProviderSchemaInner createOrUpdate(String safetyProviderName,
         RaiExternalSafetyProviderSchemaInner safetyProvider) {
@@ -279,10 +236,8 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String safetyProviderName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), safetyProviderName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), safetyProviderName, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,8 +252,7 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String safetyProviderName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), safetyProviderName, Context.NONE);
+        return deleteWithResponse(safetyProviderName, Context.NONE);
     }
 
     /**
@@ -335,33 +289,13 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified custom topic associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String safetyProviderName) {
-        Response<BinaryData> response = deleteWithResponse(safetyProviderName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(safetyProviderName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified custom topic associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String safetyProviderName, Context context) {
         Response<BinaryData> response = deleteWithResponse(safetyProviderName, context);
@@ -383,32 +317,15 @@ public final class RaiExternalSafetyProvidersClientImpl implements RaiExternalSa
         return beginDeleteAsync(safetyProviderName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified custom topic associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String safetyProviderName) {
-        beginDelete(safetyProviderName).getFinalResult();
+        delete(safetyProviderName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified custom topic associated with the subscription.
-     * 
-     * @param safetyProviderName The name of the Rai External Safety Provider associated with the Cognitive Services
-     * Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String safetyProviderName, Context context) {
-        beginDelete(safetyProviderName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(safetyProviderName, context));
     }
 }

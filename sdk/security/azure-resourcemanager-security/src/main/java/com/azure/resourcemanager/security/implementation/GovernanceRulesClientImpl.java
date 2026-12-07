@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.security.fluent.GovernanceRulesClient;
@@ -133,6 +135,14 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW = "2022-01-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get a specific governance rule for the requested scope by ruleId.
      * 
@@ -146,21 +156,18 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceRuleInner>> getWithResponseAsync(String scope, String ruleId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, scope, ruleId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW,
+            scope, ruleId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -177,20 +184,19 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceRuleInner>> getWithResponseAsync(String scope, String ruleId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, scope, ruleId, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -208,32 +214,13 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
         return getWithResponseAsync(scope, ruleId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a specific governance rule for the requested scope by ruleId.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific governance rule for the requested scope by ruleId along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GovernanceRuleInner> getWithResponse(String scope, String ruleId, Context context) {
         return getWithResponseAsync(scope, ruleId, context).block();
     }
 
-    /**
-     * Get a specific governance rule for the requested scope by ruleId.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific governance rule for the requested scope by ruleId.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GovernanceRuleInner get(String scope, String ruleId) {
         return getWithResponse(scope, ruleId, Context.NONE).getValue();
@@ -253,28 +240,25 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceRuleInner>> createOrUpdateWithResponseAsync(String scope, String ruleId,
         GovernanceRuleInner governanceRule) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        if (governanceRule == null) {
-            return Mono.error(new IllegalArgumentException("Parameter governanceRule is required and cannot be null."));
+        if ((validationError = validateNotNull(governanceRule, "governanceRule")) != null) {
+            return Mono.error(validationError);
         } else {
             governanceRule.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, ruleId,
-                contentType, accept, governanceRule, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW,
+                scope, ruleId, APPLICATION_JSON, APPLICATION_JSON, governanceRule, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -292,27 +276,24 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GovernanceRuleInner>> createOrUpdateWithResponseAsync(String scope, String ruleId,
         GovernanceRuleInner governanceRule, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        if (governanceRule == null) {
-            return Mono.error(new IllegalArgumentException("Parameter governanceRule is required and cannot be null."));
+        if ((validationError = validateNotNull(governanceRule, "governanceRule")) != null) {
+            return Mono.error(validationError);
         } else {
             governanceRule.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, scope, ruleId, contentType, accept,
-            governanceRule, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope,
+            ruleId, APPLICATION_JSON, APPLICATION_JSON, governanceRule, context);
     }
 
     /**
@@ -333,35 +314,14 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param governanceRule Governance rule over a given scope.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance rule over a given scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GovernanceRuleInner> createOrUpdateWithResponse(String scope, String ruleId,
         GovernanceRuleInner governanceRule, Context context) {
         return createOrUpdateWithResponseAsync(scope, ruleId, governanceRule, context).block();
     }
 
-    /**
-     * Creates or updates a governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param governanceRule Governance rule over a given scope.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance rule over a given scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GovernanceRuleInner createOrUpdate(String scope, String ruleId, GovernanceRuleInner governanceRule) {
         return createOrUpdateWithResponse(scope, ruleId, governanceRule, Context.NONE).getValue();
@@ -379,20 +339,18 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String scope, String ruleId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, scope, ruleId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId, context), () -> this.client.getContext());
     }
 
     /**
@@ -408,19 +366,19 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String scope, String ruleId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, scope, ruleId, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId,
+            context);
     }
 
     /**
@@ -459,32 +417,13 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             context);
     }
 
-    /**
-     * Delete a Governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String scope, String ruleId) {
         return this.beginDeleteAsync(scope, ruleId).getSyncPoller();
     }
 
-    /**
-     * Delete a Governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String scope, String ruleId, Context context) {
         return this.beginDeleteAsync(scope, ruleId, context).getSyncPoller();
@@ -521,30 +460,13 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
         return beginDeleteAsync(scope, ruleId, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String scope, String ruleId) {
         deleteAsync(scope, ruleId).block();
     }
 
-    /**
-     * Delete a Governance rule over a given scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String scope, String ruleId, Context context) {
         deleteAsync(scope, ruleId, context).block();
@@ -562,20 +484,19 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceRuleInner>> listSinglePageAsync(String scope) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, scope, accept, context))
-            .<PagedResponse<GovernanceRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -591,19 +512,18 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceRuleInner>> listSinglePageAsync(String scope, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, scope, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -636,30 +556,13 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get a list of all relevant governance rules over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant governance rules over a scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GovernanceRuleInner> list(String scope) {
         return new PagedIterable<>(listAsync(scope));
     }
 
-    /**
-     * Get a list of all relevant governance rules over a scope.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all relevant governance rules over a scope as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GovernanceRuleInner> list(String scope, Context context) {
         return new PagedIterable<>(listAsync(scope, context));
@@ -679,24 +582,22 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> executeWithResponseAsync(String scope, String ruleId,
         ExecuteGovernanceRuleParams executeGovernanceRuleParams) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
         if (executeGovernanceRuleParams != null) {
             executeGovernanceRuleParams.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
-        return FluxUtil
-            .withContext(context -> service.execute(this.client.getEndpoint(), apiVersion, scope, ruleId,
-                executeGovernanceRuleParams, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.execute(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId, executeGovernanceRuleParams, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -714,23 +615,22 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> executeWithResponseAsync(String scope, String ruleId,
         ExecuteGovernanceRuleParams executeGovernanceRuleParams, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
         if (executeGovernanceRuleParams != null) {
             executeGovernanceRuleParams.validate();
         }
-        final String apiVersion = "2022-01-01-preview";
         context = this.client.mergeContext(context);
-        return service.execute(this.client.getEndpoint(), apiVersion, scope, ruleId, executeGovernanceRuleParams,
-            context);
+        return service.execute(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId,
+            executeGovernanceRuleParams, context);
     }
 
     /**
@@ -792,34 +692,14 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             context);
     }
 
-    /**
-     * Execute a governance rule.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExecute(String scope, String ruleId) {
         final ExecuteGovernanceRuleParams executeGovernanceRuleParams = null;
         return this.beginExecuteAsync(scope, ruleId, executeGovernanceRuleParams).getSyncPoller();
     }
 
-    /**
-     * Execute a governance rule.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param executeGovernanceRuleParams Execute governance rule over a given scope.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExecute(String scope, String ruleId,
         ExecuteGovernanceRuleParams executeGovernanceRuleParams, Context context) {
@@ -880,32 +760,14 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Execute a governance rule.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void execute(String scope, String ruleId) {
         final ExecuteGovernanceRuleParams executeGovernanceRuleParams = null;
         executeAsync(scope, ruleId, executeGovernanceRuleParams).block();
     }
 
-    /**
-     * Execute a governance rule.
-     * 
-     * @param scope The fully qualified Azure Resource manager identifier of the resource.
-     * @param ruleId The governance rule key - unique key for the standard governance rule (GUID).
-     * @param executeGovernanceRuleParams Execute governance rule over a given scope.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void execute(String scope, String ruleId, ExecuteGovernanceRuleParams executeGovernanceRuleParams,
         Context context) {
@@ -927,25 +789,22 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<GovernanceRulesOperationResultsResponse> operationResultsWithResponseAsync(String scope, String ruleId,
         String operationId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.operationResults(this.client.getEndpoint(), apiVersion, scope, ruleId,
-                operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.operationResults(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope, ruleId, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -964,24 +823,22 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<GovernanceRulesOperationResultsResponse> operationResultsWithResponseAsync(String scope, String ruleId,
         String operationId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (ruleId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ruleId is required and cannot be null."));
+        if ((validationError = validateNotNull(ruleId, "ruleId")) != null) {
+            return Mono.error(validationError);
         }
-        if (operationId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter operationId is required and cannot be null."));
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.operationResults(this.client.getEndpoint(), apiVersion, scope, ruleId, operationId, accept,
-            context);
+        return service.operationResults(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE_PREVIEW, scope,
+            ruleId, operationId, APPLICATION_JSON, context);
     }
 
     /**
@@ -1002,35 +859,14 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get governance rules long run operation result for the requested scope by ruleId and operationId.
-     * 
-     * @param scope The scope of the governance rule.
-     * @param ruleId The governance rule key.
-     * @param operationId The governance rule long running operation unique key.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance rules long run operation result for the requested scope by ruleId and operationId.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GovernanceRulesOperationResultsResponse operationResultsWithResponse(String scope, String ruleId,
         String operationId, Context context) {
         return operationResultsWithResponseAsync(scope, ruleId, operationId, context).block();
     }
 
-    /**
-     * Get governance rules long run operation result for the requested scope by ruleId and operationId.
-     * 
-     * @param scope The scope of the governance rule.
-     * @param ruleId The governance rule key.
-     * @param operationId The governance rule long running operation unique key.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return governance rules long run operation result for the requested scope by ruleId and operationId.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationResultInner operationResults(String scope, String ruleId, String operationId) {
         return operationResultsWithResponse(scope, ruleId, operationId, Context.NONE).getValue();
@@ -1048,18 +884,17 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceRuleInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GovernanceRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1075,17 +910,15 @@ public final class GovernanceRulesClientImpl implements GovernanceRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GovernanceRuleInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

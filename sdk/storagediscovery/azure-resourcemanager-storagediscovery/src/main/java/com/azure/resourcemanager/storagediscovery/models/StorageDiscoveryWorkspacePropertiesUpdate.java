@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagediscovery.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -37,6 +36,11 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
      * The scopes of the storage discovery workspace.
      */
     private List<StorageDiscoveryScope> scopes;
+
+    /*
+     * The capabilities configured for the storage discovery workspace.
+     */
+    private StorageDiscoveryCapabilitiesUpdate capabilities;
 
     /**
      * Creates an instance of StorageDiscoveryWorkspacePropertiesUpdate class.
@@ -125,6 +129,26 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
     }
 
     /**
+     * Get the capabilities property: The capabilities configured for the storage discovery workspace.
+     * 
+     * @return the capabilities value.
+     */
+    public StorageDiscoveryCapabilitiesUpdate capabilities() {
+        return this.capabilities;
+    }
+
+    /**
+     * Set the capabilities property: The capabilities configured for the storage discovery workspace.
+     * 
+     * @param capabilities the capabilities value to set.
+     * @return the StorageDiscoveryWorkspacePropertiesUpdate object itself.
+     */
+    public StorageDiscoveryWorkspacePropertiesUpdate withCapabilities(StorageDiscoveryCapabilitiesUpdate capabilities) {
+        this.capabilities = capabilities;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -135,6 +159,7 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
         jsonWriter.writeArrayField("workspaceRoots", this.workspaceRoots,
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("scopes", this.scopes, (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeJsonField("capabilities", this.capabilities);
         return jsonWriter.writeEndObject();
     }
 
@@ -147,13 +172,9 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
      * @throws IOException If an error occurs while reading the StorageDiscoveryWorkspacePropertiesUpdate.
      */
     public static StorageDiscoveryWorkspacePropertiesUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageDiscoveryWorkspacePropertiesUpdate deserializedStorageDiscoveryWorkspacePropertiesUpdate
-                = new StorageDiscoveryWorkspacePropertiesUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagediscovery.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageDiscoveryWorkspacePropertiesUpdate::new,
+            (deserializedStorageDiscoveryWorkspacePropertiesUpdate, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedStorageDiscoveryWorkspacePropertiesUpdate.sku
                         = StorageDiscoverySku.fromString(reader.getString());
@@ -166,12 +187,12 @@ public final class StorageDiscoveryWorkspacePropertiesUpdate
                     List<StorageDiscoveryScope> scopes
                         = reader.readArray(reader1 -> StorageDiscoveryScope.fromJson(reader1));
                     deserializedStorageDiscoveryWorkspacePropertiesUpdate.scopes = scopes;
+                } else if ("capabilities".equals(fieldName)) {
+                    deserializedStorageDiscoveryWorkspacePropertiesUpdate.capabilities
+                        = StorageDiscoveryCapabilitiesUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageDiscoveryWorkspacePropertiesUpdate;
-        });
+            });
     }
 }

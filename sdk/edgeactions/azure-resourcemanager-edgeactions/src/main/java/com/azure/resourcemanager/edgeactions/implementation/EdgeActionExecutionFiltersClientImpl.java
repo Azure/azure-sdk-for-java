@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.edgeactions.implementation;
 
+import static com.azure.resourcemanager.edgeactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.edgeactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.edgeactions.fluent.EdgeActionExecutionFiltersClient;
@@ -188,6 +189,8 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a EdgeActionExecutionFilter.
      * 
@@ -202,11 +205,9 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EdgeActionExecutionFilterInner>> getWithResponseAsync(String resourceGroupName,
         String edgeActionName, String executionFilter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -227,37 +228,15 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeActionExecutionFilter along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EdgeActionExecutionFilterInner> getWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, edgeActionName, executionFilter, accept, context);
+            resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EdgeActionExecutionFilter.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeActionExecutionFilterInner get(String resourceGroupName, String edgeActionName, String executionFilter) {
         return getWithResponse(resourceGroupName, edgeActionName, executionFilter, Context.NONE).getValue();
@@ -279,13 +258,9 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -304,11 +279,7 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType, accept,
-            resource, Context.NONE);
+        return createWithResponse(resourceGroupName, edgeActionName, executionFilter, resource, Context.NONE);
     }
 
     /**
@@ -328,11 +299,9 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -359,43 +328,15 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             this.client.getContext());
     }
 
-    /**
-     * Create a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete tracked resource types can be created by aliasing this
-     * type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeActionExecutionFilterInner>, EdgeActionExecutionFilterInner> beginCreate(
         String resourceGroupName, String edgeActionName, String executionFilter,
         EdgeActionExecutionFilterInner resource) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, edgeActionName, executionFilter, resource);
-        return this.client.<EdgeActionExecutionFilterInner, EdgeActionExecutionFilterInner>getLroResult(response,
-            EdgeActionExecutionFilterInner.class, EdgeActionExecutionFilterInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, edgeActionName, executionFilter, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete tracked resource types can be created by aliasing this
-     * type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeActionExecutionFilterInner>, EdgeActionExecutionFilterInner> beginCreate(
         String resourceGroupName, String edgeActionName, String executionFilter,
@@ -426,45 +367,24 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeActionExecutionFilterInner create(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterInner resource) {
-        return beginCreate(resourceGroupName, edgeActionName, executionFilter, resource).getFinalResult();
+        return create(resourceGroupName, edgeActionName, executionFilter, resource, Context.NONE);
     }
 
-    /**
-     * Create a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeActionExecutionFilterInner create(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterInner resource, Context context) {
-        return beginCreate(resourceGroupName, edgeActionName, executionFilter, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, edgeActionName, executionFilter, resource, context));
     }
 
     /**
-     * Update a EdgeActionExecutionFilter.
+     * Updates the properties and tags of an Edge Action execution filter. Omitted tags are preserved, an empty tags
+     * object clears all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
@@ -479,17 +399,14 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
-     * Update a EdgeActionExecutionFilter.
+     * Updates the properties and tags of an Edge Action execution filter. Omitted tags are preserved, an empty tags
+     * object clears all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
@@ -504,15 +421,12 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, edgeActionName, executionFilter, properties, Context.NONE);
     }
 
     /**
-     * Update a EdgeActionExecutionFilter.
+     * Updates the properties and tags of an Edge Action execution filter. Omitted tags are preserved, an empty tags
+     * object clears all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
@@ -528,15 +442,14 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
-     * Update a EdgeActionExecutionFilter.
+     * Updates the properties and tags of an Edge Action execution filter. Omitted tags are preserved, an empty tags
+     * object clears all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
@@ -559,43 +472,15 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             this.client.getContext());
     }
 
-    /**
-     * Update a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete tracked resource types can be created by aliasing this
-     * type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeActionExecutionFilterInner>, EdgeActionExecutionFilterInner> beginUpdate(
         String resourceGroupName, String edgeActionName, String executionFilter,
         EdgeActionExecutionFilterUpdate properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, edgeActionName, executionFilter, properties);
-        return this.client.<EdgeActionExecutionFilterInner, EdgeActionExecutionFilterInner>getLroResult(response,
-            EdgeActionExecutionFilterInner.class, EdgeActionExecutionFilterInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, edgeActionName, executionFilter, properties, Context.NONE);
     }
 
-    /**
-     * Update a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of concrete tracked resource types can be created by aliasing this
-     * type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EdgeActionExecutionFilterInner>, EdgeActionExecutionFilterInner> beginUpdate(
         String resourceGroupName, String edgeActionName, String executionFilter,
@@ -607,7 +492,8 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     }
 
     /**
-     * Update a EdgeActionExecutionFilter.
+     * Updates the properties and tags of an Edge Action execution filter. Omitted tags are preserved, an empty tags
+     * object clears all tags, and supplied tags replace the entire tag collection. Null tags are rejected.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
@@ -626,41 +512,19 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeActionExecutionFilterInner update(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterUpdate properties) {
-        return beginUpdate(resourceGroupName, edgeActionName, executionFilter, properties).getFinalResult();
+        return update(resourceGroupName, edgeActionName, executionFilter, properties, Context.NONE);
     }
 
-    /**
-     * Update a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete tracked resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EdgeActionExecutionFilterInner update(String resourceGroupName, String edgeActionName,
         String executionFilter, EdgeActionExecutionFilterUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, edgeActionName, executionFilter, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, edgeActionName, executionFilter, properties, context));
     }
 
     /**
@@ -677,10 +541,10 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String edgeActionName,
         String executionFilter) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -697,8 +561,7 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String edgeActionName,
         String executionFilter) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, edgeActionName, executionFilter, Context.NONE);
+        return deleteWithResponse(resourceGroupName, edgeActionName, executionFilter, Context.NONE);
     }
 
     /**
@@ -740,36 +603,14 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             this.client.getContext());
     }
 
-    /**
-     * Delete a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String edgeActionName,
         String executionFilter) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, edgeActionName, executionFilter);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, edgeActionName, executionFilter, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String edgeActionName,
         String executionFilter, Context context) {
@@ -794,35 +635,16 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String edgeActionName, String executionFilter) {
-        beginDelete(resourceGroupName, edgeActionName, executionFilter).getFinalResult();
+        delete(resourceGroupName, edgeActionName, executionFilter, Context.NONE);
     }
 
-    /**
-     * Delete a EdgeActionExecutionFilter.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param executionFilter The name of the execution filter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String edgeActionName, String executionFilter, Context context) {
-        beginDelete(resourceGroupName, edgeActionName, executionFilter, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, edgeActionName, executionFilter, context));
     }
 
     /**
@@ -839,13 +661,12 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeActionExecutionFilterInner>>
         listByEdgeActionSinglePageAsync(String resourceGroupName, String edgeActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEdgeAction(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, accept, context))
-            .<PagedResponse<EdgeActionExecutionFilterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEdgeAction(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, edgeActionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -870,27 +691,6 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param edgeActionName The name of the Edge Action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeActionExecutionFilter list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EdgeActionExecutionFilterInner> listByEdgeActionSinglePage(String resourceGroupName,
-        String edgeActionName) {
-        final String accept = "application/json";
-        Response<EdgeActionExecutionFilterListResult> res
-            = service.listByEdgeActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List EdgeActionExecutionFilter resources by EdgeAction.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -900,44 +700,20 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeActionExecutionFilterInner> listByEdgeActionSinglePage(String resourceGroupName,
         String edgeActionName, Context context) {
-        final String accept = "application/json";
         Response<EdgeActionExecutionFilterListResult> res
             = service.listByEdgeActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, edgeActionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List EdgeActionExecutionFilter resources by EdgeAction.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeActionExecutionFilter list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeActionExecutionFilterInner> listByEdgeAction(String resourceGroupName,
         String edgeActionName) {
-        return new PagedIterable<>(() -> listByEdgeActionSinglePage(resourceGroupName, edgeActionName),
-            nextLink -> listByEdgeActionNextSinglePage(nextLink));
+        return listByEdgeAction(resourceGroupName, edgeActionName, Context.NONE);
     }
 
-    /**
-     * List EdgeActionExecutionFilter resources by EdgeAction.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param edgeActionName The name of the Edge Action.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EdgeActionExecutionFilter list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EdgeActionExecutionFilterInner> listByEdgeAction(String resourceGroupName,
         String edgeActionName, Context context) {
@@ -957,12 +733,10 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EdgeActionExecutionFilterInner>> listByEdgeActionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByEdgeActionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EdgeActionExecutionFilterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEdgeActionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -976,11 +750,7 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeActionExecutionFilterInner> listByEdgeActionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EdgeActionExecutionFilterListResult> res
-            = service.listByEdgeActionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByEdgeActionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -996,10 +766,8 @@ public final class EdgeActionExecutionFiltersClientImpl implements EdgeActionExe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EdgeActionExecutionFilterInner> listByEdgeActionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<EdgeActionExecutionFilterListResult> res
-            = service.listByEdgeActionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByEdgeActionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

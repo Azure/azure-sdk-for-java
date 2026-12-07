@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dnsresolver.implementation;
 
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dnsresolver.fluent.VirtualNetworkLinksClient;
@@ -200,6 +201,8 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets properties of a virtual network link to a DNS forwarding ruleset.
      * 
@@ -215,12 +218,9 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkLinkInner>> getWithResponseAsync(String resourceGroupName,
         String dnsForwardingRulesetName, String virtualNetworkLinkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -242,37 +242,15 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets properties of a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a virtual network link to a DNS forwarding ruleset along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkLinkInner> getWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, accept, context);
+            resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets properties of a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties of a virtual network link to a DNS forwarding ruleset.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner get(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName) {
@@ -300,13 +278,11 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String dnsForwardingRulesetName, String virtualNetworkLinkName, VirtualNetworkLinkInner parameters,
         String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-                ifMatch, ifNoneMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifMatch, ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -328,11 +304,8 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-            ifMatch, ifNoneMatch, contentType, accept, parameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
+            parameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -356,11 +329,9 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-            ifMatch, ifNoneMatch, contentType, accept, parameters, context);
+            ifMatch, ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -415,73 +386,18 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Creates or updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdate(
-        String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
-        VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, dnsForwardingRulesetName,
-            virtualNetworkLinkName, parameters, ifMatch, ifNoneMatch);
-        return this.client.<VirtualNetworkLinkInner, VirtualNetworkLinkInner>getLroResult(response,
-            VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, Context.NONE);
-    }
-
-    /**
-     * Creates or updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdate(
         String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
         VirtualNetworkLinkInner parameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, dnsForwardingRulesetName,
-            virtualNetworkLinkName, parameters, ifMatch, ifNoneMatch);
-        return this.client.<VirtualNetworkLinkInner, VirtualNetworkLinkInner>getLroResult(response,
-            VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters,
+            ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Creates or updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdate(
         String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
@@ -536,50 +452,23 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifMatch, ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner createOrUpdate(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters,
-            ifMatch, ifNoneMatch).getFinalResult();
+        return createOrUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Creates or updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new resource to be created, but to prevent updating an existing
-     * resource. Other values will be ignored.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner createOrUpdate(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters,
-            ifMatch, ifNoneMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, dnsForwardingRulesetName,
+            virtualNetworkLinkName, parameters, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -600,13 +489,9 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String dnsForwardingRulesetName, String virtualNetworkLinkName, VirtualNetworkLinkPatch parameters,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-                ifMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
+            ifMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -626,11 +511,8 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkPatch parameters, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-            ifMatch, contentType, accept, parameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters,
+            ifMatch, Context.NONE);
     }
 
     /**
@@ -651,11 +533,9 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkPatch parameters, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-            ifMatch, contentType, accept, parameters, context);
+            ifMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     /**
@@ -707,68 +587,17 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdate(
-        String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
-        VirtualNetworkLinkPatch parameters, String ifMatch) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, dnsForwardingRulesetName,
-            virtualNetworkLinkName, parameters, ifMatch);
-        return this.client.<VirtualNetworkLinkInner, VirtualNetworkLinkInner>getLroResult(response,
-            VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, Context.NONE);
-    }
-
-    /**
-     * Updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdate(
         String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
         VirtualNetworkLinkPatch parameters) {
         final String ifMatch = null;
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, dnsForwardingRulesetName,
-            virtualNetworkLinkName, parameters, ifMatch);
-        return this.client.<VirtualNetworkLinkInner, VirtualNetworkLinkInner>getLroResult(response,
-            VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters, ifMatch,
+            Context.NONE);
     }
 
-    /**
-     * Updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdate(
         String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
@@ -820,46 +649,21 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner update(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkPatch parameters) {
         final String ifMatch = null;
-        return beginUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters, ifMatch)
-            .getFinalResult();
+        return update(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters, ifMatch,
+            Context.NONE);
     }
 
-    /**
-     * Updates a virtual network link to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a virtual network link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner update(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, VirtualNetworkLinkPatch parameters, String ifMatch, Context context) {
-        return beginUpdate(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, parameters, ifMatch,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, dnsForwardingRulesetName,
+            virtualNetworkLinkName, parameters, ifMatch, context));
     }
 
     /**
@@ -878,11 +682,9 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String dnsForwardingRulesetName, String virtualNetworkLinkName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-                ifMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
+            ifMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -901,9 +703,8 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName,
-            ifMatch, Context.NONE);
+        return deleteWithResponse(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch,
+            Context.NONE);
     }
 
     /**
@@ -971,61 +772,15 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Deletes a virtual network link to a DNS forwarding ruleset. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsForwardingRulesetName,
-        String virtualNetworkLinkName, String ifMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Deletes a virtual network link to a DNS forwarding ruleset. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName) {
         final String ifMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Deletes a virtual network link to a DNS forwarding ruleset. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dnsForwardingRulesetName,
         String virtualNetworkLinkName, String ifMatch, Context context) {
@@ -1073,40 +828,19 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a virtual network link to a DNS forwarding ruleset. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch).getFinalResult();
+        delete(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Deletes a virtual network link to a DNS forwarding ruleset. WARNING: This operation cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch ETag of the resource. Omit this value to always overwrite the current resource. Specify the
-     * last-seen ETag value to prevent accidentally overwriting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dnsForwardingRulesetName, String virtualNetworkLinkName,
         String ifMatch, Context context) {
-        beginDelete(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, dnsForwardingRulesetName, virtualNetworkLinkName, ifMatch, context));
     }
 
     /**
@@ -1124,13 +858,12 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listSinglePageAsync(String resourceGroupName,
         String dnsForwardingRulesetName, Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dnsForwardingRulesetName, top, accept, context))
-            .<PagedResponse<VirtualNetworkLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, dnsForwardingRulesetName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1174,28 +907,6 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
      * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VirtualNetworkLinkInner> listSinglePage(String resourceGroupName,
-        String dnsForwardingRulesetName, Integer top) {
-        final String accept = "application/json";
-        Response<VirtualNetworkLinkListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, dnsForwardingRulesetName, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists virtual network links to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1205,43 +916,20 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VirtualNetworkLinkInner> listSinglePage(String resourceGroupName,
         String dnsForwardingRulesetName, Integer top, Context context) {
-        final String accept = "application/json";
         Response<VirtualNetworkLinkListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, dnsForwardingRulesetName, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, dnsForwardingRulesetName, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists virtual network links to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkLinkInner> list(String resourceGroupName, String dnsForwardingRulesetName) {
         final Integer top = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, dnsForwardingRulesetName, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, dnsForwardingRulesetName, top, Context.NONE);
     }
 
-    /**
-     * Lists virtual network links to a DNS forwarding ruleset.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dnsForwardingRulesetName The name of the DNS forwarding ruleset.
-     * @param top The maximum number of results to return. If not specified, returns up to 100 results.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkLinkInner> list(String resourceGroupName, String dnsForwardingRulesetName,
         Integer top, Context context) {
@@ -1261,11 +949,10 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VirtualNetworkLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1279,11 +966,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VirtualNetworkLinkInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<VirtualNetworkLinkListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1298,10 +981,8 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VirtualNetworkLinkInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<VirtualNetworkLinkListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -14,12 +14,12 @@ public final class ApplicationProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationProfile model = BinaryData.fromString(
-            "{\"galleryApplications\":[{\"tags\":\"wsobqwcsdbn\",\"order\":297328779,\"packageReferenceId\":\"fhucqdpfuv\",\"configurationReference\":\"sbjjc\",\"treatFailureAsDeploymentFailure\":false,\"enableAutomaticUpgrade\":true},{\"tags\":\"t\",\"order\":596883756,\"packageReferenceId\":\"utncorm\",\"configurationReference\":\"xqtvcofu\",\"treatFailureAsDeploymentFailure\":false,\"enableAutomaticUpgrade\":true}]}")
+            "{\"galleryApplications\":[{\"tags\":\"i\",\"order\":635729957,\"packageReferenceId\":\"ed\",\"configurationReference\":\"wwa\",\"treatFailureAsDeploymentFailure\":false,\"enableAutomaticUpgrade\":true},{\"tags\":\"dcpzfoqo\",\"order\":1139129644,\"packageReferenceId\":\"ybxarzgszu\",\"configurationReference\":\"x\",\"treatFailureAsDeploymentFailure\":false,\"enableAutomaticUpgrade\":false},{\"tags\":\"doamciodhkha\",\"order\":157531111,\"packageReferenceId\":\"hnzbonl\",\"configurationReference\":\"toego\",\"treatFailureAsDeploymentFailure\":false,\"enableAutomaticUpgrade\":true}]}")
             .toObject(ApplicationProfile.class);
-        Assertions.assertEquals("wsobqwcsdbn", model.galleryApplications().get(0).tags());
-        Assertions.assertEquals(297328779, model.galleryApplications().get(0).order());
-        Assertions.assertEquals("fhucqdpfuv", model.galleryApplications().get(0).packageReferenceId());
-        Assertions.assertEquals("sbjjc", model.galleryApplications().get(0).configurationReference());
+        Assertions.assertEquals("i", model.galleryApplications().get(0).tags());
+        Assertions.assertEquals(635729957, model.galleryApplications().get(0).order());
+        Assertions.assertEquals("ed", model.galleryApplications().get(0).packageReferenceId());
+        Assertions.assertEquals("wwa", model.galleryApplications().get(0).configurationReference());
         Assertions.assertFalse(model.galleryApplications().get(0).treatFailureAsDeploymentFailure());
         Assertions.assertTrue(model.galleryApplications().get(0).enableAutomaticUpgrade());
     }
@@ -27,23 +27,29 @@ public final class ApplicationProfileTests {
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApplicationProfile model = new ApplicationProfile().withGalleryApplications(Arrays.asList(
-            new VMGalleryApplication().withTags("wsobqwcsdbn")
-                .withOrder(297328779)
-                .withPackageReferenceId("fhucqdpfuv")
-                .withConfigurationReference("sbjjc")
+            new VMGalleryApplication().withTags("i")
+                .withOrder(635729957)
+                .withPackageReferenceId("ed")
+                .withConfigurationReference("wwa")
                 .withTreatFailureAsDeploymentFailure(false)
                 .withEnableAutomaticUpgrade(true),
-            new VMGalleryApplication().withTags("t")
-                .withOrder(596883756)
-                .withPackageReferenceId("utncorm")
-                .withConfigurationReference("xqtvcofu")
+            new VMGalleryApplication().withTags("dcpzfoqo")
+                .withOrder(1139129644)
+                .withPackageReferenceId("ybxarzgszu")
+                .withConfigurationReference("x")
+                .withTreatFailureAsDeploymentFailure(false)
+                .withEnableAutomaticUpgrade(false),
+            new VMGalleryApplication().withTags("doamciodhkha")
+                .withOrder(157531111)
+                .withPackageReferenceId("hnzbonl")
+                .withConfigurationReference("toego")
                 .withTreatFailureAsDeploymentFailure(false)
                 .withEnableAutomaticUpgrade(true)));
         model = BinaryData.fromObject(model).toObject(ApplicationProfile.class);
-        Assertions.assertEquals("wsobqwcsdbn", model.galleryApplications().get(0).tags());
-        Assertions.assertEquals(297328779, model.galleryApplications().get(0).order());
-        Assertions.assertEquals("fhucqdpfuv", model.galleryApplications().get(0).packageReferenceId());
-        Assertions.assertEquals("sbjjc", model.galleryApplications().get(0).configurationReference());
+        Assertions.assertEquals("i", model.galleryApplications().get(0).tags());
+        Assertions.assertEquals(635729957, model.galleryApplications().get(0).order());
+        Assertions.assertEquals("ed", model.galleryApplications().get(0).packageReferenceId());
+        Assertions.assertEquals("wwa", model.galleryApplications().get(0).configurationReference());
         Assertions.assertFalse(model.galleryApplications().get(0).treatFailureAsDeploymentFailure());
         Assertions.assertTrue(model.galleryApplications().get(0).enableAutomaticUpgrade());
     }

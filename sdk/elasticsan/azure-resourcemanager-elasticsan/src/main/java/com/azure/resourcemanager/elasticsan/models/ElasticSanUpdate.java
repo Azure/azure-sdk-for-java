@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elasticsan.fluent.models.ElasticSanUpdateProperties;
 import java.io.IOException;
@@ -158,6 +157,81 @@ public final class ElasticSanUpdate implements JsonSerializable<ElasticSanUpdate
     }
 
     /**
+     * Get the totalIops property: Total Provisioned IOPS of the Elastic San appliance. Supported only for
+     * ElasticSanVersion V2.
+     * 
+     * @return the totalIops value.
+     */
+    public Long totalIops() {
+        return this.innerProperties() == null ? null : this.innerProperties().totalIops();
+    }
+
+    /**
+     * Set the totalIops property: Total Provisioned IOPS of the Elastic San appliance. Supported only for
+     * ElasticSanVersion V2.
+     * 
+     * @param totalIops the totalIops value to set.
+     * @return the ElasticSanUpdate object itself.
+     */
+    public ElasticSanUpdate withTotalIops(Long totalIops) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ElasticSanUpdateProperties();
+        }
+        this.innerProperties().withTotalIops(totalIops);
+        return this;
+    }
+
+    /**
+     * Get the totalMBps property: Total Provisioned MBps Elastic San appliance. Supported only for ElasticSanVersion
+     * V2.
+     * 
+     * @return the totalMBps value.
+     */
+    public Long totalMBps() {
+        return this.innerProperties() == null ? null : this.innerProperties().totalMBps();
+    }
+
+    /**
+     * Set the totalMBps property: Total Provisioned MBps Elastic San appliance. Supported only for ElasticSanVersion
+     * V2.
+     * 
+     * @param totalMBps the totalMBps value to set.
+     * @return the ElasticSanUpdate object itself.
+     */
+    public ElasticSanUpdate withTotalMBps(Long totalMBps) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ElasticSanUpdateProperties();
+        }
+        this.innerProperties().withTotalMBps(totalMBps);
+        return this;
+    }
+
+    /**
+     * Get the totalSizeTiB property: Total size of the Elastic San appliance in TB. Supported only for
+     * ElasticSanVersion V2.
+     * 
+     * @return the totalSizeTiB value.
+     */
+    public Long totalSizeTiB() {
+        return this.innerProperties() == null ? null : this.innerProperties().totalSizeTiB();
+    }
+
+    /**
+     * Set the totalSizeTiB property: Total size of the Elastic San appliance in TB. Supported only for
+     * ElasticSanVersion V2.
+     * 
+     * @param totalSizeTiB the totalSizeTiB value to set.
+     * @return the ElasticSanUpdate object itself.
+     */
+    public ElasticSanUpdate withTotalSizeTiB(Long totalSizeTiB) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ElasticSanUpdateProperties();
+        }
+        this.innerProperties().withTotalSizeTiB(totalSizeTiB);
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -188,12 +262,8 @@ public final class ElasticSanUpdate implements JsonSerializable<ElasticSanUpdate
      * @throws IOException If an error occurs while reading the ElasticSanUpdate.
      */
     public static ElasticSanUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticSanUpdate deserializedElasticSanUpdate = new ElasticSanUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticSanUpdate::new, (deserializedElasticSanUpdate, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedElasticSanUpdate.innerProperties = ElasticSanUpdateProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -202,9 +272,6 @@ public final class ElasticSanUpdate implements JsonSerializable<ElasticSanUpdate
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticSanUpdate;
-        });
+            });
     }
 }

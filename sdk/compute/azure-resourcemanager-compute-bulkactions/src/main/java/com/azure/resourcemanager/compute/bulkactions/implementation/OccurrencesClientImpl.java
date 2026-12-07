@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.bulkactions.implementation;
 
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.bulkactions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.bulkactions.fluent.OccurrencesClient;
@@ -210,12 +211,14 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified occurrence.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -225,19 +228,17 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OccurrenceInner>> getWithResponseAsync(String resourceGroupName, String scheduledActionName,
         String occurrenceId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
      * Gets the specified occurrence.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -250,50 +251,26 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified occurrence along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OccurrenceInner> getWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, scheduledActionName, occurrenceId, accept, context);
+            resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified occurrence.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OccurrenceInner get(String resourceGroupName, String scheduledActionName, String occurrenceId) {
         return getWithResponse(resourceGroupName, scheduledActionName, occurrenceId, Context.NONE).getValue();
     }
 
     /**
-     * Lists occurrences for the specified scheduled action.
+     * Lists occurrences for the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -303,22 +280,20 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceInner>> listByScheduledActionSinglePageAsync(String resourceGroupName,
         String scheduledActionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByScheduledAction(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context))
-            .<PagedResponse<OccurrenceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByScheduledAction(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
-     * Lists occurrences for the specified scheduled action.
+     * Lists occurrences for the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -332,33 +307,11 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     }
 
     /**
-     * Lists occurrences for the specified scheduled action.
+     * Lists occurrences for the specified recurring bulk action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Occurrence list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OccurrenceInner> listByScheduledActionSinglePage(String resourceGroupName,
-        String scheduledActionName) {
-        final String accept = "application/json";
-        Response<OccurrenceListResult> res
-            = service.listByScheduledActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists occurrences for the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -368,43 +321,19 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceInner> listByScheduledActionSinglePage(String resourceGroupName,
         String scheduledActionName, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceListResult> res
             = service.listByScheduledActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists occurrences for the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Occurrence list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OccurrenceInner> listByScheduledAction(String resourceGroupName, String scheduledActionName) {
-        return new PagedIterable<>(() -> listByScheduledActionSinglePage(resourceGroupName, scheduledActionName),
-            nextLink -> listByScheduledActionNextSinglePage(nextLink));
+        return listByScheduledAction(resourceGroupName, scheduledActionName, Context.NONE);
     }
 
-    /**
-     * Lists occurrences for the specified scheduled action.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Occurrence list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OccurrenceInner> listByScheduledAction(String resourceGroupName, String scheduledActionName,
         Context context) {
@@ -417,38 +346,37 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * Lists resources for the specified occurrence.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
+     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}
+     * on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceResourceInner>> listResourcesSinglePageAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context))
-            .<PagedResponse<OccurrenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listResources(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
      * Lists resources for the specified occurrence.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence as paginated response with
+     * @return paged list of resources included in a recurring bulk action occurrence as paginated response with
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
@@ -462,83 +390,32 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * Lists resources for the specified occurrence.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<OccurrenceResourceInner> listResourcesSinglePage(String resourceGroupName,
-        String scheduledActionName, String occurrenceId) {
-        final String accept = "application/json";
-        Response<OccurrenceResourceListResponse> res = service.listResourcesSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, scheduledActionName,
-            occurrenceId, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists resources for the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse}.
+     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceResourceInner> listResourcesSinglePage(String resourceGroupName,
         String scheduledActionName, String occurrenceId, Context context) {
-        final String accept = "application/json";
-        Response<OccurrenceResourceListResponse> res
-            = service.listResourcesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<OccurrenceResourceListResponse> res = service.listResourcesSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, scheduledActionName,
+            occurrenceId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists resources for the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OccurrenceResourceInner> listResources(String resourceGroupName, String scheduledActionName,
         String occurrenceId) {
-        return new PagedIterable<>(() -> listResourcesSinglePage(resourceGroupName, scheduledActionName, occurrenceId),
-            nextLink -> listResourcesNextSinglePage(nextLink));
+        return listResources(resourceGroupName, scheduledActionName, occurrenceId, Context.NONE);
     }
 
-    /**
-     * Lists resources for the specified occurrence.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<OccurrenceResourceInner> listResources(String resourceGroupName, String scheduledActionName,
         String occurrenceId, Context context) {
@@ -551,59 +428,51 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * Cancels the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> cancelWithResponseAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId, CancelOccurrenceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.cancel(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
      * Cancels the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, CancelOccurrenceRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.cancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, Context.NONE);
+        return cancelWithResponse(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
     /**
      * Cancels the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
@@ -611,31 +480,30 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> cancelWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, CancelOccurrenceRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.cancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
      * Cancels the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of a scheduled action operation for targeted resources.
+     * @return the {@link PollerFlux} for polling of results of a recurring bulk action operation for targeted
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginCancelAsync(
@@ -647,43 +515,14 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             this.client.getContext());
     }
 
-    /**
-     * Cancels the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginCancel(
         String resourceGroupName, String scheduledActionName, String occurrenceId, CancelOccurrenceRequest body) {
-        Response<BinaryData> response = cancelWithResponse(resourceGroupName, scheduledActionName, occurrenceId, body);
-        return this.client.<ResourceOperationResponseInner, ResourceOperationResponseInner>getLroResult(response,
-            ResourceOperationResponseInner.class, ResourceOperationResponseInner.class, Context.NONE);
+        return beginCancel(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
-    /**
-     * Cancels the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginCancel(
         String resourceGroupName, String scheduledActionName, String occurrenceId, CancelOccurrenceRequest body,
@@ -698,15 +537,16 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * Cancels the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
      * canceled for all resources.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> cancelAsync(String resourceGroupName, String scheduledActionName,
@@ -715,104 +555,70 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Cancels the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner cancel(String resourceGroupName, String scheduledActionName,
         String occurrenceId, CancelOccurrenceRequest body) {
-        return beginCancel(resourceGroupName, scheduledActionName, occurrenceId, body).getFinalResult();
+        return cancel(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
-    /**
-     * Cancels the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The resources to cancel in the occurrence. If no resource IDs are provided, the occurrence is
-     * canceled for all resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner cancel(String resourceGroupName, String scheduledActionName,
         String occurrenceId, CancelOccurrenceRequest body, Context context) {
-        return beginCancel(resourceGroupName, scheduledActionName, occurrenceId, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCancel(resourceGroupName, scheduledActionName, occurrenceId, body, context));
     }
 
     /**
      * Delays the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
      * resources are delayed.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response} on successful
-     * completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response} on
+     * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> delayWithResponseAsync(String resourceGroupName,
         String scheduledActionName, String occurrenceId, DelayRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.delay(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType,
-                accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delay(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
      * Delays the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
      * resources are delayed.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> delayWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, DelayRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.delaySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, Context.NONE);
+        return delayWithResponse(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
     /**
      * Delays the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
      * resources are delayed.
@@ -820,31 +626,30 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources along with {@link Response}.
+     * @return results of a recurring bulk action operation for targeted resources along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> delayWithResponse(String resourceGroupName, String scheduledActionName,
         String occurrenceId, DelayRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.delaySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, scheduledActionName, occurrenceId, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
      * Delays the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
      * resources are delayed.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of results of a scheduled action operation for targeted resources.
+     * @return the {@link PollerFlux} for polling of results of a recurring bulk action operation for targeted
+     * resources.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
@@ -856,43 +661,14 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delays the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
-     * resources are delayed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner>
         beginDelay(String resourceGroupName, String scheduledActionName, String occurrenceId, DelayRequest body) {
-        Response<BinaryData> response = delayWithResponse(resourceGroupName, scheduledActionName, occurrenceId, body);
-        return this.client.<ResourceOperationResponseInner, ResourceOperationResponseInner>getLroResult(response,
-            ResourceOperationResponseInner.class, ResourceOperationResponseInner.class, Context.NONE);
+        return beginDelay(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
-    /**
-     * Delays the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
-     * resources are delayed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ResourceOperationResponseInner>, ResourceOperationResponseInner> beginDelay(
         String resourceGroupName, String scheduledActionName, String occurrenceId, DelayRequest body, Context context) {
@@ -906,15 +682,16 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * Delays the specified occurrence for the specified resource IDs.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
+     * @param scheduledActionName The name of the recurring bulk action. It must be 3 to 24 characters and can contain
+     * only letters, numbers, and hyphens.
      * @param occurrenceId The occurrence ID in UUID format.
      * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
      * resources are delayed.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources on successful completion of {@link Mono}.
+     * @return results of a recurring bulk action operation for targeted resources on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceOperationResponseInner> delayAsync(String resourceGroupName, String scheduledActionName,
@@ -923,45 +700,19 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delays the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
-     * resources are delayed.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner delay(String resourceGroupName, String scheduledActionName,
         String occurrenceId, DelayRequest body) {
-        return beginDelay(resourceGroupName, scheduledActionName, occurrenceId, body).getFinalResult();
+        return delay(resourceGroupName, scheduledActionName, occurrenceId, body, Context.NONE);
     }
 
-    /**
-     * Delays the specified occurrence for the specified resource IDs.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param scheduledActionName The name of the scheduled action. It must be 3 to 24 characters and can contain only
-     * letters, numbers, and hyphens.
-     * @param occurrenceId The occurrence ID in UUID format.
-     * @param body The new scheduled time and resources to delay in the occurrence. If no resource IDs are provided, all
-     * resources are delayed.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return results of a scheduled action operation for targeted resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceOperationResponseInner delay(String resourceGroupName, String scheduledActionName,
         String occurrenceId, DelayRequest body, Context context) {
-        return beginDelay(resourceGroupName, scheduledActionName, occurrenceId, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginDelay(resourceGroupName, scheduledActionName, occurrenceId, body, context));
     }
 
     /**
@@ -976,13 +727,10 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceInner>> listByScheduledActionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByScheduledActionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OccurrenceInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByScheduledActionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -996,11 +744,7 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceInner> listByScheduledActionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OccurrenceListResult> res
-            = service.listByScheduledActionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByScheduledActionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1015,11 +759,9 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceInner> listByScheduledActionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceListResult> res
-            = service.listByScheduledActionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByScheduledActionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1029,17 +771,15 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse} on
-     * successful completion of {@link Mono}.
+     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}
+     * on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<OccurrenceResourceInner>> listResourcesNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<OccurrenceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listResourcesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1049,15 +789,11 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse}.
+     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceResourceInner> listResourcesNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<OccurrenceResourceListResponse> res
-            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listResourcesNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1068,14 +804,12 @@ public final class OccurrencesClientImpl implements OccurrencesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged list of resources included in a scheduled action occurrence along with {@link PagedResponse}.
+     * @return paged list of resources included in a recurring bulk action occurrence along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<OccurrenceResourceInner> listResourcesNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<OccurrenceResourceListResponse> res
-            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listResourcesNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
