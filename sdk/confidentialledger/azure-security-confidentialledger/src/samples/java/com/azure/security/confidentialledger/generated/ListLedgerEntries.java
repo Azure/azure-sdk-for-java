@@ -17,7 +17,7 @@ public class ListLedgerEntries {
             .buildClient();
         // BEGIN:com.azure.security.confidentialledger.generated.list-ledger-entries.list-ledger-entries
         PagedIterable<LedgerEntry> response
-            = confidentialLedgerClient.listLedgerEntries((String) null, "2.15", "2.20", (String) null);
+            = confidentialLedgerClient.listLedgerEntries((String) null, "2.15", "2.20", (String) null, true);
         // END:com.azure.security.confidentialledger.generated.list-ledger-entries.list-ledger-entries
     }
 }

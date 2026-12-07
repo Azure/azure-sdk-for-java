@@ -11,6 +11,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Returned as a result of a write to the Confidential Ledger, the transaction id
@@ -24,14 +25,34 @@ public final class LedgerWriteResult implements JsonSerializable<LedgerWriteResu
     @Generated
     private final String collectionId;
 
+    /*
+     * The receipt certifying the committed transaction.
+     */
+    @Generated
+    private ReceiptContents receipt;
+
+    /*
+     * State of the write transaction.
+     */
+    @Generated
+    private final TransactionState state;
+
+    /*
+     * The list of application claims.
+     */
+    @Generated
+    private List<ApplicationClaim> applicationClaims;
+
     /**
      * Creates an instance of LedgerWriteResult class.
      * 
      * @param collectionId the collectionId value to set.
+     * @param state the state value to set.
      */
     @Generated
-    private LedgerWriteResult(String collectionId) {
+    private LedgerWriteResult(String collectionId, TransactionState state) {
         this.collectionId = collectionId;
+        this.state = state;
     }
 
     /**
@@ -45,6 +66,36 @@ public final class LedgerWriteResult implements JsonSerializable<LedgerWriteResu
     }
 
     /**
+     * Get the receipt property: The receipt certifying the committed transaction.
+     * 
+     * @return the receipt value.
+     */
+    @Generated
+    public ReceiptContents getReceipt() {
+        return this.receipt;
+    }
+
+    /**
+     * Get the state property: State of the write transaction.
+     * 
+     * @return the state value.
+     */
+    @Generated
+    public TransactionState getState() {
+        return this.state;
+    }
+
+    /**
+     * Get the applicationClaims property: The list of application claims.
+     * 
+     * @return the applicationClaims value.
+     */
+    @Generated
+    public List<ApplicationClaim> getApplicationClaims() {
+        return this.applicationClaims;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Generated
@@ -52,6 +103,10 @@ public final class LedgerWriteResult implements JsonSerializable<LedgerWriteResu
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("collectionId", this.collectionId);
+        jsonWriter.writeStringField("state", this.state == null ? null : this.state.toString());
+        jsonWriter.writeJsonField("receipt", this.receipt);
+        jsonWriter.writeArrayField("applicationClaims", this.applicationClaims,
+            (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -68,17 +123,30 @@ public final class LedgerWriteResult implements JsonSerializable<LedgerWriteResu
     public static LedgerWriteResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String collectionId = null;
+            TransactionState state = null;
+            ReceiptContents receipt = null;
+            List<ApplicationClaim> applicationClaims = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("collectionId".equals(fieldName)) {
                     collectionId = reader.getString();
+                } else if ("state".equals(fieldName)) {
+                    state = TransactionState.fromString(reader.getString());
+                } else if ("receipt".equals(fieldName)) {
+                    receipt = ReceiptContents.fromJson(reader);
+                } else if ("applicationClaims".equals(fieldName)) {
+                    applicationClaims = reader.readArray(reader1 -> ApplicationClaim.fromJson(reader1));
                 } else {
                     reader.skipChildren();
                 }
             }
-            return new LedgerWriteResult(collectionId);
+            LedgerWriteResult deserializedLedgerWriteResult = new LedgerWriteResult(collectionId, state);
+            deserializedLedgerWriteResult.receipt = receipt;
+            deserializedLedgerWriteResult.applicationClaims = applicationClaims;
+
+            return deserializedLedgerWriteResult;
         });
     }
 }

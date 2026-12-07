@@ -40,7 +40,7 @@ public class CreateLedgerEntry {
                             .setMaxHeapBytes(0L)
                             .setMaxStackBytes(0L)
                             .setReturnExceptionDetails(true))))),
-                "Collection1", "tag1,tag2,tag3");
+                "Collection1", "tag1,tag2,tag3", true);
         // END:com.azure.security.confidentialledger.generated.create-ledger-entry.create-ledger-entry
     }
 }

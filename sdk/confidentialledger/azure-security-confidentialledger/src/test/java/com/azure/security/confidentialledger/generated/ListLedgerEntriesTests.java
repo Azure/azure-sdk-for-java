@@ -17,7 +17,7 @@ public final class ListLedgerEntriesTests extends ConfidentialLedgerClientTestBa
     public void testListLedgerEntriesTests() {
         // method invocation
         PagedIterable<LedgerEntry> response
-            = confidentialLedgerClient.listLedgerEntries((String) null, "2.15", "2.20", (String) null);
+            = confidentialLedgerClient.listLedgerEntries((String) null, "2.15", "2.20", (String) null, true);
 
         // response assertion
         Assertions.assertEquals(200, response.iterableByPage().iterator().next().getStatusCode());
