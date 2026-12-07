@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class StartIndexingRequest implements JsonSerializable<StartIndexin
      */
     @Generated
     public static StartIndexingRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StartIndexingRequest deserializedStartIndexingRequest = new StartIndexingRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.ai.discovery.implementation.ClientUtils.readObject(jsonReader, StartIndexingRequest::new,
+            (deserializedStartIndexingRequest, fieldName, reader) -> {
                 if ("nodePoolId".equals(fieldName)) {
                     deserializedStartIndexingRequest.nodePoolId = reader.getString();
                 } else if ("projectId".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class StartIndexingRequest implements JsonSerializable<StartIndexin
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStartIndexingRequest;
-        });
+            });
     }
 }

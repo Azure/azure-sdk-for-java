@@ -149,6 +149,8 @@ public final class RelationshipsImpl {
             RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Create a new relationship between entities.
      * <p><strong>Request Body Schema</strong></p>
@@ -225,10 +227,8 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.create(this.client.getEndpoint(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -307,9 +307,8 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), contentType, accept, body, requestOptions, Context.NONE);
+        return service.createSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -388,10 +387,8 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.update(this.client.getEndpoint(), contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -470,9 +467,8 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), contentType, accept, body, requestOptions, Context.NONE);
+        return service.updateSync(this.client.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -583,9 +579,8 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), guid, accept, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.get(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -695,8 +690,7 @@ public final class RelationshipsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String guid, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), guid, accept, requestOptions, Context.NONE);
+        return service.getSync(this.client.getEndpoint(), guid, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**

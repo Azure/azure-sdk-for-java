@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resourceconnector.models.AppliancePropertiesInfrastructureConfig;
 import com.azure.resourcemanager.resourceconnector.models.Distro;
@@ -220,12 +219,8 @@ public final class ApplianceProperties implements JsonSerializable<ApplianceProp
      * @throws IOException If an error occurs while reading the ApplianceProperties.
      */
     public static ApplianceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplianceProperties deserializedApplianceProperties = new ApplianceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplianceProperties::new, (deserializedApplianceProperties, fieldName, reader) -> {
                 if ("distro".equals(fieldName)) {
                     deserializedApplianceProperties.distro = Distro.fromString(reader.getString());
                 } else if ("infrastructureConfig".equals(fieldName)) {
@@ -247,9 +242,6 @@ public final class ApplianceProperties implements JsonSerializable<ApplianceProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplianceProperties;
-        });
+            });
     }
 }

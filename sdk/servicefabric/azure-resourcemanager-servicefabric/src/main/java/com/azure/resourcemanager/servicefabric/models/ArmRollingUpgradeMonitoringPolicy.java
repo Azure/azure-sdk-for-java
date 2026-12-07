@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -223,13 +222,9 @@ public final class ArmRollingUpgradeMonitoringPolicy implements JsonSerializable
      * @throws IOException If an error occurs while reading the ArmRollingUpgradeMonitoringPolicy.
      */
     public static ArmRollingUpgradeMonitoringPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArmRollingUpgradeMonitoringPolicy deserializedArmRollingUpgradeMonitoringPolicy
-                = new ArmRollingUpgradeMonitoringPolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArmRollingUpgradeMonitoringPolicy::new,
+            (deserializedArmRollingUpgradeMonitoringPolicy, fieldName, reader) -> {
                 if ("failureAction".equals(fieldName)) {
                     deserializedArmRollingUpgradeMonitoringPolicy.failureAction
                         = ArmUpgradeFailureAction.fromString(reader.getString());
@@ -246,9 +241,6 @@ public final class ArmRollingUpgradeMonitoringPolicy implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArmRollingUpgradeMonitoringPolicy;
-        });
+            });
     }
 }

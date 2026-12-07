@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,20 +68,13 @@ public final class ScopeNamespace implements JsonSerializable<ScopeNamespace> {
      * @throws IOException If an error occurs while reading the ScopeNamespace.
      */
     public static ScopeNamespace fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScopeNamespace deserializedScopeNamespace = new ScopeNamespace();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ScopeNamespace::new, (deserializedScopeNamespace, fieldName, reader) -> {
                 if ("targetNamespace".equals(fieldName)) {
                     deserializedScopeNamespace.targetNamespace = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScopeNamespace;
-        });
+            });
     }
 }

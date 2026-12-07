@@ -7,7 +7,6 @@ package com.azure.resourcemanager.impactreporting.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ConnectorUpdateProperties implements JsonSerializable<Connect
      * @throws IOException If an error occurs while reading the ConnectorUpdateProperties.
      */
     public static ConnectorUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectorUpdateProperties deserializedConnectorUpdateProperties = new ConnectorUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.impactreporting.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectorUpdateProperties::new, (deserializedConnectorUpdateProperties, fieldName, reader) -> {
                 if ("connectorType".equals(fieldName)) {
                     deserializedConnectorUpdateProperties.connectorType = Platform.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectorUpdateProperties;
-        });
+            });
     }
 }

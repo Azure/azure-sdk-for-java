@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -104,12 +103,8 @@ public final class ElasticSnapshotPolicyUpdate implements JsonSerializable<Elast
      * @throws IOException If an error occurs while reading the ElasticSnapshotPolicyUpdate.
      */
     public static ElasticSnapshotPolicyUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticSnapshotPolicyUpdate deserializedElasticSnapshotPolicyUpdate = new ElasticSnapshotPolicyUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticSnapshotPolicyUpdate::new, (deserializedElasticSnapshotPolicyUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedElasticSnapshotPolicyUpdate.tags = tags;
@@ -119,9 +114,6 @@ public final class ElasticSnapshotPolicyUpdate implements JsonSerializable<Elast
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticSnapshotPolicyUpdate;
-        });
+            });
     }
 }

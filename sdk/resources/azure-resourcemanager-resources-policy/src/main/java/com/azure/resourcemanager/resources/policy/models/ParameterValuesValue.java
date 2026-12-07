@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,21 +69,14 @@ public final class ParameterValuesValue implements JsonSerializable<ParameterVal
      * @throws IOException If an error occurs while reading the ParameterValuesValue.
      */
     public static ParameterValuesValue fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ParameterValuesValue deserializedParameterValuesValue = new ParameterValuesValue();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ParameterValuesValue::new, (deserializedParameterValuesValue, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedParameterValuesValue.value
                         = reader.getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped()));
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedParameterValuesValue;
-        });
+            });
     }
 }

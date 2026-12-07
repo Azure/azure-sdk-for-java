@@ -7,7 +7,6 @@ package com.azure.resourcemanager.trafficmanager.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,20 +62,13 @@ public final class UserMetricsProperties implements JsonSerializable<UserMetrics
      * @throws IOException If an error occurs while reading the UserMetricsProperties.
      */
     public static UserMetricsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserMetricsProperties deserializedUserMetricsProperties = new UserMetricsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.trafficmanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserMetricsProperties::new, (deserializedUserMetricsProperties, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedUserMetricsProperties.key = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserMetricsProperties;
-        });
+            });
     }
 }

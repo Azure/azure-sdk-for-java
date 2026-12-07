@@ -1,6 +1,16 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
+## 1.5.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
+## 1.4.0 (2026-12-02)
 
 ### Features Added
 
@@ -13,8 +23,6 @@
   the wrong hosts. For example, `10.*` bypasses the proxy for `100.64.0.1`, and entries without a wildcard are compared
   case-sensitively.
 
-### Breaking Changes
-
 ### Bugs Fixed
 
 - Fixed the `Expect: 100-continue` fallback wait starting before the request headers were written. Time the headers
@@ -23,6 +31,9 @@
 
 ### Other Changes
 
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to `1.62.0`.
 - Upgraded `vertx-codegen` and `vertx-core` from `4.5.35` to `4.5.36`.
 
 ## 1.3.0 (2026-10-27)

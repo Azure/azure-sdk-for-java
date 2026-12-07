@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.DiskEncryptionSetType;
 import com.azure.resourcemanager.compute.models.KeyForDiskEncryptionSet;
@@ -166,13 +165,9 @@ public final class DiskEncryptionSetUpdateProperties implements JsonSerializable
      * @throws IOException If an error occurs while reading the DiskEncryptionSetUpdateProperties.
      */
     public static DiskEncryptionSetUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskEncryptionSetUpdateProperties deserializedDiskEncryptionSetUpdateProperties
-                = new DiskEncryptionSetUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiskEncryptionSetUpdateProperties::new,
+            (deserializedDiskEncryptionSetUpdateProperties, fieldName, reader) -> {
                 if ("encryptionType".equals(fieldName)) {
                     deserializedDiskEncryptionSetUpdateProperties.encryptionType
                         = DiskEncryptionSetType.fromString(reader.getString());
@@ -186,9 +181,6 @@ public final class DiskEncryptionSetUpdateProperties implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskEncryptionSetUpdateProperties;
-        });
+            });
     }
 }
