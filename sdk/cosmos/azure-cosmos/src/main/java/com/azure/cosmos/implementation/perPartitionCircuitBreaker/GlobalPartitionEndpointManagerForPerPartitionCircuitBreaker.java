@@ -788,10 +788,17 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     return updatedContext;
                 });
             if (this.countedAsFailedOver.get() && !this.hasUnavailableLocation()
-                && this.countedAsFailedOver.compareAndSet(true, false)
-                && GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics != null) {
-                GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics.decrement(
-                    partitionKeyRangeWrapper.getCollectionResourceId());
+                && this.countedAsFailedOver.compareAndSet(true, false)) {
+                if (this.hasUnavailableLocation()
+                    && GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
+                        .partitionKeyRangeToLocationSpecificUnavailabilityInfo.get(partitionKeyRangeWrapper) == this
+                    && this.countedAsFailedOver.compareAndSet(false, true)) {
+                    return;
+                }
+                if (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics != null) {
+                    GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics.decrement(
+                        partitionKeyRangeWrapper.getCollectionResourceId());
+                }
             }
             GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
                 .clearLatestFailbackMessagesIfNoBacklog();

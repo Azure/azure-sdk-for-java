@@ -70,6 +70,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -1468,6 +1472,112 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
             manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(false));
             assertThat(registry.find(name).gauges()).isEmpty();
         } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    @SuppressWarnings("unchecked")
+    public void concurrentFailbackSuccessAndRegionFailureKeepGaugeConsistent() throws Exception {
+        RegionalRoutingContext east = new RegionalRoutingContext(LocationEastUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext central = new RegionalRoutingContext(LocationCentralUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext healthy = new RegionalRoutingContext(LocationEastUs2EndpointToLocationPair.getKey());
+        GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
+        Mockito.when(endpoints.getApplicableReadRegionalRoutingContexts(Mockito.anyList()))
+            .thenReturn((UnmodifiableList<RegionalRoutingContext>) UnmodifiableList.unmodifiableList(
+                Arrays.asList(east, central, healthy)));
+        Mockito.when(endpoints.getRegionName(east.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US");
+        Mockito.when(endpoints.getRegionName(central.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("Central US");
+        Mockito.when(endpoints.getRegionName(healthy.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US 2");
+
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        RxCollectionCache collectionCache = Mockito.mock(RxCollectionCache.class);
+        DocumentCollection cachedCollection = new DocumentCollection();
+        cachedCollection.setResourceId("rid");
+        cachedCollection.setAltLink("dbs/db/colls/orders");
+        Mockito.when(collectionCache.getCachedCollectionAtNameOfRid("rid")).thenReturn(cachedCollection);
+        CosmosClientTelemetryConfig telemetryConfig = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+
+        Field partitionMapField = GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.class
+            .getDeclaredField("partitionKeyRangeToLocationSpecificUnavailabilityInfo");
+        partitionMapField.setAccessible(true);
+        Class<?> partitionInfoClass = getClassBySimpleName(
+            GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.class.getDeclaredClasses(),
+            "PartitionLevelLocationUnavailabilityInfo");
+        assertThat(partitionInfoClass).isNotNull();
+        Method recordFailbackSuccessMethod = partitionInfoClass.getDeclaredMethod(
+            "recordFailbackSuccess", PartitionKeyRangeWrapper.class, RegionalRoutingContext.class, Instant.class);
+        recordFailbackSuccessMethod.setAccessible(true);
+        Method hasUnavailableLocationMethod = partitionInfoClass.getDeclaredMethod("hasUnavailableLocation");
+        hasUnavailableLocationMethod.setAccessible(true);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker manager =
+                 new GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker(endpoints)) {
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(
+                registry, Tag.of("ClientCorrelationId", "a"), "account", collectionCache, telemetryConfig));
+
+            int threshold = manager.getCircuitBreakerConfig().getConsecutiveExceptionCountToleratedForReads();
+            RxDocumentServiceRequest range0 = constructRxDocumentServiceRequestInstance(
+                OperationType.Read, ResourceType.Document, "rid", "0", "dbs/db/colls/orders",
+                "AA", "BB", east.getGatewayRegionalEndpoint());
+            PartitionKeyRange pkRange = range0.requestContext.resolvedPartitionKeyRange;
+            PartitionKeyRangeWrapper wrapper = new PartitionKeyRangeWrapper(pkRange, "rid");
+            String metricName = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+
+            for (int iteration = 0; iteration < 1_000; iteration++) {
+                manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+                for (int i = 0; i < threshold; i++) {
+                    manager.handleLocationExceptionForPartitionKeyRange(range0, east, false);
+                }
+                Gauge gauge = registry.get(metricName).gauge();
+                assertThat(gauge.value()).isEqualTo(1);
+
+                for (int i = 0; i < threshold - 1; i++) {
+                    manager.handleLocationExceptionForPartitionKeyRange(range0, central, false);
+                }
+                assertThat(manager.getUnavailableRegionsForPartitionKeyRange(range0, "rid", pkRange))
+                    .containsExactly("East US");
+                backdateUnavailableSince(manager, pkRange, "rid", east);
+
+                Map<PartitionKeyRangeWrapper, Object> partitionMap =
+                    (Map<PartitionKeyRangeWrapper, Object>) partitionMapField.get(manager);
+                Object partitionInfo = partitionMap.get(wrapper);
+                assertThat(partitionInfo).isNotNull();
+
+                CyclicBarrier barrier = new CyclicBarrier(2);
+                Future<?> failbackFuture = executor.submit(() -> {
+                    barrier.await(5, TimeUnit.SECONDS);
+                    recordFailbackSuccessMethod.invoke(partitionInfo, wrapper, east, Instant.now());
+                    return null;
+                });
+                Future<?> failureFuture = executor.submit(() -> {
+                    barrier.await(5, TimeUnit.SECONDS);
+                    manager.handleLocationExceptionForPartitionKeyRange(range0, central, false);
+                    return null;
+                });
+
+                failbackFuture.get(5, TimeUnit.SECONDS);
+                failureFuture.get(5, TimeUnit.SECONDS);
+
+                boolean hasUnavailable = (boolean) hasUnavailableLocationMethod.invoke(partitionInfo);
+                assertThat(hasUnavailable).isTrue();
+                assertThat(gauge.value())
+                    .as("Iteration %d post-race gauge mismatch (hasUnavailableLocation=%s)", iteration, hasUnavailable)
+                    .isEqualTo(hasUnavailable ? 1.0 : 0.0);
+
+                backdateUnavailableSince(manager, pkRange, "rid", central);
+                recordFailbackSuccessMethod.invoke(partitionInfo, wrapper, central, Instant.now());
+                boolean hasUnavailableAfterRecovery = (boolean) hasUnavailableLocationMethod.invoke(partitionInfo);
+                assertThat(hasUnavailableAfterRecovery).isFalse();
+                assertThat(gauge.value())
+                    .as("Iteration %d post-recovery gauge mismatch", iteration)
+                    .isZero();
+            }
+        } finally {
+            executor.shutdownNow();
             registry.close();
         }
     }

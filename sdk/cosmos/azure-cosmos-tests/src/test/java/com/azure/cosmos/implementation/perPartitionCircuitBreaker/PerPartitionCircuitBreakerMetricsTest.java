@@ -14,6 +14,8 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,7 +69,6 @@ public class PerPartitionCircuitBreakerMetricsTest {
             first.decrement("db");
             assertThat(gauge.value()).isEqualTo(1);
             first.decrement("db");
-            first.decrement("db"); // clamped at 0
             assertThat(gauge.value()).isZero();
             first.increment("db");
             assertThat(gauge.value()).isEqualTo(1);
@@ -141,12 +142,171 @@ public class PerPartitionCircuitBreakerMetricsTest {
             assertThat(registry.getMeters()).isEmpty();
 
             metrics.increment("rid");
+            assertThat(registry.getMeters()).isEmpty();
+
+            metrics.reset(true);
+            metrics.increment("rid");
             assertThat(registry.get(NAME).gauge().value()).isEqualTo(1);
             metrics.close();
             assertThat(registry.getMeters()).isEmpty();
             metrics.increment("rid");
             assertThat(registry.getMeters()).isEmpty();
         } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    public void incrementPausedBeforeRegistrationDoesNotRegisterAfterDisableOrResetFalse() throws Exception {
+        for (boolean disableViaReset : new boolean[] { false, true }) {
+            CountDownLatch enteredCacheLookup = new CountDownLatch(1);
+            CountDownLatch releaseCacheLookup = new CountDownLatch(1);
+            RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
+            Mockito.when(cache.getCachedCollectionAtNameOfRid("db")).thenAnswer(invocation -> {
+                enteredCacheLookup.countDown();
+                assertThat(releaseCacheLookup.await(5, TimeUnit.SECONDS)).isTrue();
+                return collection("db");
+            });
+
+            SimpleMeterRegistry registry = new SimpleMeterRegistry();
+            CosmosMicrometerMetricsOptions options = new CosmosMicrometerMetricsOptions();
+            try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(
+                registry, Tag.of("ClientCorrelationId", "a"), "account", cache, telemetryConfig(registry, options))) {
+
+                AtomicReference<Throwable> workerError = new AtomicReference<>();
+                Thread worker = new Thread(() -> {
+                    try {
+                        metrics.increment("db");
+                    } catch (Throwable t) {
+                        workerError.set(t);
+                    }
+                });
+                worker.start();
+                try {
+                    assertThat(enteredCacheLookup.await(5, TimeUnit.SECONDS)).isTrue();
+                    if (disableViaReset) {
+                        metrics.reset(false);
+                    } else {
+                        options.configureMeter(
+                            CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS,
+                            new CosmosMicrometerMeterOptions().setEnabled(false));
+                    }
+                } finally {
+                    releaseCacheLookup.countDown();
+                }
+                worker.join(5_000);
+                assertThat(worker.isAlive()).isFalse();
+                assertThat(workerError.get()).isNull();
+                assertThat(registry.getMeters()).isEmpty();
+            } finally {
+                registry.close();
+            }
+        }
+    }
+
+    @Test(groups = "unit")
+    public void outOfOrderDecrementBeforeIncrementClampsOnReadAndSelfCancels() {
+        RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(cache.getCachedCollectionAtNameOfRid("db")).thenReturn(collection("db"));
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(
+            registry, Tag.of("ClientCorrelationId", "a"), "account",
+            cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+
+            metrics.decrement("db");
+            Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
+            assertThat(gauge.value()).isZero();
+
+            metrics.increment("db");
+            assertThat(gauge.value()).isZero();
+
+            metrics.increment("db");
+            assertThat(gauge.value()).isEqualTo(1);
+        } finally {
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    public void duplicateClientCorrelationIdOnSharedRegistrySuffixesAndIsolatesLifecycle() {
+        RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(cache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
+            .thenAnswer(invocation -> collection(invocation.getArgument(0)));
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
+        Tag duplicateTag = Tag.of("ClientCorrelationId", "dup");
+
+        PerPartitionCircuitBreakerMetrics first = new PerPartitionCircuitBreakerMetrics(
+            registry, duplicateTag, "account", cache, config);
+        PerPartitionCircuitBreakerMetrics second = new PerPartitionCircuitBreakerMetrics(
+            registry, duplicateTag, "account", cache, config);
+        PerPartitionCircuitBreakerMetrics secondLive = null;
+        PerPartitionCircuitBreakerMetrics third = null;
+        PerPartitionCircuitBreakerMetrics fourth = null;
+        try {
+            // First keeps "dup", second gets suffixed "dup_2"; both track independent counts.
+            first.increment("db");
+            first.increment("db");
+            second.increment("db");
+
+            Gauge firstGauge = registry.get(NAME)
+                .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
+            Gauge secondGauge = registry.get(NAME)
+                .tags("ClientCorrelationId", "dup_2", "Container", "account/db/orders").gauge();
+            assertThat(firstGauge.value()).isEqualTo(2);
+            assertThat(secondGauge.value()).isEqualTo(1);
+            assertThat(registry.getMeters()).hasSize(2);
+
+            // Closing second removes only its gauge and leaves first live and updating.
+            second.close();
+            assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup_2").gauges()).isEmpty();
+            assertThat(firstGauge.value()).isEqualTo(2);
+            first.increment("db");
+            assertThat(firstGauge.value()).isEqualTo(3);
+
+            // A new duplicate claims the freed suffix; closing first leaves it intact.
+            secondLive = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
+            secondLive.increment("db");
+            Gauge secondLiveGauge = registry.get(NAME)
+                .tags("ClientCorrelationId", "dup_2", "Container", "account/db/orders").gauge();
+            assertThat(secondLiveGauge.value()).isEqualTo(1);
+
+            first.close();
+            assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup").gauges()).isEmpty();
+            assertThat(secondLiveGauge.value()).isEqualTo(1);
+            secondLive.increment("db");
+            assertThat(secondLiveGauge.value()).isEqualTo(2);
+
+            // Third reclaims "dup" cleanly without colliding with secondLive ("dup_2").
+            third = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
+            third.increment("db");
+            Gauge thirdGauge = registry.get(NAME)
+                .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
+            assertThat(thirdGauge.value()).isEqualTo(1);
+            assertThat(secondLiveGauge.value()).isEqualTo(2);
+
+            // Double-closing first must not release third's reclaimed "dup" claim.
+            first.close();
+            assertThat(thirdGauge.value()).isEqualTo(1);
+            fourth = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
+            fourth.increment("db");
+            Gauge fourthGauge = registry.get(NAME)
+                .tags("ClientCorrelationId", "dup_3", "Container", "account/db/orders").gauge();
+            assertThat(fourthGauge.value()).isEqualTo(1);
+            assertThat(registry.getMeters()).hasSize(3);
+        } finally {
+            first.close();
+            second.close();
+            if (secondLive != null) {
+                secondLive.close();
+            }
+            if (third != null) {
+                third.close();
+            }
+            if (fourth != null) {
+                fourth.close();
+            }
+            assertThat(registry.getMeters()).isEmpty();
             registry.close();
         }
     }
