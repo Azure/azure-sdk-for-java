@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.eventhubs.models.CaptureDescription;
 import com.azure.resourcemanager.eventhubs.models.EntityStatus;
@@ -310,12 +309,8 @@ public final class EventhubProperties implements JsonSerializable<EventhubProper
      * @throws IOException If an error occurs while reading the EventhubProperties.
      */
     public static EventhubProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventhubProperties deserializedEventhubProperties = new EventhubProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.eventhubs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventhubProperties::new, (deserializedEventhubProperties, fieldName, reader) -> {
                 if ("partitionIds".equals(fieldName)) {
                     List<String> partitionIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedEventhubProperties.partitionIds = partitionIds;
@@ -345,9 +340,6 @@ public final class EventhubProperties implements JsonSerializable<EventhubProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventhubProperties;
-        });
+            });
     }
 }

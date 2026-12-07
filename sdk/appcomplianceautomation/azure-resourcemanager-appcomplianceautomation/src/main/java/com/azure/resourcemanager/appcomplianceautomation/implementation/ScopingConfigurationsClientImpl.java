@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcomplianceautomation.implementation;
 
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcomplianceautomation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.ScopingConfigurationsClient;
 import com.azure.resourcemanager.appcomplianceautomation.fluent.models.ScopingConfigurationResourceInner;
 import com.azure.resourcemanager.appcomplianceautomation.implementation.models.ScopingConfigurationResourceListResult;
@@ -150,6 +151,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the AppComplianceAutomation scoping configuration of the specific report.
      * 
@@ -164,11 +167,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScopingConfigurationResourceInner>> getWithResponseAsync(String reportName,
         String scopingConfigurationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                scopingConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+            scopingConfigurationName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -192,9 +192,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScopingConfigurationResourceInner> getWithResponse(String reportName,
         String scopingConfigurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-            scopingConfigurationName, accept, context);
+            scopingConfigurationName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -219,12 +218,10 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScopingConfigurationResourceInner>> createOrUpdateWithResponseAsync(String reportName,
         String scopingConfigurationName, ScopingConfigurationResourceInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                reportName, scopingConfigurationName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+                scopingConfigurationName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -251,10 +248,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScopingConfigurationResourceInner> createOrUpdateWithResponse(String reportName,
         String scopingConfigurationName, ScopingConfigurationResourceInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-            scopingConfigurationName, contentType, accept, properties, context);
+            scopingConfigurationName, APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -276,10 +271,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String reportName, String scopingConfigurationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                scopingConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+            scopingConfigurationName, context), () -> this.client.getContext());
     }
 
     /**
@@ -322,13 +315,11 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScopingConfigurationResourceInner>> listSinglePageAsync(String reportName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
-                accept, context))
-            .<PagedResponse<ScopingConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), reportName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -350,20 +341,6 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      * Returns a list format of the singleton scopingConfiguration for a specified report.
      * 
      * @param reportName Report Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ScopingConfigurationResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ScopingConfigurationResourceInner> listSinglePage(String reportName) {
-        return listSinglePage(reportName, Context.NONE);
-    }
-
-    /**
-     * Returns a list format of the singleton scopingConfiguration for a specified report.
-     * 
-     * @param reportName Report Name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -372,11 +349,9 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScopingConfigurationResourceInner> listSinglePage(String reportName, Context context) {
-        final String accept = "application/json";
-        Response<ScopingConfigurationResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), reportName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ScopingConfigurationResourceListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), reportName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -404,11 +379,10 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ScopingConfigurationResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ScopingConfigurationResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -437,10 +411,8 @@ public final class ScopingConfigurationsClientImpl implements ScopingConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ScopingConfigurationResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ScopingConfigurationResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

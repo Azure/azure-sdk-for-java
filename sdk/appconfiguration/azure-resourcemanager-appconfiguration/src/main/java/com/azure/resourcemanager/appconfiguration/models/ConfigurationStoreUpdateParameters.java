@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appconfiguration.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appconfiguration.fluent.models.ConfigurationStorePropertiesUpdateParameters;
 import java.io.IOException;
@@ -338,13 +337,9 @@ public final class ConfigurationStoreUpdateParameters implements JsonSerializabl
      * @throws IOException If an error occurs while reading the ConfigurationStoreUpdateParameters.
      */
     public static ConfigurationStoreUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConfigurationStoreUpdateParameters deserializedConfigurationStoreUpdateParameters
-                = new ConfigurationStoreUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConfigurationStoreUpdateParameters::new,
+            (deserializedConfigurationStoreUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedConfigurationStoreUpdateParameters.innerProperties
                         = ConfigurationStorePropertiesUpdateParameters.fromJson(reader);
@@ -358,9 +353,6 @@ public final class ConfigurationStoreUpdateParameters implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConfigurationStoreUpdateParameters;
-        });
+            });
     }
 }

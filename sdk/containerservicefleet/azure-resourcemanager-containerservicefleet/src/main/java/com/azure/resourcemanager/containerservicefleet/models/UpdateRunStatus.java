@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -99,12 +98,8 @@ public final class UpdateRunStatus implements JsonSerializable<UpdateRunStatus> 
      * @throws IOException If an error occurs while reading the UpdateRunStatus.
      */
     public static UpdateRunStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateRunStatus deserializedUpdateRunStatus = new UpdateRunStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, UpdateRunStatus::new, (deserializedUpdateRunStatus, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedUpdateRunStatus.status = UpdateStatus.fromJson(reader);
                 } else if ("stages".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class UpdateRunStatus implements JsonSerializable<UpdateRunStatus> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateRunStatus;
-        });
+            });
     }
 }

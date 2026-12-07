@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridconnectivity.fluent.GenerateGcpTemplatesClient;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.GenerateGcpTemplateResponseInner;
 import com.azure.resourcemanager.hybridconnectivity.models.GenerateGcpTemplateRequest;
@@ -75,6 +76,8 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
             @BodyParam("application/json") GenerateGcpTemplateRequest generateGcpTemplateRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieve GCP Access Control template.
      * 
@@ -89,12 +92,9 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GenerateGcpTemplateResponseInner>>
         postWithResponseAsync(GenerateGcpTemplateRequest generateGcpTemplateRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, generateGcpTemplateRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, generateGcpTemplateRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -116,10 +116,8 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GenerateGcpTemplateResponseInner>
         postWithResponse(GenerateGcpTemplateRequest generateGcpTemplateRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            contentType, accept, generateGcpTemplateRequest, context);
+            APPLICATION_JSON, APPLICATION_JSON, generateGcpTemplateRequest, context);
     }
 
     @Override

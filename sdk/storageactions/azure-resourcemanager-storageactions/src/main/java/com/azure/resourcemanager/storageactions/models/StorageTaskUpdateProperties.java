@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -162,12 +161,8 @@ public final class StorageTaskUpdateProperties implements JsonSerializable<Stora
      * @throws IOException If an error occurs while reading the StorageTaskUpdateProperties.
      */
     public static StorageTaskUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageTaskUpdateProperties deserializedStorageTaskUpdateProperties = new StorageTaskUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storageactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageTaskUpdateProperties::new, (deserializedStorageTaskUpdateProperties, fieldName, reader) -> {
                 if ("taskVersion".equals(fieldName)) {
                     deserializedStorageTaskUpdateProperties.taskVersion = reader.getNullable(JsonReader::getLong);
                 } else if ("enabled".equals(fieldName)) {
@@ -185,9 +180,6 @@ public final class StorageTaskUpdateProperties implements JsonSerializable<Stora
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageTaskUpdateProperties;
-        });
+            });
     }
 }

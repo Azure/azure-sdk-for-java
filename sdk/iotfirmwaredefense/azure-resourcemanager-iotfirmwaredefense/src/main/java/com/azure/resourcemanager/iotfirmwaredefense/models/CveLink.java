@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class CveLink implements JsonSerializable<CveLink> {
      * @throws IOException If an error occurs while reading the CveLink.
      */
     public static CveLink fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CveLink deserializedCveLink = new CveLink();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CveLink::new, (deserializedCveLink, fieldName, reader) -> {
                 if ("href".equals(fieldName)) {
                     deserializedCveLink.href = reader.getString();
                 } else if ("label".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class CveLink implements JsonSerializable<CveLink> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCveLink;
-        });
+            });
     }
 }

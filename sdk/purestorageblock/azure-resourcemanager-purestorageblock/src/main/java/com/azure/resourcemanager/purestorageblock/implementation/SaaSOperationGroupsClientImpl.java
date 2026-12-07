@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.purestorageblock.implementation;
 
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -22,7 +24,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.purestorageblock.fluent.SaaSOperationGroupsClient;
@@ -81,6 +82,8 @@ public final class SaaSOperationGroupsClientImpl implements SaaSOperationGroupsC
             @BodyParam("application/json") ActivateSaaSRequest body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Activate the SaaS resource.
      * 
@@ -92,12 +95,10 @@ public final class SaaSOperationGroupsClientImpl implements SaaSOperationGroupsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> activateResourceWithResponseAsync(ActivateSaaSRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.activateResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.activateResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -126,10 +127,8 @@ public final class SaaSOperationGroupsClientImpl implements SaaSOperationGroupsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> activateResourceWithResponse(ActivateSaaSRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.activateResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, body, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**

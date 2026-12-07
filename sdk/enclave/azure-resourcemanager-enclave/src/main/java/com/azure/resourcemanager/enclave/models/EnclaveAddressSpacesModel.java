@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class EnclaveAddressSpacesModel implements JsonSerializable<Enclave
      * @throws IOException If an error occurs while reading the EnclaveAddressSpacesModel.
      */
     public static EnclaveAddressSpacesModel fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnclaveAddressSpacesModel deserializedEnclaveAddressSpacesModel = new EnclaveAddressSpacesModel();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnclaveAddressSpacesModel::new, (deserializedEnclaveAddressSpacesModel, fieldName, reader) -> {
                 if ("enclaveAddressSpace".equals(fieldName)) {
                     deserializedEnclaveAddressSpacesModel.enclaveAddressSpace = reader.getString();
                 } else if ("managedAddressSpace".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class EnclaveAddressSpacesModel implements JsonSerializable<Enclave
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnclaveAddressSpacesModel;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.MetadataValueInner;
 import java.io.IOException;
@@ -89,12 +88,8 @@ public final class TimeSeriesElement implements JsonSerializable<TimeSeriesEleme
      * @throws IOException If an error occurs while reading the TimeSeriesElement.
      */
     public static TimeSeriesElement fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TimeSeriesElement deserializedTimeSeriesElement = new TimeSeriesElement();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TimeSeriesElement::new, (deserializedTimeSeriesElement, fieldName, reader) -> {
                 if ("metadatavalues".equals(fieldName)) {
                     List<MetadataValueInner> metadatavalues
                         = reader.readArray(reader1 -> MetadataValueInner.fromJson(reader1));
@@ -105,9 +100,6 @@ public final class TimeSeriesElement implements JsonSerializable<TimeSeriesEleme
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTimeSeriesElement;
-        });
+            });
     }
 }

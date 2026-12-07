@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storagecache.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.storagecache.fluent.models.RequiredAmlFilesystemSubnetsSizeInner;
 import com.azure.resourcemanager.storagecache.models.AmlFilesystemCheckSubnetErrorException;
@@ -100,6 +101,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Check that subnets will be valid for AML file system create calls.
      * 
@@ -112,10 +115,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> checkAmlFSSubnetsWithResponseAsync(AmlFilesystemSubnetInfo amlFilesystemSubnetInfo) {
-        return FluxUtil
-            .withContext(context -> service.checkAmlFSSubnets(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), amlFilesystemSubnetInfo, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkAmlFSSubnets(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), amlFilesystemSubnetInfo, context), () -> this.client.getContext());
     }
 
     /**
@@ -160,12 +161,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RequiredAmlFilesystemSubnetsSizeInner>> getRequiredAmlFSSubnetsSizeWithResponseAsync(
         RequiredAmlFilesystemSubnetsSizeInfo requiredAmlFilesystemSubnetsSizeInfo) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getRequiredAmlFSSubnetsSize(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), accept, requiredAmlFilesystemSubnetsSizeInfo, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getRequiredAmlFSSubnetsSize(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, requiredAmlFilesystemSubnetsSizeInfo, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -187,9 +186,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RequiredAmlFilesystemSubnetsSizeInner> getRequiredAmlFSSubnetsSizeWithResponse(
         RequiredAmlFilesystemSubnetsSizeInfo requiredAmlFilesystemSubnetsSizeInfo, Context context) {
-        final String accept = "application/json";
         return service.getRequiredAmlFSSubnetsSizeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, requiredAmlFilesystemSubnetsSizeInfo, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, requiredAmlFilesystemSubnetsSizeInfo, context);
     }
 
     @Override

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.MirrorState;
 import com.azure.resourcemanager.netapp.models.VolumeRestoreRelationshipStatus;
@@ -134,12 +133,8 @@ public final class RestoreStatusInner implements JsonSerializable<RestoreStatusI
      * @throws IOException If an error occurs while reading the RestoreStatusInner.
      */
     public static RestoreStatusInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestoreStatusInner deserializedRestoreStatusInner = new RestoreStatusInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestoreStatusInner::new, (deserializedRestoreStatusInner, fieldName, reader) -> {
                 if ("healthy".equals(fieldName)) {
                     deserializedRestoreStatusInner.healthy = reader.getNullable(JsonReader::getBoolean);
                 } else if ("relationshipStatus".equals(fieldName)) {
@@ -156,9 +151,6 @@ public final class RestoreStatusInner implements JsonSerializable<RestoreStatusI
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestoreStatusInner;
-        });
+            });
     }
 }
