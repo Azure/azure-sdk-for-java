@@ -115,6 +115,18 @@ public class PerPartitionCircuitBreakerMetricsTest {
             metrics.increment("new");
             assertThat(gauge.value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(1);
+
+            // Recreating again while "new" still has count 1 starts fresh at 0 -> 1, and late "new" decrements are ignored.
+            DocumentCollection third = collection("third");
+            third.setAltLink(old.getAltLink());
+            binding.set(third);
+            metrics.increment("third");
+            assertThat(gauge.value()).isEqualTo(1);
+            metrics.decrement("new");
+            assertThat(gauge.value()).isEqualTo(1);
+            metrics.decrement("third");
+            assertThat(gauge.value()).isZero();
+            assertThat(registry.getMeters()).hasSize(1);
         } finally {
             registry.close();
         }
