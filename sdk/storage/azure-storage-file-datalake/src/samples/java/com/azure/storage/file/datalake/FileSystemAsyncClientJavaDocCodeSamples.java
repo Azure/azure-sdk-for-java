@@ -130,11 +130,17 @@ public class FileSystemAsyncClientJavaDocCodeSamples {
      */
     public void getProperties() {
         // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.getProperties
-        client.getProperties().subscribe(response ->
+        client.getProperties().subscribe(response -> {
             System.out.printf("Public Access Type: %s, Legal Hold? %b, Immutable? %b%n",
                 response.getDataLakePublicAccess(),
                 response.hasLegalHold(),
-                response.hasImmutabilityPolicy()));
+                response.hasImmutabilityPolicy());
+
+            // Null when the service doesn't return the value, for example on accounts without hierarchical namespace.
+            Boolean blobLevelImmutableStorage = response.hasBlobLevelImmutableStorage();
+            System.out.printf("Blob level immutable storage enabled? %s%n",
+                blobLevelImmutableStorage == null ? "unknown" : blobLevelImmutableStorage);
+        });
         // END: com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.getProperties
     }
 

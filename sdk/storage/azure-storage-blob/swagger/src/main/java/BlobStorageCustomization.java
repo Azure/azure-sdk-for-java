@@ -9,10 +9,16 @@ import com.github.javaparser.ParseProblemException;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.InitializerDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
+import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.CatchClause;
+import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.TryStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
@@ -87,6 +93,23 @@ public class BlobStorageCustomization extends Customization {
 
                 clazz.getMethodsByName("setEncryptionScopeOverridePrevented")
                     .forEach(method -> method.getParameter(0).setType("boolean"));
+
+                // Blob level immutable storage is only surfaced publicly through DataLake, so hide it here and expose
+                // it to DataLake through BlobContainerItemPropertiesHelper.
+                clazz.getMethodsByName("isBlobLevelImmutableStorageEnabled")
+                    .forEach(method -> method.setModifiers(Modifier.Keyword.PRIVATE));
+                clazz.getMethodsByName("setIsBlobLevelImmutableStorageEnabled").forEach(MethodDeclaration::remove);
+
+                ast.addImport("com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper");
+                // ast for:
+                // static { BlobContainerItemPropertiesHelper.setAccessor(
+                //      BlobContainerItemProperties::isBlobLevelImmutableStorageEnabled);
+                //      }
+                clazz.getMembers().addFirst(new InitializerDeclaration(true, new BlockStmt(NodeList.nodeList(
+                    new ExpressionStmt(new MethodCallExpr(new NameExpr("BlobContainerItemPropertiesHelper"),
+                        "setAccessor", NodeList.nodeList(new MethodReferenceExpr(
+                            new TypeExpr(new ClassOrInterfaceType(null, "BlobContainerItemProperties")), null,
+                            "isBlobLevelImmutableStorageEnabled"))))))));
             }));
 
         // Block - Generator

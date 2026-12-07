@@ -23,12 +23,14 @@ public final class FileSystemProperties {
     private final boolean hasLegalHold;
     private String encryptionScope;
     private Boolean encryptionScopeOverridePrevented;
+    private Boolean hasBlobLevelImmutableStorage;
 
     static {
-        AccessorUtility
-            .setFileSystemPropertiesAccessor((properties, encryptionScope, encryptionScopeOverridePrevented) -> {
+        AccessorUtility.setFileSystemPropertiesAccessor(
+            (properties, encryptionScope, encryptionScopeOverridePrevented, hasBlobLevelImmutableStorage) -> {
                 properties.encryptionScope = encryptionScope;
                 properties.encryptionScopeOverridePrevented = encryptionScopeOverridePrevented;
+                properties.hasBlobLevelImmutableStorage = hasBlobLevelImmutableStorage;
                 return properties;
             });
     }
@@ -158,5 +160,16 @@ public final class FileSystemProperties {
      */
     public Boolean isEncryptionScopeOverridePrevented() {
         return encryptionScopeOverridePrevented;
+    }
+
+    /**
+     * Gets whether blob level immutable storage is enabled on the file system. Only returned for hierarchical namespace
+     * enabled accounts.
+     *
+     * @return whether blob level immutable storage is enabled on the file system, or null if the service didn't return
+     * the value, for example on accounts without hierarchical namespace or service versions earlier than 2026-12-06.
+     */
+    public Boolean hasBlobLevelImmutableStorage() {
+        return hasBlobLevelImmutableStorage;
     }
 }
