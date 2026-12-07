@@ -7,6 +7,9 @@
 ### Breaking Changes
 
 ### Bugs Fixed
+- Fixed a bug where `requiresEncryption(true)` was not enforced for ranged downloads, `openInputStream`, and
+  `downloadToFile` on `EncryptedBlobClient` and `EncryptedBlobAsyncClient`. These downloads now throw an
+  `IllegalStateException` when the downloaded data is not encrypted, matching full-blob downloads.
 
 ### Other Changes
 
