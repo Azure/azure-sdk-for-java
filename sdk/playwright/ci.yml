@@ -10,9 +10,11 @@ trigger:
     include:
       - sdk/playwright/ci.yml
       - sdk/playwright/azure-resourcemanager-playwright/
+      - sdk/playwright/azure-developer-playwrightworkspaces/
     exclude:
       - sdk/playwright/pom.xml
       - sdk/playwright/azure-resourcemanager-playwright/pom.xml
+      - sdk/playwright/azure-developer-playwrightworkspaces/pom.xml
 
 pr:
   branches:
@@ -25,15 +27,21 @@ pr:
     include:
       - sdk/playwright/ci.yml
       - sdk/playwright/azure-resourcemanager-playwright/
+      - sdk/playwright/azure-developer-playwrightworkspaces/
     exclude:
       - sdk/playwright/pom.xml
       - sdk/playwright/azure-resourcemanager-playwright/pom.xml
+      - sdk/playwright/azure-developer-playwrightworkspaces/pom.xml
 
 parameters:
   - name: release_azureresourcemanagerplaywright
     displayName: azure-resourcemanager-playwright
     type: boolean
     default: false
+  - name: release_azuredeveloperplaywrightworkspaces
+    displayName: azure-developer-playwrightworkspaces
+    type: boolean
+    default: true
 
 extends:
   template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
@@ -44,3 +52,7 @@ extends:
         groupId: com.azure.resourcemanager
         safeName: azureresourcemanagerplaywright
         releaseInBatch: ${{ parameters.release_azureresourcemanagerplaywright }}
+      - name: azure-developer-playwrightworkspaces
+        groupId: com.azure
+        safeName: azuredeveloperplaywrightworkspaces
+        releaseInBatch: ${{ parameters.release_azuredeveloperplaywrightworkspaces }}
