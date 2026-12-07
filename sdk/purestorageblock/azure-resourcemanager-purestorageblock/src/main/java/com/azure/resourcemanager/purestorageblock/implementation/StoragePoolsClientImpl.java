@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.purestorageblock.implementation;
 
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.purestorageblock.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.purestorageblock.fluent.StoragePoolsClient;
@@ -407,6 +408,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a storage pool.
      * 
@@ -420,11 +423,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StoragePoolInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -447,9 +449,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StoragePoolInner> getByResourceGroupWithResponse(String resourceGroupName, String storagePoolName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -472,13 +473,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String storagePoolName,
         StoragePoolInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -513,11 +510,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String storagePoolName,
         StoragePoolInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -600,13 +595,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String storagePoolName,
         StoragePoolUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -641,11 +632,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String storagePoolName,
         StoragePoolUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -727,10 +716,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String storagePoolName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -836,13 +825,12 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StoragePoolInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<StoragePoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -864,20 +852,6 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      * List storage pools by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StoragePool list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StoragePoolInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * List storage pools by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -886,11 +860,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StoragePoolInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<StoragePoolListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -916,13 +888,12 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StoragePoolInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<StoragePoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -941,18 +912,6 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     /**
      * List storage pools by Azure subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StoragePool list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StoragePoolInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * List storage pools by Azure subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -961,11 +920,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StoragePoolInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<StoragePoolListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -995,11 +952,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StoragePoolHealthInfoInner>> getHealthStatusWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getHealthStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getHealthStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1022,9 +978,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StoragePoolHealthInfoInner> getHealthStatusWithResponse(String resourceGroupName,
         String storagePoolName, Context context) {
-        final String accept = "application/json";
         return service.getHealthStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1047,11 +1002,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AvsConnectionInner>> getAvsConnectionWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1075,9 +1029,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AvsConnectionInner> getAvsConnectionWithResponse(String resourceGroupName, String storagePoolName,
         Context context) {
-        final String accept = "application/json";
         return service.getAvsConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1100,11 +1053,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AvsStatusInner>> getAvsStatusWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAvsStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getAvsStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1127,9 +1079,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AvsStatusInner> getAvsStatusWithResponse(String resourceGroupName, String storagePoolName,
         Context context) {
-        final String accept = "application/json";
         return service.getAvsStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1152,11 +1103,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> enableAvsConnectionWithResponseAsync(String resourceGroupName,
         String storagePoolName, StoragePoolEnableAvsConnectionPost properties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.enableAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.enableAvsConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1191,9 +1140,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> enableAvsConnectionWithResponse(String resourceGroupName, String storagePoolName,
         StoragePoolEnableAvsConnectionPost properties, Context context) {
-        final String contentType = "application/json";
         return service.enableAvsConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -1278,10 +1226,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> disableAvsConnectionWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        return FluxUtil
-            .withContext(context -> service.disableAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disableAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1393,12 +1341,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> finalizeAvsConnectionWithResponseAsync(String resourceGroupName,
         String storagePoolName, StoragePoolFinalizeAvsConnectionPost properties) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.finalizeAvsConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
-                contentType, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.finalizeAvsConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -1433,9 +1378,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> finalizeAvsConnectionWithResponse(String resourceGroupName, String storagePoolName,
         StoragePoolFinalizeAvsConnectionPost properties, Context context) {
-        final String contentType = "application/json";
         return service.finalizeAvsConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -1520,10 +1464,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> repairAvsConnectionWithResponseAsync(String resourceGroupName,
         String storagePoolName) {
-        return FluxUtil
-            .withContext(context -> service.repairAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.repairAvsConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1635,12 +1579,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PlatformConsoleActivationCodeInner>>
         listPlatformConsoleActivationCodeWithResponseAsync(String resourceGroupName, String storagePoolName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPlatformConsoleActivationCode(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listPlatformConsoleActivationCode(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1664,9 +1606,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PlatformConsoleActivationCodeInner> listPlatformConsoleActivationCodeWithResponse(
         String resourceGroupName, String storagePoolName, Context context) {
-        final String accept = "application/json";
         return service.listPlatformConsoleActivationCodeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1692,13 +1633,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PlatformConsoleAuthResultInner>> configurePlatformConsoleAuthWithResponseAsync(
         String resourceGroupName, String storagePoolName, PlatformConsoleAuthConfig config) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.configurePlatformConsoleAuth(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
-                contentType, accept, config, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.configurePlatformConsoleAuth(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, storagePoolName,
+            APPLICATION_JSON, APPLICATION_JSON, config, context), () -> this.client.getContext());
     }
 
     /**
@@ -1723,10 +1660,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PlatformConsoleAuthResultInner> configurePlatformConsoleAuthWithResponse(String resourceGroupName,
         String storagePoolName, PlatformConsoleAuthConfig config, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.configurePlatformConsoleAuthSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, contentType, accept, config, context);
+            this.client.getSubscriptionId(), resourceGroupName, storagePoolName, APPLICATION_JSON, APPLICATION_JSON,
+            config, context);
     }
 
     @Override
@@ -1749,13 +1685,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StoragePoolInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StoragePoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1784,11 +1717,9 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StoragePoolInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StoragePoolListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1803,13 +1734,10 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StoragePoolInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StoragePoolInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1838,10 +1766,8 @@ public final class StoragePoolsClientImpl implements StoragePoolsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StoragePoolInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StoragePoolListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

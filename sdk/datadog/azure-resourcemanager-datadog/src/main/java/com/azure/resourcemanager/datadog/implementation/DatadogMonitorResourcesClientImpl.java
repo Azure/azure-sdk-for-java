@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.datadog.implementation;
 
+import static com.azure.resourcemanager.datadog.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datadog.fluent.DatadogMonitorResourcesClient;
@@ -103,6 +104,8 @@ public final class DatadogMonitorResourcesClientImpl implements DatadogMonitorRe
             @BodyParam("application/json") SaaSData body, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * link the latest Saas to the monitor
      * 
@@ -119,11 +122,10 @@ public final class DatadogMonitorResourcesClientImpl implements DatadogMonitorRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LatestLinkedSaaSResponseInner>> latestLinkedSaaSWithResponseAsync(String resourceGroupName,
         String monitorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.latestLinkedSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.latestLinkedSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -148,9 +150,8 @@ public final class DatadogMonitorResourcesClientImpl implements DatadogMonitorRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LatestLinkedSaaSResponseInner> latestLinkedSaaSWithResponse(String resourceGroupName,
         String monitorName, Context context) {
-        final String accept = "application/json";
         return service.latestLinkedSaaSSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -173,12 +174,9 @@ public final class DatadogMonitorResourcesClientImpl implements DatadogMonitorRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> linkSaaSWithResponseAsync(String resourceGroupName, String monitorName,
         SaaSData body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.linkSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.linkSaaS(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -212,10 +210,9 @@ public final class DatadogMonitorResourcesClientImpl implements DatadogMonitorRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> linkSaaSWithResponse(String resourceGroupName, String monitorName, SaaSData body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.linkSaaSSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, monitorName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
     /**

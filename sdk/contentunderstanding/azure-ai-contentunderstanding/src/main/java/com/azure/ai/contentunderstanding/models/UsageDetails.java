@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -253,12 +252,8 @@ public final class UsageDetails implements JsonSerializable<UsageDetails> {
      */
     @Generated
     public static UsageDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UsageDetails deserializedUsageDetails = new UsageDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.ai.contentunderstanding.implementation.ClientUtils.readObject(jsonReader, UsageDetails::new,
+            (deserializedUsageDetails, fieldName, reader) -> {
                 if ("documentPagesMinimal".equals(fieldName)) {
                     deserializedUsageDetails.documentPagesMinimal = reader.getNullable(JsonReader::getInt);
                 } else if ("documentPagesBasic".equals(fieldName)) {
@@ -285,9 +280,6 @@ public final class UsageDetails implements JsonSerializable<UsageDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsageDetails;
-        });
+            });
     }
 }

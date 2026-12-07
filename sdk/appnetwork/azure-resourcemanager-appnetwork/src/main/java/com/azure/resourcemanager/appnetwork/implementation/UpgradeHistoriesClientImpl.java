@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appnetwork.implementation;
 
+import static com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appnetwork.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.appnetwork.fluent.UpgradeHistoriesClient;
 import com.azure.resourcemanager.appnetwork.fluent.models.UpgradeHistoryInner;
 import com.azure.resourcemanager.appnetwork.implementation.models.UpgradeHistoryListResult;
@@ -99,6 +100,8 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List the upgrade history of an Azure Kubernetes Application Network member.
      * 
@@ -114,13 +117,13 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeHistoryInner>> listByAppLinkMemberSinglePageAsync(String resourceGroupName,
         String appLinkName, String appLinkMemberName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAppLinkMember(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, accept, context))
-            .<PagedResponse<UpgradeHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAppLinkMember(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -148,23 +151,6 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param appLinkName The name of the AppLink.
      * @param appLinkMemberName The name of the AppLinkMember.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UpgradeHistory list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UpgradeHistoryInner> listByAppLinkMemberSinglePage(String resourceGroupName,
-        String appLinkName, String appLinkMemberName) {
-        return listByAppLinkMemberSinglePage(resourceGroupName, appLinkName, appLinkMemberName, Context.NONE);
-    }
-
-    /**
-     * List the upgrade history of an Azure Kubernetes Application Network member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param appLinkName The name of the AppLink.
-     * @param appLinkMemberName The name of the AppLinkMember.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -174,12 +160,10 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpgradeHistoryInner> listByAppLinkMemberSinglePage(String resourceGroupName,
         String appLinkName, String appLinkMemberName, Context context) {
-        final String accept = "application/json";
-        Response<UpgradeHistoryListResult> res
-            = service.listByAppLinkMemberSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, appLinkName, appLinkMemberName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UpgradeHistoryListResult> res = service.listByAppLinkMemberSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, appLinkName,
+            appLinkMemberName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -210,13 +194,10 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeHistoryInner>> listByAppLinkMemberNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAppLinkMemberNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UpgradeHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAppLinkMemberNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -245,10 +226,8 @@ public final class UpgradeHistoriesClientImpl implements UpgradeHistoriesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpgradeHistoryInner> listByAppLinkMemberNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<UpgradeHistoryListResult> res
-            = service.listByAppLinkMemberNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAppLinkMemberNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

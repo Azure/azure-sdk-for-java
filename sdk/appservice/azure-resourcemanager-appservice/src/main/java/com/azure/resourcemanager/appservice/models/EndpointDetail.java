@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -112,12 +111,8 @@ public final class EndpointDetail implements JsonSerializable<EndpointDetail> {
      * @throws IOException If an error occurs while reading the EndpointDetail.
      */
     public static EndpointDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EndpointDetail deserializedEndpointDetail = new EndpointDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EndpointDetail::new, (deserializedEndpointDetail, fieldName, reader) -> {
                 if ("ipAddress".equals(fieldName)) {
                     deserializedEndpointDetail.ipAddress = reader.getString();
                 } else if ("port".equals(fieldName)) {
@@ -129,9 +124,6 @@ public final class EndpointDetail implements JsonSerializable<EndpointDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEndpointDetail;
-        });
+            });
     }
 }

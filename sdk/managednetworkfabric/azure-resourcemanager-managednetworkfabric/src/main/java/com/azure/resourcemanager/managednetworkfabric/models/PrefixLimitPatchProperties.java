@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class PrefixLimitPatchProperties implements JsonSerializable<Prefix
      * @throws IOException If an error occurs while reading the PrefixLimitPatchProperties.
      */
     public static PrefixLimitPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrefixLimitPatchProperties deserializedPrefixLimitPatchProperties = new PrefixLimitPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrefixLimitPatchProperties::new, (deserializedPrefixLimitPatchProperties, fieldName, reader) -> {
                 if ("maximumRoutes".equals(fieldName)) {
                     deserializedPrefixLimitPatchProperties.maximumRoutes = reader.getNullable(JsonReader::getInt);
                 } else if ("threshold".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class PrefixLimitPatchProperties implements JsonSerializable<Prefix
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrefixLimitPatchProperties;
-        });
+            });
     }
 }

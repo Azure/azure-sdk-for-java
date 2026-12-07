@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -211,12 +210,8 @@ public final class ServerEndpointSyncStatus implements JsonSerializable<ServerEn
      * @throws IOException If an error occurs while reading the ServerEndpointSyncStatus.
      */
     public static ServerEndpointSyncStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerEndpointSyncStatus deserializedServerEndpointSyncStatus = new ServerEndpointSyncStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerEndpointSyncStatus::new, (deserializedServerEndpointSyncStatus, fieldName, reader) -> {
                 if ("downloadHealth".equals(fieldName)) {
                     deserializedServerEndpointSyncStatus.downloadHealth
                         = ServerEndpointHealthState.fromString(reader.getString());
@@ -256,9 +251,6 @@ public final class ServerEndpointSyncStatus implements JsonSerializable<ServerEn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerEndpointSyncStatus;
-        });
+            });
     }
 }

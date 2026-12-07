@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.DeleteOptions;
 import com.azure.resourcemanager.compute.models.NetworkInterfaceAuxiliaryMode;
@@ -366,13 +365,9 @@ public final class VirtualMachineScaleSetUpdateNetworkConfigurationProperties
      */
     public static VirtualMachineScaleSetUpdateNetworkConfigurationProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineScaleSetUpdateNetworkConfigurationProperties deserializedVirtualMachineScaleSetUpdateNetworkConfigurationProperties
-                = new VirtualMachineScaleSetUpdateNetworkConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineScaleSetUpdateNetworkConfigurationProperties::new,
+            (deserializedVirtualMachineScaleSetUpdateNetworkConfigurationProperties, fieldName, reader) -> {
                 if ("primary".equals(fieldName)) {
                     deserializedVirtualMachineScaleSetUpdateNetworkConfigurationProperties.primary
                         = reader.getNullable(JsonReader::getBoolean);
@@ -411,9 +406,6 @@ public final class VirtualMachineScaleSetUpdateNetworkConfigurationProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineScaleSetUpdateNetworkConfigurationProperties;
-        });
+            });
     }
 }

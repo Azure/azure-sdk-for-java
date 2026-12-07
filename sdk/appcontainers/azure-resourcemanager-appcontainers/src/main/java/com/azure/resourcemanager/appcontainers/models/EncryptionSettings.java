@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class EncryptionSettings implements JsonSerializable<EncryptionSett
      * @throws IOException If an error occurs while reading the EncryptionSettings.
      */
     public static EncryptionSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EncryptionSettings deserializedEncryptionSettings = new EncryptionSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EncryptionSettings::new, (deserializedEncryptionSettings, fieldName, reader) -> {
                 if ("containerAppAuthEncryptionSecretName".equals(fieldName)) {
                     deserializedEncryptionSettings.containerAppAuthEncryptionSecretName = reader.getString();
                 } else if ("containerAppAuthSigningSecretName".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class EncryptionSettings implements JsonSerializable<EncryptionSett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEncryptionSettings;
-        });
+            });
     }
 }

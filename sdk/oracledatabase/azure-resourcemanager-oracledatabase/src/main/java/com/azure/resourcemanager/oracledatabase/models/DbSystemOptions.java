@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,21 +68,14 @@ public final class DbSystemOptions implements JsonSerializable<DbSystemOptions> 
      * @throws IOException If an error occurs while reading the DbSystemOptions.
      */
     public static DbSystemOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DbSystemOptions deserializedDbSystemOptions = new DbSystemOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DbSystemOptions::new, (deserializedDbSystemOptions, fieldName, reader) -> {
                 if ("storageManagement".equals(fieldName)) {
                     deserializedDbSystemOptions.storageManagement
                         = StorageManagementType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDbSystemOptions;
-        });
+            });
     }
 }
