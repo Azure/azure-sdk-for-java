@@ -13,10 +13,10 @@ import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.file.share.ShareFileAsyncClient;
 import com.azure.storage.file.share.ShareServiceVersion;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.ShareAsyncClientInternal;
 import com.azure.storage.file.share.implementation.ShareFileAsyncClientInternal;
 import com.azure.storage.file.share.models.ShareTokenIntent;
@@ -62,6 +62,7 @@ public final class ShareLeaseAsyncClient {
     private final String accountName;
     private final ShareFileAsyncClientInternal fileLeaseInternal;
     private final ShareAsyncClientInternal shareLeaseInternal;
+    private final ResourcePath leasedResourcePath;
 
     private volatile String leaseId;
 
@@ -80,9 +81,11 @@ public final class ShareLeaseAsyncClient {
         if (isShareFile) {
             this.fileLeaseInternal = new ShareFileAsyncClientInternal(this.client.getFiles());
             this.shareLeaseInternal = null;
+            this.leasedResourcePath = ResourcePath.of(url, shareName, resourcePath);
         } else {
             this.fileLeaseInternal = null;
             this.shareLeaseInternal = new ShareAsyncClientInternal(this.client.getShares());
+            this.leasedResourcePath = ResourcePath.of(url, shareName);
         }
     }
 
@@ -91,9 +94,7 @@ public final class ShareLeaseAsyncClient {
      * (share, or share/file when the lease is on a file).
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return isShareFile
-            ? RequestOptionsHelper.fileRequestOptions(context, client.getUrl(), shareName, resourcePath)
-            : RequestOptionsHelper.shareRequestOptions(context, client.getUrl(), shareName);
+        return leasedResourcePath.requestOptions(context);
     }
 
     /**

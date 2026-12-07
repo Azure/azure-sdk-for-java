@@ -37,7 +37,7 @@ import com.azure.storage.queue.implementation.models.QueuesGetAccessPolicyHeader
 import com.azure.storage.queue.implementation.models.QueuesGetPropertiesHeaders;
 import com.azure.storage.queue.models.UserDelegationKey;
 import com.azure.storage.queue.implementation.util.ModelHelper;
-import com.azure.storage.queue.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.queue.implementation.util.QueueSasImplUtil;
 import com.azure.storage.queue.models.PeekedMessageItem;
 import com.azure.storage.queue.models.QueueMessageDecodingError;
@@ -93,6 +93,8 @@ public final class QueueClient {
     private final QueueClientInternal queueClientInternal;
     private final QueueMessagesClientInternal messagesClientInternal;
     private final QueueMessageIdsClientInternal messageIdsClientInternal;
+    private final ResourcePath queuePath;
+    private final ResourcePath messagesPath;
     private final String queueName;
     private final String accountName;
     private final QueueServiceVersion serviceVersion;
@@ -123,6 +125,8 @@ public final class QueueClient {
         this.queueClientInternal = new QueueClientInternal(azureQueueStorage.getQueues());
         this.messagesClientInternal = new QueueMessagesClientInternal(azureQueueStorage.getMessages());
         this.messageIdsClientInternal = new QueueMessageIdsClientInternal(azureQueueStorage.getMessageIds());
+        this.queuePath = ResourcePath.of(azureQueueStorage.getUrl(), queueName);
+        this.messagesPath = queuePath.append("messages");
         this.queueName = queueName;
         this.accountName = accountName;
         this.serviceVersion = serviceVersion;
@@ -225,8 +229,7 @@ public final class QueueClient {
         Context finalContext = context == null ? Context.NONE : context;
         try {
             Supplier<Response<Void>> operation = () -> {
-                RequestOptions requestOptions
-                    = RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName);
+                RequestOptions requestOptions = queuePath.requestOptions(finalContext);
                 return this.queueClientInternal.createWithResponse(null, metadata, requestOptions);
             };
 
@@ -296,8 +299,7 @@ public final class QueueClient {
         Context finalContext = context == null ? Context.NONE : context;
         try {
             Supplier<Response<Void>> operation = () -> {
-                RequestOptions requestOptions
-                    = RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName);
+                RequestOptions requestOptions = queuePath.requestOptions(finalContext);
                 return this.queueClientInternal.createWithResponse(null, metadata, requestOptions);
             };
             Response<Void> response = submitThreadPool(operation, LOGGER, timeout);
@@ -363,8 +365,8 @@ public final class QueueClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Supplier<Response<Void>> operation = () -> this.queueClientInternal.deleteWithResponse(null,
-            RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+        Supplier<Response<Void>> operation
+            = () -> this.queueClientInternal.deleteWithResponse(null, queuePath.requestOptions(finalContext));
         return submitThreadPool(operation, LOGGER, timeout);
     }
 
@@ -423,8 +425,8 @@ public final class QueueClient {
     public Response<Boolean> deleteIfExistsWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         try {
-            Supplier<Response<Void>> operation = () -> this.queueClientInternal.deleteWithResponse(null,
-                RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+            Supplier<Response<Void>> operation
+                = () -> this.queueClientInternal.deleteWithResponse(null, queuePath.requestOptions(finalContext));
 
             Response<Void> response = submitThreadPool(operation, LOGGER, timeout);
             return new SimpleResponse<>(response, true);
@@ -496,8 +498,7 @@ public final class QueueClient {
     public Response<QueueProperties> getPropertiesWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Supplier<Response<QueuesGetPropertiesHeaders>> operation
-            = () -> this.queueClientInternal.getPropertiesWithResponse(null,
-                RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+            = () -> this.queueClientInternal.getPropertiesWithResponse(null, queuePath.requestOptions(finalContext));
 
         Response<QueuesGetPropertiesHeaders> response = submitThreadPool(operation, LOGGER, timeout);
         return new SimpleResponse<>(response, ModelHelper.transformQueueProperties(response.getValue()));
@@ -581,8 +582,7 @@ public final class QueueClient {
     public Response<Void> setMetadataWithResponse(Map<String, String> metadata, Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Supplier<Response<Void>> operation = () -> {
-            RequestOptions requestOptions
-                = RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName);
+            RequestOptions requestOptions = queuePath.requestOptions(finalContext);
             return this.queueClientInternal.setMetadataWithResponse(null, metadata, requestOptions);
         };
 
@@ -614,8 +614,7 @@ public final class QueueClient {
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<QueueSignedIdentifier> getAccessPolicy() {
         ResponseBase<QueuesGetAccessPolicyHeaders, SignedIdentifiers> responseBase
-            = queueClientInternal.getAccessPolicyWithResponse(null,
-                RequestOptionsHelper.queueRequestOptions(Context.NONE, azureQueueStorage.getUrl(), queueName));
+            = queueClientInternal.getAccessPolicyWithResponse(null, queuePath.requestOptions(Context.NONE));
 
         Supplier<PagedResponse<QueueSignedIdentifier>> response
             = () -> new PagedResponseBase<QueuesGetAccessPolicyHeaders, QueueSignedIdentifier>(
@@ -690,9 +689,8 @@ public final class QueueClient {
     public Response<Void> setAccessPolicyWithResponse(List<QueueSignedIdentifier> permissions, Duration timeout,
         Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Supplier<Response<Void>> operation
-            = () -> this.queueClientInternal.setAccessPolicyWithResponse(null, new SignedIdentifiers(permissions),
-                RequestOptionsHelper.queueRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+        Supplier<Response<Void>> operation = () -> this.queueClientInternal.setAccessPolicyWithResponse(null,
+            new SignedIdentifiers(permissions), queuePath.requestOptions(finalContext));
 
         return submitThreadPool(operation, LOGGER, timeout);
     }
@@ -748,8 +746,8 @@ public final class QueueClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> clearMessagesWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Supplier<Response<Void>> operation = () -> this.messagesClientInternal.clearWithResponse(null,
-            RequestOptionsHelper.messagesRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+        Supplier<Response<Void>> operation
+            = () -> this.messagesClientInternal.clearWithResponse(null, messagesPath.requestOptions(finalContext));
 
         return submitThreadPool(operation, LOGGER, timeout);
     }
@@ -924,8 +922,7 @@ public final class QueueClient {
 
         Supplier<Response<ListOfSentMessage>> operation
             = () -> this.messagesClientInternal.enqueueWithResponse(queueMessage, visibilityTimeoutInSeconds,
-                timeToLiveInSeconds, null,
-                RequestOptionsHelper.messagesRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+                timeToLiveInSeconds, null, messagesPath.requestOptions(finalContext));
 
         Response<ListOfSentMessage> response = submitThreadPool(operation, LOGGER, timeout);
 
@@ -1045,7 +1042,7 @@ public final class QueueClient {
         Integer visibilityTimeoutInSeconds = (visibilityTimeout == null) ? null : (int) visibilityTimeout.getSeconds();
         Supplier<ResponseBase<MessagesDequeueHeaders, ReceivedMessages>> operation
             = () -> this.messagesClientInternal.dequeueWithResponse(maxMessages, visibilityTimeoutInSeconds, null,
-                RequestOptionsHelper.messagesRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+                messagesPath.requestOptions(finalContext));
 
         ResponseBase<MessagesDequeueHeaders, ReceivedMessages> response = submitThreadPool(operation, LOGGER, timeout);
 
@@ -1165,9 +1162,8 @@ public final class QueueClient {
     PagedIterable<PeekedMessageItem> peekMessagesWithOptionalTimeout(Integer maxMessages, Duration timeout,
         Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Supplier<ResponseBase<MessagesPeekHeaders, PeekedMessages>> operation
-            = () -> this.messagesClientInternal.peekWithResponse(maxMessages, null,
-                RequestOptionsHelper.messagesRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName));
+        Supplier<ResponseBase<MessagesPeekHeaders, PeekedMessages>> operation = () -> this.messagesClientInternal
+            .peekWithResponse(maxMessages, null, messagesPath.requestOptions(finalContext));
 
         ResponseBase<MessagesPeekHeaders, PeekedMessages> response = submitThreadPool(operation, LOGGER, timeout);
 
@@ -1306,8 +1302,8 @@ public final class QueueClient {
         Duration finalVisibilityTimeout = visibilityTimeout == null ? Duration.ZERO : visibilityTimeout;
         Supplier<Response<MessageIdsUpdateHeaders>> operation
             = () -> this.messageIdsClientInternal.updateWithResponse(messageId, popReceipt,
-                (int) finalVisibilityTimeout.getSeconds(), null, message, RequestOptionsHelper
-                    .messageIdRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName, messageId));
+                (int) finalVisibilityTimeout.getSeconds(), null, message,
+                messagesPath.append(messageId).requestOptions(finalContext));
 
         Response<MessageIdsUpdateHeaders> response = submitThreadPool(operation, LOGGER, timeout);
 
@@ -1381,9 +1377,8 @@ public final class QueueClient {
         Context context) {
         ModelHelper.validateMessageId(messageId);
         Context finalContext = context == null ? Context.NONE : context;
-        Supplier<Response<Void>> operation
-            = () -> this.messageIdsClientInternal.deleteWithResponse(messageId, popReceipt, null, RequestOptionsHelper
-                .messageIdRequestOptions(finalContext, azureQueueStorage.getUrl(), queueName, messageId));
+        Supplier<Response<Void>> operation = () -> this.messageIdsClientInternal.deleteWithResponse(messageId,
+            popReceipt, null, messagesPath.append(messageId).requestOptions(finalContext));
 
         return submitThreadPool(operation, LOGGER, timeout);
     }

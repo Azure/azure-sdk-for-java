@@ -12,7 +12,6 @@ import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.PagedResponseBase;
-import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.http.rest.SimpleResponse;
@@ -35,7 +34,7 @@ import com.azure.storage.file.share.implementation.models.ListSharesResponse;
 import com.azure.storage.file.share.implementation.models.ServicesGetUserDelegationKeyHeaders;
 import com.azure.storage.file.share.implementation.models.ServicesListSharesSegmentHeaders;
 import com.azure.storage.file.share.implementation.util.ModelHelper;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.file.share.models.ListSharesOptions;
 import com.azure.storage.file.share.models.ShareCorsRule;
 import com.azure.storage.file.share.models.ShareItem;
@@ -238,7 +237,7 @@ public final class ShareServiceClient {
             Callable<ResponseBase<ServicesListSharesSegmentHeaders, ListSharesResponse>> operation
                 = () -> this.serviceClientInternal.listSharesSegmentWithResponse(prefix, nextMarker,
                     pageSize == null ? maxResultsPerPage : pageSize, null, include,
-                    new RequestOptions().setContext(finalContext));
+                    ResourcePath.account().requestOptions(finalContext));
 
             ResponseBase<ServicesListSharesSegmentHeaders, ListSharesResponse> response
                 = sendRequest(operation, timeout, ShareStorageException.class);
@@ -316,7 +315,7 @@ public final class ShareServiceClient {
     public Response<ShareServiceProperties> getPropertiesWithResponse(Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Callable<Response<ShareServiceProperties>> operation = () -> this.serviceClientInternal
-            .getPropertiesWithResponse(null, new RequestOptions().setContext(finalContext));
+            .getPropertiesWithResponse(null, ResourcePath.account().requestOptions(finalContext));
 
         Response<ShareServiceProperties> response = sendRequest(operation, timeout, ShareStorageException.class);
         return new SimpleResponse<>(response, response.getValue());
@@ -448,7 +447,7 @@ public final class ShareServiceClient {
         Context context) {
         Context finalContext = context == null ? Context.NONE : context;
         Callable<Response<Void>> operation = () -> this.serviceClientInternal.setPropertiesWithResponse(properties,
-            null, new RequestOptions().setContext(finalContext));
+            null, ResourcePath.account().requestOptions(finalContext));
 
         return sendRequest(operation, timeout, ShareStorageException.class);
     }
@@ -617,7 +616,7 @@ public final class ShareServiceClient {
             = CoreUtils.isNullOrEmpty(snapshot) ? DeleteSnapshotsOptionType.INCLUDE : null;
         Callable<Response<Void>> operation
             = () -> shareClientInternal.deleteWithResponse(snapshot, null, deleteSnapshots, null,
-                RequestOptionsHelper.shareRequestOptions(finalContext, azureFileStorageClient.getUrl(), shareName));
+                ResourcePath.of(azureFileStorageClient.getUrl(), shareName).requestOptions(finalContext));
 
         return sendRequest(operation, timeout, ShareStorageException.class);
     }
@@ -808,9 +807,9 @@ public final class ShareServiceClient {
     public Response<ShareClient> undeleteShareWithResponse(String deletedShareName, String deletedShareVersion,
         Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Callable<Response<Void>> operation = () -> shareClientInternal.restoreWithResponse(null, deletedShareName,
-            deletedShareVersion,
-            RequestOptionsHelper.shareRequestOptions(finalContext, azureFileStorageClient.getUrl(), deletedShareName));
+        Callable<Response<Void>> operation
+            = () -> shareClientInternal.restoreWithResponse(null, deletedShareName, deletedShareVersion,
+                ResourcePath.of(azureFileStorageClient.getUrl(), deletedShareName).requestOptions(finalContext));
 
         return new SimpleResponse<>(sendRequest(operation, timeout, ShareStorageException.class),
             getShareClient(deletedShareName));
@@ -873,7 +872,7 @@ public final class ShareServiceClient {
                         ? ""
                         : Constants.ISO_8601_UTC_DATE_FORMATTER.format(options.getStartsOn()))
                     .setDelegatedUserTenantId(options.getDelegatedUserTenantId()),
-                null, new RequestOptions().setContext(finalContext));
+                null, ResourcePath.account().requestOptions(finalContext));
 
         ResponseBase<ServicesGetUserDelegationKeyHeaders, UserDelegationKey> response
             = sendRequest(operation, timeout, ShareStorageException.class);

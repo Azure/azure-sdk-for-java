@@ -9,6 +9,7 @@ import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.core.http.rest.SimpleResponse;
+import com.azure.core.util.CoreUtils;
 import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.UrlBuilder;
 import com.azure.core.util.logging.ClientLogger;
@@ -16,6 +17,7 @@ import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.storage.common.ParallelTransferOptions;
 import com.azure.storage.common.Utility;
 import com.azure.storage.common.implementation.Constants;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.file.share.FileSmbProperties;
 import com.azure.storage.file.share.implementation.MessageConstants;
@@ -806,6 +808,23 @@ public class ModelHelper {
         String headerName = error == null ? null : error.getHeaderName();
         return new ShareStorageException(StorageImplUtils.convertStorageExceptionMessage(internal.getMessage(),
             internal.getResponse(), code, headerName), internal.getResponse(), internal.getValue());
+    }
+
+    /**
+     * Gets the {@link ResourcePath} a file or directory client sends its requests to: the share plus the
+     * {@code fileid} query parameter when the client is addressed by file ID, otherwise {@code {share}/{path}}.
+     *
+     * @param accountUrl The client's account URL.
+     * @param shareName The share name.
+     * @param path The file or directory path within the share; empty for the share's root directory.
+     * @param fileId The file ID, or {@code null}/empty when the client is addressed by path.
+     * @return The {@link ResourcePath} of the file or directory.
+     */
+    public static ResourcePath fileOrDirectoryResourcePath(String accountUrl, String shareName, String path,
+        String fileId) {
+        return CoreUtils.isNullOrEmpty(fileId)
+            ? ResourcePath.of(accountUrl, shareName, path)
+            : ResourcePath.of(accountUrl, shareName).withQueryParameter("fileid", fileId);
     }
 
     /**
