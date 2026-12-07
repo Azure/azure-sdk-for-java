@@ -41,6 +41,7 @@ extends:
                       versionSpec: '${{ javaVersion }}'
                       jdkArchitectureOption: x64
                       jdkSourceOption: PreInstalled
+                  - template: /eng/pipelines/templates/steps/maven-authenticate.yml
                   - script: |
                       python3 sdk/cosmos-v5/azure-cosmos/verify-build.py --maven-repository "$(Agent.TempDirectory)/cosmos-v5-validation-java${{ javaVersion }}-$(Build.BuildId)-$(System.JobAttempt)"
                     displayName: Cold reactor bootstrap and Cosmos v5 build verification
