@@ -6399,14 +6399,6 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
         String firstRegionCanonicalLower = this.writeRegions.get(0).toLowerCase(Locale.ROOT);
         String secondRegionCanonicalLower = this.writeRegions.get(1).toLowerCase(Locale.ROOT);
 
-        System.setProperty(
-            "COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG",
-            "{\"isPartitionLevelCircuitBreakerEnabled\": true, "
-                + "\"circuitBreakerType\": \"CONSECUTIVE_EXCEPTION_COUNT_BASED\","
-                + "\"consecutiveExceptionCountToleratedForReads\": 10,"
-                + "\"consecutiveExceptionCountToleratedForWrites\": 5,"
-                + "}");
-
         CosmosClientBuilder clientBuilder = getClientBuilder()
             .multipleWriteRegionsEnabled(true)
             .preferredRegions(this.writeRegions);
@@ -6420,6 +6412,13 @@ public class PerPartitionCircuitBreakerE2ETests extends FaultInjectionTestBase {
         CosmosAsyncClient asyncClient = null;
         FailoverMetricsTestHelper metrics = new FailoverMetricsTestHelper();
         try {
+            System.setProperty(
+                "COSMOS.PARTITION_LEVEL_CIRCUIT_BREAKER_CONFIG",
+                "{\"isPartitionLevelCircuitBreakerEnabled\": true, "
+                    + "\"circuitBreakerType\": \"CONSECUTIVE_EXCEPTION_COUNT_BASED\","
+                    + "\"consecutiveExceptionCountToleratedForReads\": 10,"
+                    + "\"consecutiveExceptionCountToleratedForWrites\": 5,"
+                    + "}");
             asyncClient = clientBuilder.clientTelemetryConfig(metrics.createTelemetryConfig()).buildAsyncClient();
 
             CosmosAsyncContainer containerA = asyncClient

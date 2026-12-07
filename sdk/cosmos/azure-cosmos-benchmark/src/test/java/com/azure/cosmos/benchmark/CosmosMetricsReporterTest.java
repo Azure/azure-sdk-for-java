@@ -67,23 +67,28 @@ public class CosmosMetricsReporterTest {
         CosmosContainer resultsContainer = Mockito.mock(CosmosContainer.class);
         CpuMemoryReader cpuReader = Mockito.mock(CpuMemoryReader.class);
         AtomicInteger calls = new AtomicInteger();
-        CountDownLatch subsequentTicks = new CountDownLatch(2);
+        CountDownLatch subsequentUploads = new CountDownLatch(2);
 
         Mockito.when(cpuReader.getSystemWideCpuUsage()).thenAnswer(invocation -> {
             int attempt = calls.incrementAndGet();
             if (attempt == 1) {
                 throw new RuntimeException("simulated transient failure on first tick");
             }
-            subsequentTicks.countDown();
             return 0.25f;
         });
+        Mockito.when(resultsContainer.createItem(
+                Mockito.any(ObjectNode.class), Mockito.any(PartitionKey.class), Mockito.isNull()))
+            .thenAnswer(invocation -> {
+                subsequentUploads.countDown();
+                return null;
+            });
 
         CosmosMetricsReporter reporter = new CosmosMetricsReporter(
             registry, null, resultsContainer, cpuReader,
             "ReadThroughput", "test-var", "branch", "commit", 16);
         try {
             reporter.start(25, TimeUnit.MILLISECONDS);
-            assertThat(subsequentTicks.await(5, TimeUnit.SECONDS))
+            assertThat(subsequentUploads.await(5, TimeUnit.SECONDS))
                 .as("Scheduled ticks must continue after an uncaught RuntimeException in an earlier tick")
                 .isTrue();
             assertThat(calls.get()).isGreaterThanOrEqualTo(3);
