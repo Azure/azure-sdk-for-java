@@ -9,10 +9,16 @@ import com.github.javaparser.ParseProblemException;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.InitializerDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
+import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.TypeExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.CatchClause;
+import com.github.javaparser.ast.stmt.ExpressionStmt;
 import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.TryStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
@@ -95,14 +101,15 @@ public class BlobStorageCustomization extends Customization {
                 clazz.getMethodsByName("setIsBlobLevelImmutableStorageEnabled").forEach(MethodDeclaration::remove);
 
                 ast.addImport("com.azure.storage.blob.implementation.accesshelpers.BlobContainerItemPropertiesHelper");
-                clazz.getMembers().addFirst(StaticJavaParser.parseBodyDeclaration("static {"
-                    + "BlobContainerItemPropertiesHelper.setAccessor("
-                    + "    new BlobContainerItemPropertiesHelper.BlobContainerItemPropertiesAccessor() {"
-                    + "    @Override"
-                    + "    public Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {"
-                    + "        return properties.isBlobLevelImmutableStorageEnabled();"
-                    + "    }"
-                    + "}); }"));
+                // ast for:
+                // static { BlobContainerItemPropertiesHelper.setAccessor(
+                //      BlobContainerItemProperties::isBlobLevelImmutableStorageEnabled);
+                //      }
+                clazz.getMembers().addFirst(new InitializerDeclaration(true, new BlockStmt(NodeList.nodeList(
+                    new ExpressionStmt(new MethodCallExpr(new NameExpr("BlobContainerItemPropertiesHelper"),
+                        "setAccessor", NodeList.nodeList(new MethodReferenceExpr(
+                            new TypeExpr(new ClassOrInterfaceType(null, "BlobContainerItemProperties")), null,
+                            "isBlobLevelImmutableStorageEnabled"))))))));
             }));
 
         // Block - Generator

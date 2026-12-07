@@ -240,7 +240,8 @@ public final class FileSystemItemProperties {
      * Get the hasBlobLevelImmutableStorage property: Indicates whether blob level immutable storage is enabled on this
      * file system. Only returned for hierarchical namespace enabled accounts.
      *
-     * @return the hasBlobLevelImmutableStorage value.
+     * @return the hasBlobLevelImmutableStorage value, or null if the service didn't return the value, for example on
+     * accounts without hierarchical namespace or service versions earlier than 2026-12-06.
      */
     public Boolean hasBlobLevelImmutableStorage() {
         return this.hasBlobLevelImmutableStorage;

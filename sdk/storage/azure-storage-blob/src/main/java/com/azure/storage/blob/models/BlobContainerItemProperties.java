@@ -23,14 +23,7 @@ import javax.xml.stream.XMLStreamException;
 public final class BlobContainerItemProperties implements XmlSerializable<BlobContainerItemProperties> {
 
     static {
-        BlobContainerItemPropertiesHelper
-            .setAccessor(new BlobContainerItemPropertiesHelper.BlobContainerItemPropertiesAccessor() {
-
-                @Override
-                public Boolean isBlobLevelImmutableStorageEnabled(BlobContainerItemProperties properties) {
-                    return properties.isBlobLevelImmutableStorageEnabled();
-                }
-            });
+        BlobContainerItemPropertiesHelper.setAccessor(BlobContainerItemProperties::isBlobLevelImmutableStorageEnabled);
     }
 
     /*

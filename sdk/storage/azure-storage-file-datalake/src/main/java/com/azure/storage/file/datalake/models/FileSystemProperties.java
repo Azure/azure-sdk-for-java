@@ -166,7 +166,8 @@ public final class FileSystemProperties {
      * Gets whether blob level immutable storage is enabled on the file system. Only returned for hierarchical namespace
      * enabled accounts.
      *
-     * @return whether blob level immutable storage is enabled on the file system.
+     * @return whether blob level immutable storage is enabled on the file system, or null if the service didn't return
+     * the value, for example on accounts without hierarchical namespace or service versions earlier than 2026-12-06.
      */
     public Boolean hasBlobLevelImmutableStorage() {
         return hasBlobLevelImmutableStorage;
