@@ -79,6 +79,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static com.azure.cosmos.implementation.TestUtils.mockDiagnosticsClientContext;
@@ -1578,6 +1579,76 @@ public class GlobalPartitionEndpointManagerForPPCBUnitTests {
             }
         } finally {
             executor.shutdownNow();
+            registry.close();
+        }
+    }
+
+    @Test(groups = "unit")
+    @SuppressWarnings("unchecked")
+    public void cacheMissBeforeFillKeepsAccurateManagerOwnedCount() throws Exception {
+        RegionalRoutingContext east = new RegionalRoutingContext(LocationEastUsEndpointToLocationPair.getKey());
+        RegionalRoutingContext healthy = new RegionalRoutingContext(LocationEastUs2EndpointToLocationPair.getKey());
+        GlobalEndpointManager endpoints = Mockito.mock(GlobalEndpointManager.class);
+        Mockito.when(endpoints.getApplicableReadRegionalRoutingContexts(Mockito.anyList()))
+            .thenReturn((UnmodifiableList<RegionalRoutingContext>) UnmodifiableList.unmodifiableList(
+                Arrays.asList(east, healthy)));
+        Mockito.when(endpoints.getRegionName(east.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US");
+        Mockito.when(endpoints.getRegionName(healthy.getGatewayRegionalEndpoint(), OperationType.Read)).thenReturn("East US 2");
+
+        DocumentCollection cachedCollection = new DocumentCollection();
+        cachedCollection.setResourceId("rid");
+        cachedCollection.setAltLink("dbs/db/colls/orders");
+        AtomicReference<DocumentCollection> cacheEntry = new AtomicReference<>(null);
+        RxCollectionCache collectionCache = Mockito.mock(RxCollectionCache.class);
+        Mockito.when(collectionCache.getCachedCollectionAtNameOfRid("rid")).thenAnswer(ignored -> cacheEntry.get());
+
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        CosmosClientTelemetryConfig telemetryConfig = new CosmosClientTelemetryConfig()
+            .metricsOptions(new CosmosMicrometerMetricsOptions().meterRegistry(registry).setEnabled(true));
+        String metricName = CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS.toString();
+
+        try (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker manager =
+                 new GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker(endpoints)) {
+            manager.resetCircuitBreakerConfig(PartitionLevelCircuitBreakerConfig.fromExplicitArgs(true));
+            manager.setMetrics(new PerPartitionCircuitBreakerMetrics(
+                registry, Tag.of("ClientCorrelationId", "a"), "account", collectionCache, telemetryConfig));
+            int threshold = manager.getCircuitBreakerConfig().getConsecutiveExceptionCountToleratedForReads();
+
+            RxDocumentServiceRequest range0 = constructRxDocumentServiceRequestInstance(
+                OperationType.Read, ResourceType.Document, "rid", "0", "dbs/db/colls/orders",
+                "AA", "BB", east.getGatewayRegionalEndpoint());
+            RxDocumentServiceRequest range1 = constructRxDocumentServiceRequestInstance(
+                OperationType.Read, ResourceType.Document, "rid", "1", "dbs/db/colls/orders",
+                "BB", "CC", east.getGatewayRegionalEndpoint());
+
+            // Cache miss when range0 fails over -> manager tracks count=1, no gauge registered yet.
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range0, east, false);
+            }
+            assertThat(registry.find(metricName).gauges()).isEmpty();
+
+            // Cache fills and range1 fails over -> gauge binds to manager's live counter and reads 2.
+            cacheEntry.set(cachedCollection);
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range1, east, false);
+            }
+            Gauge gauge = registry.get(metricName).gauge();
+            assertThat(gauge.value()).isEqualTo(2);
+
+            // Recover range0 -> 1; recover range1 -> 0; next failover on range0 -> 1.
+            backdateUnavailableSince(manager, range0.requestContext.resolvedPartitionKeyRange, "rid", east);
+            manager.handleLocationSuccessForPartitionKeyRange(range0);
+            assertThat(gauge.value()).isEqualTo(1);
+
+            backdateUnavailableSince(manager, range1.requestContext.resolvedPartitionKeyRange, "rid", east);
+            manager.handleLocationSuccessForPartitionKeyRange(range1);
+            assertThat(gauge.value()).isZero();
+
+            for (int i = 0; i < threshold; i++) {
+                manager.handleLocationExceptionForPartitionKeyRange(range0, east, false);
+            }
+            assertThat(gauge.value()).isEqualTo(1);
+        } finally {
             registry.close();
         }
     }

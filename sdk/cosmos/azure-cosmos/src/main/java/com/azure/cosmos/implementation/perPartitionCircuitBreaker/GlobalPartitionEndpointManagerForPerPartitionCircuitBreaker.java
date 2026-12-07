@@ -41,6 +41,7 @@ import java.util.PriorityQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.azure.cosmos.implementation.guava25.base.Preconditions.checkNotNull;
@@ -57,6 +58,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
     private ConsecutiveExceptionBasedCircuitBreaker consecutiveExceptionBasedCircuitBreaker;
     private final AtomicReference<GlobalAddressResolver> globalAddressResolverSnapshot;
     private final ConcurrentHashMap<RegionalRoutingContext, String> regionalRoutingContextToRegion;
+    private final ConcurrentHashMap<String, AtomicLong> failedOverPartitionCountByCollectionRid = new ConcurrentHashMap<>();
     private final AtomicBoolean isClosed = new AtomicBoolean(false);
     private final AtomicBoolean isPartitionRecoveryTaskRunning = new AtomicBoolean(false);
     private final AtomicReference<Disposable> partitionRecoveryDisposable = new AtomicReference<>();
@@ -145,7 +147,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
 
             AtomicBoolean isFailoverPossible = new AtomicBoolean(true);
             AtomicBoolean isFailureThresholdBreached = new AtomicBoolean(false);
-            AtomicBoolean transitionedToFailedOver = new AtomicBoolean(false);
+            AtomicReference<AtomicLong> counterToPublish = new AtomicReference<>();
 
             this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.compute(partitionKeyRangeWrapper, (partitionKeyRangeWrapperAsKey, partitionLevelLocationUnavailabilityInfoAsVal) -> {
 
@@ -167,8 +169,13 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     isFailoverPossible.set(
                         partitionLevelLocationUnavailabilityInfoAsVal.areLocationsAvailableForPartitionKeyRange(applicableRegionalRoutingContexts));
 
-                    if (isFailoverPossible.get() && partitionLevelLocationUnavailabilityInfoAsVal.countedAsFailedOver.compareAndSet(false, true)) {
-                        transitionedToFailedOver.set(true);
+                    if (isFailoverPossible.get() && partitionLevelLocationUnavailabilityInfoAsVal.countedCounter.get() == null) {
+                        AtomicLong counter = this.failedOverPartitionCountByCollectionRid.computeIfAbsent(
+                            collectionResourceId, ignored -> new AtomicLong());
+                        if (partitionLevelLocationUnavailabilityInfoAsVal.countedCounter.compareAndSet(null, counter)) {
+                            counter.incrementAndGet();
+                            counterToPublish.set(counter);
+                        }
                     }
                 }
 
@@ -180,8 +187,11 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             // and if failover is possible
             // a failover is only possible when there are available regions left to fail over to
             if (isFailoverPossible.get()) {
-                if (transitionedToFailedOver.get() && this.metrics != null) {
-                    this.metrics.increment(collectionResourceId);
+                AtomicLong counter = counterToPublish.get();
+                if (counter != null
+                    && this.metrics != null
+                    && this.failedOverPartitionCountByCollectionRid.get(collectionResourceId) == counter) {
+                    this.metrics.ensureGaugeRegistered(collectionResourceId, counter);
                 }
                 return;
             }
@@ -199,8 +209,14 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             // no regions to fail over to
             PartitionLevelLocationUnavailabilityInfo removed =
                 this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.remove(partitionKeyRangeWrapper);
-            if (removed != null && removed.countedAsFailedOver.compareAndSet(true, false) && this.metrics != null) {
-                this.metrics.decrement(collectionResourceId);
+            if (removed != null) {
+                AtomicLong counter = removed.countedCounter.getAndSet(null);
+                if (counter != null) {
+                    counter.decrementAndGet();
+                    if (this.metrics != null) {
+                        this.metrics.refreshEnabledState();
+                    }
+                }
             }
         } catch (Exception e) {
             throw wrapAsCosmosException(request, e);
@@ -241,9 +257,11 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     succeededRegionalRoutingContext,
                     request.isReadOnlyRequest());
 
-                if (partitionKeyRangeToFailoverInfoAsVal.countedAsFailedOver.get()
+                AtomicLong counter = partitionKeyRangeToFailoverInfoAsVal.countedCounter.get();
+                if (counter != null
                     && !partitionKeyRangeToFailoverInfoAsVal.hasUnavailableLocation()
-                    && partitionKeyRangeToFailoverInfoAsVal.countedAsFailedOver.compareAndSet(true, false)) {
+                    && partitionKeyRangeToFailoverInfoAsVal.countedCounter.compareAndSet(counter, null)) {
+                    counter.decrementAndGet();
                     transitionedToRecovered.set(true);
                 }
 
@@ -251,7 +269,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                 return partitionKeyRangeToFailoverInfoAsVal;
             });
             if (transitionedToRecovered.get() && this.metrics != null) {
-                this.metrics.decrement(resourceId);
+                this.metrics.refreshEnabledState();
             }
         } catch (Exception e) {
             throw wrapAsCosmosException(request, e);
@@ -649,7 +667,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
         private final ConcurrentHashMap<RegionalRoutingContext, LocationSpecificHealthContext> locationEndpointToLocationSpecificContextForPartition;
         private final ConcurrentHashMap<String, LocationSpecificHealthContext> regionToLocationSpecificHealthContext;
         private final LocationSpecificHealthContextTransitionHandler locationSpecificHealthContextTransitionHandler;
-        private final AtomicBoolean countedAsFailedOver = new AtomicBoolean(false);
+        private final AtomicReference<AtomicLong> countedCounter = new AtomicReference<>();
 
         private PartitionLevelLocationUnavailabilityInfo() {
             this.locationEndpointToLocationSpecificContextForPartition = new ConcurrentHashMap<>();
@@ -787,17 +805,18 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                     this.updateRegionDiagnostics(routingContext, updatedContext);
                     return updatedContext;
                 });
-            if (this.countedAsFailedOver.get() && !this.hasUnavailableLocation()
-                && this.countedAsFailedOver.compareAndSet(true, false)) {
+            AtomicLong counter = this.countedCounter.get();
+            if (counter != null && !this.hasUnavailableLocation()
+                && this.countedCounter.compareAndSet(counter, null)) {
                 if (this.hasUnavailableLocation()
                     && GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
                         .partitionKeyRangeToLocationSpecificUnavailabilityInfo.get(partitionKeyRangeWrapper) == this
-                    && this.countedAsFailedOver.compareAndSet(false, true)) {
+                    && this.countedCounter.compareAndSet(null, counter)) {
                     return;
                 }
+                counter.decrementAndGet();
                 if (GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics != null) {
-                    GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics.decrement(
-                        partitionKeyRangeWrapper.getCollectionResourceId());
+                    GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this.metrics.refreshEnabledState();
                 }
             }
             GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker.this
@@ -898,6 +917,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
     private void clear() {
         this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.clear();
         this.regionalRoutingContextToRegion.clear();
+        this.failedOverPartitionCountByCollectionRid.clear();
     }
 
     private static CosmosException wrapAsCosmosException(RxDocumentServiceRequest request, Exception innerException) {

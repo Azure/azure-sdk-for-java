@@ -16,6 +16,7 @@ import org.testng.annotations.Test;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,11 +54,14 @@ public class PerPartitionCircuitBreakerMetricsTest {
                  secondCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
             assertThat(registry.getMeters()).isEmpty();
 
-            first.increment("db");
-            first.increment("db");
-            first.increment("db2");
-            first.increment("unknown");
-            second.increment("db");
+            AtomicLong firstDb = new AtomicLong(2);
+            AtomicLong firstDb2 = new AtomicLong(1);
+            AtomicLong unknown = new AtomicLong(1);
+            AtomicLong secondDb = new AtomicLong(1);
+            first.ensureGaugeRegistered("db", firstDb);
+            first.ensureGaugeRegistered("db2", firstDb2);
+            first.ensureGaugeRegistered("unknown", unknown);
+            second.ensureGaugeRegistered("db", secondDb);
 
             Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
             assertThat(gauge.getId().getBaseUnit()).isEqualTo("count");
@@ -66,24 +70,21 @@ public class PerPartitionCircuitBreakerMetricsTest {
             assertThat(registry.get(NAME).tag("Container", "account/db2/orders").gauge().value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(3);
 
-            first.decrement("db");
+            firstDb.decrementAndGet();
             assertThat(gauge.value()).isEqualTo(1);
-            first.decrement("db");
+            firstDb.decrementAndGet();
             assertThat(gauge.value()).isZero();
-            first.increment("db");
-            assertThat(gauge.value()).isEqualTo(1);
-
-            for (int i = 1; i < 100_000; i++) {
-                first.increment("db");
-            }
+            firstDb.set(-1); // negative values are clamped on read
+            assertThat(gauge.value()).isZero();
+            firstDb.set(100_000);
             assertThat(gauge.value()).isEqualTo(100_000);
             assertThat(registry.getMeters()).hasSize(3);
 
-            // Disabling dynamically removes only this client's gauges even on a recovery decrement.
+            // Disabling dynamically removes only this client's gauges even on a recovery refresh.
             firstOptions.configureMeter(
                 CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS,
                 new CosmosMicrometerMeterOptions().setEnabled(false));
-            first.decrement("db");
+            first.refreshEnabledState();
             assertThat(registry.getMeters()).hasSize(1);
             assertThat(registry.get(NAME).tag("ClientCorrelationId", "b").gauge().value()).isEqualTo(1);
         } finally {
@@ -100,31 +101,26 @@ public class PerPartitionCircuitBreakerMetricsTest {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
-            metrics.increment("old");
+            AtomicLong oldCounter = new AtomicLong(1);
+            metrics.ensureGaugeRegistered("old", oldCounter);
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
             DocumentCollection replacement = collection("new");
             replacement.setAltLink(old.getAltLink());
             binding.set(replacement);
-            metrics.increment("old");
+            // Stale RID cannot rebind or overwrite once cache points to replacement.
+            metrics.ensureGaugeRegistered("old", new AtomicLong(5));
             assertThat(gauge.value()).isEqualTo(1);
 
-            metrics.decrement("old");
-            assertThat(gauge.value()).isZero();
-            metrics.increment("new");
+            // Replacement RID binds to its own fresh counter even if oldCounter never recovered;
+            // late decrements on oldCounter do not affect the replacement's gauge.
+            AtomicLong newCounter = new AtomicLong(1);
+            metrics.ensureGaugeRegistered("new", newCounter);
             assertThat(gauge.value()).isEqualTo(1);
-            assertThat(registry.getMeters()).hasSize(1);
-
-            // Recreating again while "new" still has count 1 starts fresh at 0 -> 1, and late "new" decrements are ignored.
-            DocumentCollection third = collection("third");
-            third.setAltLink(old.getAltLink());
-            binding.set(third);
-            metrics.increment("third");
+            oldCounter.decrementAndGet();
             assertThat(gauge.value()).isEqualTo(1);
-            metrics.decrement("new");
-            assertThat(gauge.value()).isEqualTo(1);
-            metrics.decrement("third");
+            newCounter.decrementAndGet();
             assertThat(gauge.value()).isZero();
             assertThat(registry.getMeters()).hasSize(1);
         } finally {
@@ -140,28 +136,33 @@ public class PerPartitionCircuitBreakerMetricsTest {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
-            metrics.increment("rid");
+            AtomicLong beforeReset = new AtomicLong(1);
+            metrics.ensureGaugeRegistered("rid", beforeReset);
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
             metrics.reset(true);
             assertThat(gauge.value()).isZero();
             assertThat(registry.get(NAME).gauge()).isSameAs(gauge);
+            // Mutating the old detached counter does not affect the reset gauge.
+            beforeReset.incrementAndGet();
+            assertThat(gauge.value()).isZero();
 
-            metrics.increment("rid");
+            AtomicLong afterReset = new AtomicLong(1);
+            metrics.ensureGaugeRegistered("rid", afterReset);
             assertThat(gauge.value()).isEqualTo(1);
             metrics.reset(false);
             assertThat(registry.getMeters()).isEmpty();
 
-            metrics.increment("rid");
+            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
             assertThat(registry.getMeters()).isEmpty();
 
             metrics.reset(true);
-            metrics.increment("rid");
+            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
             assertThat(registry.get(NAME).gauge().value()).isEqualTo(1);
             metrics.close();
             assertThat(registry.getMeters()).isEmpty();
-            metrics.increment("rid");
+            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
             assertThat(registry.getMeters()).isEmpty();
         } finally {
             registry.close();
@@ -169,8 +170,8 @@ public class PerPartitionCircuitBreakerMetricsTest {
     }
 
     @Test(groups = "unit")
-    public void incrementPausedBeforeRegistrationDoesNotRegisterAfterDisableOrResetFalse() throws Exception {
-        for (boolean disableViaReset : new boolean[] { false, true }) {
+    public void registrationPausedBeforeBindDoesNotLeakAfterDisableOrReset() throws Exception {
+        for (int mode = 0; mode < 3; mode++) {
             CountDownLatch enteredCacheLookup = new CountDownLatch(1);
             CountDownLatch releaseCacheLookup = new CountDownLatch(1);
             RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
@@ -188,7 +189,7 @@ public class PerPartitionCircuitBreakerMetricsTest {
                 AtomicReference<Throwable> workerError = new AtomicReference<>();
                 Thread worker = new Thread(() -> {
                     try {
-                        metrics.increment("db");
+                        metrics.ensureGaugeRegistered("db", new AtomicLong(1));
                     } catch (Throwable t) {
                         workerError.set(t);
                     }
@@ -196,12 +197,14 @@ public class PerPartitionCircuitBreakerMetricsTest {
                 worker.start();
                 try {
                     assertThat(enteredCacheLookup.await(5, TimeUnit.SECONDS)).isTrue();
-                    if (disableViaReset) {
-                        metrics.reset(false);
-                    } else {
+                    if (mode == 0) {
                         options.configureMeter(
                             CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS,
                             new CosmosMicrometerMeterOptions().setEnabled(false));
+                    } else if (mode == 1) {
+                        metrics.reset(false);
+                    } else {
+                        metrics.reset(true);
                     }
                 } finally {
                     releaseCacheLookup.countDown();
@@ -213,29 +216,6 @@ public class PerPartitionCircuitBreakerMetricsTest {
             } finally {
                 registry.close();
             }
-        }
-    }
-
-    @Test(groups = "unit")
-    public void outOfOrderDecrementBeforeIncrementClampsOnReadAndSelfCancels() {
-        RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
-        Mockito.when(cache.getCachedCollectionAtNameOfRid("db")).thenReturn(collection("db"));
-        SimpleMeterRegistry registry = new SimpleMeterRegistry();
-        try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(
-            registry, Tag.of("ClientCorrelationId", "a"), "account",
-            cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
-
-            metrics.decrement("db");
-            Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
-            assertThat(gauge.value()).isZero();
-
-            metrics.increment("db");
-            assertThat(gauge.value()).isZero();
-
-            metrics.increment("db");
-            assertThat(gauge.value()).isEqualTo(1);
-        } finally {
-            registry.close();
         }
     }
 
@@ -257,9 +237,10 @@ public class PerPartitionCircuitBreakerMetricsTest {
         PerPartitionCircuitBreakerMetrics fourth = null;
         try {
             // First keeps "dup", second gets suffixed "dup_2"; both track independent counts.
-            first.increment("db");
-            first.increment("db");
-            second.increment("db");
+            AtomicLong firstCounter = new AtomicLong(2);
+            AtomicLong secondCounter = new AtomicLong(1);
+            first.ensureGaugeRegistered("db", firstCounter);
+            second.ensureGaugeRegistered("db", secondCounter);
 
             Gauge firstGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
@@ -273,12 +254,13 @@ public class PerPartitionCircuitBreakerMetricsTest {
             second.close();
             assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup_2").gauges()).isEmpty();
             assertThat(firstGauge.value()).isEqualTo(2);
-            first.increment("db");
+            firstCounter.incrementAndGet();
             assertThat(firstGauge.value()).isEqualTo(3);
 
             // A new duplicate claims the freed suffix; closing first leaves it intact.
             secondLive = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
-            secondLive.increment("db");
+            AtomicLong secondLiveCounter = new AtomicLong(1);
+            secondLive.ensureGaugeRegistered("db", secondLiveCounter);
             Gauge secondLiveGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup_2", "Container", "account/db/orders").gauge();
             assertThat(secondLiveGauge.value()).isEqualTo(1);
@@ -286,12 +268,12 @@ public class PerPartitionCircuitBreakerMetricsTest {
             first.close();
             assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup").gauges()).isEmpty();
             assertThat(secondLiveGauge.value()).isEqualTo(1);
-            secondLive.increment("db");
+            secondLiveCounter.incrementAndGet();
             assertThat(secondLiveGauge.value()).isEqualTo(2);
 
             // Third reclaims "dup" cleanly without colliding with secondLive ("dup_2").
             third = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
-            third.increment("db");
+            third.ensureGaugeRegistered("db", new AtomicLong(1));
             Gauge thirdGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
             assertThat(thirdGauge.value()).isEqualTo(1);
@@ -301,7 +283,7 @@ public class PerPartitionCircuitBreakerMetricsTest {
             first.close();
             assertThat(thirdGauge.value()).isEqualTo(1);
             fourth = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
-            fourth.increment("db");
+            fourth.ensureGaugeRegistered("db", new AtomicLong(1));
             Gauge fourthGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup_3", "Container", "account/db/orders").gauge();
             assertThat(fourthGauge.value()).isEqualTo(1);
@@ -334,13 +316,13 @@ public class PerPartitionCircuitBreakerMetricsTest {
                  failingCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()));
              PerPartitionCircuitBreakerMetrics nullDependencies = new PerPartitionCircuitBreakerMetrics(registry,
                  Tag.of("ClientCorrelationId", "b"), null, null, null)) {
-            failingLookup.increment("rid");
-            failingLookup.decrement("rid");
+            failingLookup.ensureGaugeRegistered("rid", new AtomicLong(1));
+            failingLookup.refreshEnabledState();
             failingLookup.reset(true);
             failingLookup.reset(false);
 
-            nullDependencies.increment("rid");
-            nullDependencies.decrement("rid");
+            nullDependencies.ensureGaugeRegistered("rid", new AtomicLong(1));
+            nullDependencies.refreshEnabledState();
             nullDependencies.reset(true);
             nullDependencies.reset(false);
             assertThat(registry.getMeters()).isEmpty();
