@@ -6,9 +6,6 @@ spring:
       kafka:
         binder:
           brokers: ${AZURE_EVENTHUBS_NAMESPACE}.servicebus.windows.net:9093
-          configuration:
-            # Event Hubs disconnects when Kafka 4.4 sends cluster and node IDs during negotiation.
-            "[metadata.cluster.check.enable]": false
       bindings:
         consume-in-0:
           destination: aad-auth
