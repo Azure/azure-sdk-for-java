@@ -14,6 +14,8 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -48,20 +50,25 @@ public class PerPartitionCircuitBreakerMetricsTest {
         Mockito.when(secondCache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
             .thenAnswer(invocation -> collection(invocation.getArgument(0)));
 
+        Map<String, AtomicLong> firstCounts = new ConcurrentHashMap<>();
+        Map<String, AtomicLong> secondCounts = new ConcurrentHashMap<>();
         try (PerPartitionCircuitBreakerMetrics first = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  firstCache, telemetryConfig(registry, firstOptions));
              PerPartitionCircuitBreakerMetrics second = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "b"), "account",
                  secondCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+            first.bindCounterSource(firstCounts);
+            second.bindCounterSource(secondCounts);
             assertThat(registry.getMeters()).isEmpty();
 
             AtomicLong firstDb = new AtomicLong(2);
-            AtomicLong firstDb2 = new AtomicLong(1);
-            AtomicLong unknown = new AtomicLong(1);
-            AtomicLong secondDb = new AtomicLong(1);
-            first.ensureGaugeRegistered("db", firstDb);
-            first.ensureGaugeRegistered("db2", firstDb2);
-            first.ensureGaugeRegistered("unknown", unknown);
-            second.ensureGaugeRegistered("db", secondDb);
+            firstCounts.put("db", firstDb);
+            firstCounts.put("db2", new AtomicLong(1));
+            firstCounts.put("unknown", new AtomicLong(1));
+            secondCounts.put("db", new AtomicLong(1));
+            first.ensureGaugeRegistered("db");
+            first.ensureGaugeRegistered("db2");
+            first.ensureGaugeRegistered("unknown");
+            second.ensureGaugeRegistered("db");
 
             Gauge gauge = registry.get(NAME).tags("ClientCorrelationId", "a", "Container", "account/db/orders").gauge();
             assertThat(gauge.getId().getBaseUnit()).isEqualTo("count");
@@ -99,10 +106,13 @@ public class PerPartitionCircuitBreakerMetricsTest {
         RxCollectionCache cache = Mockito.mock(RxCollectionCache.class);
         Mockito.when(cache.getCachedCollectionAtNameOfRid(Mockito.anyString())).thenAnswer(ignored -> binding.get());
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+            metrics.bindCounterSource(counts);
             AtomicLong oldCounter = new AtomicLong(1);
-            metrics.ensureGaugeRegistered("old", oldCounter);
+            counts.put("old", oldCounter);
+            metrics.ensureGaugeRegistered("old");
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
@@ -110,13 +120,14 @@ public class PerPartitionCircuitBreakerMetricsTest {
             replacement.setAltLink(old.getAltLink());
             binding.set(replacement);
             // Stale RID cannot rebind or overwrite once cache points to replacement.
-            metrics.ensureGaugeRegistered("old", new AtomicLong(5));
+            metrics.ensureGaugeRegistered("old");
             assertThat(gauge.value()).isEqualTo(1);
 
             // Replacement RID binds to its own fresh counter even if oldCounter never recovered;
             // late decrements on oldCounter do not affect the replacement's gauge.
             AtomicLong newCounter = new AtomicLong(1);
-            metrics.ensureGaugeRegistered("new", newCounter);
+            counts.put("new", newCounter);
+            metrics.ensureGaugeRegistered("new");
             assertThat(gauge.value()).isEqualTo(1);
             oldCounter.decrementAndGet();
             assertThat(gauge.value()).isEqualTo(1);
@@ -134,35 +145,41 @@ public class PerPartitionCircuitBreakerMetricsTest {
         Mockito.when(cache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
             .thenAnswer(invocation -> collection(invocation.getArgument(0)));
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
         try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(registry, Tag.of("ClientCorrelationId", "a"), "account",
                  cache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()))) {
+            metrics.bindCounterSource(counts);
             AtomicLong beforeReset = new AtomicLong(1);
-            metrics.ensureGaugeRegistered("rid", beforeReset);
+            counts.put("rid", beforeReset);
+            metrics.ensureGaugeRegistered("rid");
             Gauge gauge = registry.get(NAME).gauge();
             assertThat(gauge.value()).isEqualTo(1);
 
+            // Manager clear() removes pre-reset entries; gauge reads 0 and mutating old detached counter has no effect.
+            counts.clear();
             metrics.reset(true);
             assertThat(gauge.value()).isZero();
             assertThat(registry.get(NAME).gauge()).isSameAs(gauge);
-            // Mutating the old detached counter does not affect the reset gauge.
             beforeReset.incrementAndGet();
             assertThat(gauge.value()).isZero();
 
-            AtomicLong afterReset = new AtomicLong(1);
-            metrics.ensureGaugeRegistered("rid", afterReset);
+            // A post-clear failover arriving before metrics.reset(true) is preserved (not clobbered to 0).
+            counts.put("rid", new AtomicLong(1));
+            metrics.reset(true);
             assertThat(gauge.value()).isEqualTo(1);
+
             metrics.reset(false);
             assertThat(registry.getMeters()).isEmpty();
 
-            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
+            metrics.ensureGaugeRegistered("rid");
             assertThat(registry.getMeters()).isEmpty();
 
             metrics.reset(true);
-            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
+            metrics.ensureGaugeRegistered("rid");
             assertThat(registry.get(NAME).gauge().value()).isEqualTo(1);
             metrics.close();
             assertThat(registry.getMeters()).isEmpty();
-            metrics.ensureGaugeRegistered("rid", new AtomicLong(1));
+            metrics.ensureGaugeRegistered("rid");
             assertThat(registry.getMeters()).isEmpty();
         } finally {
             registry.close();
@@ -183,13 +200,16 @@ public class PerPartitionCircuitBreakerMetricsTest {
 
             SimpleMeterRegistry registry = new SimpleMeterRegistry();
             CosmosMicrometerMetricsOptions options = new CosmosMicrometerMetricsOptions();
+            Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
+            counts.put("db", new AtomicLong(1));
             try (PerPartitionCircuitBreakerMetrics metrics = new PerPartitionCircuitBreakerMetrics(
                 registry, Tag.of("ClientCorrelationId", "a"), "account", cache, telemetryConfig(registry, options))) {
+                metrics.bindCounterSource(counts);
 
                 AtomicReference<Throwable> workerError = new AtomicReference<>();
                 Thread worker = new Thread(() -> {
                     try {
-                        metrics.ensureGaugeRegistered("db", new AtomicLong(1));
+                        metrics.ensureGaugeRegistered("db");
                     } catch (Throwable t) {
                         workerError.set(t);
                     }
@@ -202,8 +222,10 @@ public class PerPartitionCircuitBreakerMetricsTest {
                             CosmosMetricName.PPCB_FAILED_OVER_PARTITIONS,
                             new CosmosMicrometerMeterOptions().setEnabled(false));
                     } else if (mode == 1) {
+                        counts.clear();
                         metrics.reset(false);
                     } else {
+                        counts.clear();
                         metrics.reset(true);
                     }
                 } finally {
@@ -228,41 +250,52 @@ public class PerPartitionCircuitBreakerMetricsTest {
         CosmosClientTelemetryConfig config = telemetryConfig(registry, new CosmosMicrometerMetricsOptions());
         Tag duplicateTag = Tag.of("ClientCorrelationId", "dup");
 
+        Map<String, AtomicLong> firstCounts = new ConcurrentHashMap<>();
+        Map<String, AtomicLong> secondCounts = new ConcurrentHashMap<>();
+        Map<String, AtomicLong> secondLiveCounts = new ConcurrentHashMap<>();
+        Map<String, AtomicLong> thirdCounts = new ConcurrentHashMap<>();
+        Map<String, AtomicLong> fourthCounts = new ConcurrentHashMap<>();
+
         PerPartitionCircuitBreakerMetrics first = new PerPartitionCircuitBreakerMetrics(
             registry, duplicateTag, "account", cache, config);
+        first.bindCounterSource(firstCounts);
         PerPartitionCircuitBreakerMetrics second = new PerPartitionCircuitBreakerMetrics(
             registry, duplicateTag, "account", cache, config);
+        second.bindCounterSource(secondCounts);
         PerPartitionCircuitBreakerMetrics secondLive = null;
         PerPartitionCircuitBreakerMetrics third = null;
         PerPartitionCircuitBreakerMetrics fourth = null;
         try {
-            // First keeps "dup", second gets suffixed "dup_2"; both track independent counts.
+            // First keeps "dup", second gets suffixed "dup#2"; both track independent counts.
             AtomicLong firstCounter = new AtomicLong(2);
-            AtomicLong secondCounter = new AtomicLong(1);
-            first.ensureGaugeRegistered("db", firstCounter);
-            second.ensureGaugeRegistered("db", secondCounter);
+            firstCounts.put("db", firstCounter);
+            secondCounts.put("db", new AtomicLong(1));
+            first.ensureGaugeRegistered("db");
+            second.ensureGaugeRegistered("db");
 
             Gauge firstGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
             Gauge secondGauge = registry.get(NAME)
-                .tags("ClientCorrelationId", "dup_2", "Container", "account/db/orders").gauge();
+                .tags("ClientCorrelationId", "dup#2", "Container", "account/db/orders").gauge();
             assertThat(firstGauge.value()).isEqualTo(2);
             assertThat(secondGauge.value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(2);
 
             // Closing second removes only its gauge and leaves first live and updating.
             second.close();
-            assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup_2").gauges()).isEmpty();
+            assertThat(registry.find(NAME).tag("ClientCorrelationId", "dup#2").gauges()).isEmpty();
             assertThat(firstGauge.value()).isEqualTo(2);
             firstCounter.incrementAndGet();
             assertThat(firstGauge.value()).isEqualTo(3);
 
             // A new duplicate claims the freed suffix; closing first leaves it intact.
             secondLive = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
+            secondLive.bindCounterSource(secondLiveCounts);
             AtomicLong secondLiveCounter = new AtomicLong(1);
-            secondLive.ensureGaugeRegistered("db", secondLiveCounter);
+            secondLiveCounts.put("db", secondLiveCounter);
+            secondLive.ensureGaugeRegistered("db");
             Gauge secondLiveGauge = registry.get(NAME)
-                .tags("ClientCorrelationId", "dup_2", "Container", "account/db/orders").gauge();
+                .tags("ClientCorrelationId", "dup#2", "Container", "account/db/orders").gauge();
             assertThat(secondLiveGauge.value()).isEqualTo(1);
 
             first.close();
@@ -271,9 +304,11 @@ public class PerPartitionCircuitBreakerMetricsTest {
             secondLiveCounter.incrementAndGet();
             assertThat(secondLiveGauge.value()).isEqualTo(2);
 
-            // Third reclaims "dup" cleanly without colliding with secondLive ("dup_2").
+            // Third reclaims "dup" cleanly without colliding with secondLive ("dup#2").
             third = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
-            third.ensureGaugeRegistered("db", new AtomicLong(1));
+            third.bindCounterSource(thirdCounts);
+            thirdCounts.put("db", new AtomicLong(1));
+            third.ensureGaugeRegistered("db");
             Gauge thirdGauge = registry.get(NAME)
                 .tags("ClientCorrelationId", "dup", "Container", "account/db/orders").gauge();
             assertThat(thirdGauge.value()).isEqualTo(1);
@@ -283,9 +318,11 @@ public class PerPartitionCircuitBreakerMetricsTest {
             first.close();
             assertThat(thirdGauge.value()).isEqualTo(1);
             fourth = new PerPartitionCircuitBreakerMetrics(registry, duplicateTag, "account", cache, config);
-            fourth.ensureGaugeRegistered("db", new AtomicLong(1));
+            fourth.bindCounterSource(fourthCounts);
+            fourthCounts.put("db", new AtomicLong(1));
+            fourth.ensureGaugeRegistered("db");
             Gauge fourthGauge = registry.get(NAME)
-                .tags("ClientCorrelationId", "dup_3", "Container", "account/db/orders").gauge();
+                .tags("ClientCorrelationId", "dup#3", "Container", "account/db/orders").gauge();
             assertThat(fourthGauge.value()).isEqualTo(1);
             assertThat(registry.getMeters()).hasSize(3);
         } finally {
@@ -311,17 +348,20 @@ public class PerPartitionCircuitBreakerMetricsTest {
         RxCollectionCache failingCache = Mockito.mock(RxCollectionCache.class);
         Mockito.when(failingCache.getCachedCollectionAtNameOfRid(Mockito.anyString()))
             .thenThrow(new IllegalStateException("cache failure"));
+        Map<String, AtomicLong> counts = new ConcurrentHashMap<>();
+        counts.put("rid", new AtomicLong(1));
         try (PerPartitionCircuitBreakerMetrics failingLookup = new PerPartitionCircuitBreakerMetrics(registry,
                  Tag.of("ClientCorrelationId", "a"), "account",
                  failingCache, telemetryConfig(registry, new CosmosMicrometerMetricsOptions()));
              PerPartitionCircuitBreakerMetrics nullDependencies = new PerPartitionCircuitBreakerMetrics(registry,
                  Tag.of("ClientCorrelationId", "b"), null, null, null)) {
-            failingLookup.ensureGaugeRegistered("rid", new AtomicLong(1));
+            failingLookup.bindCounterSource(counts);
+            failingLookup.ensureGaugeRegistered("rid");
             failingLookup.refreshEnabledState();
             failingLookup.reset(true);
             failingLookup.reset(false);
 
-            nullDependencies.ensureGaugeRegistered("rid", new AtomicLong(1));
+            nullDependencies.ensureGaugeRegistered("rid");
             nullDependencies.refreshEnabledState();
             nullDependencies.reset(true);
             nullDependencies.reset(false);

@@ -68,6 +68,9 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
     private volatile PerPartitionCircuitBreakerMetrics metrics;
 
     public void setMetrics(PerPartitionCircuitBreakerMetrics metrics) {
+        if (metrics != null) {
+            metrics.bindCounterSource(this.failedOverPartitionCountByCollectionRid);
+        }
         this.metrics = metrics;
     }
 
@@ -147,7 +150,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
 
             AtomicBoolean isFailoverPossible = new AtomicBoolean(true);
             AtomicBoolean isFailureThresholdBreached = new AtomicBoolean(false);
-            AtomicReference<AtomicLong> counterToPublish = new AtomicReference<>();
+            AtomicBoolean transitionedToFailedOver = new AtomicBoolean(false);
 
             this.partitionKeyRangeToLocationSpecificUnavailabilityInfo.compute(partitionKeyRangeWrapper, (partitionKeyRangeWrapperAsKey, partitionLevelLocationUnavailabilityInfoAsVal) -> {
 
@@ -174,7 +177,7 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
                             collectionResourceId, ignored -> new AtomicLong());
                         if (partitionLevelLocationUnavailabilityInfoAsVal.countedCounter.compareAndSet(null, counter)) {
                             counter.incrementAndGet();
-                            counterToPublish.set(counter);
+                            transitionedToFailedOver.set(true);
                         }
                     }
                 }
@@ -187,11 +190,8 @@ public class GlobalPartitionEndpointManagerForPerPartitionCircuitBreaker impleme
             // and if failover is possible
             // a failover is only possible when there are available regions left to fail over to
             if (isFailoverPossible.get()) {
-                AtomicLong counter = counterToPublish.get();
-                if (counter != null
-                    && this.metrics != null
-                    && this.failedOverPartitionCountByCollectionRid.get(collectionResourceId) == counter) {
-                    this.metrics.ensureGaugeRegistered(collectionResourceId, counter);
+                if (transitionedToFailedOver.get() && this.metrics != null) {
+                    this.metrics.ensureGaugeRegistered(collectionResourceId);
                 }
                 return;
             }
