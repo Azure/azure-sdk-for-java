@@ -6,6 +6,11 @@ spring:
     function:
       definition: consume;supply
     stream:
+      kafka:
+        binder:
+          configuration:
+            # Event Hubs disconnects when Kafka 4.4 sends cluster and node IDs during negotiation.
+            "[metadata.cluster.check.enable]": false
       bindings:
         consume-in-0:
           destination: connnection-string-auth
