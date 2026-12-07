@@ -134,7 +134,11 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
             if (!breakerEnabled) {
                 this.removeGauges();
             } else {
-                this.gaugesByContainer.values().forEach(entry -> entry.count = new AtomicLong(0));
+                this.gaugesByContainer.values().forEach(entry -> {
+                    synchronized (entry) {
+                        entry.count = new AtomicLong(0);
+                    }
+                });
                 this.ridToContainer.clear();
             }
         } catch (Exception e) {
@@ -220,6 +224,14 @@ public final class PerPartitionCircuitBreakerMetrics implements AutoCloseable {
         if (entry != null && (this.closed || !this.breakerEnabled || !this.isMetricEnabled())) {
             if (this.gaugesByContainer.remove(container, entry)) {
                 this.registry.remove(entry.gauge);
+            }
+            return;
+        }
+        if (entry != null && version != this.resetVersion) {
+            synchronized (entry) {
+                if (entry.count == counter) {
+                    entry.count = new AtomicLong(0);
+                }
             }
             return;
         }
