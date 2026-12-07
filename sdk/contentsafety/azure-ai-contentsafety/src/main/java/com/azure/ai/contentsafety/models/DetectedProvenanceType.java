@@ -54,4 +54,10 @@ public final class DetectedProvenanceType extends ExpandableStringEnum<DetectedP
     public static Collection<DetectedProvenanceType> values() {
         return values(DetectedProvenanceType.class);
     }
+
+    /**
+     * Provenance came from an AI declaration in metadata.
+     */
+    @Generated
+    public static final DetectedProvenanceType METADATA = fromString("Metadata");
 }

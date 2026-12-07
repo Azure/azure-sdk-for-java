@@ -14,7 +14,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * A Microsoft-issued provenance signal indicating the media was created or modified using AI.
+ * A provenance signal indicating the content was created or modified using AI.
  */
 @Immutable
 public final class DetectedProvenance implements JsonSerializable<DetectedProvenance> {

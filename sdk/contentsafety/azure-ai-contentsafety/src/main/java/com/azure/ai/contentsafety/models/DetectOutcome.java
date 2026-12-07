@@ -13,14 +13,15 @@ import java.util.Collection;
 public final class DetectOutcome extends ExpandableStringEnum<DetectOutcome> {
 
     /**
-     * No supported Microsoft-issued C2PA or imperceptible watermark signal was detected.
+     * No supported Microsoft-issued C2PA, imperceptible watermark signal, or AI declaration in metadata was detected.
      * This doesn't necessarily mean the content wasn't AI-generated; it means no supported signal was found.
      */
     @Generated
     public static final DetectOutcome NO_PROVENANCE_DETECTED = fromString("NoProvenanceDetected");
 
     /**
-     * At least one supported Microsoft-issued C2PA or imperceptible watermark signal was detected.
+     * At least one supported Microsoft-issued C2PA, imperceptible watermark signal, or AI declaration in metadata was
+     * detected.
      */
     @Generated
     public static final DetectOutcome PROVENANCE_DETECTED = fromString("ProvenanceDetected");

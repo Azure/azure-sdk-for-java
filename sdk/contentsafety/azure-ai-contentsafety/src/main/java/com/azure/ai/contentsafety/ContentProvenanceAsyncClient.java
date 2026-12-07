@@ -45,9 +45,9 @@ public final class ContentProvenanceAsyncClient {
     /**
      * Start Content Provenance Detection
      *
-     * Starts an asynchronous Content Provenance Detection operation that inspects the supplied media for
-     * Microsoft-issued C2PA and imperceptible watermark signals indicating the content was created or modified using
-     * AI.
+     * Starts an asynchronous Content Provenance Detection operation that inspects the supplied image, audio, video, or
+     * text content for signals indicating the content was created or modified using AI: Microsoft-issued C2PA
+     * credentials, imperceptible watermarks in media, and AI declarations in metadata.
      * <p><strong>Request Body Schema</strong></p>
      * 
      * <pre>
@@ -74,7 +74,7 @@ public final class ContentProvenanceAsyncClient {
      *         outcome: String(NoProvenanceDetected/ProvenanceDetected) (Required)
      *         results (Optional): [
      *              (Optional){
-     *                 type: String(C2PA/Watermark) (Optional)
+     *                 type: String(C2PA/Watermark/Metadata) (Optional)
      *                 provider: String (Optional)
      *                 modelName: String (Optional)
      *                 timestamp: OffsetDateTime (Optional)
@@ -85,7 +85,7 @@ public final class ContentProvenanceAsyncClient {
      * }
      * </pre>
      *
-     * @param options Options describing the media to inspect using Content Provenance Detection.
+     * @param options Options describing the content to inspect using Content Provenance Detection.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -117,7 +117,7 @@ public final class ContentProvenanceAsyncClient {
      *         outcome: String(NoProvenanceDetected/ProvenanceDetected) (Required)
      *         results (Optional): [
      *              (Optional){
-     *                 type: String(C2PA/Watermark) (Optional)
+     *                 type: String(C2PA/Watermark/Metadata) (Optional)
      *                 provider: String (Optional)
      *                 modelName: String (Optional)
      *                 timestamp: OffsetDateTime (Optional)
@@ -160,11 +160,11 @@ public final class ContentProvenanceAsyncClient {
     /**
      * Start Content Provenance Detection
      *
-     * Starts an asynchronous Content Provenance Detection operation that inspects the supplied media for
-     * Microsoft-issued C2PA and imperceptible watermark signals indicating the content was created or modified using
-     * AI.
+     * Starts an asynchronous Content Provenance Detection operation that inspects the supplied image, audio, video, or
+     * text content for signals indicating the content was created or modified using AI: Microsoft-issued C2PA
+     * credentials, imperceptible watermarks in media, and AI declarations in metadata.
      *
-     * @param options Options describing the media to inspect using Content Provenance Detection.
+     * @param options Options describing the content to inspect using Content Provenance Detection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.

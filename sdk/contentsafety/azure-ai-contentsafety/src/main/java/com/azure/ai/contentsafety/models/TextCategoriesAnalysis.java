@@ -72,6 +72,7 @@ public final class TextCategoriesAnalysis implements JsonSerializable<TextCatego
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("category", this.category == null ? null : this.category.toString());
         jsonWriter.writeNumberField("severity", this.severity);
+        jsonWriter.writeStringField("description", this.description);
         return jsonWriter.writeEndObject();
     }
 
@@ -89,6 +90,7 @@ public final class TextCategoriesAnalysis implements JsonSerializable<TextCatego
         return jsonReader.readObject(reader -> {
             TextCategory category = null;
             Integer severity = null;
+            String description = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -96,13 +98,33 @@ public final class TextCategoriesAnalysis implements JsonSerializable<TextCatego
                     category = TextCategory.fromString(reader.getString());
                 } else if ("severity".equals(fieldName)) {
                     severity = reader.getNullable(JsonReader::getInt);
+                } else if ("description".equals(fieldName)) {
+                    description = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
             TextCategoriesAnalysis deserializedTextCategoriesAnalysis = new TextCategoriesAnalysis(category);
             deserializedTextCategoriesAnalysis.severity = severity;
+            deserializedTextCategoriesAnalysis.description = description;
             return deserializedTextCategoriesAnalysis;
         });
+    }
+
+    /*
+     * A description of the category. Returned only when includeCategoryDescriptions is set to true in the request.
+     */
+    @Generated
+    private String description;
+
+    /**
+     * Get the description property: A description of the category. Returned only when includeCategoryDescriptions is
+     * set to true in the request.
+     *
+     * @return the description value.
+     */
+    @Generated
+    public String getDescription() {
+        return this.description;
     }
 }

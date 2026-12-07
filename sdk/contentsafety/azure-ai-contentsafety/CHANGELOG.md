@@ -4,7 +4,14 @@
 
 ### Features Added
 
+- Added service API version `2027-02-01-preview` (now the default) and `2026-10-15-preview` to `ContentSafetyServiceVersion`.
+- Added optional `includeCategoryDescriptions` to `AnalyzeTextOptions` to request a description for each analyzed category.
+- Added optional `description` to `TextCategoriesAnalysis`.
+- Added agent hook moderation models (`Agent*`) from the `2026-10-15-preview` service API.
+
 ### Breaking Changes
+
+- Removed the `UnifiedModerate*` and `Acs*` (`AcsDecision`, `AcsEvidence`, `AcsVerdict`) models; `AcsHarmDetail`, `AcsHarmResult`, `AcsApproval` and `AcsTransform` were replaced by `AgentHarmDetail`, `AgentHarmResult`, `AgentOutput` and `AgentTransform` respectively, following the updated service specification.
 
 ### Bugs Fixed
 

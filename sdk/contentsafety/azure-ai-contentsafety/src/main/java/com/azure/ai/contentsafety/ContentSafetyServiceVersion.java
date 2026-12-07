@@ -23,7 +23,17 @@ public enum ContentSafetyServiceVersion implements ServiceVersion {
     /**
      * Enum value 2026-09-01-preview.
      */
-    V2026_09_01_PREVIEW("2026-09-01-preview");
+    V2026_09_01_PREVIEW("2026-09-01-preview"),
+
+    /**
+     * Enum value 2026-10-15-preview.
+     */
+    V2026_10_15_PREVIEW("2026-10-15-preview"),
+
+    /**
+     * Enum value 2027-02-01-preview.
+     */
+    V2027_02_01_PREVIEW("2027-02-01-preview");
 
     private final String version;
 
@@ -45,6 +55,6 @@ public enum ContentSafetyServiceVersion implements ServiceVersion {
      * @return The latest {@link ContentSafetyServiceVersion}.
      */
     public static ContentSafetyServiceVersion getLatest() {
-        return V2026_09_01_PREVIEW;
+        return V2027_02_01_PREVIEW;
     }
 }
