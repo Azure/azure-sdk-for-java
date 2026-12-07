@@ -1,0 +1,17 @@
+[
+  {
+    "extension": "revapi.differences",
+    "id": "sdk-suppressions",
+    "configuration": {
+      "ignore": true,
+      "differences": [
+        {
+          "code": "java.method.visibilityIncreased",
+          "old": "method com.azure.messaging.eventhubs.EventHubClientBuilder com.azure.messaging.eventhubs.EventHubClientBuilder::scheduler(reactor.core.scheduler.Scheduler)",
+          "new": "method com.azure.messaging.eventhubs.EventHubClientBuilder com.azure.messaging.eventhubs.EventHubClientBuilder::scheduler(reactor.core.scheduler.Scheduler)",
+          "justification": "Intentional API addition: expose the previously package-private scheduler configuration to callers without changing its signature or behavior."
+        }
+      ]
+    }
+  }
+]
