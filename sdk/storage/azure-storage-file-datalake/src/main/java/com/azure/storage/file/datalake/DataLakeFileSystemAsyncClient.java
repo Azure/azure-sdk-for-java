@@ -589,11 +589,17 @@ public class DataLakeFileSystemAsyncClient {
      *
      * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.getProperties -->
      * <pre>
-     * client.getProperties&#40;&#41;.subscribe&#40;response -&gt;
+     * client.getProperties&#40;&#41;.subscribe&#40;response -&gt; &#123;
      *     System.out.printf&#40;&quot;Public Access Type: %s, Legal Hold? %b, Immutable? %b%n&quot;,
      *         response.getDataLakePublicAccess&#40;&#41;,
      *         response.hasLegalHold&#40;&#41;,
-     *         response.hasImmutabilityPolicy&#40;&#41;&#41;&#41;;
+     *         response.hasImmutabilityPolicy&#40;&#41;&#41;;
+     *
+     *     &#47;&#47; Null when the service doesn't return the value, for example on accounts without hierarchical namespace.
+     *     Boolean blobLevelImmutableStorage = response.hasBlobLevelImmutableStorage&#40;&#41;;
+     *     System.out.printf&#40;&quot;Blob level immutable storage enabled? %s%n&quot;,
+     *         blobLevelImmutableStorage == null ? &quot;unknown&quot; : blobLevelImmutableStorage&#41;;
+     * &#125;&#41;;
      * </pre>
      * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.getProperties -->
      *

@@ -154,6 +154,11 @@ public class FileSystemClientJavaDocCodeSamples {
             properties.getDataLakePublicAccess(),
             properties.hasLegalHold(),
             properties.hasImmutabilityPolicy());
+
+        // Null when the service doesn't return the value, for example on accounts without hierarchical namespace.
+        Boolean blobLevelImmutableStorage = properties.hasBlobLevelImmutableStorage();
+        System.out.printf("Blob level immutable storage enabled? %s%n",
+            blobLevelImmutableStorage == null ? "unknown" : blobLevelImmutableStorage);
         // END: com.azure.storage.file.datalake.DataLakeFileSystemClient.getProperties
     }
 
