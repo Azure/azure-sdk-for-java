@@ -43,6 +43,7 @@ import com.azure.storage.blob.models.ConsistentReadControl;
 import com.azure.storage.blob.models.CustomerProvidedKey;
 import com.azure.storage.blob.models.ListBlobContainersOptions;
 import com.azure.storage.blob.models.StaticWebsite;
+import com.azure.storage.blob.options.BlobContainerCreateOptions;
 import com.azure.storage.blob.options.BlobDownloadStreamOptions;
 import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
 import com.azure.storage.blob.options.BlobGetUserDelegationKeyOptions;
@@ -103,6 +104,7 @@ import com.azure.storage.file.datalake.models.UserDelegationKey;
 import com.azure.storage.file.datalake.implementation.util.DataLakeFileGetLayoutOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileInputStreamOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileOutputStreamOptions;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakeGetUserDelegationKeyOptions;
 import com.azure.storage.file.datalake.options.FileSystemEncryptionScopeOptions;
 import com.azure.storage.file.datalake.options.FileSystemUndeleteOptions;
@@ -157,6 +159,16 @@ class Transforms {
             return null;
         }
         return com.azure.storage.blob.models.PublicAccessType.fromString(fileSystemPublicAccessType.toString());
+    }
+
+    static BlobContainerCreateOptions toBlobContainerCreateOptions(DataLakeFileSystemCreateOptions options) {
+        if (options == null) {
+            return null;
+        }
+        return new BlobContainerCreateOptions().setMetadata(options.getMetadata())
+            .setPublicAccessType(toBlobPublicAccessType(options.getPublicAccessType()))
+            .setBlobAccessPointConfigurationName(options.getBlobAccessPointConfigurationName())
+            .setBlobAccessPointConfigurationUniqueId(options.getBlobAccessPointConfigurationUniqueId());
     }
 
     private static LeaseDurationType
@@ -227,7 +239,10 @@ class Transforms {
             blobContainerProperties.hasImmutabilityPolicy(), blobContainerProperties.hasLegalHold());
         return AccessorUtility.getFileSystemPropertiesAccessor()
             .setFileSystemProperties(fileSystemProperties, blobContainerProperties.getDefaultEncryptionScope(),
-                blobContainerProperties.isEncryptionScopeOverridePrevented());
+                blobContainerProperties.isEncryptionScopeOverridePrevented(),
+                blobContainerProperties.isBlobAccessPointContainer(),
+                blobContainerProperties.getBlobAccessPointConfigurationName(),
+                blobContainerProperties.getBlobAccessPointConfigurationUniqueId());
     }
 
     private static BlobContainerListDetails toBlobContainerListDetails(FileSystemListDetails fileSystemListDetails) {
@@ -424,7 +439,11 @@ class Transforms {
             .setHasLegalHold(blobContainerItemProperties.isHasLegalHold())
             .setHasImmutabilityPolicy(blobContainerItemProperties.isHasImmutabilityPolicy())
             .setEncryptionScope(blobContainerItemProperties.getDefaultEncryptionScope())
-            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented());
+            .setEncryptionScopeOverridePrevented(blobContainerItemProperties.isEncryptionScopeOverridePrevented())
+            .setBlobAccessPointContainer(blobContainerItemProperties.isBlobAccessPointContainer())
+            .setBlobAccessPointConfigurationName(blobContainerItemProperties.getBlobAccessPointConfigurationName())
+            .setBlobAccessPointConfigurationUniqueId(
+                blobContainerItemProperties.getBlobAccessPointConfigurationUniqueId());
     }
 
     static PathItem toPathItem(Path path) {

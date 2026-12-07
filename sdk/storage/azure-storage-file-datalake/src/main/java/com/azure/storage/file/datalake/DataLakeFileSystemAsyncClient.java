@@ -51,6 +51,7 @@ import com.azure.storage.file.datalake.models.PathHttpHeaders;
 import com.azure.storage.file.datalake.models.PathItem;
 import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -353,6 +354,39 @@ public class DataLakeFileSystemAsyncClient {
     }
 
     /**
+     * Creates a new file system within a storage account. If a file system with the same name already exists, the
+     * operation fails. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#DataLakeFileSystemCreateOptions -->
+     * <pre>
+     * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *
+     * client.createWithResponse&#40;options&#41;.subscribe&#40;response -&gt;
+     *     System.out.printf&#40;&quot;Create completed with status %d%n&quot;, response.getStatusCode&#40;&#41;&#41;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createWithResponse#DataLakeFileSystemCreateOptions -->
+     *
+     * @param options {@link DataLakeFileSystemCreateOptions}
+     * @return A reactive response signalling completion.
+     * Errors with a {@link DataLakeStorageException} if the file system could not be created, for example because a
+     * file system with the same name already exists (status code 409, error code ContainerAlreadyExists).
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> createWithResponse(DataLakeFileSystemCreateOptions options) {
+        try {
+            return blobContainerAsyncClient.createWithResponse(Transforms.toBlobContainerCreateOptions(options))
+                .onErrorMap(DataLakeImplUtils::transformBlobStorageException);
+        } catch (RuntimeException ex) {
+            return monoError(LOGGER, ex);
+        }
+    }
+
+    /**
      * Creates a new file system within a storage account if it does not exist. For more information, see the
      * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
      *
@@ -422,6 +456,48 @@ public class DataLakeFileSystemAsyncClient {
             BlobContainerCreateOptions options = new BlobContainerCreateOptions().setMetadata(metadata)
                 .setPublicAccessType(Transforms.toBlobPublicAccessType(accessType));
             return blobContainerAsyncClient.createIfNotExistsWithResponse(options)
+                .onErrorMap(DataLakeImplUtils::transformBlobStorageException);
+        } catch (RuntimeException ex) {
+            return monoError(LOGGER, ex);
+        }
+    }
+
+    /**
+     * Creates a new file system within a storage account if it does not exist. For more information, see the
+     * <a href="https://docs.microsoft.com/rest/api/storageservices/create-container">Azure Docs</a>.
+     *
+     * <p>Only a 409 {@code ContainerAlreadyExists} is treated as the file system already existing. If the file system
+     * is being deleted, the call fails with a {@link DataLakeStorageException} (409 {@code ContainerBeingDeleted}):
+     * after a delete, a file system with the same name can't be created for at least 30 seconds, and possibly longer if
+     * the service is still processing the request.</p>
+     *
+     * <p><strong>Code Samples</strong></p>
+     *
+     * <!-- src_embed com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions -->
+     * <pre>
+     * DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions&#40;&#41;
+     *     .setMetadata&#40;Collections.singletonMap&#40;&quot;metadata&quot;, &quot;value&quot;&#41;&#41;
+     *     .setBlobAccessPointConfigurationName&#40;&quot;accessPointConfigurationName&quot;&#41;;
+     *
+     * client.createIfNotExistsWithResponse&#40;options&#41;.subscribe&#40;response -&gt; &#123;
+     *     if &#40;response.getStatusCode&#40;&#41; == 409&#41; &#123;
+     *         System.out.println&#40;&quot;Already exists.&quot;&#41;;
+     *     &#125; else &#123;
+     *         System.out.println&#40;&quot;successfully created.&quot;&#41;;
+     *     &#125;
+     * &#125;&#41;;
+     * </pre>
+     * <!-- end com.azure.storage.file.datalake.DataLakeFileSystemAsyncClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions -->
+     *
+     * @param options {@link DataLakeFileSystemCreateOptions}
+     * @return A reactive response signaling completion. If {@link Response}'s status code is 201, a new file system was
+     * successfully created. If status code is 409, a file system already existed at this location.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Boolean>> createIfNotExistsWithResponse(DataLakeFileSystemCreateOptions options) {
+        try {
+            return blobContainerAsyncClient
+                .createIfNotExistsWithResponse(Transforms.toBlobContainerCreateOptions(options))
                 .onErrorMap(DataLakeImplUtils::transformBlobStorageException);
         } catch (RuntimeException ex) {
             return monoError(LOGGER, ex);
