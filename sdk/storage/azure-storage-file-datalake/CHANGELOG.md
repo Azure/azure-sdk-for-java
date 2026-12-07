@@ -3,6 +3,9 @@
 ## 12.31.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for Blob Access Point containers for service version `2027-05-07`. File systems can be bound to a Blob
+  Access Point configuration at creation via the new `DataLakeFileSystemCreateOptions`, and `FileSystemProperties` and
+  `FileSystemItemProperties` now report the binding.
 
 ### Breaking Changes
 

@@ -17,6 +17,7 @@ import com.azure.storage.file.datalake.models.ListPathsOptions;
 import com.azure.storage.file.datalake.models.PathHttpHeaders;
 import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.models.UserDelegationKey;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathCreateOptions;
 import com.azure.storage.file.datalake.options.DataLakePathDeleteOptions;
 import com.azure.storage.file.datalake.sas.DataLakeServiceSasSignatureValues;
@@ -111,6 +112,21 @@ public class FileSystemClientJavaDocCodeSamples {
         System.out.printf("Create completed with status %d%n",
             client.createWithResponse(metadata, PublicAccessType.CONTAINER, timeout, context).getStatusCode());
         // END: com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#Map-PublicAccessType-Duration-Context
+    }
+
+    /**
+     * Code snippet for {@link DataLakeFileSystemClient#createWithResponse(DataLakeFileSystemCreateOptions, Duration, Context)}
+     */
+    public void createWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+        Context context = new Context("Key", "Value");
+
+        System.out.printf("Create completed with status %d%n",
+            client.createWithResponse(options, timeout, context).getStatusCode());
+        // END: com.azure.storage.file.datalake.DataLakeFileSystemClient.createWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
     }
 
     /**
@@ -601,6 +617,25 @@ public class FileSystemClientJavaDocCodeSamples {
             System.out.printf("Create completed with status %d%n", response.getStatusCode());
         }
         // END: com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#Map-PublicAccessType-Duration-Context
+    }
+
+    /**
+     * Code snippet for {@link DataLakeFileSystemClient#createIfNotExistsWithResponse(DataLakeFileSystemCreateOptions, Duration, Context)}
+     */
+    public void createIfNotExistsWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+        Context context = new Context("Key", "Value");
+
+        Response<Boolean> response = client.createIfNotExistsWithResponse(options, timeout, context);
+        if (response.getStatusCode() == 409) {
+            System.out.println("Already existed.");
+        } else {
+            System.out.printf("Create completed with status %d%n", response.getStatusCode());
+        }
+        // END: com.azure.storage.file.datalake.DataLakeFileSystemClient.createIfNotExistsWithResponse#DataLakeFileSystemCreateOptions-Duration-Context
     }
 
     /**

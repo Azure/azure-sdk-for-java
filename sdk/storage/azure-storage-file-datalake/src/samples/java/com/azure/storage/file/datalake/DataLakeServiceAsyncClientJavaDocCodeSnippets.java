@@ -17,6 +17,7 @@ import com.azure.storage.file.datalake.models.DataLakeServiceProperties;
 import com.azure.storage.file.datalake.models.FileSystemListDetails;
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
 import com.azure.storage.file.datalake.models.PublicAccessType;
+import com.azure.storage.file.datalake.options.DataLakeFileSystemCreateOptions;
 import com.azure.storage.file.datalake.options.FileSystemUndeleteOptions;
 import reactor.core.publisher.Mono;
 
@@ -61,6 +62,20 @@ public class DataLakeServiceAsyncClientJavaDocCodeSnippets {
         DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = client
             .createFileSystemWithResponse("fileSystemName", metadata, PublicAccessType.CONTAINER).block().getValue();
         // END: com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-Map-PublicAccessType
+    }
+
+    /**
+     * Code snippet for {@link DataLakeServiceAsyncClient#createFileSystemWithResponse(String, DataLakeFileSystemCreateOptions)}
+     */
+    public void createFileSystemWithOptions() {
+        // BEGIN: com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions
+        DataLakeFileSystemCreateOptions options = new DataLakeFileSystemCreateOptions()
+            .setMetadata(Collections.singletonMap("metadata", "value"))
+            .setBlobAccessPointConfigurationName("accessPointConfigurationName");
+
+        DataLakeFileSystemAsyncClient dataLakeFileSystemAsyncClient = client
+            .createFileSystemWithResponse("fileSystemName", options).block().getValue();
+        // END: com.azure.storage.file.datalake.DataLakeServiceAsyncClient.createFileSystemWithResponse#String-DataLakeFileSystemCreateOptions
     }
 
     /**
