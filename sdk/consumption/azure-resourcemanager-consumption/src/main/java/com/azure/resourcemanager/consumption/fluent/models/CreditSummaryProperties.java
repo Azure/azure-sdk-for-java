@@ -7,7 +7,6 @@ package com.azure.resourcemanager.consumption.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.consumption.models.Amount;
 import com.azure.resourcemanager.consumption.models.CreditBalanceSummary;
@@ -170,12 +169,8 @@ public final class CreditSummaryProperties implements JsonSerializable<CreditSum
      * @throws IOException If an error occurs while reading the CreditSummaryProperties.
      */
     public static CreditSummaryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CreditSummaryProperties deserializedCreditSummaryProperties = new CreditSummaryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CreditSummaryProperties::new, (deserializedCreditSummaryProperties, fieldName, reader) -> {
                 if ("balanceSummary".equals(fieldName)) {
                     deserializedCreditSummaryProperties.balanceSummary = CreditBalanceSummary.fromJson(reader);
                 } else if ("pendingCreditAdjustments".equals(fieldName)) {
@@ -197,9 +192,6 @@ public final class CreditSummaryProperties implements JsonSerializable<CreditSum
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCreditSummaryProperties;
-        });
+            });
     }
 }

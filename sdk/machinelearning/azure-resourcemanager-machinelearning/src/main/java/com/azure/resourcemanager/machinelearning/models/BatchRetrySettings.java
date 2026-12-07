@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -94,12 +93,8 @@ public final class BatchRetrySettings implements JsonSerializable<BatchRetrySett
      * @throws IOException If an error occurs while reading the BatchRetrySettings.
      */
     public static BatchRetrySettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchRetrySettings deserializedBatchRetrySettings = new BatchRetrySettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BatchRetrySettings::new, (deserializedBatchRetrySettings, fieldName, reader) -> {
                 if ("maxRetries".equals(fieldName)) {
                     deserializedBatchRetrySettings.maxRetries = reader.getNullable(JsonReader::getInt);
                 } else if ("timeout".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class BatchRetrySettings implements JsonSerializable<BatchRetrySett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBatchRetrySettings;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class DelegatedSubnetUsage implements JsonSerializable<DelegatedSub
      * @throws IOException If an error occurs while reading the DelegatedSubnetUsage.
      */
     public static DelegatedSubnetUsage fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DelegatedSubnetUsage deserializedDelegatedSubnetUsage = new DelegatedSubnetUsage();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, DelegatedSubnetUsage::new, (deserializedDelegatedSubnetUsage, fieldName, reader) -> {
                 if ("subnetName".equals(fieldName)) {
                     deserializedDelegatedSubnetUsage.subnetName = reader.getString();
                 } else if ("usage".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class DelegatedSubnetUsage implements JsonSerializable<DelegatedSub
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDelegatedSubnetUsage;
-        });
+            });
     }
 }

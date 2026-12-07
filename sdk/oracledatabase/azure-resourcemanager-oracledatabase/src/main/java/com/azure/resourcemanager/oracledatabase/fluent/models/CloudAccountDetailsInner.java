@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class CloudAccountDetailsInner implements JsonSerializable<CloudAcc
      * @throws IOException If an error occurs while reading the CloudAccountDetailsInner.
      */
     public static CloudAccountDetailsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudAccountDetailsInner deserializedCloudAccountDetailsInner = new CloudAccountDetailsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudAccountDetailsInner::new, (deserializedCloudAccountDetailsInner, fieldName, reader) -> {
                 if ("cloudAccountName".equals(fieldName)) {
                     deserializedCloudAccountDetailsInner.cloudAccountName = reader.getString();
                 } else if ("cloudAccountHomeRegion".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class CloudAccountDetailsInner implements JsonSerializable<CloudAcc
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudAccountDetailsInner;
-        });
+            });
     }
 }

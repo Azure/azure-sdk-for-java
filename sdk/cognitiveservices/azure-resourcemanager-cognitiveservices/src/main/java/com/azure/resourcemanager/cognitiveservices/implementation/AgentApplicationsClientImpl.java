@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.AgentApplicationsClient;
@@ -234,6 +235,8 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an Agent Application by name.
      * 
@@ -249,11 +252,9 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentApplicationInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -279,9 +280,8 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentApplicationInner> getWithResponse(String resourceGroupName, String accountName,
         String projectName, String name, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, name, accept, context);
+            resourceGroupName, accountName, projectName, name, APPLICATION_JSON, context);
     }
 
     @Override
@@ -306,13 +306,9 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String name, AgentApplicationInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -351,11 +347,9 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String name, AgentApplicationInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, contentType, accept,
-            body, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -449,10 +443,10 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -582,17 +576,16 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     private Mono<PagedResponse<AgentApplicationInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         String projectName, Integer count, Integer skip, String skipToken, List<String> names, String searchText,
         String orderBy, Boolean orderByAsc) {
-        final String accept = "application/json";
         List<String> namesConverted = (names == null)
             ? new ArrayList<>()
             : names.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, count, skip, skipToken,
-                namesConverted, searchText, orderBy, orderByAsc, accept, context))
-            .<PagedResponse<AgentApplicationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, projectName, count, skip, skipToken, namesConverted, searchText,
+                    orderBy, orderByAsc, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -659,32 +652,6 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
      * @param searchText Search text for filtering agent applications.
      * @param orderBy Field to order by.
      * @param orderByAsc Whether to order in ascending order.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Agent Application entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgentApplicationInner> listSinglePage(String resourceGroupName, String accountName,
-        String projectName, Integer count, Integer skip, String skipToken, List<String> names, String searchText,
-        String orderBy, Boolean orderByAsc) {
-        return listSinglePage(resourceGroupName, accountName, projectName, count, skip, skipToken, names, searchText,
-            orderBy, orderByAsc, Context.NONE);
-    }
-
-    /**
-     * Lists Agent Applications in the project.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param count Number of agent applications to be retrieved in a page of results.
-     * @param skip Number of agent applications to skip.
-     * @param skipToken Continuation token for pagination.
-     * @param names Names of agent applications to retrieve.
-     * @param searchText Search text for filtering agent applications.
-     * @param orderBy Field to order by.
-     * @param orderByAsc Whether to order in ascending order.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -695,15 +662,13 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     private PagedResponse<AgentApplicationInner> listSinglePage(String resourceGroupName, String accountName,
         String projectName, Integer count, Integer skip, String skipToken, List<String> names, String searchText,
         String orderBy, Boolean orderByAsc, Context context) {
-        final String accept = "application/json";
         List<String> namesConverted = (names == null)
             ? new ArrayList<>()
             : names.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         Response<AgentApplicationResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, projectName,
-            count, skip, skipToken, namesConverted, searchText, orderBy, orderByAsc, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            count, skip, skipToken, namesConverted, searchText, orderBy, orderByAsc, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -746,11 +711,9 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentReferenceResourceArmPaginatedResultInner>>
         listAgentsWithResponseAsync(String resourceGroupName, String accountName, String projectName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAgents(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listAgents(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -776,9 +739,9 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentReferenceResourceArmPaginatedResultInner> listAgentsWithResponse(String resourceGroupName,
         String accountName, String projectName, String name, Context context) {
-        final String accept = "application/json";
         return service.listAgentsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, APPLICATION_JSON,
+            context);
     }
 
     @Override
@@ -803,10 +766,10 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> enableWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String name) {
-        return FluxUtil
-            .withContext(context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.enable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -856,10 +819,10 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> disableWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String name) {
-        return FluxUtil
-            .withContext(context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.disable(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -908,11 +871,10 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentApplicationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgentApplicationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -945,10 +907,8 @@ public final class AgentApplicationsClientImpl implements AgentApplicationsClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentApplicationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AgentApplicationResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

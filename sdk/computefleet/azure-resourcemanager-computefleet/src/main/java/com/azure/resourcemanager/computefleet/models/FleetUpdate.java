@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -145,12 +144,8 @@ public final class FleetUpdate implements JsonSerializable<FleetUpdate> {
      * @throws IOException If an error occurs while reading the FleetUpdate.
      */
     public static FleetUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetUpdate deserializedFleetUpdate = new FleetUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FleetUpdate::new, (deserializedFleetUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedFleetUpdate.tags = tags;
@@ -163,9 +158,6 @@ public final class FleetUpdate implements JsonSerializable<FleetUpdate> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetUpdate;
-        });
+            });
     }
 }

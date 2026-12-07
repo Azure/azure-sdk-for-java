@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class CmkKeyVaultProperties implements JsonSerializable<CmkKeyVault
      * @throws IOException If an error occurs while reading the CmkKeyVaultProperties.
      */
     public static CmkKeyVaultProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CmkKeyVaultProperties deserializedCmkKeyVaultProperties = new CmkKeyVaultProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CmkKeyVaultProperties::new, (deserializedCmkKeyVaultProperties, fieldName, reader) -> {
                 if ("keyUri".equals(fieldName)) {
                     deserializedCmkKeyVaultProperties.keyUri = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCmkKeyVaultProperties;
-        });
+            });
     }
 }

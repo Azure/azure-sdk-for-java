@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.postgresqlflexibleserver.implementation;
 
+import static com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.VirtualNetworkSubnetUsagesClient;
 import com.azure.resourcemanager.postgresqlflexibleserver.fluent.models.VirtualNetworkSubnetUsageModelInner;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.VirtualNetworkSubnetUsageParameter;
@@ -77,16 +78,16 @@ public final class VirtualNetworkSubnetUsagesClientImpl implements VirtualNetwor
             @BodyParam("application/json") VirtualNetworkSubnetUsageParameter parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkSubnetUsageModelInner>> listWithResponseAsync(String locationName,
         VirtualNetworkSubnetUsageParameter parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), locationName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), locationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     @Override
@@ -100,10 +101,8 @@ public final class VirtualNetworkSubnetUsagesClientImpl implements VirtualNetwor
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkSubnetUsageModelInner> listWithResponse(String locationName,
         VirtualNetworkSubnetUsageParameter parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            locationName, contentType, accept, parameters, context);
+            locationName, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
     @Override

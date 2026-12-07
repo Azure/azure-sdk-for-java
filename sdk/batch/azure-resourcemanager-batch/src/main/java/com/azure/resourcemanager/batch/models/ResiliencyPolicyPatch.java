@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,20 +76,13 @@ public final class ResiliencyPolicyPatch implements JsonSerializable<ResiliencyP
      * @throws IOException If an error occurs while reading the ResiliencyPolicyPatch.
      */
     public static ResiliencyPolicyPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResiliencyPolicyPatch deserializedResiliencyPolicyPatch = new ResiliencyPolicyPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResiliencyPolicyPatch::new, (deserializedResiliencyPolicyPatch, fieldName, reader) -> {
                 if ("zoneAllocationPolicy".equals(fieldName)) {
                     deserializedResiliencyPolicyPatch.zoneAllocationPolicy = ZoneAllocationPolicyPatch.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResiliencyPolicyPatch;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.NetworkVirtualApplianceSkuInstances;
 import java.io.IOException;
@@ -100,13 +99,9 @@ public final class NetworkVirtualApplianceSkuPropertiesFormat
      * @throws IOException If an error occurs while reading the NetworkVirtualApplianceSkuPropertiesFormat.
      */
     public static NetworkVirtualApplianceSkuPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkVirtualApplianceSkuPropertiesFormat deserializedNetworkVirtualApplianceSkuPropertiesFormat
-                = new NetworkVirtualApplianceSkuPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkVirtualApplianceSkuPropertiesFormat::new,
+            (deserializedNetworkVirtualApplianceSkuPropertiesFormat, fieldName, reader) -> {
                 if ("vendor".equals(fieldName)) {
                     deserializedNetworkVirtualApplianceSkuPropertiesFormat.vendor = reader.getString();
                 } else if ("availableVersions".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class NetworkVirtualApplianceSkuPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkVirtualApplianceSkuPropertiesFormat;
-        });
+            });
     }
 }

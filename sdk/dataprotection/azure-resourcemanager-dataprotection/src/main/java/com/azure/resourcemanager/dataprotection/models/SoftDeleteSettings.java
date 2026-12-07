@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class SoftDeleteSettings implements JsonSerializable<SoftDeleteSett
      * @throws IOException If an error occurs while reading the SoftDeleteSettings.
      */
     public static SoftDeleteSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeleteSettings deserializedSoftDeleteSettings = new SoftDeleteSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeleteSettings::new, (deserializedSoftDeleteSettings, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedSoftDeleteSettings.state = SoftDeleteState.fromString(reader.getString());
                 } else if ("retentionDurationInDays".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class SoftDeleteSettings implements JsonSerializable<SoftDeleteSett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeleteSettings;
-        });
+            });
     }
 }

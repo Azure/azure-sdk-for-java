@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,20 +62,13 @@ public final class ConnectedWorkspace implements JsonSerializable<ConnectedWorks
      * @throws IOException If an error occurs while reading the ConnectedWorkspace.
      */
     public static ConnectedWorkspace fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectedWorkspace deserializedConnectedWorkspace = new ConnectedWorkspace();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectedWorkspace::new, (deserializedConnectedWorkspace, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedConnectedWorkspace.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectedWorkspace;
-        });
+            });
     }
 }

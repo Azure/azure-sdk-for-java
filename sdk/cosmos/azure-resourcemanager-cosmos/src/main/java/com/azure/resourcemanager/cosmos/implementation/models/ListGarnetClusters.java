@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cosmos.fluent.models.GarnetClusterResourceInner;
 import java.io.IOException;
@@ -83,12 +82,8 @@ public final class ListGarnetClusters implements JsonSerializable<ListGarnetClus
      * @throws IOException If an error occurs while reading the ListGarnetClusters.
      */
     public static ListGarnetClusters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListGarnetClusters deserializedListGarnetClusters = new ListGarnetClusters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListGarnetClusters::new, (deserializedListGarnetClusters, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<GarnetClusterResourceInner> value
                         = reader.readArray(reader1 -> GarnetClusterResourceInner.fromJson(reader1));
@@ -98,9 +93,6 @@ public final class ListGarnetClusters implements JsonSerializable<ListGarnetClus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListGarnetClusters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -77,22 +76,15 @@ public final class ManagedClusterNATGatewayProfileOutboundIpPrefixes
      * @throws IOException If an error occurs while reading the ManagedClusterNATGatewayProfileOutboundIpPrefixes.
      */
     public static ManagedClusterNATGatewayProfileOutboundIpPrefixes fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedClusterNATGatewayProfileOutboundIpPrefixes deserializedManagedClusterNATGatewayProfileOutboundIpPrefixes
-                = new ManagedClusterNATGatewayProfileOutboundIpPrefixes();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedClusterNATGatewayProfileOutboundIpPrefixes::new,
+            (deserializedManagedClusterNATGatewayProfileOutboundIpPrefixes, fieldName, reader) -> {
                 if ("publicIPPrefixes".equals(fieldName)) {
                     List<String> publicIPPrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedManagedClusterNATGatewayProfileOutboundIpPrefixes.publicIPPrefixes = publicIPPrefixes;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedClusterNATGatewayProfileOutboundIpPrefixes;
-        });
+            });
     }
 }
