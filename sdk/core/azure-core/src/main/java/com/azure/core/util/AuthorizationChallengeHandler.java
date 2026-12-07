@@ -132,11 +132,11 @@ public class AuthorizationChallengeHandler {
      * the authorization header.
      * @param entityBodySupplier Supplies the request entity body, used to compute the hash of the body when using
      * {@code "qop=auth-int"}.
-     * @return Authorization header for Digest authentication challenges.
+     * @return Authorization header for Digest authentication challenges, or {@code null} if no challenge can be
+     * handled.
      */
     public final String handleDigest(String method, String uri, List<Map<String, String>> challenges,
         Supplier<byte[]> entityBodySupplier) {
-        authorizationPipeliningType.set(DIGEST);
         Map<String, List<Map<String, String>>> challengesByType = partitionByChallengeType(challenges);
 
         for (String algorithm : ALGORITHM_PREFERENCE_ORDER) {
@@ -154,10 +154,11 @@ public class AuthorizationChallengeHandler {
 
             ConcurrentHashMap<String, String> challenge
                 = new ConcurrentHashMap<>(challengesByType.get(algorithm).get(0));
+            String authorizationHeader = createDigestAuthorizationHeader(method, uri, challenge, algorithm,
+                entityBodySupplier, digestFunction);
             lastChallenge.set(challenge);
-
-            return createDigestAuthorizationHeader(method, uri, challenge, algorithm, entityBodySupplier,
-                digestFunction);
+            authorizationPipeliningType.set(DIGEST);
+            return authorizationHeader;
         }
 
         return null;
@@ -171,7 +172,7 @@ public class AuthorizationChallengeHandler {
      * @param uri Relative URI for the request.
      * @param entityBodySupplier Supplies the request entity body, used to compute the hash of the body when using
      * {@code "qop=auth-int"}.
-     * @return A preemptive authorization header for a potential Digest authentication challenge.
+     * @return A preemptive authorization header, or {@code null} if no previous challenge was handled successfully.
      */
     public final String attemptToPipelineAuthorization(String method, String uri, Supplier<byte[]> entityBodySupplier) {
         String pipeliningType = authorizationPipeliningType.get();
