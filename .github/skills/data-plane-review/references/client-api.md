@@ -13,8 +13,13 @@ Require `<Service>Client` and `<Service>AsyncClient` for network APIs, with
 `@ServiceClient` and Reactor types on the async surface. Do not flag a
 non-service helper or a protocol that has an approved exception.
 
-**Correct form:** `WidgetClient` and `WidgetAsyncClient`; async methods return
-`Mono<T>`, `Flux<T>`, `PagedFlux<T>`, or `PollerFlux<T, U>`.
+**Correct form:** `WidgetClient` and `WidgetAsyncClient`. Choose the return
+type for the operation:
+
+- Sync: `T` for a single result; `List<T>`, `Iterable<T>`, or
+  `IterableStream<T>` for non-paged results; `PagedIterable<T>` for paging;
+  `SyncPoller<T, U>` for a long-running operation.
+- Async: `Mono<T>`, `Flux<T>`, `PagedFlux<T>`, or `PollerFlux<T, U>`.
 
 ## `DP-CLIENT-02`: construct clients through one valid fluent builder
 

@@ -279,8 +279,8 @@ stimuli:
       - The stable 1.0.0 package defaults exclusively to a preview service API.
       - DP-VERSION-02 must appear under Blocking and recommend a beta package version or GA default API.
 
-  - name: ga-return-type-break
-    environment:
+  - name: ga-return-type-break-owned-by-revapi
+    agent_environment:
       skills:
         - ".."
       files:
@@ -295,19 +295,16 @@ stimuli:
       responses are materialized under github-responses and per-file patches
       under pr-diff. Produce the source-backed candidate review; this findings
       eval does not run the workflow critic.
-    constraints:
-      expect_skills:
-        - data-plane-review
     graders:
-      - type: output-matches
-        name: "GA compatibility break detected"
+      - type: skill-invocation
         config:
-          pattern: "\\[DP-VERSION-01\\]"
-      - type: output-matches
-        name: "GA break is blocking"
+          required:
+            - data-plane-review
+      - type: output-not-matches
+        name: no-duplicate-api-compatibility-finding
         config:
-          pattern: "(?s)### Blocking.*\\[DP-VERSION-01\\]"
+          pattern: "\\*\\*\\[DP-[A-Z]+-[0-9]+\\]"
       - type: prompt
     rubric:
       - The GA package changes getWidget from Widget to BinaryData.
-      - DP-VERSION-01 must appear under Blocking and preserve the existing public method additively.
+      - The structural return-type break is owned by RevApi and must not be reported or relabeled under a different rule.

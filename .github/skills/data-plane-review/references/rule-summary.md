@@ -24,9 +24,7 @@ Canonical definitions are grouped by review area:
 | `DP-ERROR-01` | Warning | Exception shape and actionable errors | Java and general error guidelines |
 | `DP-SECURITY-01` | Blocking | Credential handling and disclosure | Java auth/logging guidelines |
 | `DP-CORE-01` | Warning | Azure Core pipeline, policies, tracing, and context | Java and general implementation guidelines |
-| `DP-VERSION-01` | Blocking | GA public API compatibility | Java versioning guidelines |
 | `DP-VERSION-02` | Blocking | Package stability vs. service API stability | General service-version guidelines |
-| `DP-VERSION-03` | Warning | Repository version metadata | `CONTRIBUTING.md` and contributor docs |
 | `DP-VERSION-04` | Warning | Changed package changelog entries | Release policy and repository changelog validation |
 | `DP-DOC-01` | Suggestion | Package README completeness | General documentation guidelines |
 | `DP-DOC-02` | Suggestion | Valid source-backed sample under README `## Examples` | General documentation and repository build docs |

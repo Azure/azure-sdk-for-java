@@ -1,22 +1,5 @@
 # Versioning, Build, and Generation Rules
 
-## `DP-VERSION-01`: preserve stable public API compatibility
-
-- **Rule ID:** `DP-VERSION-01`
-- **Severity:** Blocking
-
-<!-- Sources: Java guidelines java-versioning-backwards-compatibility and the
-Dependable design principle; general design service API version guidance. -->
-
-For a GA package, block removed or renamed public types or methods, narrowed
-visibility, incompatible signature or return-type changes, and newly closed
-extensible value sets. Do not block beta-to-beta breaks.
-
-**Correct form:** keep the existing API, add the new API additively, and follow
-the repository's
-[deprecation guide](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/deprecation.md)
-when replacement is necessary.
-
 ## `DP-VERSION-02`: align package stability with service API stability
 
 - **Rule ID:** `DP-VERSION-02`
@@ -33,26 +16,6 @@ defaults to the latest GA service API and lets users select supported versions.
 
 **Correct form:** use a `-beta.N` package version while the default API is
 preview, or default the stable package to a GA `ServiceVersion`.
-
-## `DP-VERSION-03`: keep repository version metadata synchronized
-
-- **Rule ID:** `DP-VERSION-03`
-- **Severity:** Warning
-
-<!-- Sources: Repository CONTRIBUTING.md "Versions and versioning",
-docs/contributor/versioning.md "Updating Versions", and
-docs/contributor/adding-a-module.md "Versioning Management". -->
-
-Package, dependency, README, and central version metadata must agree. For a new
-module, require its `version_client.txt` entry and update markers.
-
-**Correct form:** follow
-[Updating Versions](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/versioning.md#updating-versions):
-update `eng/versioning/version_client.txt`, then run from the repository root:
-
-```bash
-python eng/versioning/update_versions.py --sr
-```
 
 ## `DP-VERSION-04`: keep changed changelog entries parseable and specific
 
