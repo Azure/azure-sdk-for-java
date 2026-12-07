@@ -77,6 +77,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -91,6 +92,9 @@ public class ThinClientSessionTokenE2ETest {
     private final Map<String, ObjectNode> representatives = new LinkedHashMap<>();
     private final List<ObjectNode> items = new ArrayList<>();
     private String databaseId;
+    private boolean createdOwnDatabase;
+    private String itemsContainerId;
+    private String hpkItemsContainerId;
     private List<String> regions;
     private String compoundToken;
 
@@ -112,10 +116,19 @@ public class ThinClientSessionTokenE2ETest {
             regions = account.getThinClientReadableLocations().stream()
                 .map(DatabaseAccountLocation::getName).collect(Collectors.toList());
             builder.preferredRegions(regions);
-            CosmosAsyncDatabase database = TestSuiteBase.createTestDatabase(writer, "compound-session");
+            String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+            CosmosAsyncDatabase database;
+            if (sharedDbId != null) {
+                database = writer.getDatabase(sharedDbId);
+                createdOwnDatabase = false;
+            } else {
+                database = TestSuiteBase.createTestDatabase(writer, "compound-session");
+                createdOwnDatabase = true;
+            }
             databaseId = database.getId();
+            itemsContainerId = "session-items-" + UUID.randomUUID();
             CosmosAsyncContainer container = TestSuiteBase.createCollection(database,
-                new CosmosContainerProperties("items", "/pk"), new CosmosContainerRequestOptions(), 10100);
+                new CosmosContainerProperties(itemsContainerId, "/pk"), new CosmosContainerRequestOptions(), 10100);
             assertThat(container.getFeedRanges().block(WAIT)).hasSizeGreaterThanOrEqualTo(2);
 
             for (int i = 0; i < 128 && (tokens.size() < 2 || items.size() < 6); i++) {
@@ -147,7 +160,7 @@ public class ThinClientSessionTokenE2ETest {
     public void replayMapThroughPointReadsAndResumedQuery(boolean preloadMetadata) {
         try (CosmosAsyncClient reader = builder.buildAsyncClient()) {
             awaitThinClientProbe(reader);
-            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer("items");
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
             if (preloadMetadata) {
                 container.getFeedRanges().block(WAIT);
             }
@@ -208,7 +221,7 @@ public class ThinClientSessionTokenE2ETest {
         }
         try (CosmosAsyncClient reader = builder.buildAsyncClient()) {
             awaitThinClientProbe(reader);
-            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer("items");
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
             CosmosQueryRequestOptions options = new CosmosQueryRequestOptions().setSessionToken(originalToken)
                 .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
 
@@ -221,6 +234,8 @@ public class ThinClientSessionTokenE2ETest {
     public void hierarchicalPrefixQueryScopesCompoundProgressWithoutWideningItsEpkRange() throws Exception {
         Map<String, ISessionToken> hierarchicalTokens = new LinkedHashMap<>();
         List<String> expectedIds = new ArrayList<>();
+        String hpkContainerId = "session-hpk-" + UUID.randomUUID();
+        hpkItemsContainerId = hpkContainerId;
         try (CosmosAsyncClient writer = builder.buildAsyncClient()) {
             awaitThinClientProbe(writer);
             PartitionKeyDefinition definition = new PartitionKeyDefinition();
@@ -228,7 +243,7 @@ public class ThinClientSessionTokenE2ETest {
             definition.setVersion(PartitionKeyDefinitionVersion.V2);
             definition.setPaths(Arrays.asList("/tenantId", "/userId"));
             CosmosAsyncContainer container = TestSuiteBase.createCollection(writer.getDatabase(databaseId),
-                new CosmosContainerProperties("hpk-items", definition), new CosmosContainerRequestOptions(), 10100);
+                new CosmosContainerProperties(hpkContainerId, definition), new CosmosContainerRequestOptions(), 10100);
             assertThat(container.getFeedRanges().block(WAIT)).hasSize(2);
             for (int tenant = 0; tenant < 16; tenant++) {
                 for (int user = 0; user < 3; user++) {
@@ -249,7 +264,7 @@ public class ThinClientSessionTokenE2ETest {
         String originalToken = combine(hierarchicalTokens);
         try (CosmosAsyncClient reader = builder.buildAsyncClient()) {
             awaitThinClientProbe(reader);
-            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer("hpk-items");
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(hpkContainerId);
             CosmosQueryRequestOptions options = new CosmosQueryRequestOptions().setSessionToken(originalToken)
                 .setPartitionKey(new PartitionKeyBuilder().add("tenant-0").build())
                 .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
@@ -312,7 +327,7 @@ public class ThinClientSessionTokenE2ETest {
             }
             CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(original)
                 .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
-            CosmosItemResponse<ObjectNode> response = reader.getDatabase(databaseId).getContainer("items")
+            CosmosItemResponse<ObjectNode> response = reader.getDatabase(databaseId).getContainer(itemsContainerId)
                 .readItem(item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class)
                 .block(WAIT);
             assertThat(response.getItem().get("version")).isEqualTo(item.get("version"));
@@ -339,7 +354,7 @@ public class ThinClientSessionTokenE2ETest {
             ObjectNode item = target.getValue();
             CosmosItemRequestOptions options = new CosmosItemRequestOptions().setSessionToken(combine(advanced))
                 .setCosmosEndToEndOperationLatencyPolicyConfig(policy(false));
-            assertThatThrownBy(() -> reader.getDatabase(databaseId).getContainer("items")
+            assertThatThrownBy(() -> reader.getDatabase(databaseId).getContainer(itemsContainerId)
                 .readItem(item.get("id").asText(), new PartitionKey(item.get("pk").asText()), options, ObjectNode.class)
                 .block(WAIT)).isInstanceOfSatisfying(CosmosException.class, error -> {
                     assertThat(error.getStatusCode()).isEqualTo(404);
@@ -357,7 +372,7 @@ public class ThinClientSessionTokenE2ETest {
         }
         try (CosmosAsyncClient reader = builder.buildAsyncClient()) {
             awaitThinClientProbe(reader);
-            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer("items");
+            CosmosAsyncContainer container = reader.getDatabase(databaseId).getContainer(itemsContainerId);
             ObjectNode item = representatives.values().iterator().next();
             for (FaultInjectionOperationType operation : new FaultInjectionOperationType[] {
                 FaultInjectionOperationType.READ_ITEM, FaultInjectionOperationType.QUERY_ITEM}) {
@@ -409,8 +424,13 @@ public class ThinClientSessionTokenE2ETest {
         if (databaseId != null) {
             try (CosmosAsyncClient cleanupClient = builder.buildAsyncClient()) {
                 CosmosAsyncDatabase database = cleanupClient.getDatabase(databaseId);
-                TestSuiteBase.safeDeleteDatabase(database);
-                TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
+                if (createdOwnDatabase) {
+                    TestSuiteBase.safeDeleteDatabase(database);
+                    TestSuiteBase.waitForDatabaseDeletion(cleanupClient, databaseId);
+                } else {
+                    TestSuiteBase.safeDeleteCollection(database, itemsContainerId);
+                    TestSuiteBase.safeDeleteCollection(database, hpkItemsContainerId);
+                }
             }
         }
     }

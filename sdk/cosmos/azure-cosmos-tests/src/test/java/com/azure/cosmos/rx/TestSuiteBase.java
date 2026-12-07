@@ -14,6 +14,7 @@ import com.azure.cosmos.CosmosAsyncUser;
 import com.azure.cosmos.CosmosBridgeInternal;
 import com.azure.cosmos.CosmosClient;
 import com.azure.cosmos.CosmosClientBuilder;
+import com.azure.cosmos.CosmosContainer;
 import com.azure.cosmos.CosmosDatabase;
 import com.azure.cosmos.CosmosDatabaseForTest;
 import com.azure.cosmos.CosmosDiagnostics;
@@ -119,6 +120,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -173,7 +175,13 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     private static final int TRANSIENT_CLEANUP_MAX_RETRY_ATTEMPTS = 30;
 
-    private static final int TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS = 5;
+    private static final Duration RESOURCE_DELETE_MAX_WAIT = Duration.ofSeconds(45);
+
+    private static final Duration RESOURCE_DELETE_INITIAL_RETRY_DELAY = Duration.ofSeconds(2);
+
+    private static final Duration RESOURCE_DELETE_MAX_RETRY_DELAY = Duration.ofSeconds(8);
+
+    private static final Duration RESOURCE_DELETE_RETRY_MAX_JITTER = Duration.ofMillis(500);
 
     private static final Duration TRANSIENT_CREATE_RETRY_DELAY = Duration.ofSeconds(3);
 
@@ -533,20 +541,110 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
                 .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> retrySignal.failure()));
     }
 
+    private static boolean isNotFoundException(Throwable error) {
+        CosmosException cosmosException = getCosmosException(error);
+        return cosmosException != null
+            && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND;
+    }
+
+    private static long getResourceDeleteRetryDelayMillis(Throwable error, int attempt, long remainingMillis) {
+        long retryAfterMillis = getRetryAfterMillis(error);
+        int shift = Math.min(Math.max(attempt - 1, 0), 2);
+        long exponentialDelayMillis = Math.min(
+            RESOURCE_DELETE_INITIAL_RETRY_DELAY.toMillis() << shift,
+            RESOURCE_DELETE_MAX_RETRY_DELAY.toMillis());
+        long baseDelayMillis = Math.max(retryAfterMillis, exponentialDelayMillis);
+        long maxJitterMillis = RESOURCE_DELETE_RETRY_MAX_JITTER.toMillis();
+        long jitterMillis = ThreadLocalRandom.current().nextLong(maxJitterMillis + 1);
+        long delayMillis = Math.addExact(baseDelayMillis, jitterMillis);
+        return Math.max(1L, Math.min(delayMillis, remainingMillis));
+    }
+
     private static <T> Mono<T> retryOnTransientResourceDeleteFailure(Mono<T> responseMono) {
-        return responseMono.retryWhen(
-            Retry.fixedDelay(TRANSIENT_RESOURCE_DELETE_MAX_RETRY_ATTEMPTS, TRANSIENT_CLEANUP_RETRY_DELAY)
-                .filter(TestSuiteBase::isTransientCleanupFailure)
-                .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> retrySignal.failure()));
+        return Mono.defer(() -> {
+            long deadlineNanos = System.nanoTime() + RESOURCE_DELETE_MAX_WAIT.toNanos();
+            return Mono.defer(() -> {
+                    long remainingMillis = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
+                    if (remainingMillis <= 0) {
+                        return Mono.error(new TimeoutException("Timed out retrying resource deletion"));
+                    }
+                    return responseMono.timeout(Duration.ofMillis(remainingMillis));
+                })
+                .retryWhen(Retry.from(companion -> companion.flatMap(retrySignal -> {
+                    Throwable failure = retrySignal.failure();
+                    long remainingMillis = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
+                    if (remainingMillis <= 0 || !isTransientCleanupFailure(failure)) {
+                        return Mono.error(failure);
+                    }
+                    int attempt = (int) retrySignal.totalRetries() + 1;
+                    long delayMillis = getResourceDeleteRetryDelayMillis(failure, attempt, remainingMillis);
+                    if (delayMillis >= remainingMillis) {
+                        return Mono.error(failure);
+                    }
+                    logger.warn(
+                        "{} during resource delete (attempt {}, {} ms remaining), retrying after {} ms: {}",
+                        isMetadataTooManyRequests(failure)
+                            ? "Metadata 429/3200 failure"
+                            : "Transient failure",
+                        attempt,
+                        remainingMillis,
+                        delayMillis,
+                        failure.getMessage());
+                    return Mono.delay(Duration.ofMillis(delayMillis));
+                })))
+                .onErrorResume(TestSuiteBase::isNotFoundException, ignored -> Mono.empty());
+        });
+    }
+
+    private static boolean executeResourceDeleteWithTimeBudget(Runnable deleteAction, String resourceDescription) {
+        long deadlineNanos = System.nanoTime() + RESOURCE_DELETE_MAX_WAIT.toNanos();
+        for (int attempt = 1; ; attempt++) {
+            try {
+                deleteAction.run();
+                return true;
+            } catch (Exception e) {
+                if (isNotFoundException(e)) {
+                    logger.info("{} does not exist anymore.", resourceDescription);
+                    return true;
+                }
+                long remainingMillis = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
+                if (remainingMillis <= 0 || !isTransientCleanupFailure(e)) {
+                    logger.error("Failed to delete {}", resourceDescription, e);
+                    return false;
+                }
+                long delayMillis = getResourceDeleteRetryDelayMillis(e, attempt, remainingMillis);
+                if (delayMillis >= remainingMillis) {
+                    logger.error("Timed out retrying deletion of {}", resourceDescription, e);
+                    return false;
+                }
+                logger.warn(
+                    "{} while deleting {} (attempt {}, {} ms remaining), retrying after {} ms: {}",
+                    isMetadataTooManyRequests(e)
+                        ? "Metadata 429/3200 failure"
+                        : "Transient failure",
+                    resourceDescription,
+                    attempt,
+                    remainingMillis,
+                    delayMillis,
+                    e.getMessage());
+                try {
+                    Thread.sleep(delayMillis);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    logger.error("Interrupted while retrying deletion of {}", resourceDescription, ie);
+                    return false;
+                }
+            }
+        }
     }
 
     private static boolean isTransientCleanupFailure(Throwable throwable) {
-        Throwable unwrappedException = Exceptions.unwrap(throwable);
-        if (!(unwrappedException instanceof CosmosException)) {
+        CosmosException cosmosException = getCosmosException(throwable);
+        if (cosmosException == null) {
             return false;
         }
 
-        int statusCode = ((CosmosException) unwrappedException).getStatusCode();
+        int statusCode = cosmosException.getStatusCode();
         return statusCode == HttpConstants.StatusCodes.REQUEST_TIMEOUT
             || statusCode == HttpConstants.StatusCodes.TOO_MANY_REQUESTS
             || statusCode == HttpConstants.StatusCodes.INTERNAL_SERVER_ERROR
@@ -686,6 +784,10 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
      */
     public final AsyncDocumentClient.Builder clientBuilder() {
         return this.internalClientBuilder;
+    }
+
+    public static String getSharedDatabaseId() {
+        return SHARED_DATABASE != null ? SHARED_DATABASE.getId() : null;
     }
 
     protected static CosmosAsyncDatabase getSharedCosmosDatabase(CosmosAsyncClient client) {
@@ -2137,14 +2239,40 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
 
     static protected void safeDeleteSyncDatabase(CosmosDatabase database) {
         if (database != null) {
+            boolean deletedOrMissing = false;
             try {
-                logger.info("attempting to delete database ....");
-                database.delete();
-                logger.info("database deletion completed");
-            } catch (Exception e) {
-                logger.error("failed to delete sync database", e);
+                logger.info("attempting to delete database {} ....", database.getId());
+                deletedOrMissing = executeResourceDeleteWithTimeBudget(
+                    database::delete,
+                    "sync database " + database.getId());
+                if (deletedOrMissing) {
+                    logger.info("database {} deletion completed", database.getId());
+                }
             } finally {
-                CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterDatabase(database.getId());
+                }
+            }
+        }
+    }
+
+    static protected void safeDeleteSyncCollection(CosmosContainer container) {
+        if (container != null) {
+            String databaseId = CosmosBridgeInternal.getCosmosAsyncContainer(container).getDatabase().getId();
+            String containerId = container.getId();
+            boolean deletedOrMissing = false;
+            try {
+                logger.info("attempting to delete sync container {}.{}....", databaseId, containerId);
+                deletedOrMissing = executeResourceDeleteWithTimeBudget(
+                    container::delete,
+                    "sync container " + databaseId + "." + containerId);
+                if (deletedOrMissing) {
+                    logger.info("Sync container {}.{} deletion completed", databaseId, containerId);
+                }
+            } finally {
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterContainer(databaseId, containerId);
+                }
             }
         }
     }
@@ -2168,33 +2296,35 @@ public abstract class TestSuiteBase extends CosmosAsyncClientTest {
     static protected void safeDeleteCollection(CosmosAsyncContainer collection) {
 
         if (collection != null) {
+            boolean deletedOrMissing = false;
             try {
                 logger.info("attempting to delete container {}.{}....",
                     collection.getDatabase().getId(),
                     collection.getId());
                 retryOnTransientResourceDeleteFailure(collection.delete()).block();
+                deletedOrMissing = true;
                 logger.info("Container {}.{} deletion completed",
                     collection.getDatabase().getId(),
                     collection.getId());
             } catch (Exception e) {
-                CosmosException cosmosException = getCosmosException(e);
-                if (cosmosException != null
-                    && cosmosException.getStatusCode() == HttpConstants.StatusCodes.NOTFOUND) {
+                if (isNotFoundException(e)) {
                     logger.info(
                         "Container {}.{} does not exist anymore.",
                         collection.getDatabase().getId(),
                         collection.getId());
+                    deletedOrMissing = true;
                 } else {
-                    logger.error("failed to delete sync container {}.{}",
+                    logger.error("failed to delete container {}.{}",
                         collection.getDatabase().getId(),
                         collection.getId(),
                         e);
                 }
-            }
-            finally {
-                CosmosTestResourceRegistry.unregisterContainer(
-                    collection.getDatabase().getId(),
-                    collection.getId());
+            } finally {
+                if (deletedOrMissing) {
+                    CosmosTestResourceRegistry.unregisterContainer(
+                        collection.getDatabase().getId(),
+                        collection.getId());
+                }
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {

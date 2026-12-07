@@ -89,6 +89,7 @@ public class GatewayReadConsistencyStrategySpyWireTest {
 
     private CosmosAsyncClient cosmosClient;
     private CosmosAsyncDatabase database;
+    private boolean createdOwnDatabase;
     private CosmosAsyncContainer container;
     private String databaseId;
     private String containerId;
@@ -106,9 +107,16 @@ public class GatewayReadConsistencyStrategySpyWireTest {
             .gatewayMode()
             .buildAsyncClient();
 
-        containerId = "testcontainer";
+        containerId = "readConsistencySpy-" + UUID.randomUUID();
 
-        database = TestSuiteBase.createTestDatabase(cosmosClient, "readConsistencyStrategySpy");
+        String sharedDbId = TestSuiteBase.getSharedDatabaseId();
+        if (sharedDbId != null) {
+            database = cosmosClient.getDatabase(sharedDbId);
+            createdOwnDatabase = false;
+        } else {
+            database = TestSuiteBase.createTestDatabase(cosmosClient, "readConsistencyStrategySpy");
+            createdOwnDatabase = true;
+        }
         databaseId = database.getId();
 
         CosmosContainerProperties props = new CosmosContainerProperties(containerId, "/mypk");
@@ -131,7 +139,11 @@ public class GatewayReadConsistencyStrategySpyWireTest {
 
     @AfterClass(groups = {"thinclient"}, alwaysRun = true)
     public void afterClass() {
-        TestSuiteBase.safeDeleteDatabase(database);
+        if (createdOwnDatabase) {
+            TestSuiteBase.safeDeleteDatabase(database);
+        } else if (database != null && containerId != null) {
+            TestSuiteBase.safeDeleteCollection(database, containerId);
+        }
         if (cosmosClient != null) {
             cosmosClient.close();
         }

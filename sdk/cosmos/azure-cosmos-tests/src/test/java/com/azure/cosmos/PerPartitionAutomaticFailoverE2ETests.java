@@ -1804,6 +1804,7 @@ public class PerPartitionAutomaticFailoverE2ETests extends TestSuiteBase {
                     partitionTags.and(FailoverMetricsTestHelper.serviceEndpointTag(readableRegionNameToEndpoint.get(preferredRegions.get(1))))
                         .and(TagName.RequestStatusCode.toString(), successStatusCode + "/0"),
                     baseline);
+                metrics.assertNoFailedOverPartitionsGauge();
 
                 // Phase 3: PPAF disabled again -> confirm behavior reverts
                 ppafEnabledRef.set(Boolean.FALSE);
