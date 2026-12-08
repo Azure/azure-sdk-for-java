@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.dataprotection.implementation;
 
+import static com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.dataprotection.fluent.FetchCrossRegionRestoreJobsClient;
 import com.azure.resourcemanager.dataprotection.fluent.models.AzureBackupJobResourceInner;
 import com.azure.resourcemanager.dataprotection.models.CrossRegionRestoreJobRequest;
@@ -77,6 +78,8 @@ public final class FetchCrossRegionRestoreJobsClientImpl implements FetchCrossRe
             @BodyParam("application/json") CrossRegionRestoreJobRequest parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetches the Cross Region Restore Job.
      * 
@@ -91,12 +94,10 @@ public final class FetchCrossRegionRestoreJobsClientImpl implements FetchCrossRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AzureBackupJobResourceInner>> getWithResponseAsync(String resourceGroupName, String location,
         CrossRegionRestoreJobRequest parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceGroupName, this.client.getSubscriptionId(), location, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceGroupName,
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -117,38 +118,15 @@ public final class FetchCrossRegionRestoreJobsClientImpl implements FetchCrossRe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetches the Cross Region Restore Job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param parameters Request body for operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azureBackup Job Resource Class along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AzureBackupJobResourceInner> getWithResponse(String resourceGroupName, String location,
         CrossRegionRestoreJobRequest parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceGroupName,
-            this.client.getSubscriptionId(), location, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Fetches the Cross Region Restore Job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param parameters Request body for operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azureBackup Job Resource Class.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AzureBackupJobResourceInner get(String resourceGroupName, String location,
         CrossRegionRestoreJobRequest parameters) {

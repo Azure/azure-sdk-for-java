@@ -94,10 +94,7 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     }
 
     public Pipeline create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getPipelines()
-            .createOrUpdate(resourceGroupName, pipelineName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Pipeline create(Context context) {
@@ -118,10 +115,7 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     }
 
     public Pipeline apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getPipelines()
-            .createOrUpdate(resourceGroupName, pipelineName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Pipeline apply(Context context) {
@@ -134,16 +128,16 @@ public final class PipelineImpl implements Pipeline, Pipeline.Definition, Pipeli
     PipelineImpl(PipelineInner innerObject, com.azure.resourcemanager.datatransfer.DataTransferManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.pipelineName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "pipelines");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
+            "resourceGroupName");
+        this.pipelineName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/pipelines/{pipelineName}",
+            "pipelineName");
     }
 
     public Pipeline refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getPipelines()
-            .getByResourceGroupWithResponse(resourceGroupName, pipelineName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Pipeline refresh(Context context) {

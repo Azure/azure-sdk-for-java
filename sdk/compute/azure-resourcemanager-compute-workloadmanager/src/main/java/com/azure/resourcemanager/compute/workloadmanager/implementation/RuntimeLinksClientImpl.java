@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.implementation;
 
+import static com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.RuntimeLinksClient;
@@ -184,6 +185,8 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a runtime link.
      * 
@@ -198,11 +201,10 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RuntimeLinkInner>> getWithResponseAsync(String resourceGroupName, String spaceName,
         String linkName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -222,37 +224,15 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime link along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RuntimeLinkInner> getWithResponse(String resourceGroupName, String spaceName, String linkName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, spaceName, linkName, accept, context);
+            resourceGroupName, spaceName, linkName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a runtime link.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeLinkInner get(String resourceGroupName, String spaceName, String linkName) {
         return getWithResponse(resourceGroupName, spaceName, linkName, Context.NONE).getValue();
@@ -274,13 +254,9 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String spaceName,
         String linkName, RuntimeLinkInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -299,11 +275,7 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, spaceName, linkName, resource, Context.NONE);
     }
 
     /**
@@ -323,11 +295,9 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -352,41 +322,14 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             RuntimeLinkInner.class, RuntimeLinkInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or replaces a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship between an orchestrator runtime and an optional
-     * execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeLinkInner>, RuntimeLinkInner> beginCreateOrUpdate(String resourceGroupName,
         String spaceName, String linkName, RuntimeLinkInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, spaceName, linkName, resource);
-        return this.client.<RuntimeLinkInner, RuntimeLinkInner>getLroResult(response, RuntimeLinkInner.class,
-            RuntimeLinkInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, spaceName, linkName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship between an orchestrator runtime and an optional
-     * execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeLinkInner>, RuntimeLinkInner> beginCreateOrUpdate(String resourceGroupName,
         String spaceName, String linkName, RuntimeLinkInner resource, Context context) {
@@ -416,41 +359,19 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or replaces a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship between an orchestrator runtime and an optional execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeLinkInner createOrUpdate(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, spaceName, linkName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, spaceName, linkName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or replaces a runtime link.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship between an orchestrator runtime and an optional execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeLinkInner createOrUpdate(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, spaceName, linkName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, spaceName, linkName, resource, context));
     }
 
     /**
@@ -469,13 +390,9 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String spaceName,
         String linkName, RuntimeLinkUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -494,11 +411,7 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, spaceName, linkName, properties, Context.NONE);
     }
 
     /**
@@ -518,11 +431,9 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -547,41 +458,14 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             RuntimeLinkInner.class, RuntimeLinkInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates mutable runtime link properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship between an orchestrator runtime and an optional
-     * execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeLinkInner>, RuntimeLinkInner> beginUpdate(String resourceGroupName,
         String spaceName, String linkName, RuntimeLinkUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, spaceName, linkName, properties);
-        return this.client.<RuntimeLinkInner, RuntimeLinkInner>getLroResult(response, RuntimeLinkInner.class,
-            RuntimeLinkInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, spaceName, linkName, properties, Context.NONE);
     }
 
-    /**
-     * Updates mutable runtime link properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a relationship between an orchestrator runtime and an optional
-     * execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RuntimeLinkInner>, RuntimeLinkInner> beginUpdate(String resourceGroupName,
         String spaceName, String linkName, RuntimeLinkUpdate properties, Context context) {
@@ -610,41 +494,19 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates mutable runtime link properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship between an orchestrator runtime and an optional execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeLinkInner update(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkUpdate properties) {
-        return beginUpdate(resourceGroupName, spaceName, linkName, properties).getFinalResult();
+        return update(resourceGroupName, spaceName, linkName, properties, Context.NONE);
     }
 
-    /**
-     * Updates mutable runtime link properties.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a relationship between an orchestrator runtime and an optional execution runtime.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RuntimeLinkInner update(String resourceGroupName, String spaceName, String linkName,
         RuntimeLinkUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, spaceName, linkName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, spaceName, linkName, properties, context));
     }
 
     /**
@@ -661,10 +523,10 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String spaceName,
         String linkName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -680,8 +542,7 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String spaceName, String linkName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, spaceName, linkName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, spaceName, linkName, Context.NONE);
     }
 
     /**
@@ -722,35 +583,13 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes a runtime link without deleting its runtime bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String spaceName, String linkName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, spaceName, linkName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, spaceName, linkName, Context.NONE);
     }
 
-    /**
-     * Deletes a runtime link without deleting its runtime bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String spaceName, String linkName,
         Context context) {
@@ -775,35 +614,16 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a runtime link without deleting its runtime bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String spaceName, String linkName) {
-        beginDelete(resourceGroupName, spaceName, linkName).getFinalResult();
+        delete(resourceGroupName, spaceName, linkName, Context.NONE);
     }
 
-    /**
-     * Deletes a runtime link without deleting its runtime bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param linkName The name of the RuntimeLink.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String spaceName, String linkName, Context context) {
-        beginDelete(resourceGroupName, spaceName, linkName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, spaceName, linkName, context));
     }
 
     /**
@@ -820,13 +640,12 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuntimeLinkInner>> listByWorkloadSpaceSinglePageAsync(String resourceGroupName,
         String spaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkloadSpace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, context))
-            .<PagedResponse<RuntimeLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkloadSpace(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, spaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -850,26 +669,6 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param spaceName The name of the WorkloadSpace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeLink list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<RuntimeLinkInner> listByWorkloadSpaceSinglePage(String resourceGroupName, String spaceName) {
-        final String accept = "application/json";
-        Response<RuntimeLinkListResult> res
-            = service.listByWorkloadSpaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists runtime links in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -879,41 +678,19 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeLinkInner> listByWorkloadSpaceSinglePage(String resourceGroupName, String spaceName,
         Context context) {
-        final String accept = "application/json";
         Response<RuntimeLinkListResult> res
             = service.listByWorkloadSpaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, spaceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, spaceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists runtime links in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RuntimeLinkInner> listByWorkloadSpace(String resourceGroupName, String spaceName) {
-        return new PagedIterable<>(() -> listByWorkloadSpaceSinglePage(resourceGroupName, spaceName),
-            nextLink -> listByWorkloadSpaceNextSinglePage(nextLink));
+        return listByWorkloadSpace(resourceGroupName, spaceName, Context.NONE);
     }
 
-    /**
-     * Lists runtime links in a workload space.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param spaceName The name of the WorkloadSpace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a RuntimeLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RuntimeLinkInner> listByWorkloadSpace(String resourceGroupName, String spaceName,
         Context context) {
@@ -933,13 +710,10 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RuntimeLinkInner>> listByWorkloadSpaceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByWorkloadSpaceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RuntimeLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkloadSpaceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -953,11 +727,7 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeLinkInner> listByWorkloadSpaceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<RuntimeLinkListResult> res
-            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWorkloadSpaceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -972,10 +742,8 @@ public final class RuntimeLinksClientImpl implements RuntimeLinksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<RuntimeLinkInner> listByWorkloadSpaceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<RuntimeLinkListResult> res
-            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkloadSpaceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

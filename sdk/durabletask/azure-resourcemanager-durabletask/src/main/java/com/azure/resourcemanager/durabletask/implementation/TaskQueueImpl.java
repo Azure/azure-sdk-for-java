@@ -66,11 +66,7 @@ public final class TaskQueueImpl implements TaskQueue, TaskQueue.Definition, Tas
     }
 
     public TaskQueue create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTaskQueues()
-            .createOrUpdate(resourceGroupName, schedulerName, taskHubName, taskQueueName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public TaskQueue create(Context context) {
@@ -92,10 +88,7 @@ public final class TaskQueueImpl implements TaskQueue, TaskQueue.Definition, Tas
     }
 
     public TaskQueue apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTaskQueues()
-            .update(resourceGroupName, schedulerName, taskHubName, taskQueueName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public TaskQueue apply(Context context) {
@@ -108,18 +101,22 @@ public final class TaskQueueImpl implements TaskQueue, TaskQueue.Definition, Tas
     TaskQueueImpl(TaskQueueInner innerObject, com.azure.resourcemanager.durabletask.DurableTaskManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.schedulerName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "schedulers");
-        this.taskHubName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "taskHubs");
-        this.taskQueueName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "taskQueues");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DurableTask/schedulers/{schedulerName}/taskHubs/{taskHubName}/taskQueues/{taskQueueName}",
+            "resourceGroupName");
+        this.schedulerName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DurableTask/schedulers/{schedulerName}/taskHubs/{taskHubName}/taskQueues/{taskQueueName}",
+            "schedulerName");
+        this.taskHubName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DurableTask/schedulers/{schedulerName}/taskHubs/{taskHubName}/taskQueues/{taskQueueName}",
+            "taskHubName");
+        this.taskQueueName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DurableTask/schedulers/{schedulerName}/taskHubs/{taskHubName}/taskQueues/{taskQueueName}",
+            "taskQueueName");
     }
 
     public TaskQueue refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getTaskQueues()
-            .getWithResponse(resourceGroupName, schedulerName, taskHubName, taskQueueName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public TaskQueue refresh(Context context) {

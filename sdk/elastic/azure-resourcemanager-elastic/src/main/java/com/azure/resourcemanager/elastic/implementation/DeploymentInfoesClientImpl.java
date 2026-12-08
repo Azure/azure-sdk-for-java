@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.elastic.implementation;
 
+import static com.azure.resourcemanager.elastic.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.elastic.fluent.DeploymentInfoesClient;
 import com.azure.resourcemanager.elastic.fluent.models.DeploymentInfoResponseInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,8 @@ public final class DeploymentInfoesClientImpl implements DeploymentInfoesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Fetch detailed information about Elastic cloud deployments corresponding to the Elastic monitor resource.
      * 
@@ -90,11 +93,10 @@ public final class DeploymentInfoesClientImpl implements DeploymentInfoesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentInfoResponseInner>> listWithResponseAsync(String resourceGroupName,
         String monitorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, monitorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, monitorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -113,36 +115,15 @@ public final class DeploymentInfoesClientImpl implements DeploymentInfoesClient 
         return listWithResponseAsync(resourceGroupName, monitorName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Fetch detailed information about Elastic cloud deployments corresponding to the Elastic monitor resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of deployment in Elastic cloud corresponding to the Elastic monitor resource along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentInfoResponseInner> listWithResponse(String resourceGroupName, String monitorName,
         Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, monitorName, accept, context);
+            resourceGroupName, monitorName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Fetch detailed information about Elastic cloud deployments corresponding to the Elastic monitor resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param monitorName Monitor resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the properties of deployment in Elastic cloud corresponding to the Elastic monitor resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentInfoResponseInner list(String resourceGroupName, String monitorName) {
         return listWithResponse(resourceGroupName, monitorName, Context.NONE).getValue();

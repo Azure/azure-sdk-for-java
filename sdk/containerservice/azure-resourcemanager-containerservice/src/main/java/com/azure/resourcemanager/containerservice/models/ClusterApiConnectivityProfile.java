@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -112,13 +111,8 @@ public final class ClusterApiConnectivityProfile implements JsonSerializable<Clu
      * @throws IOException If an error occurs while reading the ClusterApiConnectivityProfile.
      */
     public static ClusterApiConnectivityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterApiConnectivityProfile deserializedClusterApiConnectivityProfile
-                = new ClusterApiConnectivityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterApiConnectivityProfile::new, (deserializedClusterApiConnectivityProfile, fieldName, reader) -> {
                 if ("bastion".equals(fieldName)) {
                     deserializedClusterApiConnectivityProfile.bastion = BastionProfile.fromJson(reader);
                 } else if ("cloudShell".equals(fieldName)) {
@@ -126,9 +120,6 @@ public final class ClusterApiConnectivityProfile implements JsonSerializable<Clu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterApiConnectivityProfile;
-        });
+            });
     }
 }

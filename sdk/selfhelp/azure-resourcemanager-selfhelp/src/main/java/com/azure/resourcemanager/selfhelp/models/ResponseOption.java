@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class ResponseOption implements JsonSerializable<ResponseOption> {
      * @throws IOException If an error occurs while reading the ResponseOption.
      */
     public static ResponseOption fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResponseOption deserializedResponseOption = new ResponseOption();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResponseOption::new, (deserializedResponseOption, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedResponseOption.key = reader.getString();
                 } else if ("value".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class ResponseOption implements JsonSerializable<ResponseOption> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResponseOption;
-        });
+            });
     }
 }

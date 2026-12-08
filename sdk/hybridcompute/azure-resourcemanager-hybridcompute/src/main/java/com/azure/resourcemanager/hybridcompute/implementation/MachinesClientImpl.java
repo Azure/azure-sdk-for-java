@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.MachinesClient;
@@ -254,6 +255,8 @@ public final class MachinesClientImpl implements MachinesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieves information about the model view or the instance view of a hybrid machine.
      * 
@@ -268,11 +271,10 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MachineInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String machineName, InstanceViewTypes expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, machineName, expand, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -292,36 +294,15 @@ public final class MachinesClientImpl implements MachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves information about the model view or the instance view of a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param expand The expand expression to apply on the operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MachineInner> getByResourceGroupWithResponse(String resourceGroupName, String machineName,
         InstanceViewTypes expand, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, expand, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves information about the model view or the instance view of a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineInner getByResourceGroup(String resourceGroupName, String machineName) {
         final InstanceViewTypes expand = null;
@@ -344,13 +325,9 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MachineInner>> createOrUpdateWithResponseAsync(String resourceGroupName, String machineName,
         MachineInner parameters, String expand) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, expand, contentType, accept,
-                parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, expand, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -373,42 +350,16 @@ public final class MachinesClientImpl implements MachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to create or update a hybrid machine. Please note some properties can be set only during machine
-     * creation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param parameters Parameters supplied to the Create hybrid machine operation.
-     * @param expand Expands referenced resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MachineInner> createOrUpdateWithResponse(String resourceGroupName, String machineName,
         MachineInner parameters, String expand, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, expand, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, expand, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * The operation to create or update a hybrid machine. Please note some properties can be set only during machine
-     * creation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param parameters Parameters supplied to the Create hybrid machine operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineInner createOrUpdate(String resourceGroupName, String machineName, MachineInner parameters) {
         final String expand = null;
@@ -429,11 +380,9 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MachineInner>> updateWithResponseAsync(String resourceGroupName, String machineName,
         MachineUpdate parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -453,38 +402,16 @@ public final class MachinesClientImpl implements MachinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * The operation to update a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param parameters Parameters supplied to the Update hybrid machine operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MachineInner> updateWithResponse(String resourceGroupName, String machineName,
         MachineUpdate parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * The operation to update a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param parameters Parameters supplied to the Update hybrid machine operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineInner update(String resourceGroupName, String machineName, MachineUpdate parameters) {
         return updateWithResponse(resourceGroupName, machineName, parameters, Context.NONE).getValue();
@@ -502,10 +429,10 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String machineName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, machineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -520,8 +447,7 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String machineName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, machineName, Context.NONE);
     }
 
     /**
@@ -558,33 +484,13 @@ public final class MachinesClientImpl implements MachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * The operation to delete a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, machineName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, machineName, Context.NONE);
     }
 
-    /**
-     * The operation to delete a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName,
         Context context) {
@@ -607,33 +513,16 @@ public final class MachinesClientImpl implements MachinesClient {
         return beginDeleteAsync(resourceGroupName, machineName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to delete a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName) {
-        beginDelete(resourceGroupName, machineName).getFinalResult();
+        delete(resourceGroupName, machineName, Context.NONE);
     }
 
-    /**
-     * The operation to delete a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName, Context context) {
-        beginDelete(resourceGroupName, machineName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, machineName, context));
     }
 
     /**
@@ -651,13 +540,12 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, expand, accept, context))
-            .<PagedResponse<MachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, expand, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -700,27 +588,6 @@ public final class MachinesClientImpl implements MachinesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param expand Expands referenced resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MachineInner> listByResourceGroupSinglePage(String resourceGroupName, String expand) {
-        final String accept = "application/json";
-        Response<MachineListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, expand, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the hybrid machines in the specified resource group. Use the nextLink property in the response to get
-     * the next page of hybrid machines.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param expand Expands referenced resources.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -730,42 +597,20 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listByResourceGroupSinglePage(String resourceGroupName, String expand,
         Context context) {
-        final String accept = "application/json";
-        Response<MachineListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, expand, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MachineListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, expand, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the hybrid machines in the specified resource group. Use the nextLink property in the response to get
-     * the next page of hybrid machines.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineInner> listByResourceGroup(String resourceGroupName) {
         final String expand = null;
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, expand),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, expand, Context.NONE);
     }
 
-    /**
-     * Lists all the hybrid machines in the specified resource group. Use the nextLink property in the response to get
-     * the next page of hybrid machines.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param expand Expands referenced resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineInner> listByResourceGroup(String resourceGroupName, String expand, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, expand, context),
@@ -783,13 +628,12 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<MachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -810,23 +654,6 @@ public final class MachinesClientImpl implements MachinesClient {
      * Lists all the hybrid machines in the specified subscription. Use the nextLink property in the response to get the
      * next page of hybrid machines.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MachineInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<MachineListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all the hybrid machines in the specified subscription. Use the nextLink property in the response to get the
-     * next page of hybrid machines.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -835,36 +662,18 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<MachineListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all the hybrid machines in the specified subscription. Use the nextLink property in the response to get the
-     * next page of hybrid machines.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Lists all the hybrid machines in the specified subscription. Use the nextLink property in the response to get the
-     * next page of hybrid machines.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Machine list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MachineInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -884,11 +693,10 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> assessPatchesWithResponseAsync(String resourceGroupName, String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.assessPatches(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.assessPatches(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -903,9 +711,7 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> assessPatchesWithResponse(String resourceGroupName, String name) {
-        final String accept = "application/json";
-        return service.assessPatchesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, accept, Context.NONE);
+        return assessPatchesWithResponse(resourceGroupName, name, Context.NONE);
     }
 
     /**
@@ -921,9 +727,8 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> assessPatchesWithResponse(String resourceGroupName, String name, Context context) {
-        final String accept = "application/json";
         return service.assessPatchesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, name, APPLICATION_JSON, context);
     }
 
     /**
@@ -945,35 +750,14 @@ public final class MachinesClientImpl implements MachinesClient {
             this.client.getContext());
     }
 
-    /**
-     * The operation to assess patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes the properties of an AssessPatches result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineAssessPatchesResultInner>, MachineAssessPatchesResultInner>
         beginAssessPatches(String resourceGroupName, String name) {
-        Response<BinaryData> response = assessPatchesWithResponse(resourceGroupName, name);
-        return this.client.<MachineAssessPatchesResultInner, MachineAssessPatchesResultInner>getLroResult(response,
-            MachineAssessPatchesResultInner.class, MachineAssessPatchesResultInner.class, Context.NONE);
+        return beginAssessPatches(resourceGroupName, name, Context.NONE);
     }
 
-    /**
-     * The operation to assess patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes the properties of an AssessPatches result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineAssessPatchesResultInner>, MachineAssessPatchesResultInner>
         beginAssessPatches(String resourceGroupName, String name, Context context) {
@@ -997,35 +781,16 @@ public final class MachinesClientImpl implements MachinesClient {
         return beginAssessPatchesAsync(resourceGroupName, name).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to assess patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the properties of an AssessPatches result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineAssessPatchesResultInner assessPatches(String resourceGroupName, String name) {
-        return beginAssessPatches(resourceGroupName, name).getFinalResult();
+        return assessPatches(resourceGroupName, name, Context.NONE);
     }
 
-    /**
-     * The operation to assess patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the properties of an AssessPatches result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineAssessPatchesResultInner assessPatches(String resourceGroupName, String name, Context context) {
-        return beginAssessPatches(resourceGroupName, name, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginAssessPatches(resourceGroupName, name, context));
     }
 
     /**
@@ -1043,13 +808,9 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> installPatchesWithResponseAsync(String resourceGroupName, String name,
         MachineInstallPatchesParameters installPatchesInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.installPatches(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, name, contentType, accept, installPatchesInput,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.installPatches(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, name, APPLICATION_JSON, APPLICATION_JSON,
+            installPatchesInput, context), () -> this.client.getContext());
     }
 
     /**
@@ -1066,11 +827,7 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> installPatchesWithResponse(String resourceGroupName, String name,
         MachineInstallPatchesParameters installPatchesInput) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.installPatchesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, contentType, accept, installPatchesInput,
-            Context.NONE);
+        return installPatchesWithResponse(resourceGroupName, name, installPatchesInput, Context.NONE);
     }
 
     /**
@@ -1088,11 +845,9 @@ public final class MachinesClientImpl implements MachinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> installPatchesWithResponse(String resourceGroupName, String name,
         MachineInstallPatchesParameters installPatchesInput, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.installPatchesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, name, contentType, accept, installPatchesInput,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, name, APPLICATION_JSON, APPLICATION_JSON,
+            installPatchesInput, context);
     }
 
     /**
@@ -1117,38 +872,15 @@ public final class MachinesClientImpl implements MachinesClient {
             MachineInstallPatchesResultInner.class, this.client.getContext());
     }
 
-    /**
-     * The operation to install patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param installPatchesInput Input for InstallPatches as directly received by the API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the result summary of an installation operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineInstallPatchesResultInner>, MachineInstallPatchesResultInner>
         beginInstallPatches(String resourceGroupName, String name,
             MachineInstallPatchesParameters installPatchesInput) {
-        Response<BinaryData> response = installPatchesWithResponse(resourceGroupName, name, installPatchesInput);
-        return this.client.<MachineInstallPatchesResultInner, MachineInstallPatchesResultInner>getLroResult(response,
-            MachineInstallPatchesResultInner.class, MachineInstallPatchesResultInner.class, Context.NONE);
+        return beginInstallPatches(resourceGroupName, name, installPatchesInput, Context.NONE);
     }
 
-    /**
-     * The operation to install patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param installPatchesInput Input for InstallPatches as directly received by the API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the result summary of an installation operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MachineInstallPatchesResultInner>, MachineInstallPatchesResultInner>
         beginInstallPatches(String resourceGroupName, String name, MachineInstallPatchesParameters installPatchesInput,
@@ -1177,39 +909,19 @@ public final class MachinesClientImpl implements MachinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The operation to install patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param installPatchesInput Input for InstallPatches as directly received by the API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result summary of an installation operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineInstallPatchesResultInner installPatches(String resourceGroupName, String name,
         MachineInstallPatchesParameters installPatchesInput) {
-        return beginInstallPatches(resourceGroupName, name, installPatchesInput).getFinalResult();
+        return installPatches(resourceGroupName, name, installPatchesInput, Context.NONE);
     }
 
-    /**
-     * The operation to install patches on a hybrid machine identity in Azure.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name The name of the hybrid machine.
-     * @param installPatchesInput Input for InstallPatches as directly received by the API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result summary of an installation operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MachineInstallPatchesResultInner installPatches(String resourceGroupName, String name,
         MachineInstallPatchesParameters installPatchesInput, Context context) {
-        return beginInstallPatches(resourceGroupName, name, installPatchesInput, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginInstallPatches(resourceGroupName, name, installPatchesInput, context));
     }
 
     /**
@@ -1224,13 +936,10 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1244,11 +953,7 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MachineListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1263,11 +968,9 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MachineListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1282,13 +985,10 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MachineInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MachineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1302,11 +1002,7 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MachineListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1321,10 +1017,8 @@ public final class MachinesClientImpl implements MachinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MachineInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MachineListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

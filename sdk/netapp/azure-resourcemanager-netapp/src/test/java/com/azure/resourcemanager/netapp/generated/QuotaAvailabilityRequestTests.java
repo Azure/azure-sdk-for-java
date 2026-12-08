@@ -12,23 +12,26 @@ import org.junit.jupiter.api.Assertions;
 public final class QuotaAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        QuotaAvailabilityRequest model = BinaryData
-            .fromString(
-                "{\"name\":\"i\",\"type\":\"Microsoft.NetApp/netAppAccounts\",\"resourceGroup\":\"wncvjtszcofiz\"}")
+        QuotaAvailabilityRequest model = BinaryData.fromString(
+            "{\"name\":\"dudxjascowvfdjk\",\"type\":\"Microsoft.NetApp/netAppAccounts/capacityPools/volumes/backups\",\"resourceGroup\":\"xphlkksnmg\"}")
             .toObject(QuotaAvailabilityRequest.class);
-        Assertions.assertEquals("i", model.name());
-        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS, model.type());
-        Assertions.assertEquals("wncvjtszcofiz", model.resourceGroup());
+        Assertions.assertEquals("dudxjascowvfdjk", model.name());
+        Assertions.assertEquals(
+            CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_BACKUPS,
+            model.type());
+        Assertions.assertEquals("xphlkksnmg", model.resourceGroup());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        QuotaAvailabilityRequest model = new QuotaAvailabilityRequest().withName("i")
-            .withType(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS)
-            .withResourceGroup("wncvjtszcofiz");
+        QuotaAvailabilityRequest model = new QuotaAvailabilityRequest().withName("dudxjascowvfdjk")
+            .withType(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_BACKUPS)
+            .withResourceGroup("xphlkksnmg");
         model = BinaryData.fromObject(model).toObject(QuotaAvailabilityRequest.class);
-        Assertions.assertEquals("i", model.name());
-        Assertions.assertEquals(CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS, model.type());
-        Assertions.assertEquals("wncvjtszcofiz", model.resourceGroup());
+        Assertions.assertEquals("dudxjascowvfdjk", model.name());
+        Assertions.assertEquals(
+            CheckQuotaNameResourceTypes.MICROSOFT_NET_APP_NET_APP_ACCOUNTS_CAPACITY_POOLS_VOLUMES_BACKUPS,
+            model.type());
+        Assertions.assertEquals("xphlkksnmg", model.resourceGroup());
     }
 }

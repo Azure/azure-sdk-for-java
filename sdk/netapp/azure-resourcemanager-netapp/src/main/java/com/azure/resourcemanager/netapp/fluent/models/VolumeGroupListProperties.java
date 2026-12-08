@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.VolumeGroupMetadata;
 import java.io.IOException;
@@ -81,12 +80,8 @@ public final class VolumeGroupListProperties implements JsonSerializable<VolumeG
      * @throws IOException If an error occurs while reading the VolumeGroupListProperties.
      */
     public static VolumeGroupListProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeGroupListProperties deserializedVolumeGroupListProperties = new VolumeGroupListProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeGroupListProperties::new, (deserializedVolumeGroupListProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedVolumeGroupListProperties.provisioningState = reader.getString();
                 } else if ("groupMetaData".equals(fieldName)) {
@@ -94,9 +89,6 @@ public final class VolumeGroupListProperties implements JsonSerializable<VolumeG
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeGroupListProperties;
-        });
+            });
     }
 }

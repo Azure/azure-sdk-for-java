@@ -90,10 +90,7 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     }
 
     public Connection create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getConnections()
-            .createOrUpdate(resourceGroupName, connectionName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Connection create(Context context) {
@@ -114,10 +111,7 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
     }
 
     public Connection apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getConnections()
-            .createOrUpdate(resourceGroupName, connectionName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Connection apply(Context context) {
@@ -131,16 +125,16 @@ public final class ConnectionImpl implements Connection, Connection.Definition, 
         com.azure.resourcemanager.datatransfer.DataTransferManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.connectionName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "connections");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/connections/{connectionName}",
+            "resourceGroupName");
+        this.connectionName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/connections/{connectionName}",
+            "connectionName");
     }
 
     public Connection refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getConnections()
-            .getByResourceGroupWithResponse(resourceGroupName, connectionName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Connection refresh(Context context) {

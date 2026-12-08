@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesbackup.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.PrivateEndpointsClient;
 import com.azure.resourcemanager.recoveryservicesbackup.fluent.models.OperationStatusInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class PrivateEndpointsClientImpl implements PrivateEndpointsClient 
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the operation status for a private endpoint connection.
      * 
@@ -94,12 +97,9 @@ public final class PrivateEndpointsClientImpl implements PrivateEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusInner>> getOperationStatusWithResponseAsync(String vaultName,
         String resourceGroupName, String privateEndpointConnectionName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, privateEndpointConnectionName,
-                operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, privateEndpointConnectionName, operationId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -121,40 +121,16 @@ public final class PrivateEndpointsClientImpl implements PrivateEndpointsClient 
             operationId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the operation status for a private endpoint connection.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateEndpointConnectionName The name of the PrivateEndpointConnectionResource.
-     * @param operationId The name of the PrivateEndpointConnectionResource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the operation status for a private endpoint connection along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusInner> getOperationStatusWithResponse(String vaultName, String resourceGroupName,
         String privateEndpointConnectionName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, privateEndpointConnectionName, operationId,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the operation status for a private endpoint connection.
-     * 
-     * @param vaultName vaults.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateEndpointConnectionName The name of the PrivateEndpointConnectionResource.
-     * @param operationId The name of the PrivateEndpointConnectionResource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the operation status for a private endpoint connection.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusInner getOperationStatus(String vaultName, String resourceGroupName,
         String privateEndpointConnectionName, String operationId) {

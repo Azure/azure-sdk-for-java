@@ -13,21 +13,22 @@ public final class BackupRestoreFilesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupRestoreFiles model = BinaryData.fromString(
-            "{\"fileList\":[\"dlpagzrcxfail\",\"f\"],\"restoreFilePath\":\"m\",\"destinationVolumeId\":\"boxdfgsftufq\"}")
+            "{\"fileList\":[\"ggmuwdcho\",\"fnkf\",\"xlvxnoakiz\",\"oaiknaqlnuwig\"],\"restoreFilePath\":\"xly\",\"destinationVolumeId\":\"wphvxz\"}")
             .toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("dlpagzrcxfail", model.fileList().get(0));
-        Assertions.assertEquals("m", model.restoreFilePath());
-        Assertions.assertEquals("boxdfgsftufq", model.destinationVolumeId());
+        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
+        Assertions.assertEquals("xly", model.restoreFilePath());
+        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupRestoreFiles model = new BackupRestoreFiles().withFileList(Arrays.asList("dlpagzrcxfail", "f"))
-            .withRestoreFilePath("m")
-            .withDestinationVolumeId("boxdfgsftufq");
+        BackupRestoreFiles model
+            = new BackupRestoreFiles().withFileList(Arrays.asList("ggmuwdcho", "fnkf", "xlvxnoakiz", "oaiknaqlnuwig"))
+                .withRestoreFilePath("xly")
+                .withDestinationVolumeId("wphvxz");
         model = BinaryData.fromObject(model).toObject(BackupRestoreFiles.class);
-        Assertions.assertEquals("dlpagzrcxfail", model.fileList().get(0));
-        Assertions.assertEquals("m", model.restoreFilePath());
-        Assertions.assertEquals("boxdfgsftufq", model.destinationVolumeId());
+        Assertions.assertEquals("ggmuwdcho", model.fileList().get(0));
+        Assertions.assertEquals("xly", model.restoreFilePath());
+        Assertions.assertEquals("wphvxz", model.destinationVolumeId());
     }
 }

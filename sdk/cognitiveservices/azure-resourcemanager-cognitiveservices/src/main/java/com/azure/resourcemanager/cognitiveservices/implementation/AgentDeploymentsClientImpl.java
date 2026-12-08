@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.AgentDeploymentsClient;
@@ -221,6 +222,8 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an Agent Deployment by name.
      * 
@@ -237,12 +240,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AgentDeploymentInner>> getWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -265,41 +265,15 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets an Agent Deployment by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Agent Deployment by name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AgentDeploymentInner> getWithResponse(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, appName, deploymentName, accept, context);
+            resourceGroupName, accountName, projectName, appName, deploymentName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets an Agent Deployment by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Agent Deployment by name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AgentDeploymentInner get(String resourceGroupName, String accountName, String projectName, String appName,
         String deploymentName) {
@@ -324,13 +298,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String appName, String deploymentName, AgentDeploymentInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -350,11 +320,8 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName, AgentDeploymentInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-            contentType, accept, body, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, accountName, projectName, appName, deploymentName, body,
+            Context.NONE);
     }
 
     /**
@@ -375,11 +342,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName, AgentDeploymentInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-            contentType, accept, body, context);
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -406,45 +371,16 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             AgentDeploymentInner.class, AgentDeploymentInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates an Agent Deployment (asynchronous).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param body Agent Deployment definition object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of agent Deployment resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AgentDeploymentInner>, AgentDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String projectName, String appName, String deploymentName,
         AgentDeploymentInner body) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, accountName, projectName, appName, deploymentName, body);
-        return this.client.<AgentDeploymentInner, AgentDeploymentInner>getLroResult(response,
-            AgentDeploymentInner.class, AgentDeploymentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, appName, deploymentName, body,
+            Context.NONE);
     }
 
-    /**
-     * Creates or updates an Agent Deployment (asynchronous).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param body Agent Deployment definition object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of agent Deployment resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AgentDeploymentInner>, AgentDeploymentInner> beginCreateOrUpdate(
         String resourceGroupName, String accountName, String projectName, String appName, String deploymentName,
@@ -477,47 +413,19 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates an Agent Deployment (asynchronous).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param body Agent Deployment definition object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return agent Deployment resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AgentDeploymentInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName, AgentDeploymentInner body) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, appName, deploymentName, body)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, accountName, projectName, appName, deploymentName, body, Context.NONE);
     }
 
-    /**
-     * Creates or updates an Agent Deployment (asynchronous).
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param body Agent Deployment definition object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return agent Deployment resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AgentDeploymentInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName, AgentDeploymentInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, accountName, projectName, appName, deploymentName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, accountName, projectName, appName, deploymentName, body, context));
     }
 
     /**
@@ -536,11 +444,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -559,9 +465,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, accountName, projectName, appName, deploymentName, Context.NONE);
     }
 
     /**
@@ -608,41 +512,14 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, accountName, projectName, appName, deploymentName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, accountName, projectName, appName, deploymentName, Context.NONE);
     }
 
-    /**
-     * Delete Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName, Context context) {
@@ -671,41 +548,19 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String appName,
         String deploymentName) {
-        beginDelete(resourceGroupName, accountName, projectName, appName, deploymentName).getFinalResult();
+        delete(resourceGroupName, accountName, projectName, appName, deploymentName, Context.NONE);
     }
 
-    /**
-     * Delete Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String appName,
         String deploymentName, Context context) {
-        beginDelete(resourceGroupName, accountName, projectName, appName, deploymentName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, accountName, projectName, appName, deploymentName, context));
     }
 
     /**
@@ -730,17 +585,16 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     private Mono<PagedResponse<AgentDeploymentInner>> listSinglePageAsync(String resourceGroupName, String accountName,
         String projectName, String appName, Integer count, String skipToken, List<String> names, String orderBy,
         Boolean orderByAsc) {
-        final String accept = "application/json";
         List<String> namesConverted = (names == null)
             ? new ArrayList<>()
             : names.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, count, skipToken,
-                namesConverted, orderBy, orderByAsc, accept, context))
-            .<PagedResponse<AgentDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, projectName, appName, count, skipToken, namesConverted, orderBy,
+                    orderByAsc, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -803,38 +657,6 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
      * @param names Names of agent deployments to retrieve.
      * @param orderBy Field to order by.
      * @param orderByAsc Whether to order in ascending order.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Agent Deployment entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AgentDeploymentInner> listSinglePage(String resourceGroupName, String accountName,
-        String projectName, String appName, Integer count, String skipToken, List<String> names, String orderBy,
-        Boolean orderByAsc) {
-        final String accept = "application/json";
-        List<String> namesConverted = (names == null)
-            ? new ArrayList<>()
-            : names.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
-        Response<AgentDeploymentResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, projectName,
-            appName, count, skipToken, namesConverted, orderBy, orderByAsc, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists Agent Deployments in the application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param count Number of agent deployments to be retrieved in a page of results.
-     * @param skipToken Continuation token for pagination.
-     * @param names Names of agent deployments to retrieve.
-     * @param orderBy Field to order by.
-     * @param orderByAsc Whether to order in ascending order.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -845,29 +667,16 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     private PagedResponse<AgentDeploymentInner> listSinglePage(String resourceGroupName, String accountName,
         String projectName, String appName, Integer count, String skipToken, List<String> names, String orderBy,
         Boolean orderByAsc, Context context) {
-        final String accept = "application/json";
         List<String> namesConverted = (names == null)
             ? new ArrayList<>()
             : names.stream().map(item -> Objects.toString(item, "")).collect(Collectors.toList());
         Response<AgentDeploymentResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accountName, projectName,
-            appName, count, skipToken, namesConverted, orderBy, orderByAsc, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            appName, count, skipToken, namesConverted, orderBy, orderByAsc, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists Agent Deployments in the application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Agent Deployment entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AgentDeploymentInner> list(String resourceGroupName, String accountName, String projectName,
         String appName) {
@@ -876,28 +685,11 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
         final List<String> names = null;
         final String orderBy = null;
         final Boolean orderByAsc = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, projectName, appName, count,
-            skipToken, names, orderBy, orderByAsc), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, projectName, appName, count, skipToken, names, orderBy, orderByAsc,
+            Context.NONE);
     }
 
-    /**
-     * Lists Agent Deployments in the application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param count Number of agent deployments to be retrieved in a page of results.
-     * @param skipToken Continuation token for pagination.
-     * @param names Names of agent deployments to retrieve.
-     * @param orderBy Field to order by.
-     * @param orderByAsc Whether to order in ascending order.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of Agent Deployment entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AgentDeploymentInner> list(String resourceGroupName, String accountName, String projectName,
         String appName, Integer count, String skipToken, List<String> names, String orderBy, Boolean orderByAsc,
@@ -922,11 +714,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> startWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String appName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.start(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -949,20 +739,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Starts an Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> startWithResponse(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName, Context context) {
@@ -971,18 +748,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             context);
     }
 
-    /**
-     * Starts an Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String resourceGroupName, String accountName, String projectName, String appName,
         String deploymentName) {
@@ -1005,11 +771,9 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopWithResponseAsync(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName) {
-        return FluxUtil
-            .withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stop(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, appName, deploymentName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1032,20 +796,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Stops an Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> stopWithResponse(String resourceGroupName, String accountName, String projectName,
         String appName, String deploymentName, Context context) {
@@ -1053,18 +804,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
             resourceGroupName, accountName, projectName, appName, deploymentName, context);
     }
 
-    /**
-     * Stops an Agent Deployment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param appName The name of the application associated with the Cognitive Services Account.
-     * @param deploymentName The name of the deployment associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stop(String resourceGroupName, String accountName, String projectName, String appName,
         String deploymentName) {
@@ -1085,11 +825,10 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AgentDeploymentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AgentDeploymentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1105,11 +844,7 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentDeploymentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AgentDeploymentResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1126,10 +861,8 @@ public final class AgentDeploymentsClientImpl implements AgentDeploymentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AgentDeploymentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AgentDeploymentResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

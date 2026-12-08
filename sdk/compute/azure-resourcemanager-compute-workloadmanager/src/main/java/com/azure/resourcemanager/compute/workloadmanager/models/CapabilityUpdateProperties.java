@@ -7,9 +7,9 @@ package com.azure.resourcemanager.compute.workloadmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * The updatable properties of the Capability.
@@ -20,6 +20,11 @@ public final class CapabilityUpdateProperties implements JsonSerializable<Capabi
      * The version selection policy for the capability.
      */
     private VersionPolicy versionPolicy;
+
+    /*
+     * Capability-specific configuration entries. AKS core capabilities require this collection to be empty or omitted.
+     */
+    private List<CapabilitySetting> settings;
 
     /**
      * Creates an instance of CapabilityUpdateProperties class.
@@ -48,12 +53,35 @@ public final class CapabilityUpdateProperties implements JsonSerializable<Capabi
     }
 
     /**
+     * Get the settings property: Capability-specific configuration entries. AKS core capabilities require this
+     * collection to be empty or omitted.
+     * 
+     * @return the settings value.
+     */
+    public List<CapabilitySetting> settings() {
+        return this.settings;
+    }
+
+    /**
+     * Set the settings property: Capability-specific configuration entries. AKS core capabilities require this
+     * collection to be empty or omitted.
+     * 
+     * @param settings the settings value to set.
+     * @return the CapabilityUpdateProperties object itself.
+     */
+    public CapabilityUpdateProperties withSettings(List<CapabilitySetting> settings) {
+        this.settings = settings;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("versionPolicy", this.versionPolicy == null ? null : this.versionPolicy.toString());
+        jsonWriter.writeArrayField("settings", this.settings, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -66,20 +94,17 @@ public final class CapabilityUpdateProperties implements JsonSerializable<Capabi
      * @throws IOException If an error occurs while reading the CapabilityUpdateProperties.
      */
     public static CapabilityUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CapabilityUpdateProperties deserializedCapabilityUpdateProperties = new CapabilityUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CapabilityUpdateProperties::new,
+            (deserializedCapabilityUpdateProperties, fieldName, reader) -> {
                 if ("versionPolicy".equals(fieldName)) {
                     deserializedCapabilityUpdateProperties.versionPolicy = VersionPolicy.fromString(reader.getString());
+                } else if ("settings".equals(fieldName)) {
+                    List<CapabilitySetting> settings = reader.readArray(reader1 -> CapabilitySetting.fromJson(reader1));
+                    deserializedCapabilityUpdateProperties.settings = settings;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapabilityUpdateProperties;
-        });
+            });
     }
 }

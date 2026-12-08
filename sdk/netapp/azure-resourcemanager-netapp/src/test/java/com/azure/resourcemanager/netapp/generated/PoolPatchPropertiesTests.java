@@ -13,24 +13,24 @@ public final class PoolPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PoolPatchProperties model = BinaryData.fromString(
-            "{\"size\":3326683287722087129,\"qosType\":\"Auto\",\"coolAccess\":false,\"customThroughputMibps\":1699732408}")
+            "{\"size\":8515901945064809666,\"qosType\":\"Manual\",\"coolAccess\":false,\"customThroughputMibps\":1360846642}")
             .toObject(PoolPatchProperties.class);
-        Assertions.assertEquals(3326683287722087129L, model.size());
-        Assertions.assertEquals(QosType.AUTO, model.qosType());
+        Assertions.assertEquals(8515901945064809666L, model.size());
+        Assertions.assertEquals(QosType.MANUAL, model.qosType());
         Assertions.assertFalse(model.coolAccess());
-        Assertions.assertEquals(1699732408, model.customThroughputMibps());
+        Assertions.assertEquals(1360846642, model.customThroughputMibps());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PoolPatchProperties model = new PoolPatchProperties().withSize(3326683287722087129L)
-            .withQosType(QosType.AUTO)
+        PoolPatchProperties model = new PoolPatchProperties().withSize(8515901945064809666L)
+            .withQosType(QosType.MANUAL)
             .withCoolAccess(false)
-            .withCustomThroughputMibps(1699732408);
+            .withCustomThroughputMibps(1360846642);
         model = BinaryData.fromObject(model).toObject(PoolPatchProperties.class);
-        Assertions.assertEquals(3326683287722087129L, model.size());
-        Assertions.assertEquals(QosType.AUTO, model.qosType());
+        Assertions.assertEquals(8515901945064809666L, model.size());
+        Assertions.assertEquals(QosType.MANUAL, model.qosType());
         Assertions.assertFalse(model.coolAccess());
-        Assertions.assertEquals(1699732408, model.customThroughputMibps());
+        Assertions.assertEquals(1360846642, model.customThroughputMibps());
     }
 }

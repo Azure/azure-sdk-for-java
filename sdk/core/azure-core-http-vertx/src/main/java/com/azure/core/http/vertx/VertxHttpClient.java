@@ -35,7 +35,9 @@ import io.vertx.core.http.HttpClientOptions;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
 import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.HttpVersion;
 import io.vertx.core.http.RequestOptions;
+import io.vertx.core.net.HostAndPort;
 import reactor.core.publisher.Mono;
 import reactor.util.context.ContextView;
 
@@ -52,6 +54,8 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Pattern;
 
 import static com.azure.core.http.vertx.implementation.VertxUtils.resetRequest;
 
@@ -64,6 +68,8 @@ class VertxHttpClient implements HttpClient {
     // How long to wait for an interim 100 Continue before sending the body anyway, matching the defaults used by
     // other HTTP stacks. RFC 9110 requires a client not to wait indefinitely.
     private static final Duration EXPECT_CONTINUE_TIMEOUT = Duration.ofSeconds(1);
+    // Vert.x timer IDs are never negative.
+    private static final long NO_TIMER = -1;
 
     private static final ReflectiveInvoker REQUEST_WRITE_HEAD;
     static {
@@ -85,9 +91,12 @@ class VertxHttpClient implements HttpClient {
 
     final io.vertx.core.http.HttpClient client;
     final HttpClientOptions buildOptions;
+    private final io.vertx.core.net.ProxyOptions proxyOptions;
+    private final Pattern nonProxyHosts;
     private final Duration responseTimeout;
     private final Duration writeTimeout;
     private final ScheduledExecutorService writeTimeoutExecutor;
+    private final Duration expectContinueTimeout;
 
     /**
      * Constructs a {@link VertxHttpClient}.
@@ -95,21 +104,44 @@ class VertxHttpClient implements HttpClient {
      * @param client The Vert.x {@link io.vertx.core.http.HttpClient}
      */
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout) {
-        this(client, buildOptions, responseTimeout, Duration.ZERO);
+        this(client, buildOptions, null, null, responseTimeout, Duration.ZERO);
     }
 
-    VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
+    /*
+     * proxyOptions is set on each request whose host doesn't match nonProxyHosts. When it's null, requests use the
+     * proxy configured in buildOptions, if any.
+     */
+    VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions,
+        io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
         Duration writeTimeout) {
-        this(client, buildOptions, responseTimeout, writeTimeout, SharedExecutorService.getInstance());
+        this(client, buildOptions, proxyOptions, nonProxyHosts, responseTimeout, writeTimeout,
+            SharedExecutorService.getInstance(), EXPECT_CONTINUE_TIMEOUT);
     }
 
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
         Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor) {
+        this(client, buildOptions, responseTimeout, writeTimeout, writeTimeoutExecutor, EXPECT_CONTINUE_TIMEOUT);
+    }
+
+    // Visible for testing, so tests can make the body follow 100 Continue regardless of how slow the agent is.
+    VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
+        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
+        this(client, buildOptions, null, null, responseTimeout, writeTimeout, writeTimeoutExecutor,
+            expectContinueTimeout);
+    }
+
+    private VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions,
+        io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
+        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
         this.client = Objects.requireNonNull(client, "client cannot be null");
         this.buildOptions = buildOptions;
+        this.proxyOptions = proxyOptions;
+        this.nonProxyHosts = nonProxyHosts;
         this.responseTimeout = responseTimeout;
         this.writeTimeout = writeTimeout;
         this.writeTimeoutExecutor = Objects.requireNonNull(writeTimeoutExecutor, "writeTimeoutExecutor cannot be null");
+        this.expectContinueTimeout
+            = Objects.requireNonNull(expectContinueTimeout, "expectContinueTimeout cannot be null");
     }
 
     @Override
@@ -157,7 +189,8 @@ class VertxHttpClient implements HttpClient {
         ProgressReporter progressReporter = Contexts.with(context).getHttpRequestProgressReporter();
 
         RequestOptions options = new RequestOptions().setMethod(HttpMethod.valueOf(request.getHttpMethod().name()))
-            .setAbsoluteURI(request.getUrl());
+            .setAbsoluteURI(request.getUrl())
+            .setProxyOptions(getProxyOptions(request.getUrl().getHost()));
 
         // This is the shared design for sending a request and receiving a response in Vert.x. The design relies on
         // using a Vert.x Promise and the handler methods to control the flow of the request-response cycle. The Promise
@@ -201,7 +234,13 @@ class VertxHttpClient implements HttpClient {
             for (HttpHeader header : request.getHeaders()) {
                 // Potential optimization here would be creating a MultiMap wrapper around azure-core's
                 // HttpHeaders and using RequestOptions.setHeaders(MultiMap)
-                vertxRequest.putHeader(header.getName(), header.getValuesList());
+                if (vertxRequest.version() == HttpVersion.HTTP_2
+                    && HttpHeaderName.HOST.getCaseSensitiveName().equalsIgnoreCase(header.getName())) {
+                    // Keep the entire Host value, including any port, unchanged as :authority.
+                    vertxRequest.authority(HostAndPort.create(header.getValue(), -1));
+                } else {
+                    vertxRequest.putHeader(header.getName(), header.getValuesList());
+                }
             }
             if (request.getHeaders().get(HttpHeaderName.CONTENT_LENGTH) == null) {
                 vertxRequest.setChunked(true);
@@ -249,6 +288,18 @@ class VertxHttpClient implements HttpClient {
         return requestFuture;
     }
 
+    /*
+     * Gets the proxy for a request to the host, or null to use the proxy configured in buildOptions, if any. Hosts are
+     * matched the same way as the other HTTP clients: the whole host, ignoring case.
+     */
+    io.vertx.core.net.ProxyOptions getProxyOptions(String host) {
+        if (proxyOptions == null || (nonProxyHosts != null && nonProxyHosts.matcher(host).matches())) {
+            return null;
+        }
+
+        return proxyOptions;
+    }
+
     private void sendBody(ContextView contextView, HttpRequest azureRequest, ProgressReporter progressReporter,
         HttpClientRequest vertxRequest, Promise<HttpResponse> promise, WriteTimeout writeWatcher) {
         BinaryData body = azureRequest.getBodyAsBinaryData();
@@ -272,12 +323,12 @@ class VertxHttpClient implements HttpClient {
             // A service may ignore the expectation entirely and wait for the body, so the request cannot depend on
             // the interim response arriving. RFC 9110 allows the content to be sent after a short wait.
             io.vertx.core.Context vertxContext = Vertx.currentContext();
-            Long fallbackTimerId = vertxContext == null
-                ? null
-                : vertxContext.owner().setTimer(EXPECT_CONTINUE_TIMEOUT.toMillis(), ignored -> writeOnce.run());
+            Vertx vertx = vertxContext == null ? null : vertxContext.owner();
+            AtomicLong fallbackTimerId = new AtomicLong(NO_TIMER);
             Runnable cancelFallback = () -> {
-                if (fallbackTimerId != null && vertxContext != null) {
-                    vertxContext.owner().cancelTimer(fallbackTimerId);
+                long timerId = fallbackTimerId.get();
+                if (timerId != NO_TIMER && vertx != null) {
+                    vertx.cancelTimer(timerId);
                 }
             };
 
@@ -285,16 +336,28 @@ class VertxHttpClient implements HttpClient {
             // failed, there is nothing left to send. Claim the write so neither the fallback nor a late interim
             // response can subscribe the body onto a finished request.
             promise.future().onComplete(ignored -> {
-                cancelFallback.run();
                 bodyWritten.set(true);
+                cancelFallback.run();
             });
 
             vertxRequest.continueHandler(ignored -> {
-                cancelFallback.run();
                 writeOnce.run();
+                cancelFallback.run();
             });
             long headerWrite = writeWatcher.start();
-            writeHead(vertxRequest).onSuccess(ignored -> writeWatcher.pause(headerWrite)).onFailure(promise::tryFail);
+            writeHead(vertxRequest).onSuccess(ignored -> {
+                writeWatcher.pause(headerWrite);
+                // Start the wait only once the headers are written, so the service gets the full wait to answer
+                // regardless of how long the headers took to reach the wire.
+                if (vertx != null && !bodyWritten.get()) {
+                    fallbackTimerId.set(vertx.setTimer(expectContinueTimeout.toMillis(), id -> writeOnce.run()));
+                    // The exchange may have finished, or the service may have answered, while the timer was being
+                    // set, in which case nothing remains to cancel it.
+                    if (bodyWritten.get()) {
+                        cancelFallback.run();
+                    }
+                }
+            }).onFailure(promise::tryFail);
         } else {
             writeBody(contextView, azureRequest, progressReporter, vertxRequest, promise, body, writeWatcher);
         }

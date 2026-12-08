@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.MetricsConfigurationsClient;
@@ -200,6 +201,8 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get metrics configuration of the provided cluster.
      * 
@@ -215,10 +218,9 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ClusterMetricsConfigurationInner>> getWithResponseAsync(String resourceGroupName,
         String clusterName, String metricsConfigurationName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -239,37 +241,15 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metrics configuration of the provided cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ClusterMetricsConfigurationInner> getWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, metricsConfigurationName, accept, context);
+            resourceGroupName, clusterName, metricsConfigurationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metrics configuration of the provided cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMetricsConfigurationInner get(String resourceGroupName, String clusterName,
         String metricsConfigurationName) {
@@ -297,13 +277,11 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String clusterName, String metricsConfigurationName,
         ClusterMetricsConfigurationInner metricsConfigurationParameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-                ifNoneMatch, contentType, accept, metricsConfigurationParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, metricsConfigurationParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -327,11 +305,8 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, ClusterMetricsConfigurationInner metricsConfigurationParameters,
         String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-            ifNoneMatch, contentType, accept, metricsConfigurationParameters, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, clusterName, metricsConfigurationName,
+            metricsConfigurationParameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -356,11 +331,9 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, ClusterMetricsConfigurationInner metricsConfigurationParameters,
         String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-            ifNoneMatch, contentType, accept, metricsConfigurationParameters, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, metricsConfigurationParameters, context);
     }
 
     /**
@@ -417,76 +390,18 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             ClusterMetricsConfigurationInner.class, this.client.getContext());
     }
 
-    /**
-     * Create new or update the existing metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param metricsConfigurationParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner>
-        beginCreateOrUpdate(String resourceGroupName, String clusterName, String metricsConfigurationName,
-            ClusterMetricsConfigurationInner metricsConfigurationParameters, String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, clusterName,
-            metricsConfigurationName, metricsConfigurationParameters, ifMatch, ifNoneMatch);
-        return this.client.<ClusterMetricsConfigurationInner, ClusterMetricsConfigurationInner>getLroResult(response,
-            ClusterMetricsConfigurationInner.class, ClusterMetricsConfigurationInner.class, Context.NONE);
-    }
-
-    /**
-     * Create new or update the existing metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param metricsConfigurationParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner>
         beginCreateOrUpdate(String resourceGroupName, String clusterName, String metricsConfigurationName,
             ClusterMetricsConfigurationInner metricsConfigurationParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, clusterName,
-            metricsConfigurationName, metricsConfigurationParameters, ifMatch, ifNoneMatch);
-        return this.client.<ClusterMetricsConfigurationInner, ClusterMetricsConfigurationInner>getLroResult(response,
-            ClusterMetricsConfigurationInner.class, ClusterMetricsConfigurationInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, clusterName, metricsConfigurationName,
+            metricsConfigurationParameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Create new or update the existing metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param metricsConfigurationParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner>
         beginCreateOrUpdate(String resourceGroupName, String clusterName, String metricsConfigurationName,
@@ -545,50 +460,23 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             metricsConfigurationParameters, ifMatch, ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create new or update the existing metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param metricsConfigurationParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return clusterMetricsConfiguration represents the metrics configuration of an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMetricsConfigurationInner createOrUpdate(String resourceGroupName, String clusterName,
         String metricsConfigurationName, ClusterMetricsConfigurationInner metricsConfigurationParameters) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, clusterName, metricsConfigurationName,
-            metricsConfigurationParameters, ifMatch, ifNoneMatch).getFinalResult();
+        return createOrUpdate(resourceGroupName, clusterName, metricsConfigurationName, metricsConfigurationParameters,
+            ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Create new or update the existing metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param metricsConfigurationParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return clusterMetricsConfiguration represents the metrics configuration of an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMetricsConfigurationInner createOrUpdate(String resourceGroupName, String clusterName,
         String metricsConfigurationName, ClusterMetricsConfigurationInner metricsConfigurationParameters,
         String ifMatch, String ifNoneMatch, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, metricsConfigurationName,
-            metricsConfigurationParameters, ifMatch, ifNoneMatch, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, clusterName,
+            metricsConfigurationName, metricsConfigurationParameters, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -613,12 +501,11 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch,
         ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-                ifNoneMatch, accept, metricsConfigurationUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, metricsConfigurationUpdateParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -643,10 +530,8 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch,
         ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters) {
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-            ifNoneMatch, accept, metricsConfigurationUpdateParameters, Context.NONE);
+        return updateWithResponse(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
+            metricsConfigurationUpdateParameters, Context.NONE);
     }
 
     /**
@@ -672,10 +557,9 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch,
         ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-            ifNoneMatch, accept, metricsConfigurationUpdateParameters, context);
+            ifNoneMatch, APPLICATION_JSON, metricsConfigurationUpdateParameters, context);
     }
 
     /**
@@ -733,78 +617,18 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             ClusterMetricsConfigurationInner.class, this.client.getContext());
     }
 
-    /**
-     * Patch properties of metrics configuration for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param metricsConfigurationUpdateParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner> beginUpdate(
-        String resourceGroupName, String clusterName, String metricsConfigurationName, String ifMatch,
-        String ifNoneMatch, ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, clusterName, metricsConfigurationName,
-            ifMatch, ifNoneMatch, metricsConfigurationUpdateParameters);
-        return this.client.<ClusterMetricsConfigurationInner, ClusterMetricsConfigurationInner>getLroResult(response,
-            ClusterMetricsConfigurationInner.class, ClusterMetricsConfigurationInner.class, Context.NONE);
-    }
-
-    /**
-     * Patch properties of metrics configuration for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner>
         beginUpdate(String resourceGroupName, String clusterName, String metricsConfigurationName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters = null;
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, clusterName, metricsConfigurationName,
-            ifMatch, ifNoneMatch, metricsConfigurationUpdateParameters);
-        return this.client.<ClusterMetricsConfigurationInner, ClusterMetricsConfigurationInner>getLroResult(response,
-            ClusterMetricsConfigurationInner.class, ClusterMetricsConfigurationInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
+            metricsConfigurationUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Patch properties of metrics configuration for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param metricsConfigurationUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of clusterMetricsConfiguration represents the metrics configuration of
-     * an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ClusterMetricsConfigurationInner>, ClusterMetricsConfigurationInner> beginUpdate(
         String resourceGroupName, String clusterName, String metricsConfigurationName, String ifMatch,
@@ -865,52 +689,24 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             metricsConfigurationUpdateParameters).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Patch properties of metrics configuration for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return clusterMetricsConfiguration represents the metrics configuration of an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMetricsConfigurationInner update(String resourceGroupName, String clusterName,
         String metricsConfigurationName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
         final ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters = null;
-        return beginUpdate(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
-            metricsConfigurationUpdateParameters).getFinalResult();
+        return update(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
+            metricsConfigurationUpdateParameters, Context.NONE);
     }
 
-    /**
-     * Patch properties of metrics configuration for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param metricsConfigurationUpdateParameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return clusterMetricsConfiguration represents the metrics configuration of an on-premises Network Cloud cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ClusterMetricsConfigurationInner update(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch,
         ClusterMetricsConfigurationPatchParameters metricsConfigurationUpdateParameters, Context context) {
-        return beginUpdate(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
-            metricsConfigurationUpdateParameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, clusterName,
+            metricsConfigurationName, ifMatch, ifNoneMatch, metricsConfigurationUpdateParameters, context));
     }
 
     /**
@@ -931,11 +727,9 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-                ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
+            ifNoneMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -956,9 +750,8 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, metricsConfigurationName, ifMatch,
-            ifNoneMatch, Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
     /**
@@ -1031,66 +824,17 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             this.client.getContext());
     }
 
-    /**
-     * Delete the metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
-        String metricsConfigurationName, String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete the metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String metricsConfigurationName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Delete the metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String metricsConfigurationName, String ifMatch, String ifNoneMatch, Context context) {
@@ -1140,43 +884,20 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String metricsConfigurationName) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        beginDelete(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch).getFinalResult();
+        delete(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch, Context.NONE);
     }
 
-    /**
-     * Delete the metrics configuration of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param metricsConfigurationName The name of the metrics configuration for the cluster.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String metricsConfigurationName, String ifMatch,
         String ifNoneMatch, Context context) {
-        beginDelete(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, clusterName, metricsConfigurationName, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -1196,13 +917,12 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterMetricsConfigurationInner>> listByClusterSinglePageAsync(String resourceGroupName,
         String clusterName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCluster(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, top, skipToken, accept, context))
-            .<PagedResponse<ClusterMetricsConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCluster(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1252,30 +972,6 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of metrics configurations for the provided cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ClusterMetricsConfigurationInner> listByClusterSinglePage(String resourceGroupName,
-        String clusterName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<ClusterMetricsConfigurationList> res
-            = service.listByClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get a list of metrics configurations for the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1285,48 +981,21 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMetricsConfigurationInner> listByClusterSinglePage(String resourceGroupName,
         String clusterName, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<ClusterMetricsConfigurationList> res
-            = service.listByClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ClusterMetricsConfigurationList> res = service.listByClusterSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, top,
+            skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get a list of metrics configurations for the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of metrics configurations for the provided cluster as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterMetricsConfigurationInner> listByCluster(String resourceGroupName, String clusterName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listByClusterSinglePage(resourceGroupName, clusterName, top, skipToken),
-            nextLink -> listByClusterNextSinglePage(nextLink));
+        return listByCluster(resourceGroupName, clusterName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Get a list of metrics configurations for the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of metrics configurations for the provided cluster as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ClusterMetricsConfigurationInner> listByCluster(String resourceGroupName, String clusterName,
         Integer top, String skipToken, Context context) {
@@ -1347,12 +1016,10 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ClusterMetricsConfigurationInner>> listByClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ClusterMetricsConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1366,11 +1033,7 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMetricsConfigurationInner> listByClusterNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ClusterMetricsConfigurationList> res
-            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByClusterNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1386,10 +1049,8 @@ public final class MetricsConfigurationsClientImpl implements MetricsConfigurati
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ClusterMetricsConfigurationInner> listByClusterNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ClusterMetricsConfigurationList> res
-            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

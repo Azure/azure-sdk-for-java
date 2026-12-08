@@ -73,11 +73,7 @@ public final class AdapterDeploymentImpl
     }
 
     public AdapterDeployment create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAdapterDeployments()
-            .createOrUpdate(resourceGroupName, accountName, adapterDeploymentName, this.innerModel(), createIfMatch,
-                createIfNoneMatch, Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public AdapterDeployment create(Context context) {
@@ -104,11 +100,7 @@ public final class AdapterDeploymentImpl
     }
 
     public AdapterDeployment apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAdapterDeployments()
-            .createOrUpdate(resourceGroupName, accountName, adapterDeploymentName, this.innerModel(), updateIfMatch,
-                updateIfNoneMatch, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public AdapterDeployment apply(Context context) {
@@ -123,17 +115,19 @@ public final class AdapterDeploymentImpl
         com.azure.resourcemanager.cognitiveservices.CognitiveServicesManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.accountName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "accounts");
-        this.adapterDeploymentName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "adapterDeployments");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/adapterDeployments/{adapterDeploymentName}",
+            "resourceGroupName");
+        this.accountName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/adapterDeployments/{adapterDeploymentName}",
+            "accountName");
+        this.adapterDeploymentName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.CognitiveServices/accounts/{accountName}/adapterDeployments/{adapterDeploymentName}",
+            "adapterDeploymentName");
     }
 
     public AdapterDeployment refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getAdapterDeployments()
-            .getWithResponse(resourceGroupName, accountName, adapterDeploymentName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public AdapterDeployment refresh(Context context) {

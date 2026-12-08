@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.confluent.models.RegionSpecEntity;
 import com.azure.resourcemanager.confluent.models.SCMetadataEntity;
@@ -72,12 +71,8 @@ public final class RegionProperties implements JsonSerializable<RegionProperties
      * @throws IOException If an error occurs while reading the RegionProperties.
      */
     public static RegionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegionProperties deserializedRegionProperties = new RegionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegionProperties::new, (deserializedRegionProperties, fieldName, reader) -> {
                 if ("metadata".equals(fieldName)) {
                     deserializedRegionProperties.metadata = SCMetadataEntity.fromJson(reader);
                 } else if ("spec".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class RegionProperties implements JsonSerializable<RegionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegionProperties;
-        });
+            });
     }
 }

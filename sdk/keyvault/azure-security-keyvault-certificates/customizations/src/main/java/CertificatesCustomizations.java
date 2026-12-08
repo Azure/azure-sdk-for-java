@@ -9,6 +9,7 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
 import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.comments.LineComment;
+import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.javadoc.Javadoc;
 import org.slf4j.Logger;
@@ -29,6 +30,7 @@ public class CertificatesCustomizations extends Customization {
         customizeCertificateKeyType(libraryCustomization);
         customizeCertificateKeyUsage(libraryCustomization);
         customizeServiceVersion(libraryCustomization);
+        customizePaging(libraryCustomization);
         customizeModuleInfo(libraryCustomization.getRawEditor());
         customizePackageInfos(libraryCustomization.getRawEditor());
     }
@@ -38,6 +40,15 @@ public class CertificatesCustomizations extends Customization {
         editor.removeFile("src/main/java/com/azure/security/keyvault/certificates/CertificateClient.java");
         editor.removeFile("src/main/java/com/azure/security/keyvault/certificates/CertificateClientBuilder.java");
         editor.removeFile("src/main/java/com/azure/security/keyvault/certificates/KeyVaultServiceVersion.java");
+    }
+
+    private static void customizePaging(LibraryCustomization customization) {
+        customization.getClass("com.azure.security.keyvault.certificates.implementation", "CertificateClientImpl")
+            .customizeAst(ast -> ast.findAll(MethodCallExpr.class).stream()
+                .filter(call -> call.getScope().map(Object::toString).orElse("").equals("service")
+                    && !call.getArguments().isEmpty() && call.getArgument(0).toString().equals("nextLink"))
+                .forEach(call -> call.setArgument(0, StaticJavaParser.parseExpression(
+                    "KeyVaultEndpointValidation.validateNextLink(nextLink, this.getVaultBaseUrl())"))));
     }
 
     private static void customizeError(LibraryCustomization customization) {
@@ -121,7 +132,7 @@ public class CertificatesCustomizations extends Customization {
             .setJavadocComment("The versions of Azure Key Vault Certificates supported by this client library.");
 
         for (String version : Arrays.asList("7.0", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6",
-            "2025-07-01", "2026-03-01-preview")) {
+            "2025-07-01", "2026-04-01")) {
             enumDeclaration.addEnumConstant("V" + version.replace('.', '_').replace('-', '_').toUpperCase())
                 .setJavadocComment("Service version {@code " + version + "}.")
                 .addArgument(new StringLiteralExpr(version));
@@ -142,7 +153,7 @@ public class CertificatesCustomizations extends Customization {
             .setType("CertificateServiceVersion")
             .setJavadocComment(new Javadoc(parseText("Gets the latest service version supported by this client library."))
                 .addBlockTag("return", "The latest {@link CertificateServiceVersion}."))
-            .setBody(StaticJavaParser.parseBlock("{ return V2026_03_01_PREVIEW; }"));
+            .setBody(StaticJavaParser.parseBlock("{ return V2026_04_01; }"));
 
         customization.getRawEditor()
             .addFile("src/main/java/com/azure/security/keyvault/certificates/CertificateServiceVersion.java",

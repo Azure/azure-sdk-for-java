@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.NetworkTapRulesClient;
@@ -283,6 +284,8 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Network Tap Rule resource details.
      * 
@@ -296,11 +299,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkTapRuleInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String networkTapRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -319,35 +321,15 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Network Tap Rule resource details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Tap Rule resource details along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkTapRuleInner> getByResourceGroupWithResponse(String resourceGroupName,
         String networkTapRuleName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Network Tap Rule resource details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return network Tap Rule resource details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleInner getByResourceGroup(String resourceGroupName, String networkTapRuleName) {
         return getByResourceGroupWithResponse(resourceGroupName, networkTapRuleName, Context.NONE).getValue();
@@ -368,11 +350,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String networkTapRuleName, NetworkTapRuleInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -389,11 +369,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String networkTapRuleName,
         NetworkTapRuleInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body,
-            Context.NONE);
+        return createWithResponse(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
     /**
@@ -411,10 +387,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String networkTapRuleName,
         NetworkTapRuleInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -436,37 +411,14 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             NetworkTapRuleInner.class, NetworkTapRuleInner.class, this.client.getContext());
     }
 
-    /**
-     * Create Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleInner>, NetworkTapRuleInner> beginCreate(String resourceGroupName,
         String networkTapRuleName, NetworkTapRuleInner body) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, networkTapRuleName, body);
-        return this.client.<NetworkTapRuleInner, NetworkTapRuleInner>getLroResult(response, NetworkTapRuleInner.class,
-            NetworkTapRuleInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Create Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleInner>, NetworkTapRuleInner> beginCreate(String resourceGroupName,
         String networkTapRuleName, NetworkTapRuleInner body, Context context) {
@@ -493,38 +445,17 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleInner create(String resourceGroupName, String networkTapRuleName, NetworkTapRuleInner body) {
-        return beginCreate(resourceGroupName, networkTapRuleName, body).getFinalResult();
+        return create(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Create Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleInner create(String resourceGroupName, String networkTapRuleName, NetworkTapRuleInner body,
         Context context) {
-        return beginCreate(resourceGroupName, networkTapRuleName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(resourceGroupName, networkTapRuleName, body, context));
     }
 
     /**
@@ -542,11 +473,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String networkTapRuleName, NetworkTapRulePatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -563,11 +492,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String networkTapRuleName,
         NetworkTapRulePatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
     /**
@@ -585,10 +510,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String networkTapRuleName,
         NetworkTapRulePatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -610,37 +534,14 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             NetworkTapRuleInner.class, NetworkTapRuleInner.class, this.client.getContext());
     }
 
-    /**
-     * Update certain properties of the Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Network Tap Rule properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleInner>, NetworkTapRuleInner> beginUpdate(String resourceGroupName,
         String networkTapRuleName, NetworkTapRulePatch body) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, networkTapRuleName, body);
-        return this.client.<NetworkTapRuleInner, NetworkTapRuleInner>getLroResult(response, NetworkTapRuleInner.class,
-            NetworkTapRuleInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Update certain properties of the Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Network Tap Rule properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleInner>, NetworkTapRuleInner> beginUpdate(String resourceGroupName,
         String networkTapRuleName, NetworkTapRulePatch body, Context context) {
@@ -667,38 +568,17 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update certain properties of the Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Network Tap Rule properties to update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleInner update(String resourceGroupName, String networkTapRuleName, NetworkTapRulePatch body) {
-        return beginUpdate(resourceGroupName, networkTapRuleName, body).getFinalResult();
+        return update(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Update certain properties of the Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Network Tap Rule properties to update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the NetworkTapRule resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleInner update(String resourceGroupName, String networkTapRuleName, NetworkTapRulePatch body,
         Context context) {
-        return beginUpdate(resourceGroupName, networkTapRuleName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, networkTapRuleName, body, context));
     }
 
     /**
@@ -714,10 +594,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkTapRuleName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -732,8 +612,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String networkTapRuleName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
     /**
@@ -771,33 +650,13 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkTapRuleName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, networkTapRuleName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Delete Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkTapRuleName,
         Context context) {
@@ -821,33 +680,16 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkTapRuleName) {
-        beginDelete(resourceGroupName, networkTapRuleName).getFinalResult();
+        delete(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Delete Network Tap Rule resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkTapRuleName, Context context) {
-        beginDelete(resourceGroupName, networkTapRuleName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, networkTapRuleName, context));
     }
 
     /**
@@ -862,13 +704,12 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkTapRuleInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<NetworkTapRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -890,24 +731,6 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      * List all the Network Tap Rule resources in the given resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NetworkTapRuleInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<NetworkTapRulesListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all the Network Tap Rule resources in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -917,38 +740,18 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<NetworkTapRulesListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all the Network Tap Rule resources in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkTapRuleInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List all the Network Tap Rule resources in the given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkTapRuleInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -965,13 +768,12 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkTapRuleInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<NetworkTapRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -990,22 +792,6 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     /**
      * List all the Network Tap Rule resources in the given subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NetworkTapRuleInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<NetworkTapRulesListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all the Network Tap Rule resources in the given subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1014,34 +800,18 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<NetworkTapRulesListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all the Network Tap Rule resources in the given subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkTapRuleInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List all the Network Tap Rule resources in the given subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NetworkTapRule items as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkTapRuleInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1063,13 +833,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String networkTapRuleName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1086,11 +852,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String networkTapRuleName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body,
-            Context.NONE);
+        return updateAdministrativeStateWithResponse(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
     /**
@@ -1108,10 +870,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String networkTapRuleName, UpdateAdministrativeState body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -1138,42 +899,16 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
                 CommonPostActionResponseForStateUpdateInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
         beginUpdateAdministrativeState(String resourceGroupName, String networkTapRuleName,
             UpdateAdministrativeState body) {
-        Response<BinaryData> response
-            = updateAdministrativeStateWithResponse(resourceGroupName, networkTapRuleName, body);
-        return this.client
-            .<CommonPostActionResponseForStateUpdateInner, CommonPostActionResponseForStateUpdateInner>getLroResult(
-                response, CommonPostActionResponseForStateUpdateInner.class,
-                CommonPostActionResponseForStateUpdateInner.class, Context.NONE);
+        return beginUpdateAdministrativeState(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
@@ -1205,39 +940,19 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner updateAdministrativeState(String resourceGroupName,
         String networkTapRuleName, UpdateAdministrativeState body) {
-        return beginUpdateAdministrativeState(resourceGroupName, networkTapRuleName, body).getFinalResult();
+        return updateAdministrativeState(resourceGroupName, networkTapRuleName, body, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner updateAdministrativeState(String resourceGroupName,
         String networkTapRuleName, UpdateAdministrativeState body, Context context) {
-        return beginUpdateAdministrativeState(resourceGroupName, networkTapRuleName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdateAdministrativeState(resourceGroupName, networkTapRuleName, body, context));
     }
 
     /**
@@ -1254,11 +969,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resyncWithResponseAsync(String resourceGroupName,
         String networkTapRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1273,9 +987,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String networkTapRuleName) {
-        final String accept = "application/json";
-        return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, Context.NONE);
+        return resyncWithResponse(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
     /**
@@ -1292,9 +1004,8 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncWithResponse(String resourceGroupName, String networkTapRuleName,
         Context context) {
-        final String accept = "application/json";
         return service.resyncSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1316,35 +1027,14 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             NetworkTapRuleResyncResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response for Network Tap Rule resync operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleResyncResponseInner>, NetworkTapRuleResyncResponseInner>
         beginResync(String resourceGroupName, String networkTapRuleName) {
-        Response<BinaryData> response = resyncWithResponse(resourceGroupName, networkTapRuleName);
-        return this.client.<NetworkTapRuleResyncResponseInner, NetworkTapRuleResyncResponseInner>getLroResult(response,
-            NetworkTapRuleResyncResponseInner.class, NetworkTapRuleResyncResponseInner.class, Context.NONE);
+        return beginResync(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response for Network Tap Rule resync operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkTapRuleResyncResponseInner>, NetworkTapRuleResyncResponseInner>
         beginResync(String resourceGroupName, String networkTapRuleName, Context context) {
@@ -1369,36 +1059,17 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for Network Tap Rule resync operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleResyncResponseInner resync(String resourceGroupName, String networkTapRuleName) {
-        return beginResync(resourceGroupName, networkTapRuleName).getFinalResult();
+        return resync(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for Network Tap Rule resync operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkTapRuleResyncResponseInner resync(String resourceGroupName, String networkTapRuleName,
         Context context) {
-        return beginResync(resourceGroupName, networkTapRuleName, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginResync(resourceGroupName, networkTapRuleName, context));
     }
 
     /**
@@ -1415,12 +1086,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateConfigurationWithResponseAsync(String resourceGroupName,
         String networkTapRuleName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateConfiguration(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1436,9 +1105,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName,
         String networkTapRuleName) {
-        final String accept = "application/json";
-        return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, Context.NONE);
+        return validateConfigurationWithResponse(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
     /**
@@ -1455,9 +1122,8 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateConfigurationWithResponse(String resourceGroupName, String networkTapRuleName,
         Context context) {
-        final String accept = "application/json";
         return service.validateConfigurationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, networkTapRuleName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1480,35 +1146,14 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             ValidateConfigurationResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String networkTapRuleName) {
-        Response<BinaryData> response = validateConfigurationWithResponse(resourceGroupName, networkTapRuleName);
-        return this.client.<ValidateConfigurationResponseInner, ValidateConfigurationResponseInner>getLroResult(
-            response, ValidateConfigurationResponseInner.class, ValidateConfigurationResponseInner.class, Context.NONE);
+        return beginValidateConfiguration(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ValidateConfigurationResponseInner>, ValidateConfigurationResponseInner>
         beginValidateConfiguration(String resourceGroupName, String networkTapRuleName, Context context) {
@@ -1535,37 +1180,19 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName,
         String networkTapRuleName) {
-        return beginValidateConfiguration(resourceGroupName, networkTapRuleName).getFinalResult();
+        return validateConfiguration(resourceGroupName, networkTapRuleName, Context.NONE);
     }
 
-    /**
-     * Implements the operation to the underlying resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkTapRuleName Name of the Network Tap Rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of the action validate configuration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateConfigurationResponseInner validateConfiguration(String resourceGroupName, String networkTapRuleName,
         Context context) {
-        return beginValidateConfiguration(resourceGroupName, networkTapRuleName, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginValidateConfiguration(resourceGroupName, networkTapRuleName, context));
     }
 
     /**
@@ -1580,13 +1207,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkTapRuleInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkTapRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1600,11 +1224,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NetworkTapRulesListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1619,11 +1239,9 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NetworkTapRulesListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1638,13 +1256,10 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkTapRuleInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkTapRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1658,11 +1273,7 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NetworkTapRulesListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1677,10 +1288,8 @@ public final class NetworkTapRulesClientImpl implements NetworkTapRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkTapRuleInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NetworkTapRulesListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -110,10 +110,7 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public Flow create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .createOrUpdate(resourceGroupName, connectionName, flowName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Flow create(Context context) {
@@ -134,10 +131,7 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public Flow apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .createOrUpdate(resourceGroupName, connectionName, flowName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Flow apply(Context context) {
@@ -150,17 +144,19 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     FlowImpl(FlowInner innerObject, com.azure.resourcemanager.datatransfer.DataTransferManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.connectionName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "connections");
-        this.flowName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "flows");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/connections/{connectionName}/flows/{flowName}",
+            "resourceGroupName");
+        this.connectionName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/connections/{connectionName}/flows/{flowName}",
+            "connectionName");
+        this.flowName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureDataTransfer/connections/{connectionName}/flows/{flowName}",
+            "flowName");
     }
 
     public Flow refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .getWithResponse(resourceGroupName, connectionName, flowName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Flow refresh(Context context) {

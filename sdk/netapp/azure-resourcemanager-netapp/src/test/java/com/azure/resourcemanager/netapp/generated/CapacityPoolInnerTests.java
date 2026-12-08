@@ -17,37 +17,38 @@ public final class CapacityPoolInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CapacityPoolInner model = BinaryData.fromString(
-            "{\"properties\":{\"poolId\":\"kenx\",\"size\":116533809200901624,\"serviceLevel\":\"Premium\",\"provisioningState\":\"frpmpdnqqskaw\",\"totalThroughputMibps\":36.359818,\"utilizedThroughputMibps\":68.465164,\"customThroughputMibps\":1075343777,\"qosType\":\"Manual\",\"coolAccess\":false,\"encryptionType\":\"Single\"},\"etag\":\"lkzmegnitgvkxl\",\"location\":\"qdrfegcealzxwhc\",\"tags\":{\"qhlwigdivbkbxgo\":\"ymo\",\"vdaeyyguxakjsq\":\"fajuwas\"},\"id\":\"hzbezkgi\",\"name\":\"sidxasicdd\",\"type\":\"vvjskgfmocwahp\"}")
+            "{\"properties\":{\"poolId\":\"uipldqq\",\"size\":5481440813061026083,\"serviceLevel\":\"StandardZRS\",\"provisioningState\":\"alblhtjqvq\",\"totalThroughputMibps\":55.09207,\"utilizedThroughputMibps\":14.467031,\"customThroughputMibps\":212886582,\"qosType\":\"Manual\",\"coolAccess\":true,\"encryptionType\":\"Double\"},\"etag\":\"se\",\"location\":\"sxivzrrryvei\",\"tags\":{\"yzatvfuzkaft\":\"sk\",\"syeipqd\":\"vvruxwi\",\"gkkileplkcsmkn\":\"mjtgrqg\",\"oygbdgwumgxd\":\"wtbbaedorvvmqf\"},\"id\":\"dhp\",\"name\":\"bgd\",\"type\":\"xjd\"}")
             .toObject(CapacityPoolInner.class);
-        Assertions.assertEquals("qdrfegcealzxwhc", model.location());
-        Assertions.assertEquals("ymo", model.tags().get("qhlwigdivbkbxgo"));
-        Assertions.assertEquals(116533809200901624L, model.size());
-        Assertions.assertEquals(ServiceLevel.PREMIUM, model.serviceLevel());
-        Assertions.assertEquals(1075343777, model.customThroughputMibps());
+        Assertions.assertEquals("sxivzrrryvei", model.location());
+        Assertions.assertEquals("sk", model.tags().get("yzatvfuzkaft"));
+        Assertions.assertEquals(5481440813061026083L, model.size());
+        Assertions.assertEquals(ServiceLevel.STANDARD_ZRS, model.serviceLevel());
+        Assertions.assertEquals(212886582, model.customThroughputMibps());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertFalse(model.coolAccess());
-        Assertions.assertEquals(EncryptionType.SINGLE, model.encryptionType());
+        Assertions.assertTrue(model.coolAccess());
+        Assertions.assertEquals(EncryptionType.DOUBLE, model.encryptionType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CapacityPoolInner model = new CapacityPoolInner().withLocation("qdrfegcealzxwhc")
-            .withTags(mapOf("qhlwigdivbkbxgo", "ymo", "vdaeyyguxakjsq", "fajuwas"))
-            .withSize(116533809200901624L)
-            .withServiceLevel(ServiceLevel.PREMIUM)
-            .withCustomThroughputMibps(1075343777)
+        CapacityPoolInner model = new CapacityPoolInner().withLocation("sxivzrrryvei")
+            .withTags(mapOf("yzatvfuzkaft", "sk", "syeipqd", "vvruxwi", "gkkileplkcsmkn", "mjtgrqg", "oygbdgwumgxd",
+                "wtbbaedorvvmqf"))
+            .withSize(5481440813061026083L)
+            .withServiceLevel(ServiceLevel.STANDARD_ZRS)
+            .withCustomThroughputMibps(212886582)
             .withQosType(QosType.MANUAL)
-            .withCoolAccess(false)
-            .withEncryptionType(EncryptionType.SINGLE);
+            .withCoolAccess(true)
+            .withEncryptionType(EncryptionType.DOUBLE);
         model = BinaryData.fromObject(model).toObject(CapacityPoolInner.class);
-        Assertions.assertEquals("qdrfegcealzxwhc", model.location());
-        Assertions.assertEquals("ymo", model.tags().get("qhlwigdivbkbxgo"));
-        Assertions.assertEquals(116533809200901624L, model.size());
-        Assertions.assertEquals(ServiceLevel.PREMIUM, model.serviceLevel());
-        Assertions.assertEquals(1075343777, model.customThroughputMibps());
+        Assertions.assertEquals("sxivzrrryvei", model.location());
+        Assertions.assertEquals("sk", model.tags().get("yzatvfuzkaft"));
+        Assertions.assertEquals(5481440813061026083L, model.size());
+        Assertions.assertEquals(ServiceLevel.STANDARD_ZRS, model.serviceLevel());
+        Assertions.assertEquals(212886582, model.customThroughputMibps());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertFalse(model.coolAccess());
-        Assertions.assertEquals(EncryptionType.SINGLE, model.encryptionType());
+        Assertions.assertTrue(model.coolAccess());
+        Assertions.assertEquals(EncryptionType.DOUBLE, model.encryptionType());
     }
 
     // Use "Map.of" if available

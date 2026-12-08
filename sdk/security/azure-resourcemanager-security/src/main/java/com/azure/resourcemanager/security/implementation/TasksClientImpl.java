@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.TasksClient;
 import com.azure.resourcemanager.security.fluent.models.SecurityTaskInner;
 import com.azure.resourcemanager.security.implementation.models.SecurityTaskList;
@@ -150,6 +152,22 @@ public final class TasksClientImpl implements TasksClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW = "2015-06-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Recommended tasks that will help improve the security of the subscription proactively.
      * 
@@ -166,30 +184,22 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityTaskInner>> getResourceGroupLevelTaskWithResponseAsync(String resourceGroupName,
         String ascLocation, String taskName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getResourceGroupLevelTask(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ascLocation, taskName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getResourceGroupLevelTask(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            ascLocation, taskName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -209,29 +219,22 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityTaskInner>> getResourceGroupLevelTaskWithResponseAsync(String resourceGroupName,
         String ascLocation, String taskName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getResourceGroupLevelTask(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, ascLocation, taskName, accept, context);
+        return service.getResourceGroupLevelTask(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, ascLocation, taskName, APPLICATION_JSON, context);
     }
 
     /**
@@ -254,37 +257,14 @@ public final class TasksClientImpl implements TasksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security task that we recommend to do in order to strengthen security along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityTaskInner> getResourceGroupLevelTaskWithResponse(String resourceGroupName,
         String ascLocation, String taskName, Context context) {
         return getResourceGroupLevelTaskWithResponseAsync(resourceGroupName, ascLocation, taskName, context).block();
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security task that we recommend to do in order to strengthen security.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityTaskInner getResourceGroupLevelTask(String resourceGroupName, String ascLocation, String taskName) {
         return getResourceGroupLevelTaskWithResponse(resourceGroupName, ascLocation, taskName, Context.NONE).getValue();
@@ -306,29 +286,22 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String ascLocation, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ascLocation, filter, accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, ascLocation, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,29 +321,21 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         String ascLocation, String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, ascLocation, filter, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, ascLocation, filter, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -431,36 +396,14 @@ public final class TasksClientImpl implements TasksClient {
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> listByResourceGroup(String resourceGroupName, String ascLocation) {
         final String filter = null;
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, ascLocation, filter));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param filter OData filter. Optional.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> listByResourceGroup(String resourceGroupName, String ascLocation,
         String filter, Context context) {
@@ -483,34 +426,25 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelTaskStateWithResponseAsync(String resourceGroupName,
         String ascLocation, String taskName, TaskUpdateActionType taskUpdateActionType) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
+        if ((validationError = validateNotNull(taskUpdateActionType, "taskUpdateActionType")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskUpdateActionType == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter taskUpdateActionType is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        return FluxUtil
-            .withContext(context -> service.updateResourceGroupLevelTaskState(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ascLocation, taskName, taskUpdateActionType,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResourceGroupLevelTaskState(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            ascLocation, taskName, taskUpdateActionType, context), () -> this.client.getContext());
     }
 
     /**
@@ -530,32 +464,26 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelTaskStateWithResponseAsync(String resourceGroupName,
         String ascLocation, String taskName, TaskUpdateActionType taskUpdateActionType, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
+        if ((validationError = validateNotNull(taskUpdateActionType, "taskUpdateActionType")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskUpdateActionType == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter taskUpdateActionType is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
         context = this.client.mergeContext(context);
-        return service.updateResourceGroupLevelTaskState(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, ascLocation, taskName, taskUpdateActionType, context);
+        return service.updateResourceGroupLevelTaskState(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            ascLocation, taskName, taskUpdateActionType, context);
     }
 
     /**
@@ -578,20 +506,7 @@ public final class TasksClientImpl implements TasksClient {
             taskUpdateActionType).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param taskUpdateActionType Type of the action to do on the task.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateResourceGroupLevelTaskStateWithResponse(String resourceGroupName, String ascLocation,
         String taskName, TaskUpdateActionType taskUpdateActionType, Context context) {
@@ -599,18 +514,7 @@ public final class TasksClientImpl implements TasksClient {
             taskUpdateActionType, context).block();
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param taskUpdateActionType Type of the action to do on the task.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateResourceGroupLevelTaskState(String resourceGroupName, String ascLocation, String taskName,
         TaskUpdateActionType taskUpdateActionType) {
@@ -633,26 +537,19 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityTaskInner>> getSubscriptionLevelTaskWithResponseAsync(String ascLocation,
         String taskName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionLevelTask(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, taskName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getSubscriptionLevelTask(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), ascLocation, taskName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -671,25 +568,19 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityTaskInner>> getSubscriptionLevelTaskWithResponseAsync(String ascLocation,
         String taskName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getSubscriptionLevelTask(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            ascLocation, taskName, accept, context);
+        return service.getSubscriptionLevelTask(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), ascLocation, taskName, APPLICATION_JSON, context);
     }
 
     /**
@@ -710,35 +601,14 @@ public final class TasksClientImpl implements TasksClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security task that we recommend to do in order to strengthen security along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityTaskInner> getSubscriptionLevelTaskWithResponse(String ascLocation, String taskName,
         Context context) {
         return getSubscriptionLevelTaskWithResponseAsync(ascLocation, taskName, context).block();
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security task that we recommend to do in order to strengthen security.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityTaskInner getSubscriptionLevelTask(String ascLocation, String taskName) {
         return getSubscriptionLevelTaskWithResponse(ascLocation, taskName, Context.NONE).getValue();
@@ -758,25 +628,19 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByHomeRegionSinglePageAsync(String ascLocation, String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHomeRegion(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, filter, accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByHomeRegion(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), ascLocation, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -795,25 +659,18 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByHomeRegionSinglePageAsync(String ascLocation, String filter,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByHomeRegion(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), ascLocation,
-                filter, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByHomeRegion(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), ascLocation, filter, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -868,34 +725,14 @@ public final class TasksClientImpl implements TasksClient {
             nextLink -> listByHomeRegionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> listByHomeRegion(String ascLocation) {
         final String filter = null;
         return new PagedIterable<>(listByHomeRegionAsync(ascLocation, filter));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param filter OData filter. Optional.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> listByHomeRegion(String ascLocation, String filter, Context context) {
         return new PagedIterable<>(listByHomeRegionAsync(ascLocation, filter, context));
@@ -916,29 +753,22 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelTaskStateWithResponseAsync(String ascLocation, String taskName,
         TaskUpdateActionType taskUpdateActionType) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
+        if ((validationError = validateNotNull(taskUpdateActionType, "taskUpdateActionType")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskUpdateActionType == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter taskUpdateActionType is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        return FluxUtil
-            .withContext(context -> service.updateSubscriptionLevelTaskState(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, taskName, taskUpdateActionType, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateSubscriptionLevelTaskState(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), ascLocation, taskName,
+            taskUpdateActionType, context), () -> this.client.getContext());
     }
 
     /**
@@ -957,28 +787,23 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelTaskStateWithResponseAsync(String ascLocation, String taskName,
         TaskUpdateActionType taskUpdateActionType, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(taskName, "taskName")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter taskName is required and cannot be null."));
+        if ((validationError = validateNotNull(taskUpdateActionType, "taskUpdateActionType")) != null) {
+            return Mono.error(validationError);
         }
-        if (taskUpdateActionType == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter taskUpdateActionType is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
         context = this.client.mergeContext(context);
-        return service.updateSubscriptionLevelTaskState(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), ascLocation, taskName, taskUpdateActionType, context);
+        return service.updateSubscriptionLevelTaskState(this.client.getEndpoint(),
+            TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), ascLocation, taskName,
+            taskUpdateActionType, context);
     }
 
     /**
@@ -1000,19 +825,7 @@ public final class TasksClientImpl implements TasksClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param taskUpdateActionType Type of the action to do on the task.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateSubscriptionLevelTaskStateWithResponse(String ascLocation, String taskName,
         TaskUpdateActionType taskUpdateActionType, Context context) {
@@ -1020,17 +833,7 @@ public final class TasksClientImpl implements TasksClient {
             .block();
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param taskName Name of the task object, will be a GUID.
-     * @param taskUpdateActionType Type of the action to do on the task.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateSubscriptionLevelTaskState(String ascLocation, String taskName,
         TaskUpdateActionType taskUpdateActionType) {
@@ -1049,22 +852,16 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listSinglePageAsync(String filter) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                filter, accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1080,21 +877,15 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listSinglePageAsync(String filter, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2015-06-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), filter, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SIX_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), filter, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1140,29 +931,14 @@ public final class TasksClientImpl implements TasksClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> list() {
         final String filter = null;
         return new PagedIterable<>(listAsync(filter));
     }
 
-    /**
-     * Recommended tasks that will help improve the security of the subscription proactively.
-     * 
-     * @param filter OData filter. Optional.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security task recommendations as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityTaskInner> list(String filter, Context context) {
         return new PagedIterable<>(listAsync(filter, context));
@@ -1180,20 +956,17 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1210,18 +983,16 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByResourceGroupNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1236,19 +1007,17 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByHomeRegionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByHomeRegionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByHomeRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1265,18 +1034,16 @@ public final class TasksClientImpl implements TasksClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listByHomeRegionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByHomeRegionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByHomeRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1291,18 +1058,17 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityTaskInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1318,17 +1084,15 @@ public final class TasksClientImpl implements TasksClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityTaskInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

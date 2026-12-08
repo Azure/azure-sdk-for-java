@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -64,21 +63,14 @@ public final class UserDefinedFunctionExecutionResult implements JsonSerializabl
      */
     @Generated
     public static UserDefinedFunctionExecutionResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserDefinedFunctionExecutionResult deserializedUserDefinedFunctionExecutionResult
-                = new UserDefinedFunctionExecutionResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.security.confidentialledger.implementation.ClientUtils.readObject(jsonReader,
+            UserDefinedFunctionExecutionResult::new,
+            (deserializedUserDefinedFunctionExecutionResult, fieldName, reader) -> {
                 if ("returnValue".equals(fieldName)) {
                     deserializedUserDefinedFunctionExecutionResult.returnValue = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserDefinedFunctionExecutionResult;
-        });
+            });
     }
 }

@@ -20,7 +20,7 @@ public final class NetAppResourceUsagesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"id\":\"z\",\"name\":{\"value\":\"t\",\"localizedValue\":\"plvukaobrlbpg\"},\"properties\":{\"currentValue\":1893797286,\"limit\":2049519824,\"unit\":\"hjhgem\"}}";
+            = "{\"id\":\"dhgjnaqyqi\",\"name\":{\"value\":\"zmvc\",\"localizedValue\":\"v\"},\"properties\":{\"currentValue\":1414066918,\"limit\":952701010,\"unit\":\"dtfobvfi\"}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class NetAppResourceUsagesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         UsageResult response = manager.netAppResourceUsages()
-            .getWithResponse("dbckyo", "kxkxhnegk", com.azure.core.util.Context.NONE)
+            .getWithResponse("uvjhxmnrqstjc", "etwmlgicvnp", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

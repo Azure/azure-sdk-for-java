@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.deviceprovisioningservices.implementation;
 
+import static com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Base64Util;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.DpsCertificatesClient;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.CertificateResponseInner;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.VerificationCodeResponseInner;
@@ -248,6 +249,8 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the certificate from the provisioning service.
      * 
@@ -264,12 +267,9 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CertificateResponseInner>> getWithResponseAsync(String certificateName,
         String resourceGroupName, String provisioningServiceName, String ifMatch) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -291,38 +291,15 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the certificate from the provisioning service.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param ifMatch ETag of the certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate from the provisioning service along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateResponseInner> getWithResponse(String certificateName, String resourceGroupName,
         String provisioningServiceName, String ifMatch, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, provisioningServiceName, certificateName, ifMatch, accept, context);
+            resourceGroupName, provisioningServiceName, certificateName, ifMatch, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the certificate from the provisioning service.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the certificate from the provisioning service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateResponseInner get(String certificateName, String resourceGroupName,
         String provisioningServiceName) {
@@ -349,13 +326,9 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
     private Mono<Response<CertificateResponseInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String provisioningServiceName, String certificateName, CertificateResponseInner certificateDescription,
         String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
-                contentType, accept, certificateDescription, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, certificateDescription, context), () -> this.client.getContext());
     }
 
     /**
@@ -378,44 +351,17 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
             certificateDescription, ifMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Add new certificate or update an existing certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param certificateName Name of the certificate to retrieve.
-     * @param certificateDescription The certificate body.
-     * @param ifMatch ETag of the certificate. This is required to update an existing certificate, and ignored while
-     * creating a brand new certificate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateResponseInner> createOrUpdateWithResponse(String resourceGroupName,
         String provisioningServiceName, String certificateName, CertificateResponseInner certificateDescription,
         String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
-            contentType, accept, certificateDescription, context);
+            APPLICATION_JSON, APPLICATION_JSON, certificateDescription, context);
     }
 
-    /**
-     * Add new certificate or update an existing certificate.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param certificateName Name of the certificate to retrieve.
-     * @param certificateDescription The certificate body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateResponseInner createOrUpdate(String resourceGroupName, String provisioningServiceName,
         String certificateName, CertificateResponseInner certificateDescription) {
@@ -450,12 +396,12 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
         Boolean certificateIsVerified, CertificatePurpose certificatePurpose, OffsetDateTime certificateCreated,
         OffsetDateTime certificateLastUpdated, Boolean certificateHasPrivateKey, String certificateNonce) {
         String certificateRawBytesConverted = Base64Util.encodeToString(certificateRawBytes);
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
                 certificateNameParam, certificateRawBytesConverted, certificateIsVerified, certificatePurpose,
-                certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,27 +432,7 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
             certificateLastUpdated, certificateHasPrivateKey, certificateNonce).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes the specified certificate associated with the Provisioning Service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ifMatch ETag of the certificate.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param certificateName Name of the certificate to retrieve.
-     * @param certificateNameParam This is optional, and it is the Common Name of the certificate.
-     * @param certificateRawBytes Raw data within the certificate.
-     * @param certificateIsVerified Indicates if certificate has been verified by owner of the private key.
-     * @param certificatePurpose A description that mentions the purpose of the certificate.
-     * @param certificateCreated Time the certificate is created.
-     * @param certificateLastUpdated Certificate last updated time.
-     * @param certificateHasPrivateKey Indicates if the certificate contains a private key.
-     * @param certificateNonce Random number generated to indicate Proof of Possession.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String ifMatch, String provisioningServiceName,
         String certificateName, String certificateNameParam, byte[] certificateRawBytes, Boolean certificateIsVerified,
@@ -519,17 +445,7 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
             certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, context);
     }
 
-    /**
-     * Deletes the specified certificate associated with the Provisioning Service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ifMatch ETag of the certificate.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param certificateName Name of the certificate to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String ifMatch, String provisioningServiceName,
         String certificateName) {
@@ -560,13 +476,12 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<CertificateResponseInner>> listSinglePageAsync(String resourceGroupName,
         String provisioningServiceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, accept, context))
-            .<PagedResponse<CertificateResponseInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), null, null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, provisioningServiceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), null, null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -589,27 +504,6 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the certificates tied to the provisioning service along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<CertificateResponseInner> listSinglePage(String resourceGroupName,
-        String provisioningServiceName) {
-        final String accept = "application/json";
-        Response<CertificateListDescription> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, provisioningServiceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            null, null);
-    }
-
-    /**
-     * Get all the certificates tied to the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorDetailsException thrown if the request is rejected by server.
@@ -619,40 +513,19 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<CertificateResponseInner> listSinglePage(String resourceGroupName,
         String provisioningServiceName, Context context) {
-        final String accept = "application/json";
         Response<CertificateListDescription> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, provisioningServiceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            null, null);
+                resourceGroupName, provisioningServiceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), null, null);
     }
 
-    /**
-     * Get all the certificates tied to the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the certificates tied to the provisioning service as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CertificateResponseInner> list(String resourceGroupName, String provisioningServiceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, provisioningServiceName));
+        return list(resourceGroupName, provisioningServiceName, Context.NONE);
     }
 
-    /**
-     * Get all the certificates tied to the provisioning service.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the certificates tied to the provisioning service as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<CertificateResponseInner> list(String resourceGroupName, String provisioningServiceName,
         Context context) {
@@ -687,15 +560,12 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
         String certificateNameParam, byte[] certificateRawBytes, Boolean certificateIsVerified,
         CertificatePurpose certificatePurpose, OffsetDateTime certificateCreated, OffsetDateTime certificateLastUpdated,
         Boolean certificateHasPrivateKey, String certificateNonce) {
-        final String accept = "application/json";
         String certificateRawBytesConverted = Base64Util.encodeToString(certificateRawBytes);
-        return FluxUtil
-            .withContext(context -> service.generateVerificationCode(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                provisioningServiceName, certificateName, ifMatch, certificateNameParam, certificateRawBytesConverted,
-                certificateIsVerified, certificatePurpose, certificateCreated, certificateLastUpdated,
-                certificateHasPrivateKey, certificateNonce, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generateVerificationCode(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName,
+            certificateName, ifMatch, certificateNameParam, certificateRawBytesConverted, certificateIsVerified,
+            certificatePurpose, certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -728,55 +598,22 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Generate verification code for Proof of Possession.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param ifMatch ETag of the certificate. This is required to update an existing certificate, and ignored while
-     * creating a brand new certificate.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param certificateNameParam Common Name for the certificate.
-     * @param certificateRawBytes Raw data of certificate.
-     * @param certificateIsVerified Indicates if the certificate has been verified by owner of the private key.
-     * @param certificatePurpose Description mentioning the purpose of the certificate.
-     * @param certificateCreated Time the certificate is created.
-     * @param certificateLastUpdated Certificate last updated time.
-     * @param certificateHasPrivateKey Indicates if the certificate contains private key.
-     * @param certificateNonce Random number generated to indicate Proof of Possession.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of the response of the verification code along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VerificationCodeResponseInner> generateVerificationCodeWithResponse(String certificateName,
         String ifMatch, String resourceGroupName, String provisioningServiceName, String certificateNameParam,
         byte[] certificateRawBytes, Boolean certificateIsVerified, CertificatePurpose certificatePurpose,
         OffsetDateTime certificateCreated, OffsetDateTime certificateLastUpdated, Boolean certificateHasPrivateKey,
         String certificateNonce, Context context) {
-        final String accept = "application/json";
         String certificateRawBytesConverted = Base64Util.encodeToString(certificateRawBytes);
         return service.generateVerificationCodeSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
             certificateNameParam, certificateRawBytesConverted, certificateIsVerified, certificatePurpose,
-            certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, accept, context);
+            certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Generate verification code for Proof of Possession.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param ifMatch ETag of the certificate. This is required to update an existing certificate, and ignored while
-     * creating a brand new certificate.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return description of the response of the verification code.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VerificationCodeResponseInner generateVerificationCode(String certificateName, String ifMatch,
         String resourceGroupName, String provisioningServiceName) {
@@ -822,16 +659,12 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
         String certificateNameParam, byte[] certificateRawBytes, Boolean certificateIsVerified,
         CertificatePurpose certificatePurpose, OffsetDateTime certificateCreated, OffsetDateTime certificateLastUpdated,
         Boolean certificateHasPrivateKey, String certificateNonce) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         String certificateRawBytesConverted = Base64Util.encodeToString(certificateRawBytes);
-        return FluxUtil
-            .withContext(context -> service.verifyCertificate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
-                certificateNameParam, certificateRawBytesConverted, certificateIsVerified, certificatePurpose,
-                certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, contentType,
-                accept, request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.verifyCertificate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
+            certificateNameParam, certificateRawBytesConverted, certificateIsVerified, certificatePurpose,
+            certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, APPLICATION_JSON,
+            APPLICATION_JSON, request, context), () -> this.client.getContext());
     }
 
     /**
@@ -865,59 +698,22 @@ public final class DpsCertificatesClientImpl implements DpsCertificatesClient {
                 .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Verifies the certificate's private key possession by providing the leaf cert issued by the verifying pre uploaded
-     * certificate.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param ifMatch ETag of the certificate.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param request The name of the certificate.
-     * @param certificateNameParam Common Name for the certificate.
-     * @param certificateRawBytes Raw data of certificate.
-     * @param certificateIsVerified Indicates if the certificate has been verified by owner of the private key.
-     * @param certificatePurpose Describe the purpose of the certificate.
-     * @param certificateCreated Time the certificate is created.
-     * @param certificateLastUpdated Certificate last updated time.
-     * @param certificateHasPrivateKey Indicates if the certificate contains private key.
-     * @param certificateNonce Random number generated to indicate Proof of Possession.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CertificateResponseInner> verifyCertificateWithResponse(String certificateName, String ifMatch,
         String resourceGroupName, String provisioningServiceName, VerificationCodeRequest request,
         String certificateNameParam, byte[] certificateRawBytes, Boolean certificateIsVerified,
         CertificatePurpose certificatePurpose, OffsetDateTime certificateCreated, OffsetDateTime certificateLastUpdated,
         Boolean certificateHasPrivateKey, String certificateNonce, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         String certificateRawBytesConverted = Base64Util.encodeToString(certificateRawBytes);
         return service.verifyCertificateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, provisioningServiceName, certificateName, ifMatch,
             certificateNameParam, certificateRawBytesConverted, certificateIsVerified, certificatePurpose,
-            certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, contentType, accept,
-            request, context);
+            certificateCreated, certificateLastUpdated, certificateHasPrivateKey, certificateNonce, APPLICATION_JSON,
+            APPLICATION_JSON, request, context);
     }
 
-    /**
-     * Verifies the certificate's private key possession by providing the leaf cert issued by the verifying pre uploaded
-     * certificate.
-     * 
-     * @param certificateName Name of the certificate to retrieve.
-     * @param ifMatch ETag of the certificate.
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param provisioningServiceName Name of the provisioning service to retrieve.
-     * @param request The name of the certificate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorDetailsException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the X509 Certificate.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CertificateResponseInner verifyCertificate(String certificateName, String ifMatch, String resourceGroupName,
         String provisioningServiceName, VerificationCodeRequest request) {

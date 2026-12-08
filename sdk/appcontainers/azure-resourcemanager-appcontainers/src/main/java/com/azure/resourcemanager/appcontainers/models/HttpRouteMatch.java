@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class HttpRouteMatch implements JsonSerializable<HttpRouteMatch> {
      * @throws IOException If an error occurs while reading the HttpRouteMatch.
      */
     public static HttpRouteMatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HttpRouteMatch deserializedHttpRouteMatch = new HttpRouteMatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HttpRouteMatch::new, (deserializedHttpRouteMatch, fieldName, reader) -> {
                 if ("prefix".equals(fieldName)) {
                     deserializedHttpRouteMatch.prefix = reader.getString();
                 } else if ("path".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class HttpRouteMatch implements JsonSerializable<HttpRouteMatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHttpRouteMatch;
-        });
+            });
     }
 }

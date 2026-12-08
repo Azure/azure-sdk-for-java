@@ -24,7 +24,7 @@ public final class VolumeQuotaRulesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":7604143524646488762,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"csypobkdqzrdzsyl\"},\"location\":\"lgtrczzy\",\"tags\":{\"defxrdc\":\"zjijpvuaurkihcir\"},\"id\":\"xnbkkj\",\"name\":\"nurnnq\",\"type\":\"nqbpi\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"quotaSizeInKiBs\":6694572630622635534,\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"mzjqrbr\"},\"location\":\"nmdyfoebo\",\"tags\":{\"laohoqkp\":\"pp\"},\"id\":\"t\",\"name\":\"qjilaywkdcwmqsyr\",\"type\":\"lmhxdqaolfylnk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,20 +34,20 @@ public final class VolumeQuotaRulesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VolumeQuotaRule response = manager.volumeQuotaRules()
-            .define("gmsplzgaufcshhv")
-            .withRegion("xrjkixtwb")
-            .withExistingVolume("uivedwcgyeewxeiq", "psmgo", "guamlj", "l")
-            .withTags(mapOf("lhkgmnsghp", "ypnyghshxc", "ac", "ycphdrwjjkhvyo"))
-            .withQuotaSizeInKiBs(4375872771324072302L)
+            .define("dfjeceho")
+            .withRegion("aciduwjleip")
+            .withExistingVolume("rwq", "xet", "gcwvrrmdqntycna", "thvmaxgnuyeamcmh")
+            .withTags(mapOf("kkwhbgxvellvulnx", "wyxpzruzyth"))
+            .withQuotaSizeInKiBs(8144409116555833798L)
             .withQuotaType(QuotaType.INDIVIDUAL_GROUP_QUOTA)
-            .withQuotaTarget("q")
+            .withQuotaTarget("sqrggvrbnyruko")
             .create();
 
-        Assertions.assertEquals("lgtrczzy", response.location());
-        Assertions.assertEquals("zjijpvuaurkihcir", response.tags().get("defxrdc"));
-        Assertions.assertEquals(7604143524646488762L, response.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_USER_QUOTA, response.quotaType());
-        Assertions.assertEquals("csypobkdqzrdzsyl", response.quotaTarget());
+        Assertions.assertEquals("nmdyfoebo", response.location());
+        Assertions.assertEquals("pp", response.tags().get("laohoqkp"));
+        Assertions.assertEquals(6694572630622635534L, response.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, response.quotaType());
+        Assertions.assertEquals("mzjqrbr", response.quotaTarget());
     }
 
     // Use "Map.of" if available

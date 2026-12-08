@@ -200,9 +200,11 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
 
     /**
      * Get the usageThreshold property: Maximum storage quota allowed for a file system in bytes. This is a soft quota
-     * used for alerting only. For regular volumes, valid values are in the range 50GiB to 100TiB. For large volumes,
-     * valid values are in the range 100TiB to 500TiB, and on an exceptional basis, from to 2400GiB to 2400TiB. Values
-     * expressed in bytes as multiples of 1 GiB.
+     * used for alerting only. For regular volumes, valid values are in the range 50GiB to 100TiB.
+     * For large volumes, valid values are in the range 100TiB to 500TiB, and on an exceptional basis, from to 2400GiB
+     * to 2400TiB.
+     * For extra large volumes, valid values are in the range 2400GiB to 7200TiB. Values expressed in bytes as multiples
+     * of 1 GiB.
      * 
      * @return the usageThreshold value.
      */
@@ -212,9 +214,11 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
 
     /**
      * Set the usageThreshold property: Maximum storage quota allowed for a file system in bytes. This is a soft quota
-     * used for alerting only. For regular volumes, valid values are in the range 50GiB to 100TiB. For large volumes,
-     * valid values are in the range 100TiB to 500TiB, and on an exceptional basis, from to 2400GiB to 2400TiB. Values
-     * expressed in bytes as multiples of 1 GiB.
+     * used for alerting only. For regular volumes, valid values are in the range 50GiB to 100TiB.
+     * For large volumes, valid values are in the range 100TiB to 500TiB, and on an exceptional basis, from to 2400GiB
+     * to 2400TiB.
+     * For extra large volumes, valid values are in the range 2400GiB to 7200TiB. Values expressed in bytes as multiples
+     * of 1 GiB.
      * 
      * @param usageThreshold the usageThreshold value to set.
      * @return the VolumeGroupVolumeProperties object itself.
@@ -724,6 +728,31 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
     }
 
     /**
+     * Get the smbOplocks property: Enables or disables SMB opportunistic lock property for SMB Shares. Only applicable
+     * for SMB/DualProtocol volume.
+     * 
+     * @return the smbOplocks value.
+     */
+    public SmbOplocks smbOplocks() {
+        return this.innerProperties() == null ? null : this.innerProperties().smbOplocks();
+    }
+
+    /**
+     * Set the smbOplocks property: Enables or disables SMB opportunistic lock property for SMB Shares. Only applicable
+     * for SMB/DualProtocol volume.
+     * 
+     * @param smbOplocks the smbOplocks value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withSmbOplocks(SmbOplocks smbOplocks) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withSmbOplocks(smbOplocks);
+        return this;
+    }
+
+    /**
      * Get the throughputMibps property: Maximum throughput in MiB/s that can be achieved by this volume and this will
      * be accepted as input only for manual qosType volume.
      * 
@@ -830,6 +859,29 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
             this.innerProperties = new VolumeProperties();
         }
         this.innerProperties().withLdapEnabled(ldapEnabled);
+        return this;
+    }
+
+    /**
+     * Get the ldapServerType property: Specifies the type of LDAP server for a given NFS volume.
+     * 
+     * @return the ldapServerType value.
+     */
+    public LdapServerType ldapServerType() {
+        return this.innerProperties() == null ? null : this.innerProperties().ldapServerType();
+    }
+
+    /**
+     * Set the ldapServerType property: Specifies the type of LDAP server for a given NFS volume.
+     * 
+     * @param ldapServerType the ldapServerType value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withLdapServerType(LdapServerType ldapServerType) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withLdapServerType(ldapServerType);
         return this;
     }
 
@@ -1056,6 +1108,29 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
     }
 
     /**
+     * Get the asyncDirectoryDelete property: Async Directory Delete configuration for the volume.
+     * 
+     * @return the asyncDirectoryDelete value.
+     */
+    public AsyncDirectoryDelete asyncDirectoryDelete() {
+        return this.innerProperties() == null ? null : this.innerProperties().asyncDirectoryDelete();
+    }
+
+    /**
+     * Set the asyncDirectoryDelete property: Async Directory Delete configuration for the volume.
+     * 
+     * @param asyncDirectoryDelete the asyncDirectoryDelete value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withAsyncDirectoryDelete(AsyncDirectoryDelete asyncDirectoryDelete) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withAsyncDirectoryDelete(asyncDirectoryDelete);
+        return this;
+    }
+
+    /**
      * Get the defaultUserQuotaInKiBs property: Default user quota for volume in KiBs. If isDefaultQuotaEnabled is set,
      * the minimum value of 4 KiBs applies .
      * 
@@ -1238,31 +1313,6 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
     }
 
     /**
-     * Get the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @return the enableSubvolumes value.
-     */
-    public EnableSubvolumes enableSubvolumes() {
-        return this.innerProperties() == null ? null : this.innerProperties().enableSubvolumes();
-    }
-
-    /**
-     * Set the enableSubvolumes property: Flag indicating whether subvolume operations are enabled on the volume
-     * Deprecated. Subvolume operations and this flag will be removed in a future API version.
-     * 
-     * @param enableSubvolumes the enableSubvolumes value to set.
-     * @return the VolumeGroupVolumeProperties object itself.
-     */
-    public VolumeGroupVolumeProperties withEnableSubvolumes(EnableSubvolumes enableSubvolumes) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new VolumeProperties();
-        }
-        this.innerProperties().withEnableSubvolumes(enableSubvolumes);
-        return this;
-    }
-
-    /**
      * Get the provisionedAvailabilityZone property: The availability zone where the volume is provisioned. This refers
      * to the logical availability zone where the volume resides.
      * 
@@ -1296,6 +1346,37 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
     }
 
     /**
+     * Get the largeVolumeType property: Specifies the type of the Large Volume. When set to 'LargeVolume', the large
+     * volume is created with standard configuration.
+     * If it is set to 'ExtraLargeVolume7Dot2PiB', the extra large volume is created with higher capacity limit 7.2PiB
+     * with cool access enabled,
+     * delivering higher capacity limit with lower costs.
+     * 
+     * @return the largeVolumeType value.
+     */
+    public LargeVolumeType largeVolumeType() {
+        return this.innerProperties() == null ? null : this.innerProperties().largeVolumeType();
+    }
+
+    /**
+     * Set the largeVolumeType property: Specifies the type of the Large Volume. When set to 'LargeVolume', the large
+     * volume is created with standard configuration.
+     * If it is set to 'ExtraLargeVolume7Dot2PiB', the extra large volume is created with higher capacity limit 7.2PiB
+     * with cool access enabled,
+     * delivering higher capacity limit with lower costs.
+     * 
+     * @param largeVolumeType the largeVolumeType value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withLargeVolumeType(LargeVolumeType largeVolumeType) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withLargeVolumeType(largeVolumeType);
+        return this;
+    }
+
+    /**
      * Get the originatingResourceId property: Id of the snapshot or backup that the volume is restored from.
      * 
      * @return the originatingResourceId value.
@@ -1311,6 +1392,29 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
      */
     public Long inheritedSizeInBytes() {
         return this.innerProperties() == null ? null : this.innerProperties().inheritedSizeInBytes();
+    }
+
+    /**
+     * Get the language property: Language supported for volume.
+     * 
+     * @return the language value.
+     */
+    public VolumeLanguage language() {
+        return this.innerProperties() == null ? null : this.innerProperties().language();
+    }
+
+    /**
+     * Set the language property: Language supported for volume.
+     * 
+     * @param language the language value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withLanguage(VolumeLanguage language) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withLanguage(language);
+        return this;
     }
 
     /**
@@ -1333,6 +1437,52 @@ public final class VolumeGroupVolumeProperties implements JsonSerializable<Volum
             this.innerProperties = new VolumeProperties();
         }
         this.innerProperties().withBreakthroughMode(breakthroughMode);
+        return this;
+    }
+
+    /**
+     * Get the geoNamespaceProperties property: Geographic namespace properties for this volume.
+     * 
+     * @return the geoNamespaceProperties value.
+     */
+    public VolumeNamespaceProperties geoNamespaceProperties() {
+        return this.innerProperties() == null ? null : this.innerProperties().geoNamespaceProperties();
+    }
+
+    /**
+     * Set the geoNamespaceProperties property: Geographic namespace properties for this volume.
+     * 
+     * @param geoNamespaceProperties the geoNamespaceProperties value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withGeoNamespaceProperties(VolumeNamespaceProperties geoNamespaceProperties) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withGeoNamespaceProperties(geoNamespaceProperties);
+        return this;
+    }
+
+    /**
+     * Get the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @return the workloadApplicationType value.
+     */
+    public WorkloadApplicationType workloadApplicationType() {
+        return this.innerProperties() == null ? null : this.innerProperties().workloadApplicationType();
+    }
+
+    /**
+     * Set the workloadApplicationType property: Specifies the workload application type.
+     * 
+     * @param workloadApplicationType the workloadApplicationType value to set.
+     * @return the VolumeGroupVolumeProperties object itself.
+     */
+    public VolumeGroupVolumeProperties withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new VolumeProperties();
+        }
+        this.innerProperties().withWorkloadApplicationType(workloadApplicationType);
         return this;
     }
 

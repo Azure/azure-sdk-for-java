@@ -69,10 +69,7 @@ public final class ChangeDataCaptureDestinationImpl implements ChangeDataCapture
     }
 
     public ChangeDataCaptureDestination create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getChangeDataCaptureDestinations()
-            .createOrReplace(resourceGroupName, clusterName, destinationName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ChangeDataCaptureDestination create(Context context) {
@@ -94,10 +91,7 @@ public final class ChangeDataCaptureDestinationImpl implements ChangeDataCapture
     }
 
     public ChangeDataCaptureDestination apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getChangeDataCaptureDestinations()
-            .update(resourceGroupName, clusterName, destinationName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ChangeDataCaptureDestination apply(Context context) {
@@ -111,18 +105,19 @@ public final class ChangeDataCaptureDestinationImpl implements ChangeDataCapture
         com.azure.resourcemanager.horizondb.HorizonDbManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.clusterName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "clusters");
-        this.destinationName
-            = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "changeDataCaptureDestinations");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.HorizonDb/clusters/{clusterName}/changeDataCaptureDestinations/{destinationName}",
+            "resourceGroupName");
+        this.clusterName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.HorizonDb/clusters/{clusterName}/changeDataCaptureDestinations/{destinationName}",
+            "clusterName");
+        this.destinationName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.HorizonDb/clusters/{clusterName}/changeDataCaptureDestinations/{destinationName}",
+            "destinationName");
     }
 
     public ChangeDataCaptureDestination refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getChangeDataCaptureDestinations()
-            .getWithResponse(resourceGroupName, clusterName, destinationName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ChangeDataCaptureDestination refresh(Context context) {

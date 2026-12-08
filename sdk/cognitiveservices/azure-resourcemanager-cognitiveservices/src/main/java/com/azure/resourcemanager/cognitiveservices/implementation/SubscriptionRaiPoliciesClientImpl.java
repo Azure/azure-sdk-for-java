@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.cognitiveservices.fluent.SubscriptionRaiPoliciesClient;
@@ -117,6 +118,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
             @PathParam("raiPolicyName") String raiPolicyName, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the specified Content Filters associated with the Subscription.
      * 
@@ -129,11 +132,10 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiPolicyInner>> getWithResponseAsync(String raiPolicyName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,32 +152,14 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
         return getWithResponseAsync(raiPolicyName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified Content Filters associated with the Subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Content Filters associated with the Subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiPolicyInner> getWithResponse(String raiPolicyName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            raiPolicyName, accept, context);
+            raiPolicyName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified Content Filters associated with the Subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Content Filters associated with the Subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiPolicyInner get(String raiPolicyName) {
         return getWithResponse(raiPolicyName, Context.NONE).getValue();
@@ -194,12 +178,10 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RaiPolicyInner>> createOrUpdateWithResponseAsync(String raiPolicyName,
         RaiPolicyInner raiPolicy) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, contentType, accept, raiPolicy, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, APPLICATION_JSON, raiPolicy, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -218,36 +200,15 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update the state of specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @param raiPolicy Properties describing the Content Filters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services RaiPolicy along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RaiPolicyInner> createOrUpdateWithResponse(String raiPolicyName, RaiPolicyInner raiPolicy,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), raiPolicyName, contentType, accept, raiPolicy, context);
+            this.client.getSubscriptionId(), raiPolicyName, APPLICATION_JSON, APPLICATION_JSON, raiPolicy, context);
     }
 
-    /**
-     * Update the state of specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @param raiPolicy Properties describing the Content Filters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return cognitive Services RaiPolicy.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RaiPolicyInner createOrUpdate(String raiPolicyName, RaiPolicyInner raiPolicy) {
         return createOrUpdateWithResponse(raiPolicyName, raiPolicy, Context.NONE).getValue();
@@ -264,10 +225,8 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String raiPolicyName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), raiPolicyName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), raiPolicyName, context), () -> this.client.getContext());
     }
 
     /**
@@ -281,8 +240,7 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String raiPolicyName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), raiPolicyName, Context.NONE);
+        return deleteWithResponse(raiPolicyName, Context.NONE);
     }
 
     /**
@@ -317,31 +275,13 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String raiPolicyName) {
-        Response<BinaryData> response = deleteWithResponse(raiPolicyName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(raiPolicyName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String raiPolicyName, Context context) {
         Response<BinaryData> response = deleteWithResponse(raiPolicyName, context);
@@ -362,30 +302,15 @@ public final class SubscriptionRaiPoliciesClientImpl implements SubscriptionRaiP
         return beginDeleteAsync(raiPolicyName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String raiPolicyName) {
-        beginDelete(raiPolicyName).getFinalResult();
+        delete(raiPolicyName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Content Filters associated with the subscription.
-     * 
-     * @param raiPolicyName The name of the RaiPolicy associated with the Cognitive Services Account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String raiPolicyName, Context context) {
-        beginDelete(raiPolicyName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(raiPolicyName, context));
     }
 }

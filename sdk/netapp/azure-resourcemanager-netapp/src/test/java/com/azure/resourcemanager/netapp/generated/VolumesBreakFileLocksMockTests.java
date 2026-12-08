@@ -29,8 +29,9 @@ public final class VolumesBreakFileLocksMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .breakFileLocks("df", "pyogtieyuj", "vczkcnyxrxmunjd", "vg",
-                new BreakFileLocksRequest().withClientIp("kvxlxpa").withConfirmRunningDisruptiveOperation(true),
+            .breakFileLocks("cgqtag", "rclsso", "jomevtfycnlb", "gjco",
+                new BreakFileLocksRequest().withClientIp("kgjiiytssikizbc")
+                    .withConfirmRunningDisruptiveOperation(false),
                 com.azure.core.util.Context.NONE);
 
     }

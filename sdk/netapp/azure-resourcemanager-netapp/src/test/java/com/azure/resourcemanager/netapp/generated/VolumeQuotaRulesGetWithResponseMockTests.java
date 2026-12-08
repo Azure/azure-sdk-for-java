@@ -22,7 +22,7 @@ public final class VolumeQuotaRulesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Accepted\",\"quotaSizeInKiBs\":4378456940205498641,\"quotaType\":\"IndividualUserQuota\",\"quotaTarget\":\"xhikkflrmymyin\"},\"location\":\"lhrisw\",\"tags\":{\"ctotiowlx\":\"iiiovgqcgxuugq\"},\"id\":\"e\",\"name\":\"dptjgwdtgukranb\",\"type\":\"wphqlkccuzgygqw\"}";
+            = "{\"properties\":{\"provisioningState\":\"Accepted\",\"quotaSizeInKiBs\":2869002959108013549,\"quotaType\":\"DefaultUserQuota\",\"quotaTarget\":\"vidmytzl\"},\"location\":\"lxpnovyoanf\",\"tags\":{\"vtxigvjr\":\"wqagy\",\"ohpmwhqn\":\"tpgaeukya\",\"lpbnin\":\"csklhsidsjt\",\"cpuo\":\"gazlsvbz\"},\"id\":\"e\",\"name\":\"wjcciklhsy\",\"type\":\"krdre\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class VolumeQuotaRulesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VolumeQuotaRule response = manager.volumeQuotaRules()
-            .getWithResponse("fykhvuhxepmru", "znabaobns", "ujdjltymkmvg", "ihywartspph", "ixkykxd",
+            .getWithResponse("jhffbxrqrkij", "euqlsdxeqztv", "wmwwmjswen", "wwa", "ecleqioulndhzyo",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("lhrisw", response.location());
-        Assertions.assertEquals("iiiovgqcgxuugq", response.tags().get("ctotiowlx"));
-        Assertions.assertEquals(4378456940205498641L, response.quotaSizeInKiBs());
-        Assertions.assertEquals(QuotaType.INDIVIDUAL_USER_QUOTA, response.quotaType());
-        Assertions.assertEquals("xhikkflrmymyin", response.quotaTarget());
+        Assertions.assertEquals("lxpnovyoanf", response.location());
+        Assertions.assertEquals("wqagy", response.tags().get("vtxigvjr"));
+        Assertions.assertEquals(2869002959108013549L, response.quotaSizeInKiBs());
+        Assertions.assertEquals(QuotaType.DEFAULT_USER_QUOTA, response.quotaType());
+        Assertions.assertEquals("vidmytzl", response.quotaTarget());
     }
 }

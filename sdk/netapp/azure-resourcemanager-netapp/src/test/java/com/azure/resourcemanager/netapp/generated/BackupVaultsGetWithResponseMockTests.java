@@ -21,7 +21,7 @@ public final class BackupVaultsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"qwoyxqvapco\"},\"location\":\"oucqpqojx\",\"tags\":{\"tzqdd\":\"rzdcgdzbenribcaw\",\"mzwcjjncqt\":\"jwfljhznamtua\"},\"id\":\"z\",\"name\":\"izvg\",\"type\":\"gat\"}";
+            = "{\"properties\":{\"provisioningState\":\"uztjct\"},\"location\":\"pvbkaehxsmzyg\",\"tags\":{\"eivmak\":\"akw\",\"tfjmskdchmaiub\":\"hysowljuxlkbect\",\"vgmfalkzazmgok\":\"vlzw\",\"zrthqet\":\"dgjqafkmkro\"},\"id\":\"pqrtvaoznqni\",\"name\":\"iezeagm\",\"type\":\"eituugedhfpjs\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class BackupVaultsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupVault response = manager.backupVaults()
-            .getWithResponse("jklinh", "dptysprqs", "nzxojpslsvjgpli", com.azure.core.util.Context.NONE)
+            .getWithResponse("x", "pbqhvfdqqjwkr", "wzdanojisgglmvo", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("oucqpqojx", response.location());
-        Assertions.assertEquals("rzdcgdzbenribcaw", response.tags().get("tzqdd"));
+        Assertions.assertEquals("pvbkaehxsmzyg", response.location());
+        Assertions.assertEquals("akw", response.tags().get("eivmak"));
     }
 }

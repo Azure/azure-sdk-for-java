@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class DeviceRoCommand implements JsonSerializable<DeviceRoCommand> 
      * @throws IOException If an error occurs while reading the DeviceRoCommand.
      */
     public static DeviceRoCommand fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceRoCommand deserializedDeviceRoCommand = new DeviceRoCommand();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceRoCommand::new, (deserializedDeviceRoCommand, fieldName, reader) -> {
                 if ("command".equals(fieldName)) {
                     deserializedDeviceRoCommand.command = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceRoCommand;
-        });
+            });
     }
 }

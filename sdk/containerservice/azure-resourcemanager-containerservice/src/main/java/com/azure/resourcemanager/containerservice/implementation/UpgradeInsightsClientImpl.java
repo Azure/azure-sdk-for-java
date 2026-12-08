@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.containerservice.implementation;
 
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerservice.fluent.UpgradeInsightsClient;
 import com.azure.resourcemanager.containerservice.fluent.models.UpgradeInsightInner;
 import com.azure.resourcemanager.containerservice.implementation.models.UpgradeInsightListResult;
@@ -102,52 +104,40 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information. It does not regenerate
-     * the evaluation. If no non-expired evaluation exists for the name, it returns 404.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param upgradeInsightName The name of the UpgradeInsight.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<UpgradeInsightInner>> getWithResponseAsync(String resourceGroupName, String resourceName,
         String upgradeInsightName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(upgradeInsightName, "upgradeInsightName")) != null) {
+            return Mono.error(validationError);
         }
-        if (upgradeInsightName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter upgradeInsightName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeInsightName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, upgradeInsightName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -173,49 +163,25 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UpgradeInsightInner>> getWithResponseAsync(String resourceGroupName, String resourceName,
         String upgradeInsightName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(upgradeInsightName, "upgradeInsightName")) != null) {
+            return Mono.error(validationError);
         }
-        if (upgradeInsightName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter upgradeInsightName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, upgradeInsightName, accept, context);
+            resourceGroupName, resourceName, upgradeInsightName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information. It does not regenerate
-     * the evaluation. If no non-expired evaluation exists for the name, it returns 404.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param upgradeInsightName The name of the UpgradeInsight.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<UpgradeInsightInner> getAsync(String resourceGroupName, String resourceName,
         String upgradeInsightName) {
@@ -223,49 +189,14 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information. It does not regenerate
-     * the evaluation. If no non-expired evaluation exists for the name, it returns 404.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param upgradeInsightName The name of the UpgradeInsight.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UpgradeInsightInner> getWithResponse(String resourceGroupName, String resourceName,
         String upgradeInsightName, Context context) {
         return getWithResponseAsync(resourceGroupName, resourceName, upgradeInsightName, context).block();
     }
 
-    /**
-     * Gets a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information. It does not regenerate
-     * the evaluation. If no non-expired evaluation exists for the name, it returns 404.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param upgradeInsightName The name of the UpgradeInsight.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a stored upgrade insight for the managed cluster by its server-generated name.
-     * This is a read-only operation: it returns the most recently generated readiness
-     * evaluation for that scope from the data store, including the detected
-     * upgrade-blocking issues and contextual upgrade information.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpgradeInsightInner get(String resourceGroupName, String resourceName, String upgradeInsightName) {
         return getWithResponse(resourceGroupName, resourceName, upgradeInsightName, Context.NONE).getValue();
@@ -287,28 +218,22 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeInsightInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<UpgradeInsightInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -328,42 +253,24 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeInsightInner>> listSinglePageAsync(String resourceGroupName, String resourceName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, resourceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists the stored upgrade insights for the specified managed cluster, one entry per
-     * scope that has been generated and not yet expired. This is a read-only operation and
-     * does not regenerate any evaluation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UpgradeInsight list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<UpgradeInsightInner> listAsync(String resourceGroupName, String resourceName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, resourceName),
@@ -389,89 +296,40 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists the stored upgrade insights for the specified managed cluster, one entry per
-     * scope that has been generated and not yet expired. This is a read-only operation and
-     * does not regenerate any evaluation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UpgradeInsight list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpgradeInsightInner> list(String resourceGroupName, String resourceName) {
         return new PagedIterable<>(listAsync(resourceGroupName, resourceName));
     }
 
-    /**
-     * Lists the stored upgrade insights for the specified managed cluster, one entry per
-     * scope that has been generated and not yet expired. This is a read-only operation and
-     * does not regenerate any evaluation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a UpgradeInsight list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpgradeInsightInner> list(String resourceGroupName, String resourceName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, resourceName, context));
     }
 
-    /**
-     * Generates (or refreshes) an upgrade readiness evaluation for the managed cluster.
-     * The requested scope and target version(s) are supplied in the request body; the
-     * server runs the readiness checks — the control plane Kubernetes version upgrade, a
-     * single agent pool Kubernetes version upgrade, a single agent pool node OS image
-     * upgrade, or the combined control plane and agent pools upgrade — persists the result
-     * as an UpgradeInsight resource with a server-generated name, and returns that
-     * resource. The response body is identical to a subsequent GET of the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an upgrade insight for a managed cluster: an on-demand readiness evaluation for an
-     * upgrade scope, produced by the generateUpgradeInsights action on the managed cluster
-     * and addressable by a server-generated name along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<UpgradeInsightInner>> generateWithResponseAsync(String resourceGroupName, String resourceName,
         GenerateUpgradeInsightsContent body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.generate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -497,52 +355,27 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<UpgradeInsightInner>> generateWithResponseAsync(String resourceGroupName, String resourceName,
         GenerateUpgradeInsightsContent body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (body == null) {
-            return Mono.error(new IllegalArgumentException("Parameter body is required and cannot be null."));
+        if ((validationError = validateNotNull(body, "body")) != null) {
+            return Mono.error(validationError);
         } else {
             body.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.generate(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, body, context);
+            resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Generates (or refreshes) an upgrade readiness evaluation for the managed cluster.
-     * The requested scope and target version(s) are supplied in the request body; the
-     * server runs the readiness checks — the control plane Kubernetes version upgrade, a
-     * single agent pool Kubernetes version upgrade, a single agent pool node OS image
-     * upgrade, or the combined control plane and agent pools upgrade — persists the result
-     * as an UpgradeInsight resource with a server-generated name, and returns that
-     * resource. The response body is identical to a subsequent GET of the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an upgrade insight for a managed cluster: an on-demand readiness evaluation for an
-     * upgrade scope, produced by the generateUpgradeInsights action on the managed cluster
-     * and addressable by a server-generated name on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<UpgradeInsightInner> generateAsync(String resourceGroupName, String resourceName,
         GenerateUpgradeInsightsContent body) {
@@ -550,51 +383,14 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Generates (or refreshes) an upgrade readiness evaluation for the managed cluster.
-     * The requested scope and target version(s) are supplied in the request body; the
-     * server runs the readiness checks — the control plane Kubernetes version upgrade, a
-     * single agent pool Kubernetes version upgrade, a single agent pool node OS image
-     * upgrade, or the combined control plane and agent pools upgrade — persists the result
-     * as an UpgradeInsight resource with a server-generated name, and returns that
-     * resource. The response body is identical to a subsequent GET of the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an upgrade insight for a managed cluster: an on-demand readiness evaluation for an
-     * upgrade scope, produced by the generateUpgradeInsights action on the managed cluster
-     * and addressable by a server-generated name along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<UpgradeInsightInner> generateWithResponse(String resourceGroupName, String resourceName,
         GenerateUpgradeInsightsContent body, Context context) {
         return generateWithResponseAsync(resourceGroupName, resourceName, body, context).block();
     }
 
-    /**
-     * Generates (or refreshes) an upgrade readiness evaluation for the managed cluster.
-     * The requested scope and target version(s) are supplied in the request body; the
-     * server runs the readiness checks — the control plane Kubernetes version upgrade, a
-     * single agent pool Kubernetes version upgrade, a single agent pool node OS image
-     * upgrade, or the combined control plane and agent pools upgrade — persists the result
-     * as an UpgradeInsight resource with a server-generated name, and returns that
-     * resource. The response body is identical to a subsequent GET of the resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an upgrade insight for a managed cluster: an on-demand readiness evaluation for an
-     * upgrade scope, produced by the generateUpgradeInsights action on the managed cluster
-     * and addressable by a server-generated name.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public UpgradeInsightInner generate(String resourceGroupName, String resourceName,
         GenerateUpgradeInsightsContent body) {
@@ -613,18 +409,17 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeInsightInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UpgradeInsightInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -640,17 +435,15 @@ public final class UpgradeInsightsClientImpl implements UpgradeInsightsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpgradeInsightInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -83,13 +83,13 @@ public class BreakingChange {
         if (type == Type.NOT_CHANGED) {
             return Collections.emptyList();
         } else if (classTypeChanges.isEmpty() && methodChanges.isEmpty() && fieldChanges.isEmpty() && stageChanges.isEmpty()) {
-            return Collections.singleton(String.format("Class `%s` was %s.", className, type.getDisplayName()));
+            return Collections.singleton(String.format("`%s` was %s", className, type.getDisplayName()));
         } else {
             return Stream.of(
-                classTypeChanges.stream().map(change -> String.format("Type `%s` changed from %s.", className, change)),
-                stageChanges.stream().map(stageChange -> String.format("%s in class `%s`.", stageChange, className)),
-                fieldChanges.stream().map(fieldChange -> String.format("Field %s in class `%s`.", fieldChange, className)),
-                methodChanges.stream().map(methodChange -> String.format("Method %s in class `%s`.", methodChange, className))
+                classTypeChanges.stream().map(change -> String.format("`%s`: Changed from %s.", className, change)),
+                stageChanges.stream().map(stageChange -> String.format("`%s`: %s", className, stageChange)),
+                fieldChanges.stream().map(fieldChange -> String.format("`%s`: %s", className, fieldChange)),
+                methodChanges.stream().map(methodChange -> String.format("`%s`: %s", className, methodChange))
             ).flatMap(changes -> changes).collect(Collectors.toList());
         }
     }

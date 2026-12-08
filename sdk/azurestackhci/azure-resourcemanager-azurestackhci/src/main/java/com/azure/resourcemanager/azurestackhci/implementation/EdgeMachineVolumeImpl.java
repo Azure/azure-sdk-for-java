@@ -61,10 +61,7 @@ public final class EdgeMachineVolumeImpl
     }
 
     public EdgeMachineVolume create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineVolumes()
-            .createOrUpdate(resourceGroupName, edgeMachineName, volumeName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public EdgeMachineVolume create(Context context) {
@@ -85,10 +82,7 @@ public final class EdgeMachineVolumeImpl
     }
 
     public EdgeMachineVolume apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineVolumes()
-            .createOrUpdate(resourceGroupName, edgeMachineName, volumeName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public EdgeMachineVolume apply(Context context) {
@@ -102,17 +96,19 @@ public final class EdgeMachineVolumeImpl
         com.azure.resourcemanager.azurestackhci.AzureStackHciManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "edgeMachines");
-        this.volumeName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "volumes");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/volumes/{volumeName}",
+            "resourceGroupName");
+        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/volumes/{volumeName}",
+            "edgeMachineName");
+        this.volumeName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/volumes/{volumeName}",
+            "volumeName");
     }
 
     public EdgeMachineVolume refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineVolumes()
-            .getWithResponse(resourceGroupName, edgeMachineName, volumeName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public EdgeMachineVolume refresh(Context context) {

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.RoutingIntentsClient;
@@ -119,47 +121,42 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Retrieves the details of a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RoutingIntentInner>> getWithResponseAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, virtualHubName, routingIntentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -179,44 +176,26 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RoutingIntentInner>> getWithResponseAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            virtualHubName, routingIntentName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Retrieves the details of a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoutingIntentInner> getAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName) {
@@ -224,92 +203,45 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the details of a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RoutingIntentInner> getWithResponse(String resourceGroupName, String virtualHubName,
         String routingIntentName, Context context) {
         return getWithResponseAsync(resourceGroupName, virtualHubName, routingIntentName, context).block();
     }
 
-    /**
-     * Retrieves the details of a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoutingIntentInner get(String resourceGroupName, String virtualHubName, String routingIntentName) {
         return getWithResponse(resourceGroupName, virtualHubName, routingIntentName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub along with {@link Response} on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualHubName, String routingIntentName, RoutingIntentInner routingIntentParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        if (routingIntentParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter routingIntentParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentParameters, "routingIntentParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             routingIntentParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, contentType,
-                accept, routingIntentParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, virtualHubName,
+            routingIntentName, APPLICATION_JSON, APPLICATION_JSON, routingIntentParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -330,53 +262,31 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualHubName, String routingIntentName, RoutingIntentInner routingIntentParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        if (routingIntentParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter routingIntentParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentParameters, "routingIntentParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             routingIntentParameters.validate();
         }
-        final String apiVersion = "2026-03-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, virtualHubName, routingIntentName, contentType, accept, routingIntentParameters,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, APPLICATION_JSON,
+            APPLICATION_JSON, routingIntentParameters, context);
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<RoutingIntentInner>, RoutingIntentInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String virtualHubName, String routingIntentName,
@@ -412,19 +322,7 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             RoutingIntentInner.class, RoutingIntentInner.class, context);
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RoutingIntentInner>, RoutingIntentInner> beginCreateOrUpdate(String resourceGroupName,
         String virtualHubName, String routingIntentName, RoutingIntentInner routingIntentParameters) {
@@ -433,20 +331,7 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<RoutingIntentInner>, RoutingIntentInner> beginCreateOrUpdate(String resourceGroupName,
         String virtualHubName, String routingIntentName, RoutingIntentInner routingIntentParameters, Context context) {
@@ -456,19 +341,7 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RoutingIntentInner> createOrUpdateAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName, RoutingIntentInner routingIntentParameters) {
@@ -498,19 +371,7 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoutingIntentInner createOrUpdate(String resourceGroupName, String virtualHubName, String routingIntentName,
         RoutingIntentInner routingIntentParameters) {
@@ -518,20 +379,7 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             .block();
     }
 
-    /**
-     * Creates a RoutingIntent resource if it doesn't exist else updates the existing RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param routingIntentParameters Parameters supplied to create or update RoutingIntent.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the routing intent child resource of a Virtual hub.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RoutingIntentInner createOrUpdate(String resourceGroupName, String virtualHubName, String routingIntentName,
         RoutingIntentInner routingIntentParameters, Context context) {
@@ -539,45 +387,27 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             context).block();
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -596,43 +426,25 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
+        if ((validationError = validateNotNull(routingIntentName, "routingIntentName")) != null) {
+            return Mono.error(validationError);
         }
-        if (routingIntentName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter routingIntentName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            virtualHubName, routingIntentName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, virtualHubName, routingIntentName, context);
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String virtualHubName,
         String routingIntentName) {
@@ -665,55 +477,21 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             context);
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualHubName,
         String routingIntentName) {
         return this.beginDeleteAsync(resourceGroupName, virtualHubName, routingIntentName).getSyncPoller();
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualHubName,
         String routingIntentName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, virtualHubName, routingIntentName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String virtualHubName, String routingIntentName) {
         return beginDeleteAsync(resourceGroupName, virtualHubName, routingIntentName).last()
@@ -740,34 +518,13 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualHubName, String routingIntentName) {
         deleteAsync(resourceGroupName, virtualHubName, routingIntentName).block();
     }
 
-    /**
-     * Deletes a RoutingIntent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param routingIntentName The name of the resource that is unique within a resource group. This name can be used
-     * to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualHubName, String routingIntentName, Context context) {
         deleteAsync(resourceGroupName, virtualHubName, routingIntentName, context).block();
@@ -787,29 +544,22 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoutingIntentInner>> listSinglePageAsync(String resourceGroupName,
         String virtualHubName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, virtualHubName, accept, context))
-            .<PagedResponse<RoutingIntentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, virtualHubName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -827,42 +577,24 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoutingIntentInner>> listSinglePageAsync(String resourceGroupName, String virtualHubName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualHubName, "virtualHubName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualHubName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter virtualHubName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-03-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                virtualHubName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, virtualHubName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Retrieves the details of all RoutingIntent child resources of the VirtualHub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of the routing intent result and a URL nextLink to get the next set of results as paginated response
-     * with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<RoutingIntentInner> listAsync(String resourceGroupName, String virtualHubName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, virtualHubName),
@@ -887,34 +619,13 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Retrieves the details of all RoutingIntent child resources of the VirtualHub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of the routing intent result and a URL nextLink to get the next set of results as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoutingIntentInner> list(String resourceGroupName, String virtualHubName) {
         return new PagedIterable<>(listAsync(resourceGroupName, virtualHubName));
     }
 
-    /**
-     * Retrieves the details of all RoutingIntent child resources of the VirtualHub.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualHubName The name of the VirtualHub.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of the routing intent result and a URL nextLink to get the next set of results as paginated response
-     * with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<RoutingIntentInner> list(String resourceGroupName, String virtualHubName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, virtualHubName, context));
@@ -932,18 +643,17 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoutingIntentInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<RoutingIntentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -959,17 +669,15 @@ public final class RoutingIntentsClientImpl implements RoutingIntentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<RoutingIntentInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

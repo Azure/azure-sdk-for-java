@@ -61,10 +61,7 @@ public final class EdgeMachineDeploymentSettingImpl implements EdgeMachineDeploy
     }
 
     public EdgeMachineDeploymentSetting create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineDeploymentSettings()
-            .createOrUpdate(resourceGroupName, edgeMachineName, deploymentSettingName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public EdgeMachineDeploymentSetting create(Context context) {
@@ -86,10 +83,7 @@ public final class EdgeMachineDeploymentSettingImpl implements EdgeMachineDeploy
     }
 
     public EdgeMachineDeploymentSetting apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineDeploymentSettings()
-            .createOrUpdate(resourceGroupName, edgeMachineName, deploymentSettingName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public EdgeMachineDeploymentSetting apply(Context context) {
@@ -103,17 +97,19 @@ public final class EdgeMachineDeploymentSettingImpl implements EdgeMachineDeploy
         com.azure.resourcemanager.azurestackhci.AzureStackHciManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
-        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "resourceGroups");
-        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "edgeMachines");
-        this.deploymentSettingName = ResourceManagerUtils.getValueFromIdByName(innerObject.id(), "deploymentSettings");
+        this.resourceGroupName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/deploymentSettings/{deploymentSettingName}",
+            "resourceGroupName");
+        this.edgeMachineName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/deploymentSettings/{deploymentSettingName}",
+            "edgeMachineName");
+        this.deploymentSettingName = ResourceManagerUtils.getValueFromIdByParameterName(innerObject.id(),
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzureStackHCI/edgeMachines/{edgeMachineName}/deploymentSettings/{deploymentSettingName}",
+            "deploymentSettingName");
     }
 
     public EdgeMachineDeploymentSetting refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getEdgeMachineDeploymentSettings()
-            .getWithResponse(resourceGroupName, edgeMachineName, deploymentSettingName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public EdgeMachineDeploymentSetting refresh(Context context) {

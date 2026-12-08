@@ -28,7 +28,7 @@ public final class VolumesReInitializeReplicationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .reInitializeReplication("zpofoiyjwpfilk", "kkholvdndvia", "ogphuartvtiu", "yefchnm",
+            .reInitializeReplication("tvamcaszknx", "vccxetyvku", "mignohikkg", "ogjwpindedvabbxb",
                 com.azure.core.util.Context.NONE);
 
     }

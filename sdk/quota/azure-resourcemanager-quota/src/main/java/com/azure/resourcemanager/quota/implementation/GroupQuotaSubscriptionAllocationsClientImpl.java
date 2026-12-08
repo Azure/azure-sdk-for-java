@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaSubscriptionAllocationsClient;
 import com.azure.resourcemanager.quota.fluent.models.SubscriptionQuotaAllocationsListInner;
 import reactor.core.publisher.Mono;
@@ -78,6 +79,8 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets all the quota allocated to a subscription for the specified resource provider and location for resource
      * names passed in $filter=resourceName eq {SKU}. This will include the GroupQuota and total quota allocated to the
@@ -98,12 +101,9 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SubscriptionQuotaAllocationsListInner>> listWithResponseAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-                    this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -129,47 +129,15 @@ public final class GroupQuotaSubscriptionAllocationsClientImpl implements GroupQ
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets all the quota allocated to a subscription for the specified resource provider and location for resource
-     * names passed in $filter=resourceName eq {SKU}. This will include the GroupQuota and total quota allocated to the
-     * subscription. Only the Group quota allocated to the subscription can be allocated back to the MG Group Quota.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the quota allocated to a subscription for the specified resource provider and location for resource
-     * names passed in $filter=resourceName eq {SKU} along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SubscriptionQuotaAllocationsListInner> listWithResponse(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, accept, context);
+            this.client.getSubscriptionId(), groupQuotaName, resourceProviderName, location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets all the quota allocated to a subscription for the specified resource provider and location for resource
-     * names passed in $filter=resourceName eq {SKU}. This will include the GroupQuota and total quota allocated to the
-     * subscription. Only the Group quota allocated to the subscription can be allocated back to the MG Group Quota.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the quota allocated to a subscription for the specified resource provider and location for resource
-     * names passed in $filter=resourceName eq {SKU}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SubscriptionQuotaAllocationsListInner list(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location) {

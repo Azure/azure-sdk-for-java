@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.RunCommandInputParameter;
 import com.azure.resourcemanager.compute.models.RunCommandManagedIdentity;
@@ -477,13 +476,9 @@ public final class VirtualMachineRunCommandProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the VirtualMachineRunCommandProperties.
      */
     public static VirtualMachineRunCommandProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineRunCommandProperties deserializedVirtualMachineRunCommandProperties
-                = new VirtualMachineRunCommandProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineRunCommandProperties::new,
+            (deserializedVirtualMachineRunCommandProperties, fieldName, reader) -> {
                 if ("source".equals(fieldName)) {
                     deserializedVirtualMachineRunCommandProperties.source
                         = VirtualMachineRunCommandScriptSource.fromJson(reader);
@@ -526,9 +521,6 @@ public final class VirtualMachineRunCommandProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineRunCommandProperties;
-        });
+            });
     }
 }

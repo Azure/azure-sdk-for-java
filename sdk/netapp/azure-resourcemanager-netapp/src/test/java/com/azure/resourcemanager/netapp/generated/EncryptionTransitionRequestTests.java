@@ -12,18 +12,18 @@ public final class EncryptionTransitionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EncryptionTransitionRequest model
-            = BinaryData.fromString("{\"virtualNetworkId\":\"rpfoobr\",\"privateEndpointId\":\"ttymsjny\"}")
+            = BinaryData.fromString("{\"virtualNetworkId\":\"skbrreqynkc\",\"privateEndpointId\":\"ysfaqegplwrysh\"}")
                 .toObject(EncryptionTransitionRequest.class);
-        Assertions.assertEquals("rpfoobr", model.virtualNetworkId());
-        Assertions.assertEquals("ttymsjny", model.privateEndpointId());
+        Assertions.assertEquals("skbrreqynkc", model.virtualNetworkId());
+        Assertions.assertEquals("ysfaqegplwrysh", model.privateEndpointId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EncryptionTransitionRequest model
-            = new EncryptionTransitionRequest().withVirtualNetworkId("rpfoobr").withPrivateEndpointId("ttymsjny");
+        EncryptionTransitionRequest model = new EncryptionTransitionRequest().withVirtualNetworkId("skbrreqynkc")
+            .withPrivateEndpointId("ysfaqegplwrysh");
         model = BinaryData.fromObject(model).toObject(EncryptionTransitionRequest.class);
-        Assertions.assertEquals("rpfoobr", model.virtualNetworkId());
-        Assertions.assertEquals("ttymsjny", model.privateEndpointId());
+        Assertions.assertEquals("skbrreqynkc", model.virtualNetworkId());
+        Assertions.assertEquals("ysfaqegplwrysh", model.privateEndpointId());
     }
 }

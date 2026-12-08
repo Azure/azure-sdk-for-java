@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.edgeoperator.implementation;
 
+import static com.azure.resourcemanager.edgeoperator.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.edgeoperator.fluent.SystemReadinessOperationsClient;
 import com.azure.resourcemanager.edgeoperator.fluent.models.SystemReadinessInner;
 import reactor.core.publisher.Mono;
@@ -74,6 +75,8 @@ public final class SystemReadinessOperationsClientImpl implements SystemReadines
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the Azure Local Disconnected Operations (ALDO) system readiness status.
      * 
@@ -84,11 +87,8 @@ public final class SystemReadinessOperationsClientImpl implements SystemReadines
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SystemReadinessInner>> getWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -104,29 +104,14 @@ public final class SystemReadinessOperationsClientImpl implements SystemReadines
         return getWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the Azure Local Disconnected Operations (ALDO) system readiness status.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Azure Local Disconnected Operations (ALDO) system readiness status along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SystemReadinessInner> getWithResponse(Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the Azure Local Disconnected Operations (ALDO) system readiness status.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Azure Local Disconnected Operations (ALDO) system readiness status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SystemReadinessInner get() {
         return getWithResponse(Context.NONE).getValue();

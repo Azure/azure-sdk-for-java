@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.workspaces.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class MetricsLimits implements JsonSerializable<MetricsLimits> {
      * @throws IOException If an error occurs while reading the MetricsLimits.
      */
     public static MetricsLimits fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MetricsLimits deserializedMetricsLimits = new MetricsLimits();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MetricsLimits::new, (deserializedMetricsLimits, fieldName, reader) -> {
                 if ("enableAutoScale".equals(fieldName)) {
                     deserializedMetricsLimits.enableAutoScale = reader.getNullable(JsonReader::getBoolean);
                 } else if ("maxActiveTimeSeries".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class MetricsLimits implements JsonSerializable<MetricsLimits> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMetricsLimits;
-        });
+            });
     }
 }

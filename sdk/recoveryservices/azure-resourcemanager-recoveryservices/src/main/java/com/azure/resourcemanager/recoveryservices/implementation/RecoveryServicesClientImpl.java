@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.RecoveryServicesClient;
 import com.azure.resourcemanager.recoveryservices.fluent.models.CapabilitiesResponseInner;
 import com.azure.resourcemanager.recoveryservices.fluent.models.CheckNameAvailabilityResultInner;
@@ -97,6 +98,8 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * API to check for resource name availability.
      * A name is available if no other resource exists that has the same SubscriptionId, Resource Name and Type
@@ -115,13 +118,9 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityResultInner>> checkNameAvailabilityWithResponseAsync(
         String resourceGroupName, String location, CheckNameAvailabilityParameters input) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON,
+            APPLICATION_JSON, input, context), () -> this.client.getContext());
     }
 
     /**
@@ -145,44 +144,16 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * API to check for resource name availability.
-     * A name is available if no other resource exists that has the same SubscriptionId, Resource Name and Type
-     * or if one or more such resources exist, each of these must be GC'd and their time of deletion be more than 24
-     * Hours Ago.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param input Contains information about Resource type and Resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for check name availability API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityResultInner> checkNameAvailabilityWithResponse(String resourceGroupName,
         String location, CheckNameAvailabilityParameters input, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, location, contentType, accept, input, context);
+            this.client.getSubscriptionId(), resourceGroupName, location, APPLICATION_JSON, APPLICATION_JSON, input,
+            context);
     }
 
-    /**
-     * API to check for resource name availability.
-     * A name is available if no other resource exists that has the same SubscriptionId, Resource Name and Type
-     * or if one or more such resources exist, each of these must be GC'd and their time of deletion be more than 24
-     * Hours Ago.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param location The name of the Azure region.
-     * @param input Contains information about Resource type and Resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for check name availability API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityResultInner checkNameAvailability(String resourceGroupName, String location,
         CheckNameAvailabilityParameters input) {
@@ -203,12 +174,10 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CapabilitiesResponseInner>> capabilitiesWithResponseAsync(String location,
         ResourceCapabilities input) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.capabilities(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, input, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.capabilities(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, input, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -226,36 +195,15 @@ public final class RecoveryServicesClientImpl implements RecoveryServicesClient 
         return capabilitiesWithResponseAsync(location, input).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * API to get details about capabilities provided by Microsoft.RecoveryServices RP.
-     * 
-     * @param location The location of the resource.
-     * @param input The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return capabilities response for Microsoft.RecoveryServices along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CapabilitiesResponseInner> capabilitiesWithResponse(String location, ResourceCapabilities input,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.capabilitiesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, input, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, input, context);
     }
 
-    /**
-     * API to get details about capabilities provided by Microsoft.RecoveryServices RP.
-     * 
-     * @param location The location of the resource.
-     * @param input The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return capabilities response for Microsoft.RecoveryServices.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CapabilitiesResponseInner capabilities(String location, ResourceCapabilities input) {
         return capabilitiesWithResponse(location, input, Context.NONE).getValue();
