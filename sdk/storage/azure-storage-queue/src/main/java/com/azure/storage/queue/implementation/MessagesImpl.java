@@ -120,6 +120,8 @@ public final class MessagesImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Retrieves one or more messages from the front of the queue.
      * <p><strong>Query Parameters</strong></p>
@@ -182,10 +184,9 @@ public final class MessagesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> dequeueWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.dequeue(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
+                APPLICATION_XML, requestOptions, context))
             .onErrorMap(QueueStorageErrorException.class, ModelHelper::mapToQueueStorageException);
     }
 
@@ -252,9 +253,8 @@ public final class MessagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> dequeueWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
-            return service.dequeueSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), accept,
-                requestOptions, Context.NONE);
+            return service.dequeueSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
+                APPLICATION_XML, requestOptions, Context.NONE);
         } catch (QueueStorageErrorException internalException) {
             throw ModelHelper.mapToQueueStorageException(internalException);
         }
@@ -417,11 +417,9 @@ public final class MessagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> enqueueWithResponseInternalAsync(BinaryData queueMessage,
         RequestOptions requestOptions) {
-        final String contentType = "application/xml";
-        final String accept = "application/xml";
         return FluxUtil
-            .withContext(context -> service.enqueue(this.client.getUrl(), contentType,
-                this.client.getServiceVersion().getVersion(), accept, queueMessage, requestOptions, context))
+            .withContext(context -> service.enqueue(this.client.getUrl(), APPLICATION_XML,
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, queueMessage, requestOptions, context))
             .onErrorMap(QueueStorageErrorException.class, ModelHelper::mapToQueueStorageException);
     }
 
@@ -502,10 +500,9 @@ public final class MessagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> enqueueWithResponseInternal(BinaryData queueMessage, RequestOptions requestOptions) {
         try {
-            final String contentType = "application/xml";
-            final String accept = "application/xml";
-            return service.enqueueSync(this.client.getUrl(), contentType, this.client.getServiceVersion().getVersion(),
-                accept, queueMessage, requestOptions, Context.NONE);
+            return service.enqueueSync(this.client.getUrl(), APPLICATION_XML,
+                this.client.getServiceVersion().getVersion(), APPLICATION_XML, queueMessage, requestOptions,
+                Context.NONE);
         } catch (QueueStorageErrorException internalException) {
             throw ModelHelper.mapToQueueStorageException(internalException);
         }
@@ -567,10 +564,9 @@ public final class MessagesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> peekWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.peek(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                accept, requestOptions, context))
+                APPLICATION_XML, requestOptions, context))
             .onErrorMap(QueueStorageErrorException.class, ModelHelper::mapToQueueStorageException);
     }
 
@@ -631,8 +627,7 @@ public final class MessagesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> peekWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
-            return service.peekSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), accept,
+            return service.peekSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(), APPLICATION_XML,
                 requestOptions, Context.NONE);
         } catch (QueueStorageErrorException internalException) {
             throw ModelHelper.mapToQueueStorageException(internalException);

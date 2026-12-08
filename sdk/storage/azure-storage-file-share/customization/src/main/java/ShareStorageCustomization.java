@@ -17,7 +17,6 @@ import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.expr.AssignExpr;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
@@ -46,7 +45,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -110,10 +108,6 @@ public class ShareStorageCustomization extends Customization {
     private static final List<Class<?>> DIRECTIVE_ORDER
         = Arrays.asList(ModuleRequiresDirective.class, ModuleExportsDirective.class, ModuleOpensDirective.class);
 
-    // An instance field (class-body indentation) declared non-final with a list initializer.
-    private static final Pattern INITIALIZED_LIST_FIELD
-        = Pattern.compile("(?m)^    private (?!final |static )[^=;(]+ = new ArrayList<>\\(\\);");
-
     // A request that sends the standard Range header rather than x-ms-range.
     private static final Pattern RANGE_REQUEST_HEADER = Pattern
         .compile("@HeaderParam\\(\\s*\"Range\"\\s*\\)|HttpHeaderName\\s*\\.\\s*RANGE\\b|fromString\\(\\s*\"Range\"\\s*\\)");
@@ -134,8 +128,6 @@ public class ShareStorageCustomization extends Customization {
         retypeServiceVersionToShareServiceVersion(customization, logger);
 
         restoreFluentModels(customization, logger);
-
-        finalizeReadOnlyModelListFields(customization, logger);
 
         restoreShareFileRangeListNextMarker(customization, logger);
 
@@ -550,61 +542,6 @@ public class ShareStorageCustomization extends Customization {
             });
             logger.info("Restored fluent shape for model: {}", modelName);
         });
-    }
-
-    /**
-     * Fixes the initialized, non-final list fields the emitter generates for optional unwrapped XML arrays on read-only
-     * ({@code @Immutable}) models, so checkstyle's {@code EnforceFinalFieldsCheck} can check them instead of being
-     * suppressed for the whole class. A field that {@code fromXml} only adds to is made {@code final}. A field that
-     * {@code fromXml} replaces has a dead initializer, which is removed. Runs after {@link #restoreFluentModels}, so
-     * models restored to {@code @Fluent} (whose setters replace the list and rely on its default) are left alone.
-     *
-     * @param customization The library customization.
-     * @param logger The logger.
-     */
-    private static void finalizeReadOnlyModelListFields(LibraryCustomization customization, Logger logger) {
-        Editor editor = customization.getRawEditor();
-        for (String modelsPackage : Arrays.asList(MODELS_PACKAGE, IMPL_PACKAGE + ".models")) {
-            String directory = "src/main/java/" + modelsPackage.replace('.', '/') + "/";
-            List<String> classNames = editor.getContents()
-                .keySet()
-                .stream()
-                .filter(path -> path.startsWith(directory) && path.indexOf('/', directory.length()) < 0
-                    && path.endsWith(".java"))
-                // Only reprint the classes that need the fix, so the others keep the generator's formatting.
-                .filter(path -> {
-                    String content = editor.getFileContent(path);
-                    return content.contains("@Immutable") && INITIALIZED_LIST_FIELD.matcher(content).find();
-                })
-                .map(path -> path.substring(directory.length(), path.length() - ".java".length()))
-                .sorted()
-                .collect(Collectors.toList());
-
-            for (String className : classNames) {
-                customization.getClass(modelsPackage, className)
-                    .customizeAst(ast -> ast.getClassByName(className)
-                        .filter(clazz -> clazz.isAnnotationPresent("Immutable"))
-                        .ifPresent(clazz -> clazz.getFields()
-                            .stream()
-                            .filter(field -> !field.isStatic() && !field.isFinal()
-                                && field.getVariable(0).getInitializer().isPresent())
-                            .forEach(field -> {
-                                VariableDeclarator variable = field.getVariable(0);
-                                String name = variable.getNameAsString();
-                                boolean replaced = clazz.findAll(AssignExpr.class)
-                                    .stream()
-                                    .anyMatch(assign -> assign.getTarget().isFieldAccessExpr()
-                                        && name.equals(assign.getTarget().asFieldAccessExpr().getNameAsString()));
-                                if (replaced) {
-                                    variable.removeInitializer();
-                                } else {
-                                    field.addModifier(Modifier.Keyword.FINAL);
-                                }
-                                logger.info("{} {}.{}", replaced ? "Removed the dead initializer of" : "Made final",
-                                    className, name);
-                            })));
-            }
-        }
     }
 
     private static int indexOfFirstConstructor(NodeList<BodyDeclaration<?>> members) {
