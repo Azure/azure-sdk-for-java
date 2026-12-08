@@ -1,5 +1,15 @@
 # Release History
 
+## 4.11.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
 ## 4.10.1 (2026-12-08)
 
 ### Bugs Fixed
