@@ -15,6 +15,12 @@ Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies 
 - Preserved encoded pagination links when using `RestClient` for Microsoft Graph membership requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 - Scoped JWT timeouts to the default JWKS and discovery request factory. Factories installed by application customizers or configurers take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 
+### Spring Cloud Azure App Configuration Config
+
+#### Bugs Fixed
+
+- Fixed App Configuration bootstrap so service-specific credentials and tenant IDs are applied when global Azure settings are unset. ([#51428](https://github.com/Azure/azure-sdk-for-java/pull/51428))
+
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.0.0-2025.0.2. (Note: 2025.0.x (x>2) should be supported, but they aren't tested with this release.)
