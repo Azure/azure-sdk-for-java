@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.InboundNatRulesClient;
@@ -121,48 +123,42 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param expand Expands referenced resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified load balancer inbound NAT rule along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<InboundNatRuleInner>> getWithResponseAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, loadBalancerName, inboundNatRuleName, expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, expand,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,44 +178,26 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InboundNatRuleInner>> getWithResponseAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            loadBalancerName, inboundNatRuleName, expand, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, expand,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified load balancer inbound NAT rule on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<InboundNatRuleInner> getAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName) {
@@ -228,36 +206,14 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param expand Expands referenced resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified load balancer inbound NAT rule along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InboundNatRuleInner> getWithResponse(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, String expand, Context context) {
         return getWithResponseAsync(resourceGroupName, loadBalancerName, inboundNatRuleName, expand, context).block();
     }
 
-    /**
-     * Gets the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified load balancer inbound NAT rule.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InboundNatRuleInner get(String resourceGroupName, String loadBalancerName, String inboundNatRuleName) {
         final String expand = null;
@@ -265,56 +221,32 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .getValue();
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return inbound NAT rule of the load balancer along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String loadBalancerName, String inboundNatRuleName, InboundNatRuleInner inboundNatRuleParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        if (inboundNatRuleParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter inboundNatRuleParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleParameters, "inboundNatRuleParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             inboundNatRuleParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, contentType,
-                accept, inboundNatRuleParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, loadBalancerName,
+            inboundNatRuleName, APPLICATION_JSON, APPLICATION_JSON, inboundNatRuleParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -335,53 +267,31 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String loadBalancerName, String inboundNatRuleName, InboundNatRuleInner inboundNatRuleParameters,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        if (inboundNatRuleParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter inboundNatRuleParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleParameters, "inboundNatRuleParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             inboundNatRuleParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, loadBalancerName, inboundNatRuleName, contentType, accept, inboundNatRuleParameters,
-            context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, APPLICATION_JSON,
+            APPLICATION_JSON, inboundNatRuleParameters, context);
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of inbound NAT rule of the load balancer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<InboundNatRuleInner>, InboundNatRuleInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String loadBalancerName, String inboundNatRuleName,
@@ -416,18 +326,7 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             InboundNatRuleInner.class, InboundNatRuleInner.class, context);
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of inbound NAT rule of the load balancer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InboundNatRuleInner>, InboundNatRuleInner> beginCreateOrUpdate(
         String resourceGroupName, String loadBalancerName, String inboundNatRuleName,
@@ -437,19 +336,7 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of inbound NAT rule of the load balancer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<InboundNatRuleInner>, InboundNatRuleInner> beginCreateOrUpdate(
         String resourceGroupName, String loadBalancerName, String inboundNatRuleName,
@@ -460,18 +347,7 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return inbound NAT rule of the load balancer on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<InboundNatRuleInner> createOrUpdateAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, InboundNatRuleInner inboundNatRuleParameters) {
@@ -499,18 +375,7 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             inboundNatRuleParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return inbound NAT rule of the load balancer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InboundNatRuleInner createOrUpdate(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, InboundNatRuleInner inboundNatRuleParameters) {
@@ -518,19 +383,7 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .block();
     }
 
-    /**
-     * Creates or updates a load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param inboundNatRuleParameters Parameters supplied to the create or update inbound NAT rule operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return inbound NAT rule of the load balancer.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InboundNatRuleInner createOrUpdate(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, InboundNatRuleInner inboundNatRuleParameters, Context context) {
@@ -538,45 +391,27 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             context).block();
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -594,43 +429,25 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
+        if ((validationError = validateNotNull(inboundNatRuleName, "inboundNatRuleName")) != null) {
+            return Mono.error(validationError);
         }
-        if (inboundNatRuleName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter inboundNatRuleName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            loadBalancerName, inboundNatRuleName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, loadBalancerName, inboundNatRuleName, context);
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName) {
@@ -662,52 +479,21 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             context);
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName) {
         return this.beginDeleteAsync(resourceGroupName, loadBalancerName, inboundNatRuleName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String loadBalancerName,
         String inboundNatRuleName, Context context) {
         return this.beginDeleteAsync(resourceGroupName, loadBalancerName, inboundNatRuleName, context).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String loadBalancerName, String inboundNatRuleName) {
         return beginDeleteAsync(resourceGroupName, loadBalancerName, inboundNatRuleName).last()
@@ -733,32 +519,13 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String loadBalancerName, String inboundNatRuleName) {
         deleteAsync(resourceGroupName, loadBalancerName, inboundNatRuleName).block();
     }
 
-    /**
-     * Deletes the specified load balancer inbound NAT rule.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param inboundNatRuleName The name of the inbound NAT rule.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String loadBalancerName, String inboundNatRuleName, Context context) {
         deleteAsync(resourceGroupName, loadBalancerName, inboundNatRuleName, context).block();
@@ -778,30 +545,22 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundNatRuleInner>> listSinglePageAsync(String resourceGroupName,
         String loadBalancerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, loadBalancerName, accept, context))
-            .<PagedResponse<InboundNatRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, loadBalancerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -819,42 +578,24 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundNatRuleInner>> listSinglePageAsync(String resourceGroupName,
         String loadBalancerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(loadBalancerName, "loadBalancerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (loadBalancerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter loadBalancerName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                loadBalancerName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, loadBalancerName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets all the inbound NAT rules in a load balancer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the inbound NAT rules in a load balancer as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<InboundNatRuleInner> listAsync(String resourceGroupName, String loadBalancerName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, loadBalancerName),
@@ -879,32 +620,13 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets all the inbound NAT rules in a load balancer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the inbound NAT rules in a load balancer as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InboundNatRuleInner> list(String resourceGroupName, String loadBalancerName) {
         return new PagedIterable<>(listAsync(resourceGroupName, loadBalancerName));
     }
 
-    /**
-     * Gets all the inbound NAT rules in a load balancer.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param loadBalancerName The name of the load balancer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the inbound NAT rules in a load balancer as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InboundNatRuleInner> list(String resourceGroupName, String loadBalancerName, Context context) {
         return new PagedIterable<>(listAsync(resourceGroupName, loadBalancerName, context));
@@ -922,18 +644,17 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundNatRuleInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InboundNatRuleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -949,17 +670,15 @@ public final class InboundNatRulesClientImpl implements InboundNatRulesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InboundNatRuleInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

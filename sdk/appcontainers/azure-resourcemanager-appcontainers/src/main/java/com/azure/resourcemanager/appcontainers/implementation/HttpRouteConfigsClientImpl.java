@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.HttpRouteConfigsClient;
@@ -191,6 +192,8 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the specified Http Route Config.
      * 
@@ -209,11 +212,9 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HttpRouteConfigInner>> getWithResponseAsync(String resourceGroupName, String environmentName,
         String httpRouteName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -238,45 +239,15 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified Http Route Config.
-     * 
-     * Get the specified Managed Http Route Config.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param httpRouteName Name of the Http Route Config.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Http Route Config.
-     * 
-     * Get the specified Managed Http Route Config along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HttpRouteConfigInner> getWithResponse(String resourceGroupName, String environmentName,
         String httpRouteName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, httpRouteName, accept, context);
+            resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified Http Route Config.
-     * 
-     * Get the specified Managed Http Route Config.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param httpRouteName Name of the Http Route Config.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified Http Route Config.
-     * 
-     * Get the specified Managed Http Route Config.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HttpRouteConfigInner get(String resourceGroupName, String environmentName, String httpRouteName) {
         return getWithResponse(resourceGroupName, environmentName, httpRouteName, Context.NONE).getValue();
@@ -298,12 +269,9 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HttpRouteConfigInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String httpRouteName, HttpRouteConfigInner httpRouteConfigEnvelope) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, accept,
-                httpRouteConfigEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON,
+            httpRouteConfigEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -326,40 +294,16 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             httpRouteConfigEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or Update a Http Route Config.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param httpRouteName Name of the Http Route Config.
-     * @param httpRouteConfigEnvelope Http Route config to be created or updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a set of host names and http request routing rules for a Container App Environment along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HttpRouteConfigInner> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String httpRouteName, HttpRouteConfigInner httpRouteConfigEnvelope, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, accept,
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON,
             httpRouteConfigEnvelope, context);
     }
 
-    /**
-     * Create or Update a Http Route Config.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param httpRouteName Name of the Http Route Config.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a set of host names and http request routing rules for a Container App Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HttpRouteConfigInner createOrUpdate(String resourceGroupName, String environmentName, String httpRouteName) {
         final HttpRouteConfigInner httpRouteConfigEnvelope = null;
@@ -385,13 +329,9 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HttpRouteConfigInner>> updateWithResponseAsync(String resourceGroupName,
         String environmentName, String httpRouteName, HttpRouteConfigInner httpRouteConfigEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, contentType, accept,
-                httpRouteConfigEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON,
+            APPLICATION_JSON, httpRouteConfigEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -416,46 +356,16 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update tags of a Http Route Config object
-     * 
-     * Patches an http route config resource. Only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @param httpRouteConfigEnvelope Properties of http route config that need to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a set of host names and http request routing rules for a Container App Environment along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HttpRouteConfigInner> updateWithResponse(String resourceGroupName, String environmentName,
         String httpRouteName, HttpRouteConfigInner httpRouteConfigEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, contentType, accept,
-            httpRouteConfigEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, APPLICATION_JSON,
+            APPLICATION_JSON, httpRouteConfigEnvelope, context);
     }
 
-    /**
-     * Update tags of a Http Route Config object
-     * 
-     * Patches an http route config resource. Only patching of tags is supported.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @param httpRouteConfigEnvelope Properties of http route config that need to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a set of host names and http request routing rules for a Container App Environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HttpRouteConfigInner update(String resourceGroupName, String environmentName, String httpRouteName,
         HttpRouteConfigInner httpRouteConfigEnvelope) {
@@ -479,10 +389,10 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String httpRouteName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -501,8 +411,7 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String environmentName,
         String httpRouteName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, httpRouteName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, environmentName, httpRouteName, Context.NONE);
     }
 
     /**
@@ -548,40 +457,14 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Http Route Config.
-     * 
-     * Deletes the specified Managed Http Route.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName,
         String httpRouteName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, environmentName, httpRouteName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, environmentName, httpRouteName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Http Route Config.
-     * 
-     * Deletes the specified Managed Http Route.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName,
         String httpRouteName, Context context) {
@@ -608,39 +491,16 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Http Route Config.
-     * 
-     * Deletes the specified Managed Http Route.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String httpRouteName) {
-        beginDelete(resourceGroupName, environmentName, httpRouteName).getFinalResult();
+        delete(resourceGroupName, environmentName, httpRouteName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Http Route Config.
-     * 
-     * Deletes the specified Managed Http Route.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the Environment.
-     * @param httpRouteName Name of the Http Route Config Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String httpRouteName, Context context) {
-        beginDelete(resourceGroupName, environmentName, httpRouteName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, environmentName, httpRouteName, context));
     }
 
     /**
@@ -659,13 +519,12 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HttpRouteConfigInner>> listSinglePageAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .<PagedResponse<HttpRouteConfigInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, environmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -693,28 +552,6 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of rule based Http Route Config resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HttpRouteConfigInner> listSinglePage(String resourceGroupName, String environmentName) {
-        final String accept = "application/json";
-        Response<HttpRouteConfigCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List the Http Route Configs in a given managed environment.
-     * 
-     * Get the Managed Http Routes in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -724,45 +561,19 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HttpRouteConfigInner> listSinglePage(String resourceGroupName, String environmentName,
         Context context) {
-        final String accept = "application/json";
         Response<HttpRouteConfigCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, environmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List the Http Route Configs in a given managed environment.
-     * 
-     * Get the Managed Http Routes in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of rule based Http Route Config resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HttpRouteConfigInner> list(String resourceGroupName, String environmentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, environmentName, Context.NONE);
     }
 
-    /**
-     * List the Http Route Configs in a given managed environment.
-     * 
-     * Get the Managed Http Routes in a given managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return collection of rule based Http Route Config resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HttpRouteConfigInner> list(String resourceGroupName, String environmentName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName, context),
@@ -783,11 +594,10 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HttpRouteConfigInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HttpRouteConfigInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -803,11 +613,7 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HttpRouteConfigInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<HttpRouteConfigCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -824,10 +630,8 @@ public final class HttpRouteConfigsClientImpl implements HttpRouteConfigsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HttpRouteConfigInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<HttpRouteConfigCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

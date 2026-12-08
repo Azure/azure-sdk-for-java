@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networksecurity.fluent.MembersClient;
@@ -188,6 +189,10 @@ public final class MembersClientImpl implements MembersClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW = "2026-11-03-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Member.
      * 
@@ -202,12 +207,9 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<MemberInner>> getWithResponseAsync(String resourceGroupName, String agentFabricName,
         String memberName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, agentFabricName, memberName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, memberName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -227,38 +229,15 @@ public final class MembersClientImpl implements MembersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Member along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<MemberInner> getWithResponse(String resourceGroupName, String agentFabricName, String memberName,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Member.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MemberInner get(String resourceGroupName, String agentFabricName, String memberName) {
         return getWithResponse(resourceGroupName, agentFabricName, memberName, Context.NONE).getValue();
@@ -279,14 +258,10 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String agentFabricName, String memberName, MemberInner resource) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, memberName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -304,11 +279,7 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String agentFabricName,
         String memberName, MemberInner resource) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, agentFabricName, memberName, resource, Context.NONE);
     }
 
     /**
@@ -327,11 +298,9 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String agentFabricName,
         String memberName, MemberInner resource, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, contentType, accept, resource, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -355,40 +324,14 @@ public final class MembersClientImpl implements MembersClient {
             MemberInner.class, MemberInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MemberInner>, MemberInner> beginCreateOrUpdate(String resourceGroupName,
         String agentFabricName, String memberName, MemberInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, agentFabricName, memberName, resource);
-        return this.client.<MemberInner, MemberInner>getLroResult(response, MemberInner.class, MemberInner.class,
-            Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, agentFabricName, memberName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MemberInner>, MemberInner> beginCreateOrUpdate(String resourceGroupName,
         String agentFabricName, String memberName, MemberInner resource, Context context) {
@@ -417,41 +360,19 @@ public final class MembersClientImpl implements MembersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MemberInner createOrUpdate(String resourceGroupName, String agentFabricName, String memberName,
         MemberInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, agentFabricName, memberName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, agentFabricName, memberName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MemberInner createOrUpdate(String resourceGroupName, String agentFabricName, String memberName,
         MemberInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, agentFabricName, memberName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, agentFabricName, memberName, resource, context));
     }
 
     /**
@@ -469,14 +390,10 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String agentFabricName,
         String memberName, MemberTagsUpdate properties) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.update(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, agentFabricName, memberName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            agentFabricName, memberName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -494,11 +411,7 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String agentFabricName, String memberName,
         MemberTagsUpdate properties) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, contentType, accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, agentFabricName, memberName, properties, Context.NONE);
     }
 
     /**
@@ -517,11 +430,9 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String agentFabricName, String memberName,
         MemberTagsUpdate properties, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, contentType, accept, properties, context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -545,39 +456,14 @@ public final class MembersClientImpl implements MembersClient {
             MemberInner.class, MemberInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MemberInner>, MemberInner> beginUpdate(String resourceGroupName,
         String agentFabricName, String memberName, MemberTagsUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, agentFabricName, memberName, properties);
-        return this.client.<MemberInner, MemberInner>getLroResult(response, MemberInner.class, MemberInner.class,
-            Context.NONE);
+        return beginUpdate(resourceGroupName, agentFabricName, memberName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<MemberInner>, MemberInner> beginUpdate(String resourceGroupName,
         String agentFabricName, String memberName, MemberTagsUpdate properties, Context context) {
@@ -606,41 +492,19 @@ public final class MembersClientImpl implements MembersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MemberInner update(String resourceGroupName, String agentFabricName, String memberName,
         MemberTagsUpdate properties) {
-        return beginUpdate(resourceGroupName, agentFabricName, memberName, properties).getFinalResult();
+        return update(resourceGroupName, agentFabricName, memberName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return member resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public MemberInner update(String resourceGroupName, String agentFabricName, String memberName,
         MemberTagsUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, agentFabricName, memberName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, agentFabricName, memberName, properties, context));
     }
 
     /**
@@ -657,11 +521,10 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String agentFabricName,
         String memberName) {
-        final String apiVersion = "2026-11-03-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -678,9 +541,7 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String agentFabricName,
         String memberName) {
-        final String apiVersion = "2026-11-03-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, agentFabricName, memberName, Context.NONE);
     }
 
     /**
@@ -698,9 +559,8 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String agentFabricName, String memberName,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, memberName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, memberName, context);
     }
 
     /**
@@ -722,36 +582,14 @@ public final class MembersClientImpl implements MembersClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String agentFabricName,
         String memberName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, agentFabricName, memberName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, agentFabricName, memberName, Context.NONE);
     }
 
-    /**
-     * Delete a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String agentFabricName,
         String memberName, Context context) {
@@ -776,35 +614,16 @@ public final class MembersClientImpl implements MembersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String agentFabricName, String memberName) {
-        beginDelete(resourceGroupName, agentFabricName, memberName).getFinalResult();
+        delete(resourceGroupName, agentFabricName, memberName, Context.NONE);
     }
 
-    /**
-     * Delete a Member.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param memberName The name of the Member.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String agentFabricName, String memberName, Context context) {
-        beginDelete(resourceGroupName, agentFabricName, memberName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, agentFabricName, memberName, context));
     }
 
     /**
@@ -821,14 +640,12 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MemberInner>> listByParentSinglePageAsync(String resourceGroupName,
         String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context))
-            .<PagedResponse<MemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -852,26 +669,6 @@ public final class MembersClientImpl implements MembersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Member list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<MemberInner> listByParentSinglePage(String resourceGroupName, String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<MemberListResult> res = service.listByParentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Member resources by AgentFabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -881,41 +678,19 @@ public final class MembersClientImpl implements MembersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MemberInner> listByParentSinglePage(String resourceGroupName, String agentFabricName,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<MemberListResult> res = service.listByParentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<MemberListResult> res
+            = service.listByParentSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Member resources by AgentFabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Member list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MemberInner> listByParent(String resourceGroupName, String agentFabricName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, agentFabricName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, agentFabricName, Context.NONE);
     }
 
-    /**
-     * List Member resources by AgentFabric.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Member list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<MemberInner> listByParent(String resourceGroupName, String agentFabricName, Context context) {
         return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, agentFabricName, context),
@@ -934,12 +709,10 @@ public final class MembersClientImpl implements MembersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<MemberInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<MemberInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -953,11 +726,7 @@ public final class MembersClientImpl implements MembersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MemberInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<MemberListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -972,10 +741,8 @@ public final class MembersClientImpl implements MembersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<MemberInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<MemberListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

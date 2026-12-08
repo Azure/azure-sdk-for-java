@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.ComponentLinkedStorageAccountsOperationsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ComponentLinkedStorageAccountsInner;
 import com.azure.resourcemanager.applicationinsights.models.ComponentLinkedStorageAccountsPatch;
@@ -147,6 +148,10 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
             @PathParam("storageType") StorageType storageType, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW = "2020-03-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns the current linked storage settings for an Application Insights component.
      * 
@@ -162,12 +167,9 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComponentLinkedStorageAccountsInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, StorageType storageType) {
-        final String apiVersion = "2020-03-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, storageType, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, storageType, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -188,38 +190,15 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns the current linked storage settings for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComponentLinkedStorageAccountsInner> getWithResponse(String resourceGroupName, String resourceName,
         StorageType storageType, Context context) {
-        final String apiVersion = "2020-03-01-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, storageType, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns the current linked storage settings for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComponentLinkedStorageAccountsInner get(String resourceGroupName, String resourceName,
         StorageType storageType) {
@@ -244,14 +223,10 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
     private Mono<Response<ComponentLinkedStorageAccountsInner>> createAndUpdateWithResponseAsync(
         String resourceGroupName, String resourceName, StorageType storageType,
         ComponentLinkedStorageAccountsInner linkedStorageAccountsProperties) {
-        final String apiVersion = "2020-03-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createAndUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, contentType, accept,
-                linkedStorageAccountsProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createAndUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, storageType, APPLICATION_JSON, APPLICATION_JSON, linkedStorageAccountsProperties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -275,45 +250,17 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
             linkedStorageAccountsProperties).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Replace current linked storage account for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param linkedStorageAccountsProperties Properties that need to be specified to update linked storage accounts for
-     * an Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComponentLinkedStorageAccountsInner> createAndUpdateWithResponse(String resourceGroupName,
         String resourceName, StorageType storageType,
         ComponentLinkedStorageAccountsInner linkedStorageAccountsProperties, Context context) {
-        final String apiVersion = "2020-03-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createAndUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, storageType, contentType, accept, linkedStorageAccountsProperties,
-            context);
+        return service.createAndUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, APPLICATION_JSON,
+            APPLICATION_JSON, linkedStorageAccountsProperties, context);
     }
 
-    /**
-     * Replace current linked storage account for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param linkedStorageAccountsProperties Properties that need to be specified to update linked storage accounts for
-     * an Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComponentLinkedStorageAccountsInner createAndUpdate(String resourceGroupName, String resourceName,
         StorageType storageType, ComponentLinkedStorageAccountsInner linkedStorageAccountsProperties) {
@@ -339,14 +286,10 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
     private Mono<Response<ComponentLinkedStorageAccountsInner>> updateWithResponseAsync(String resourceGroupName,
         String resourceName, StorageType storageType,
         ComponentLinkedStorageAccountsPatch linkedStorageAccountsProperties) {
-        final String apiVersion = "2020-03-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, contentType, accept,
-                linkedStorageAccountsProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(),
+            TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, storageType, APPLICATION_JSON, APPLICATION_JSON, linkedStorageAccountsProperties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -369,45 +312,17 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update linked storage accounts for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param linkedStorageAccountsProperties Properties that need to be specified to update a linked storage accounts
-     * for an Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComponentLinkedStorageAccountsInner> updateWithResponse(String resourceGroupName,
         String resourceName, StorageType storageType,
         ComponentLinkedStorageAccountsPatch linkedStorageAccountsProperties, Context context) {
-        final String apiVersion = "2020-03-01-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, storageType, contentType, accept, linkedStorageAccountsProperties,
-            context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, APPLICATION_JSON,
+            APPLICATION_JSON, linkedStorageAccountsProperties, context);
     }
 
-    /**
-     * Update linked storage accounts for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param linkedStorageAccountsProperties Properties that need to be specified to update a linked storage accounts
-     * for an Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component linked storage accounts.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComponentLinkedStorageAccountsInner update(String resourceGroupName, String resourceName,
         StorageType storageType, ComponentLinkedStorageAccountsPatch linkedStorageAccountsProperties) {
@@ -429,11 +344,10 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         StorageType storageType) {
-        final String apiVersion = "2020-03-01-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -452,36 +366,15 @@ public final class ComponentLinkedStorageAccountsOperationsClientImpl
         return deleteWithResponseAsync(resourceGroupName, resourceName, storageType).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete linked storage accounts for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, StorageType storageType,
         Context context) {
-        final String apiVersion = "2020-03-01-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, storageType, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_ZERO_ZERO_THREE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, storageType, context);
     }
 
-    /**
-     * Delete linked storage accounts for an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param storageType The type of the Application Insights component data source for the linked storage account.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, StorageType storageType) {
         deleteWithResponse(resourceGroupName, resourceName, storageType, Context.NONE);

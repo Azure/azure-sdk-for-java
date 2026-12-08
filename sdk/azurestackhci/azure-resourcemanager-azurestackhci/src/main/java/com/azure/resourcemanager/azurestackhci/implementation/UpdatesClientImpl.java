@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.azurestackhci.fluent.UpdatesClient;
@@ -196,6 +197,8 @@ public final class UpdatesClientImpl implements UpdatesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get specified Update.
      * 
@@ -210,11 +213,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HciUpdateInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String updateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -234,37 +236,15 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specified Update along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HciUpdateInner> getWithResponse(String resourceGroupName, String clusterName, String updateName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, updateName, accept, context);
+            resourceGroupName, clusterName, updateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return specified Update.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HciUpdateInner get(String resourceGroupName, String clusterName, String updateName) {
         return getWithResponse(resourceGroupName, clusterName, updateName, Context.NONE).getValue();
@@ -285,13 +265,9 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HciUpdateInner>> putWithResponseAsync(String resourceGroupName, String clusterName,
         String updateName, HciUpdateInner updateProperties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, contentType, accept,
-                updateProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, APPLICATION_JSON,
+            APPLICATION_JSON, updateProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -313,40 +289,15 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Put specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param updateProperties Properties of the Updates object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update details along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HciUpdateInner> putWithResponse(String resourceGroupName, String clusterName, String updateName,
         HciUpdateInner updateProperties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.putSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, updateName, contentType, accept, updateProperties, context);
+            resourceGroupName, clusterName, updateName, APPLICATION_JSON, APPLICATION_JSON, updateProperties, context);
     }
 
-    /**
-     * Put specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param updateProperties Properties of the Updates object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return update details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public HciUpdateInner put(String resourceGroupName, String clusterName, String updateName,
         HciUpdateInner updateProperties) {
@@ -367,10 +318,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String updateName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -386,8 +337,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String clusterName, String updateName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
     /**
@@ -428,36 +378,14 @@ public final class UpdatesClientImpl implements UpdatesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String updateName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, clusterName, updateName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Delete specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
         String updateName, Context context) {
@@ -482,35 +410,16 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String updateName) {
-        beginDelete(resourceGroupName, clusterName, updateName).getFinalResult();
+        delete(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Delete specified Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String clusterName, String updateName, Context context) {
-        beginDelete(resourceGroupName, clusterName, updateName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, clusterName, updateName, context));
     }
 
     /**
@@ -525,13 +434,12 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HciUpdateInner>> listSinglePageAsync(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context))
-            .<PagedResponse<HciUpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -555,25 +463,6 @@ public final class UpdatesClientImpl implements UpdatesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Updates along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<HciUpdateInner> listSinglePage(String resourceGroupName, String clusterName) {
-        final String accept = "application/json";
-        Response<UpdateList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all Updates.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -583,40 +472,18 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HciUpdateInner> listSinglePage(String resourceGroupName, String clusterName,
         Context context) {
-        final String accept = "application/json";
         Response<UpdateList> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all Updates.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Updates as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HciUpdateInner> list(String resourceGroupName, String clusterName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, clusterName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, clusterName, Context.NONE);
     }
 
-    /**
-     * List all Updates.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Updates as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<HciUpdateInner> list(String resourceGroupName, String clusterName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, clusterName, context),
@@ -637,10 +504,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> postWithResponseAsync(String resourceGroupName, String clusterName,
         String updateName) {
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -656,8 +523,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> postWithResponse(String resourceGroupName, String clusterName, String updateName) {
-        return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, updateName, Context.NONE);
+        return postWithResponse(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
     /**
@@ -698,36 +564,14 @@ public final class UpdatesClientImpl implements UpdatesClient {
             this.client.getContext());
     }
 
-    /**
-     * Apply Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPost(String resourceGroupName, String clusterName,
         String updateName) {
-        Response<BinaryData> response = postWithResponse(resourceGroupName, clusterName, updateName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginPost(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Apply Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPost(String resourceGroupName, String clusterName, String updateName,
         Context context) {
@@ -752,35 +596,16 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Apply Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void post(String resourceGroupName, String clusterName, String updateName) {
-        beginPost(resourceGroupName, clusterName, updateName).getFinalResult();
+        post(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Apply Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void post(String resourceGroupName, String clusterName, String updateName, Context context) {
-        beginPost(resourceGroupName, clusterName, updateName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginPost(resourceGroupName, clusterName, updateName, context));
     }
 
     /**
@@ -797,10 +622,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> prepareWithResponseAsync(String resourceGroupName, String clusterName,
         String updateName) {
-        return FluxUtil
-            .withContext(context -> service.prepare(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.prepare(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -816,8 +641,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> prepareWithResponse(String resourceGroupName, String clusterName, String updateName) {
-        return service.prepareSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, updateName, Context.NONE);
+        return prepareWithResponse(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
     /**
@@ -858,36 +682,14 @@ public final class UpdatesClientImpl implements UpdatesClient {
             this.client.getContext());
     }
 
-    /**
-     * Prepare Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPrepare(String resourceGroupName, String clusterName,
         String updateName) {
-        Response<BinaryData> response = prepareWithResponse(resourceGroupName, clusterName, updateName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginPrepare(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Prepare Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPrepare(String resourceGroupName, String clusterName,
         String updateName, Context context) {
@@ -912,35 +714,16 @@ public final class UpdatesClientImpl implements UpdatesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Prepare Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void prepare(String resourceGroupName, String clusterName, String updateName) {
-        beginPrepare(resourceGroupName, clusterName, updateName).getFinalResult();
+        prepare(resourceGroupName, clusterName, updateName, Context.NONE);
     }
 
-    /**
-     * Prepare Update.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param updateName The name of the Update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void prepare(String resourceGroupName, String clusterName, String updateName, Context context) {
-        beginPrepare(resourceGroupName, clusterName, updateName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginPrepare(resourceGroupName, clusterName, updateName, context));
     }
 
     /**
@@ -954,11 +737,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<HciUpdateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<HciUpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -972,10 +754,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HciUpdateInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<UpdateList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -990,9 +769,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<HciUpdateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<UpdateList> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<UpdateList> res = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

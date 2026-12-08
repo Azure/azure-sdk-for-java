@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.NetworkInterfaceTapConfigurationsClient;
@@ -122,48 +124,42 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get the specified tap configuration on a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified tap configuration on a network interface along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkInterfaceTapConfigurationInner>> getWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkInterfaceName, tapConfigurationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -183,45 +179,26 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkInterfaceTapConfigurationInner>> getWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkInterfaceName, tapConfigurationName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the specified tap configuration on a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified tap configuration on a network interface on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkInterfaceTapConfigurationInner> getAsync(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName) {
@@ -229,95 +206,48 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the specified tap configuration on a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified tap configuration on a network interface along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkInterfaceTapConfigurationInner> getWithResponse(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName, Context context) {
         return getWithResponseAsync(resourceGroupName, networkInterfaceName, tapConfigurationName, context).block();
     }
 
-    /**
-     * Get the specified tap configuration on a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specified tap configuration on a network interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkInterfaceTapConfigurationInner get(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName) {
         return getWithResponse(resourceGroupName, networkInterfaceName, tapConfigurationName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return tap configuration in a Network Interface along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName,
         NetworkInterfaceTapConfigurationInner tapConfigurationParameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        if (tapConfigurationParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter tapConfigurationParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationParameters, "tapConfigurationParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             tapConfigurationParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName,
-                contentType, accept, tapConfigurationParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                APPLICATION_JSON, APPLICATION_JSON, tapConfigurationParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -339,54 +269,31 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName,
         NetworkInterfaceTapConfigurationInner tapConfigurationParameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        if (tapConfigurationParameters == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter tapConfigurationParameters is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationParameters, "tapConfigurationParameters")) != null) {
+            return Mono.error(validationError);
         } else {
             tapConfigurationParameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, networkInterfaceName, tapConfigurationName, contentType, accept,
-            tapConfigurationParameters, context);
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName,
+            APPLICATION_JSON, APPLICATION_JSON, tapConfigurationParameters, context);
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of tap configuration in a Network Interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<NetworkInterfaceTapConfigurationInner>, NetworkInterfaceTapConfigurationInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String networkInterfaceName, String tapConfigurationName,
@@ -424,19 +331,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             NetworkInterfaceTapConfigurationInner.class, context);
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of tap configuration in a Network Interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkInterfaceTapConfigurationInner>, NetworkInterfaceTapConfigurationInner>
         beginCreateOrUpdate(String resourceGroupName, String networkInterfaceName, String tapConfigurationName,
@@ -447,20 +342,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of tap configuration in a Network Interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkInterfaceTapConfigurationInner>, NetworkInterfaceTapConfigurationInner>
         beginCreateOrUpdate(String resourceGroupName, String networkInterfaceName, String tapConfigurationName,
@@ -471,19 +353,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return tap configuration in a Network Interface on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<NetworkInterfaceTapConfigurationInner> createOrUpdateAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName,
@@ -514,19 +384,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             tapConfigurationParameters, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return tap configuration in a Network Interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkInterfaceTapConfigurationInner createOrUpdate(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName, NetworkInterfaceTapConfigurationInner tapConfigurationParameters) {
@@ -534,20 +392,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             tapConfigurationParameters).block();
     }
 
-    /**
-     * Creates or updates a Tap configuration in the specified NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param tapConfigurationParameters Parameters supplied to the create or update tap configuration operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return tap configuration in a Network Interface.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkInterfaceTapConfigurationInner createOrUpdate(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName, NetworkInterfaceTapConfigurationInner tapConfigurationParameters,
@@ -556,47 +401,26 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             tapConfigurationParameters, context).block();
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkInterfaceName, tapConfigurationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -615,44 +439,25 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkInterfaceName, String tapConfigurationName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
+        if ((validationError = validateNotNull(tapConfigurationName, "tapConfigurationName")) != null) {
+            return Mono.error(validationError);
         }
-        if (tapConfigurationName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter tapConfigurationName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkInterfaceName, tapConfigurationName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkInterfaceName, tapConfigurationName, context);
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName) {
@@ -685,37 +490,14 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             context);
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName) {
         return this.beginDeleteAsync(resourceGroupName, networkInterfaceName, tapConfigurationName).getSyncPoller();
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkInterfaceName,
         String tapConfigurationName, Context context) {
@@ -723,18 +505,7 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             .getSyncPoller();
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkInterfaceName, String tapConfigurationName) {
         return beginDeleteAsync(resourceGroupName, networkInterfaceName, tapConfigurationName).last()
@@ -761,34 +532,13 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkInterfaceName, String tapConfigurationName) {
         deleteAsync(resourceGroupName, networkInterfaceName, tapConfigurationName).block();
     }
 
-    /**
-     * Deletes the specified tap configuration from the NetworkInterface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param tapConfigurationName The name of the resource that is unique within a resource group. This name can be
-     * used to access the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkInterfaceName, String tapConfigurationName,
         Context context) {
@@ -809,30 +559,22 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkInterfaceTapConfigurationInner>> listSinglePageAsync(String resourceGroupName,
         String networkInterfaceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkInterfaceName, accept, context))
-            .<PagedResponse<NetworkInterfaceTapConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, networkInterfaceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -850,42 +592,24 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkInterfaceTapConfigurationInner>> listSinglePageAsync(String resourceGroupName,
         String networkInterfaceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkInterfaceName, "networkInterfaceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkInterfaceName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkInterfaceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                networkInterfaceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, networkInterfaceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Get all Tap configurations in a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Tap configurations in a network interface as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<NetworkInterfaceTapConfigurationInner> listAsync(String resourceGroupName,
         String networkInterfaceName) {
@@ -911,33 +635,14 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get all Tap configurations in a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Tap configurations in a network interface as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkInterfaceTapConfigurationInner> list(String resourceGroupName,
         String networkInterfaceName) {
         return new PagedIterable<>(listAsync(resourceGroupName, networkInterfaceName));
     }
 
-    /**
-     * Get all Tap configurations in a network interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkInterfaceName The name of the network interface.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all Tap configurations in a network interface as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkInterfaceTapConfigurationInner> list(String resourceGroupName,
         String networkInterfaceName, Context context) {
@@ -956,18 +661,17 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkInterfaceTapConfigurationInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkInterfaceTapConfigurationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -984,17 +688,15 @@ public final class NetworkInterfaceTapConfigurationsClientImpl implements Networ
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkInterfaceTapConfigurationInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,20 +77,14 @@ public final class BatchNodePlacementConfiguration implements JsonSerializable<B
      */
     @Generated
     public static BatchNodePlacementConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchNodePlacementConfiguration deserializedBatchNodePlacementConfiguration
-                = new BatchNodePlacementConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchNodePlacementConfiguration::new, (deserializedBatchNodePlacementConfiguration, fieldName, reader) -> {
                 if ("policy".equals(fieldName)) {
                     deserializedBatchNodePlacementConfiguration.policy
                         = BatchNodePlacementPolicyType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchNodePlacementConfiguration;
-        });
+            });
     }
 }

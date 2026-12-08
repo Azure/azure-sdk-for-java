@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.machinelearning.fluent.VirtualMachineSizesClient;
 import com.azure.resourcemanager.machinelearning.fluent.models.VirtualMachineSizeListResultInner;
 import reactor.core.publisher.Mono;
@@ -74,6 +75,8 @@ public final class VirtualMachineSizesClientImpl implements VirtualMachineSizesC
             @PathParam("location") String location, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns supported VM Sizes in a location.
      * 
@@ -86,11 +89,8 @@ public final class VirtualMachineSizesClientImpl implements VirtualMachineSizesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualMachineSizeListResultInner>> listWithResponseAsync(String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -107,32 +107,14 @@ public final class VirtualMachineSizesClientImpl implements VirtualMachineSizesC
         return listWithResponseAsync(location).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns supported VM Sizes in a location.
-     * 
-     * @param location The location name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Virtual Machine size operation response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualMachineSizeListResultInner> listWithResponse(String location, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, accept, context);
+            location, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns supported VM Sizes in a location.
-     * 
-     * @param location The location name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the List Virtual Machine size operation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualMachineSizeListResultInner list(String location) {
         return listWithResponse(location, Context.NONE).getValue();

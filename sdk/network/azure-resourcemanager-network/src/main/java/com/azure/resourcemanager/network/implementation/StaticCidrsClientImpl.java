@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.StaticCidrsClient;
@@ -121,49 +123,45 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the specific Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specific Static CIDR resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<StaticCidrInner>> getWithResponseAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkManagerName, poolName, staticCidrName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -182,47 +180,29 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StaticCidrInner>> getWithResponseAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkManagerName, poolName, staticCidrName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the specific Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specific Static CIDR resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StaticCidrInner> getAsync(String resourceGroupName, String networkManagerName, String poolName,
         String staticCidrName) {
@@ -230,37 +210,14 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the specific Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specific Static CIDR resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StaticCidrInner> getWithResponse(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, Context context) {
         return getWithResponseAsync(resourceGroupName, networkManagerName, poolName, staticCidrName, context).block();
     }
 
-    /**
-     * Gets the specific Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the specific Static CIDR resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StaticCidrInner get(String resourceGroupName, String networkManagerName, String poolName,
         String staticCidrName) {
@@ -268,54 +225,32 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .getValue();
     }
 
-    /**
-     * Creates/Updates the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The networkManagerName parameter.
-     * @param poolName The name of the IPAM pool.
-     * @param staticCidrName Name for the static CIDR.
-     * @param body StaticCidr resource object to create/update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance of StaticCidr resource along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<StaticCidrInner>> createWithResponseAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, StaticCidrInner body) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkManagerName, poolName, staticCidrName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -335,50 +270,32 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StaticCidrInner>> createWithResponseAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, StaticCidrInner body, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
         if (body != null) {
             body.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkManagerName, poolName, staticCidrName, accept, body, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Creates/Updates the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The networkManagerName parameter.
-     * @param poolName The name of the IPAM pool.
-     * @param staticCidrName Name for the static CIDR.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance of StaticCidr resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StaticCidrInner> createAsync(String resourceGroupName, String networkManagerName, String poolName,
         String staticCidrName) {
@@ -387,20 +304,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates/Updates the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The networkManagerName parameter.
-     * @param poolName The name of the IPAM pool.
-     * @param staticCidrName Name for the static CIDR.
-     * @param body StaticCidr resource object to create/update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance of StaticCidr resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StaticCidrInner> createWithResponse(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, StaticCidrInner body, Context context) {
@@ -408,18 +312,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .block();
     }
 
-    /**
-     * Creates/Updates the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The networkManagerName parameter.
-     * @param poolName The name of the IPAM pool.
-     * @param staticCidrName Name for the static CIDR.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instance of StaticCidr resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StaticCidrInner create(String resourceGroupName, String networkManagerName, String poolName,
         String staticCidrName) {
@@ -428,49 +321,29 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .getValue();
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        return FluxUtil
-            .withContext(
-                context -> service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, networkManagerName, poolName, staticCidrName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -489,46 +362,28 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkManagerName, String poolName, String staticCidrName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
+        if ((validationError = validateNotNull(staticCidrName, "staticCidrName")) != null) {
+            return Mono.error(validationError);
         }
-        if (staticCidrName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter staticCidrName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            networkManagerName, poolName, staticCidrName, context);
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, staticCidrName, context);
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName) {
@@ -561,37 +416,14 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             context);
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName) {
         return this.beginDeleteAsync(resourceGroupName, networkManagerName, poolName, staticCidrName).getSyncPoller();
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkManagerName,
         String poolName, String staticCidrName, Context context) {
@@ -599,18 +431,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .getSyncPoller();
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String networkManagerName, String poolName,
         String staticCidrName) {
@@ -638,34 +459,13 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String poolName, String staticCidrName) {
         deleteAsync(resourceGroupName, networkManagerName, poolName, staticCidrName).block();
     }
 
-    /**
-     * Delete the Static CIDR resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param staticCidrName StaticCidr resource name to retrieve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkManagerName, String poolName, String staticCidrName,
         Context context) {
@@ -693,34 +493,26 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
     private Mono<PagedResponse<StaticCidrInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String poolName, String skipToken, Integer skip, Integer top, String sortKey,
         String sortValue) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, networkManagerName, poolName, skipToken, skip, top, sortKey, sortValue, accept,
-                context))
-            .<PagedResponse<StaticCidrInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                    resourceGroupName, networkManagerName, poolName, skipToken, skip, top, sortKey, sortValue,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -745,51 +537,28 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
     private Mono<PagedResponse<StaticCidrInner>> listSinglePageAsync(String resourceGroupName,
         String networkManagerName, String poolName, String skipToken, Integer skip, Integer top, String sortKey,
         String sortValue, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(networkManagerName, "networkManagerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (networkManagerName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter networkManagerName is required and cannot be null."));
+        if ((validationError = validateNotNull(poolName, "poolName")) != null) {
+            return Mono.error(validationError);
         }
-        if (poolName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter poolName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                networkManagerName, poolName, skipToken, skip, top, sortKey, sortValue, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                resourceGroupName, networkManagerName, poolName, skipToken, skip, top, sortKey, sortValue,
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Gets list of Static CIDR resources at Network Manager level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param skipToken Optional skip token.
-     * @param skip Optional num entries to skip.
-     * @param top Optional num entries to show.
-     * @param sortKey Optional key by which to sort.
-     * @param sortValue Optional sort value for pagination.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Static CIDR resources at Network Manager level as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<StaticCidrInner> listAsync(String resourceGroupName, String networkManagerName, String poolName,
         String skipToken, Integer skip, Integer top, String sortKey, String sortValue) {
@@ -797,17 +566,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             skip, top, sortKey, sortValue), nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Gets list of Static CIDR resources at Network Manager level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Static CIDR resources at Network Manager level as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<StaticCidrInner> listAsync(String resourceGroupName, String networkManagerName, String poolName) {
         final String skipToken = null;
@@ -843,17 +602,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             skip, top, sortKey, sortValue, context), nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Gets list of Static CIDR resources at Network Manager level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Static CIDR resources at Network Manager level as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StaticCidrInner> list(String resourceGroupName, String networkManagerName, String poolName) {
         final String skipToken = null;
@@ -865,23 +614,7 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
             listAsync(resourceGroupName, networkManagerName, poolName, skipToken, skip, top, sortKey, sortValue));
     }
 
-    /**
-     * Gets list of Static CIDR resources at Network Manager level.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkManagerName The name of the network manager.
-     * @param poolName Pool resource name.
-     * @param skipToken Optional skip token.
-     * @param skip Optional num entries to skip.
-     * @param top Optional num entries to show.
-     * @param sortKey Optional key by which to sort.
-     * @param sortValue Optional sort value for pagination.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Static CIDR resources at Network Manager level as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StaticCidrInner> list(String resourceGroupName, String networkManagerName, String poolName,
         String skipToken, Integer skip, Integer top, String sortKey, String sortValue, Context context) {
@@ -903,18 +636,17 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StaticCidrInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StaticCidrInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -932,17 +664,15 @@ public final class StaticCidrsClientImpl implements StaticCidrsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StaticCidrInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

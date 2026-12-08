@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,11 +22,9 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.DeletedWorkbooksClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.DeletedWorkbookInner;
 import com.azure.resourcemanager.applicationinsights.implementation.models.DeletedWorkbooksListResult;
@@ -101,6 +102,10 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE_PREVIEW = "2024-02-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get all recently deleted Workbooks in a specified subscription.
      * 
@@ -114,19 +119,17 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedWorkbookInner>> listSinglePageAsync(CategoryType category, List<String> tags) {
-        final String apiVersion = "2024-02-01-preview";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                category, tagsConverted, accept, context))
-            .<PagedResponse<DeletedWorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE_PREVIEW,
+                    this.client.getSubscriptionId(), category, tagsConverted, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -165,31 +168,6 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
      * 
      * @param category Category of workbook to return.
      * @param tags Tags presents on each workbook returned.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DeletedWorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all recently deleted Workbooks in a specified subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DeletedWorkbookInner> listSinglePage(CategoryType category, List<String> tags) {
-        final String apiVersion = "2024-02-01-preview";
-        final String accept = "application/json";
-        String tagsConverted = (tags == null)
-            ? null
-            : tags.stream()
-                .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                .collect(Collectors.joining(","));
-        Response<DeletedWorkbooksListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), category, tagsConverted, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get all recently deleted Workbooks in a specified subscription.
-     * 
-     * @param category Category of workbook to return.
-     * @param tags Tags presents on each workbook returned.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DeletedWorkbookErrorDefinitionException thrown if the request is rejected by server.
@@ -199,47 +177,26 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedWorkbookInner> listSinglePage(CategoryType category, List<String> tags,
         Context context) {
-        final String apiVersion = "2024-02-01-preview";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        Response<DeletedWorkbooksListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), category, tagsConverted, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DeletedWorkbooksListResult> res
+            = service.listSync(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_TWO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), category, tagsConverted, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get all recently deleted Workbooks in a specified subscription.
-     * 
-     * @throws DeletedWorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all recently deleted Workbooks in a specified subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeletedWorkbookInner> list() {
         final CategoryType category = null;
         final List<String> tags = null;
-        return new PagedIterable<>(() -> listSinglePage(category, tags),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(category, tags, Context.NONE);
     }
 
-    /**
-     * Get all recently deleted Workbooks in a specified subscription.
-     * 
-     * @param category Category of workbook to return.
-     * @param tags Tags presents on each workbook returned.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DeletedWorkbookErrorDefinitionException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all recently deleted Workbooks in a specified subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DeletedWorkbookInner> list(CategoryType category, List<String> tags, Context context) {
         return new PagedIterable<>(() -> listSinglePage(category, tags, context),
@@ -258,13 +215,10 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DeletedWorkbookInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DeletedWorkbookInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -278,11 +232,7 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedWorkbookInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DeletedWorkbooksListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -297,10 +247,8 @@ public final class DeletedWorkbooksClientImpl implements DeletedWorkbooksClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DeletedWorkbookInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DeletedWorkbooksListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

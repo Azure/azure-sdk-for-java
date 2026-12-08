@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.machinelearning.fluent.FeaturesetVersionsClient;
@@ -196,6 +197,8 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get version.
      * 
@@ -211,11 +214,9 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FeaturesetVersionInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, String version) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -237,39 +238,15 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FeaturesetVersionInner> getWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, name, version, accept, context);
+            resourceGroupName, workspaceName, name, version, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FeaturesetVersionInner get(String resourceGroupName, String workspaceName, String name, String version) {
         return getWithResponse(resourceGroupName, workspaceName, name, version, Context.NONE).getValue();
@@ -292,13 +269,9 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, String version, FeaturesetVersionInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -317,11 +290,7 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept, body,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
     /**
@@ -341,11 +310,9 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -371,42 +338,14 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             this.client.getContext());
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure Resource Manager resource envelope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FeaturesetVersionInner>, FeaturesetVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String workspaceName, String name, String version, FeaturesetVersionInner body) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, workspaceName, name, version, body);
-        return this.client.<FeaturesetVersionInner, FeaturesetVersionInner>getLroResult(response,
-            FeaturesetVersionInner.class, FeaturesetVersionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of azure Resource Manager resource envelope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FeaturesetVersionInner>, FeaturesetVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String workspaceName, String name, String version, FeaturesetVersionInner body,
@@ -437,43 +376,19 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FeaturesetVersionInner createOrUpdate(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionInner body) {
-        return beginCreateOrUpdate(resourceGroupName, workspaceName, name, version, body).getFinalResult();
+        return createOrUpdate(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FeaturesetVersionInner createOrUpdate(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionInner body, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, workspaceName, name, version, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, workspaceName, name, version, body, context));
     }
 
     /**
@@ -491,10 +406,10 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, String version) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -512,8 +427,7 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String workspaceName, String name,
         String version) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, Context.NONE);
+        return deleteWithResponse(resourceGroupName, workspaceName, name, version, Context.NONE);
     }
 
     /**
@@ -557,38 +471,14 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             this.client.getContext());
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName, String name,
         String version) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, workspaceName, name, version);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, workspaceName, name, version, Context.NONE);
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String workspaceName, String name,
         String version, Context context) {
@@ -614,37 +504,16 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String name, String version) {
-        beginDelete(resourceGroupName, workspaceName, name, version).getFinalResult();
+        delete(resourceGroupName, workspaceName, name, version, Context.NONE);
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String name, String version, Context context) {
-        beginDelete(resourceGroupName, workspaceName, name, version, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, workspaceName, name, version, context));
     }
 
     /**
@@ -673,14 +542,13 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     private Mono<PagedResponse<FeaturesetVersionInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName, String name, String skip, String tags, ListViewType listViewType, Integer pageSize,
         String versionName, String version, String description, String createdBy, String stage) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip, tags, listViewType,
-                pageSize, versionName, version, description, createdBy, stage, accept, context))
-            .<PagedResponse<FeaturesetVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, name, skip, tags, listViewType, pageSize, versionName, version,
+                    description, createdBy, stage, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -756,39 +624,6 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
      * @param description description for the feature set version.
      * @param createdBy createdBy user name.
      * @param stage Specifies the featurestore stage.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of FeaturesetVersion entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<FeaturesetVersionInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String name, String skip, String tags, ListViewType listViewType, Integer pageSize, String versionName,
-        String version, String description, String createdBy, String stage) {
-        final String accept = "application/json";
-        Response<FeaturesetVersionResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip,
-            tags, listViewType, pageSize, versionName, version, description, createdBy, stage, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param skip Continuation token for pagination.
-     * @param tags Comma-separated list of tag names (and optionally values). Example: tag1,tag2=value2.
-     * @param listViewType [ListViewType.ActiveOnly, ListViewType.ArchivedOnly, ListViewType.All]View type for
-     * including/excluding (for example) archived entities.
-     * @param pageSize page size.
-     * @param versionName name for the featureset version.
-     * @param version featureset version.
-     * @param description description for the feature set version.
-     * @param createdBy createdBy user name.
-     * @param stage Specifies the featurestore stage.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -799,25 +634,14 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     private PagedResponse<FeaturesetVersionInner> listSinglePage(String resourceGroupName, String workspaceName,
         String name, String skip, String tags, ListViewType listViewType, Integer pageSize, String versionName,
         String version, String description, String createdBy, String stage, Context context) {
-        final String accept = "application/json";
-        Response<FeaturesetVersionResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip,
-            tags, listViewType, pageSize, versionName, version, description, createdBy, stage, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<FeaturesetVersionResourceArmPaginatedResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, workspaceName, name, skip, tags, listViewType, pageSize, versionName, version,
+                description, createdBy, stage, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of FeaturesetVersion entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FeaturesetVersionInner> list(String resourceGroupName, String workspaceName, String name) {
         final String skip = null;
@@ -829,33 +653,11 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
         final String description = null;
         final String createdBy = null;
         final String stage = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, name, skip, tags,
-            listViewType, pageSize, versionName, version, description, createdBy, stage),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, name, skip, tags, listViewType, pageSize, versionName, version,
+            description, createdBy, stage, Context.NONE);
     }
 
-    /**
-     * List versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param skip Continuation token for pagination.
-     * @param tags Comma-separated list of tag names (and optionally values). Example: tag1,tag2=value2.
-     * @param listViewType [ListViewType.ActiveOnly, ListViewType.ArchivedOnly, ListViewType.All]View type for
-     * including/excluding (for example) archived entities.
-     * @param pageSize page size.
-     * @param versionName name for the featureset version.
-     * @param version featureset version.
-     * @param description description for the feature set version.
-     * @param createdBy createdBy user name.
-     * @param stage Specifies the featurestore stage.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of FeaturesetVersion entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<FeaturesetVersionInner> list(String resourceGroupName, String workspaceName, String name,
         String skip, String tags, ListViewType listViewType, Integer pageSize, String versionName, String version,
@@ -883,13 +685,9 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> backfillWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, String version, FeaturesetVersionBackfillRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.backfill(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.backfill(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -909,11 +707,7 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> backfillWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionBackfillRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.backfillSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept, body,
-            Context.NONE);
+        return backfillWithResponse(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
     /**
@@ -934,11 +728,9 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> backfillWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionBackfillRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.backfillSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -966,45 +758,15 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             FeaturesetVersionBackfillResponseInner.class, this.client.getContext());
     }
 
-    /**
-     * Backfill.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Feature set version backfill request entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response payload for creating a backfill request for a given
-     * feature set version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FeaturesetVersionBackfillResponseInner>, FeaturesetVersionBackfillResponseInner>
         beginBackfill(String resourceGroupName, String workspaceName, String name, String version,
             FeaturesetVersionBackfillRequest body) {
-        Response<BinaryData> response = backfillWithResponse(resourceGroupName, workspaceName, name, version, body);
-        return this.client.<FeaturesetVersionBackfillResponseInner, FeaturesetVersionBackfillResponseInner>getLroResult(
-            response, FeaturesetVersionBackfillResponseInner.class, FeaturesetVersionBackfillResponseInner.class,
-            Context.NONE);
+        return beginBackfill(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Backfill.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Feature set version backfill request entity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response payload for creating a backfill request for a given
-     * feature set version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FeaturesetVersionBackfillResponseInner>, FeaturesetVersionBackfillResponseInner>
         beginBackfill(String resourceGroupName, String workspaceName, String name, String version,
@@ -1037,43 +799,19 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Backfill.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Feature set version backfill request entity.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response payload for creating a backfill request for a given feature set version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FeaturesetVersionBackfillResponseInner backfill(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionBackfillRequest body) {
-        return beginBackfill(resourceGroupName, workspaceName, name, version, body).getFinalResult();
+        return backfill(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Backfill.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Feature set version backfill request entity.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response payload for creating a backfill request for a given feature set version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public FeaturesetVersionBackfillResponseInner backfill(String resourceGroupName, String workspaceName, String name,
         String version, FeaturesetVersionBackfillRequest body, Context context) {
-        return beginBackfill(resourceGroupName, workspaceName, name, version, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginBackfill(resourceGroupName, workspaceName, name, version, body, context));
     }
 
     /**
@@ -1090,11 +828,10 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<FeaturesetVersionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<FeaturesetVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1110,11 +847,7 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FeaturesetVersionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<FeaturesetVersionResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1131,10 +864,8 @@ public final class FeaturesetVersionsClientImpl implements FeaturesetVersionsCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<FeaturesetVersionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<FeaturesetVersionResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

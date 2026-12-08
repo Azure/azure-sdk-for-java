@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.maintenance.implementation;
 
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.maintenance.fluent.UpdatesClient;
 import com.azure.resourcemanager.maintenance.fluent.models.UpdateInner;
 import com.azure.resourcemanager.maintenance.implementation.models.ListUpdatesResult;
@@ -132,6 +133,8 @@ public final class UpdatesClientImpl implements UpdatesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Updates to resource
      * 
@@ -153,14 +156,13 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateInner>> listParentSinglePageAsync(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, accept, context))
-            .<PagedResponse<UpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, providerName, resourceParentType, resourceParentName, resourceType, resourceName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -199,35 +201,6 @@ public final class UpdatesClientImpl implements UpdatesClient {
      * @param resourceParentName Resource parent identifier.
      * @param resourceType Resource type.
      * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UpdateInner> listParentSinglePage(String resourceGroupName, String providerName,
-        String resourceParentType, String resourceParentName, String resourceType, String resourceName) {
-        final String accept = "application/json";
-        Response<ListUpdatesResult> res = service.listParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent identifier.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -240,58 +213,21 @@ public final class UpdatesClientImpl implements UpdatesClient {
     private PagedResponse<UpdateInner> listParentSinglePage(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
         Context context) {
-        final String accept = "application/json";
         Response<ListUpdatesResult> res = service.listParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            resourceType, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent identifier.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpdateInner> listParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName) {
-        return new PagedIterable<>(() -> listParentSinglePage(resourceGroupName, providerName, resourceParentType,
-            resourceParentName, resourceType, resourceName), nextLink -> listParentNextSinglePage(nextLink));
+        return listParent(resourceGroupName, providerName, resourceParentType, resourceParentName, resourceType,
+            resourceName, Context.NONE);
     }
 
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent identifier.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpdateInner> listParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
@@ -320,14 +256,12 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateInner>> listSinglePageAsync(String resourceGroupName, String providerName,
         String resourceType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName, accept,
-                context))
-            .<PagedResponse<UpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, providerName, resourceType, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -362,33 +296,6 @@ public final class UpdatesClientImpl implements UpdatesClient {
      * @param providerName Resource provider name.
      * @param resourceType Resource type.
      * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<UpdateInner> listSinglePage(String resourceGroupName, String providerName,
-        String resourceType, String resourceName) {
-        final String accept = "application/json";
-        Response<ListUpdatesResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, providerName, resourceType, resourceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -400,54 +307,20 @@ public final class UpdatesClientImpl implements UpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateInner> listSinglePage(String resourceGroupName, String providerName,
         String resourceType, String resourceName, Context context) {
-        final String accept = "application/json";
         Response<ListUpdatesResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, providerName, resourceType, resourceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, providerName, resourceType, resourceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpdateInner> list(String resourceGroupName, String providerName, String resourceType,
         String resourceName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, providerName, resourceType, resourceName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, providerName, resourceType, resourceName, Context.NONE);
     }
 
-    /**
-     * Get Updates to resource
-     * 
-     * Get updates to resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return updates to resource
-     * 
-     * Get updates to resources as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<UpdateInner> list(String resourceGroupName, String providerName, String resourceType,
         String resourceName, Context context) {
@@ -471,12 +344,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateInner>> listParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -494,11 +365,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateInner> listParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListUpdatesResult> res
-            = service.listParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -517,11 +384,9 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateInner> listParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ListUpdatesResult> res
-            = service.listParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -539,11 +404,10 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<UpdateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<UpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -561,11 +425,7 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListUpdatesResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -584,9 +444,8 @@ public final class UpdatesClientImpl implements UpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<UpdateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ListUpdatesResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ListUpdatesResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

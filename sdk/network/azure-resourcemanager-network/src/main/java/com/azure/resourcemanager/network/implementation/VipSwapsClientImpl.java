@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.network.implementation;
 
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.network.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.VipSwapsClient;
@@ -94,41 +96,37 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets the SwapResource which identifies the slot type for the specified cloud service. The slot type on a cloud
-     * service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SwapResource which identifies the slot type for the specified cloud service along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+
+    private static final String SWAP = "swap";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SwapResourceInner>> getWithResponseAsync(String groupName, String resourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String singletonResource = "swap";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                groupName, resourceName, singletonResource, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -147,121 +145,62 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SwapResourceInner>> getWithResponseAsync(String groupName, String resourceName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String singletonResource = "swap";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), groupName,
-            resourceName, singletonResource, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the SwapResource which identifies the slot type for the specified cloud service. The slot type on a cloud
-     * service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SwapResource which identifies the slot type for the specified cloud service on successful completion
-     * of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SwapResourceInner> getAsync(String groupName, String resourceName) {
         return getWithResponseAsync(groupName, resourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the SwapResource which identifies the slot type for the specified cloud service. The slot type on a cloud
-     * service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SwapResource which identifies the slot type for the specified cloud service along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SwapResourceInner> getWithResponse(String groupName, String resourceName, Context context) {
         return getWithResponseAsync(groupName, resourceName, context).block();
     }
 
-    /**
-     * Gets the SwapResource which identifies the slot type for the specified cloud service. The slot type on a cloud
-     * service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the SwapResource which identifies the slot type for the specified cloud service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SwapResourceInner get(String groupName, String resourceName) {
         return getWithResponse(groupName, resourceName, Context.NONE).getValue();
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String groupName, String resourceName,
         SwapResourceInner parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String singletonResource = "swap";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    groupName, resourceName, singletonResource, contentType, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -280,45 +219,27 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String groupName, String resourceName,
         SwapResourceInner parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String apiVersion = "2026-05-01";
-        final String singletonResource = "swap";
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), groupName,
-            resourceName, singletonResource, contentType, parameters, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), groupName, resourceName, SWAP, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginCreateAsync(String groupName, String resourceName,
         SwapResourceInner parameters) {
@@ -349,55 +270,21 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             context);
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreate(String groupName, String resourceName,
         SwapResourceInner parameters) {
         return this.beginCreateAsync(groupName, resourceName, parameters).getSyncPoller();
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginCreate(String groupName, String resourceName,
         SwapResourceInner parameters, Context context) {
         return this.beginCreateAsync(groupName, resourceName, parameters, context).getSyncPoller();
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> createAsync(String groupName, String resourceName, SwapResourceInner parameters) {
         return beginCreateAsync(groupName, resourceName, parameters).last()
@@ -424,73 +311,35 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void create(String groupName, String resourceName, SwapResourceInner parameters) {
         createAsync(groupName, resourceName, parameters).block();
     }
 
-    /**
-     * Performs vip swap operation on swappable cloud services.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param parameters SwapResource object where slot type should be the target slot after vip swap for the specified
-     * cloud service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void create(String groupName, String resourceName, SwapResourceInner parameters, Context context) {
         createAsync(groupName, resourceName, parameters, context).block();
     }
 
-    /**
-     * Gets the list of SwapResource which identifies the slot type for the specified cloud service. The slot type on a
-     * cloud service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of SwapResource which identifies the slot type for the specified cloud service along with
-     * {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SwapResourceListResultInner>> listWithResponseAsync(String groupName, String resourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                groupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), groupName, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -509,74 +358,35 @@ public final class VipSwapsClientImpl implements VipSwapsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SwapResourceListResultInner>> listWithResponseAsync(String groupName, String resourceName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(groupName, "groupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String apiVersion = "2026-05-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), groupName,
-            resourceName, accept, context);
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), groupName, resourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the list of SwapResource which identifies the slot type for the specified cloud service. The slot type on a
-     * cloud service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of SwapResource which identifies the slot type for the specified cloud service on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SwapResourceListResultInner> listAsync(String groupName, String resourceName) {
         return listWithResponseAsync(groupName, resourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the list of SwapResource which identifies the slot type for the specified cloud service. The slot type on a
-     * cloud service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of SwapResource which identifies the slot type for the specified cloud service along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SwapResourceListResultInner> listWithResponse(String groupName, String resourceName,
         Context context) {
         return listWithResponseAsync(groupName, resourceName, context).block();
     }
 
-    /**
-     * Gets the list of SwapResource which identifies the slot type for the specified cloud service. The slot type on a
-     * cloud service can either be Staging or Production.
-     * 
-     * @param groupName The groupName parameter.
-     * @param resourceName The name of the cloud service.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of SwapResource which identifies the slot type for the specified cloud service.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SwapResourceListResultInner list(String groupName, String resourceName) {
         return listWithResponse(groupName, resourceName, Context.NONE).getValue();

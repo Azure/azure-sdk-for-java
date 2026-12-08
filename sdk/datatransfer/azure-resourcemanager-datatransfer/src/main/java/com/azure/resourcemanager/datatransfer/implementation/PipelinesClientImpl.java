@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.datatransfer.implementation;
 
+import static com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.datatransfer.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.datatransfer.fluent.PipelinesClient;
@@ -312,6 +313,8 @@ public final class PipelinesClientImpl implements PipelinesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieves the specified Pipeline resource.
      * 
@@ -325,11 +328,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PipelineInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String pipelineName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -348,35 +350,15 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieves the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PipelineInner> getByResourceGroupWithResponse(String resourceGroupName, String pipelineName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Retrieves the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PipelineInner getByResourceGroup(String resourceGroupName, String pipelineName) {
         return getByResourceGroupWithResponse(resourceGroupName, pipelineName, Context.NONE).getValue();
@@ -397,13 +379,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String pipelineName, PipelineInner pipeline) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            pipeline, context), () -> this.client.getContext());
     }
 
     /**
@@ -421,11 +399,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String pipelineName,
         PipelineInner pipeline) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
     /**
@@ -444,10 +418,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String pipelineName,
         PipelineInner pipeline, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            pipeline, context);
     }
 
     /**
@@ -471,39 +444,14 @@ public final class PipelinesClientImpl implements PipelinesClient {
             PipelineInner.class, PipelineInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates a new Pipeline resource or updates an existing one. This operation is asynchronous and returns the
-     * resulting Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the Pipeline definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginCreateOrUpdate(String resourceGroupName,
         String pipelineName, PipelineInner pipeline) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, pipelineName, pipeline);
-        return this.client.<PipelineInner, PipelineInner>getLroResult(response, PipelineInner.class,
-            PipelineInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
-    /**
-     * Creates a new Pipeline resource or updates an existing one. This operation is asynchronous and returns the
-     * resulting Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the Pipeline definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginCreateOrUpdate(String resourceGroupName,
         String pipelineName, PipelineInner pipeline, Context context) {
@@ -531,40 +479,18 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates a new Pipeline resource or updates an existing one. This operation is asynchronous and returns the
-     * resulting Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the Pipeline definition.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PipelineInner createOrUpdate(String resourceGroupName, String pipelineName, PipelineInner pipeline) {
-        return beginCreateOrUpdate(resourceGroupName, pipelineName, pipeline).getFinalResult();
+        return createOrUpdate(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
-    /**
-     * Creates a new Pipeline resource or updates an existing one. This operation is asynchronous and returns the
-     * resulting Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the Pipeline definition.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PipelineInner createOrUpdate(String resourceGroupName, String pipelineName, PipelineInner pipeline,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, pipelineName, pipeline, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, pipelineName, pipeline, context));
     }
 
     /**
@@ -582,11 +508,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            pipeline, context), () -> this.client.getContext());
     }
 
     /**
@@ -604,11 +528,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
     /**
@@ -627,10 +547,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, pipeline, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            pipeline, context);
     }
 
     /**
@@ -653,38 +572,14 @@ public final class PipelinesClientImpl implements PipelinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, pipelineName, pipeline);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpdate(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
-    /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
         PipelinesPatch pipeline, Context context) {
@@ -710,37 +605,16 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
-        beginUpdate(resourceGroupName, pipelineName, pipeline).getFinalResult();
+        update(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
-    /**
-     * Applies partial updates to an existing Pipeline resource. This operation supports patch semantics and returns the
-     * updated Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param pipeline The request body containing the updated Pipeline properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context) {
-        beginUpdate(resourceGroupName, pipelineName, pipeline, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, pipelineName, pipeline, context));
     }
 
     /**
@@ -755,10 +629,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String pipelineName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, pipelineName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -773,8 +647,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String pipelineName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, pipelineName, Context.NONE);
     }
 
     /**
@@ -811,33 +684,13 @@ public final class PipelinesClientImpl implements PipelinesClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String pipelineName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, pipelineName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, pipelineName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String pipelineName,
         Context context) {
@@ -860,33 +713,16 @@ public final class PipelinesClientImpl implements PipelinesClient {
         return beginDeleteAsync(resourceGroupName, pipelineName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String pipelineName) {
-        beginDelete(resourceGroupName, pipelineName).getFinalResult();
+        delete(resourceGroupName, pipelineName, Context.NONE);
     }
 
-    /**
-     * Deletes the specified Pipeline resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String pipelineName, Context context) {
-        beginDelete(resourceGroupName, pipelineName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, pipelineName, context));
     }
 
     /**
@@ -901,13 +737,12 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PipelineInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<PipelineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -929,24 +764,6 @@ public final class PipelinesClientImpl implements PipelinesClient {
      * Lists all Pipeline resources within the specified resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PipelineInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<PipelineListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all Pipeline resources within the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -955,38 +772,18 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<PipelineListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all Pipeline resources within the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PipelineInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Lists all Pipeline resources within the specified resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PipelineInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1003,13 +800,12 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PipelineInner>> listBySubscriptionSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<PipelineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1028,22 +824,6 @@ public final class PipelinesClientImpl implements PipelinesClient {
     /**
      * Lists all Pipeline resources within the current subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PipelineInner> listBySubscriptionSinglePage() {
-        final String accept = "application/json";
-        Response<PipelineListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all Pipeline resources within the current subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1052,35 +832,18 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listBySubscriptionSinglePage(Context context) {
-        final String accept = "application/json";
         Response<PipelineListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all Pipeline resources within the current subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PipelineInner> listBySubscription() {
-        return new PagedIterable<>(() -> listBySubscriptionSinglePage(),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return listBySubscription(Context.NONE);
     }
 
-    /**
-     * Lists all Pipeline resources within the current subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Pipeline list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PipelineInner> listBySubscription(Context context) {
         return new PagedIterable<>(() -> listBySubscriptionSinglePage(context),
@@ -1101,13 +864,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> approveConnectionWithResponseAsync(String resourceGroupName,
         String pipelineName, ResourceBody connection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.approveConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.approveConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            connection, context), () -> this.client.getContext());
     }
 
     /**
@@ -1124,11 +883,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> approveConnectionWithResponse(String resourceGroupName, String pipelineName,
         ResourceBody connection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.approveConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection,
-            Context.NONE);
+        return approveConnectionWithResponse(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
     /**
@@ -1146,10 +901,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> approveConnectionWithResponse(String resourceGroupName, String pipelineName,
         ResourceBody connection, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.approveConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            connection, context);
     }
 
     /**
@@ -1172,37 +926,14 @@ public final class PipelinesClientImpl implements PipelinesClient {
             ConnectionInner.class, ConnectionInner.class, this.client.getContext());
     }
 
-    /**
-     * Approves a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to approve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginApproveConnection(String resourceGroupName,
         String pipelineName, ResourceBody connection) {
-        Response<BinaryData> response = approveConnectionWithResponse(resourceGroupName, pipelineName, connection);
-        return this.client.<ConnectionInner, ConnectionInner>getLroResult(response, ConnectionInner.class,
-            ConnectionInner.class, Context.NONE);
+        return beginApproveConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
-    /**
-     * Approves a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to approve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginApproveConnection(String resourceGroupName,
         String pipelineName, ResourceBody connection, Context context) {
@@ -1230,38 +961,18 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Approves a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to approve.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionInner approveConnection(String resourceGroupName, String pipelineName, ResourceBody connection) {
-        return beginApproveConnection(resourceGroupName, pipelineName, connection).getFinalResult();
+        return approveConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
-    /**
-     * Approves a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to approve.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionInner approveConnection(String resourceGroupName, String pipelineName, ResourceBody connection,
         Context context) {
-        return beginApproveConnection(resourceGroupName, pipelineName, connection, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginApproveConnection(resourceGroupName, pipelineName, connection, context));
     }
 
     /**
@@ -1278,12 +989,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> executeActionWithResponseAsync(String resourceGroupName,
         String pipelineName, Action action) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.executeAction(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, action, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.executeAction(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            action, context), () -> this.client.getContext());
     }
 
     /**
@@ -1300,11 +1008,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> executeActionWithResponse(String resourceGroupName, String pipelineName,
         Action action) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.executeActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, action,
-            Context.NONE);
+        return executeActionWithResponse(resourceGroupName, pipelineName, action, Context.NONE);
     }
 
     /**
@@ -1322,10 +1026,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> executeActionWithResponse(String resourceGroupName, String pipelineName, Action action,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.executeActionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, action, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            action, context);
     }
 
     /**
@@ -1347,37 +1050,14 @@ public final class PipelinesClientImpl implements PipelinesClient {
             PipelineInner.class, PipelineInner.class, this.client.getContext());
     }
 
-    /**
-     * Executes a privileged or administrative action on the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param action The action to be executed on the Pipeline.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginExecuteAction(String resourceGroupName,
         String pipelineName, Action action) {
-        Response<BinaryData> response = executeActionWithResponse(resourceGroupName, pipelineName, action);
-        return this.client.<PipelineInner, PipelineInner>getLroResult(response, PipelineInner.class,
-            PipelineInner.class, Context.NONE);
+        return beginExecuteAction(resourceGroupName, pipelineName, action, Context.NONE);
     }
 
-    /**
-     * Executes a privileged or administrative action on the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param action The action to be executed on the Pipeline.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginExecuteAction(String resourceGroupName,
         String pipelineName, Action action, Context context) {
@@ -1403,37 +1083,17 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Executes a privileged or administrative action on the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param action The action to be executed on the Pipeline.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PipelineInner executeAction(String resourceGroupName, String pipelineName, Action action) {
-        return beginExecuteAction(resourceGroupName, pipelineName, action).getFinalResult();
+        return executeAction(resourceGroupName, pipelineName, action, Context.NONE);
     }
 
-    /**
-     * Executes a privileged or administrative action on the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param action The action to be executed on the Pipeline.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the pipeline resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PipelineInner executeAction(String resourceGroupName, String pipelineName, Action action, Context context) {
-        return beginExecuteAction(resourceGroupName, pipelineName, action, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginExecuteAction(resourceGroupName, pipelineName, action, context));
     }
 
     /**
@@ -1450,11 +1110,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ListFlowsByPipelineResultInner>> listWithResponseAsync(String resourceGroupName,
         String pipelineName, ConnectionIdList connections) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, accept, connections, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, connections, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1474,36 +1132,15 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists all Flows associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connections A list of connection identifiers used to filter the Flows to be retrieved.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of flow resources along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ListFlowsByPipelineResultInner> listWithResponse(String resourceGroupName, String pipelineName,
         ConnectionIdList connections, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, pipelineName, accept, connections, context);
+            resourceGroupName, pipelineName, APPLICATION_JSON, connections, context);
     }
 
-    /**
-     * Lists all Flows associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an array of flow resources.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ListFlowsByPipelineResultInner list(String resourceGroupName, String pipelineName) {
         final ConnectionIdList connections = null;
@@ -1525,12 +1162,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SchemasListResultInner>> listSchemasListWithResponseAsync(String resourceGroupName,
         String pipelineName, Schema schema) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSchemasList(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, schema, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSchemasList(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            schema, context), () -> this.client.getContext());
     }
 
     /**
@@ -1552,40 +1186,16 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists the schemas associated with a specific connection in the Pipeline. This operation has reached end of life
-     * support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param schema The schema(s) to retrieve for the specified connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the schemas list result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SchemasListResultInner> listSchemasListWithResponse(String resourceGroupName, String pipelineName,
         Schema schema, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.listSchemasListSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, schema, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            schema, context);
     }
 
-    /**
-     * Lists the schemas associated with a specific connection in the Pipeline. This operation has reached end of life
-     * support starting version 2025-05-30-preview. For schema support please create and use a FlowProfile resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param schema The schema(s) to retrieve for the specified connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the schemas list result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchemasListResultInner listSchemasList(String resourceGroupName, String pipelineName, Schema schema) {
         return listSchemasListWithResponse(resourceGroupName, pipelineName, schema, Context.NONE).getValue();
@@ -1605,13 +1215,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> rejectConnectionWithResponseAsync(String resourceGroupName,
         String pipelineName, ResourceBody connection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.rejectConnection(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.rejectConnection(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            connection, context), () -> this.client.getContext());
     }
 
     /**
@@ -1628,11 +1234,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rejectConnectionWithResponse(String resourceGroupName, String pipelineName,
         ResourceBody connection) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.rejectConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection,
-            Context.NONE);
+        return rejectConnectionWithResponse(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
     /**
@@ -1650,10 +1252,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> rejectConnectionWithResponse(String resourceGroupName, String pipelineName,
         ResourceBody connection, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.rejectConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, pipelineName, contentType, accept, connection, context);
+            this.client.getSubscriptionId(), resourceGroupName, pipelineName, APPLICATION_JSON, APPLICATION_JSON,
+            connection, context);
     }
 
     /**
@@ -1676,37 +1277,14 @@ public final class PipelinesClientImpl implements PipelinesClient {
             ConnectionInner.class, ConnectionInner.class, this.client.getContext());
     }
 
-    /**
-     * Rejects a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to reject.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginRejectConnection(String resourceGroupName,
         String pipelineName, ResourceBody connection) {
-        Response<BinaryData> response = rejectConnectionWithResponse(resourceGroupName, pipelineName, connection);
-        return this.client.<ConnectionInner, ConnectionInner>getLroResult(response, ConnectionInner.class,
-            ConnectionInner.class, Context.NONE);
+        return beginRejectConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
-    /**
-     * Rejects a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to reject.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginRejectConnection(String resourceGroupName,
         String pipelineName, ResourceBody connection, Context context) {
@@ -1734,38 +1312,18 @@ public final class PipelinesClientImpl implements PipelinesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Rejects a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to reject.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionInner rejectConnection(String resourceGroupName, String pipelineName, ResourceBody connection) {
-        return beginRejectConnection(resourceGroupName, pipelineName, connection).getFinalResult();
+        return rejectConnection(resourceGroupName, pipelineName, connection, Context.NONE);
     }
 
-    /**
-     * Rejects a pending connection request associated with the specified Pipeline.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param pipelineName The name of the pipeline on which to operate.
-     * @param connection The request body containing the connection to reject.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the connection resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ConnectionInner rejectConnection(String resourceGroupName, String pipelineName, ResourceBody connection,
         Context context) {
-        return beginRejectConnection(resourceGroupName, pipelineName, connection, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginRejectConnection(resourceGroupName, pipelineName, connection, context));
     }
 
     /**
@@ -1780,13 +1338,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PipelineInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PipelineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1800,11 +1355,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PipelineListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1819,11 +1370,9 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PipelineListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1838,13 +1387,10 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PipelineInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PipelineInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1858,11 +1404,7 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PipelineListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1877,10 +1419,8 @@ public final class PipelinesClientImpl implements PipelinesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PipelineInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<PipelineListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

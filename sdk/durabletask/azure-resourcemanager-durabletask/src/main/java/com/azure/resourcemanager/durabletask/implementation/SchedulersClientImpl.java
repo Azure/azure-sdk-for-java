@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.durabletask.implementation;
 
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.durabletask.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.durabletask.fluent.SchedulersClient;
@@ -406,6 +407,8 @@ public final class SchedulersClientImpl implements SchedulersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Scheduler.
      * 
@@ -419,11 +422,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SchedulerInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String schedulerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -442,35 +444,15 @@ public final class SchedulersClientImpl implements SchedulersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Scheduler along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SchedulerInner> getByResourceGroupWithResponse(String resourceGroupName, String schedulerName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerInner getByResourceGroup(String resourceGroupName, String schedulerName) {
         return getByResourceGroupWithResponse(resourceGroupName, schedulerName, Context.NONE).getValue();
@@ -490,13 +472,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String schedulerName, SchedulerInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -513,11 +491,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schedulerName,
         SchedulerInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, schedulerName, resource, Context.NONE);
     }
 
     /**
@@ -535,10 +509,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String schedulerName,
         SchedulerInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -561,37 +534,14 @@ public final class SchedulersClientImpl implements SchedulersClient {
             SchedulerInner.class, SchedulerInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SchedulerInner>, SchedulerInner> beginCreateOrUpdate(String resourceGroupName,
         String schedulerName, SchedulerInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, schedulerName, resource);
-        return this.client.<SchedulerInner, SchedulerInner>getLroResult(response, SchedulerInner.class,
-            SchedulerInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, schedulerName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SchedulerInner>, SchedulerInner> beginCreateOrUpdate(String resourceGroupName,
         String schedulerName, SchedulerInner resource, Context context) {
@@ -618,38 +568,18 @@ public final class SchedulersClientImpl implements SchedulersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerInner createOrUpdate(String resourceGroupName, String schedulerName, SchedulerInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, schedulerName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, schedulerName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerInner createOrUpdate(String resourceGroupName, String schedulerName, SchedulerInner resource,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, schedulerName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, schedulerName, resource, context));
     }
 
     /**
@@ -666,13 +596,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String schedulerName,
         SchedulerUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -689,11 +615,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String schedulerName,
         SchedulerUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, schedulerName, properties, Context.NONE);
     }
 
     /**
@@ -711,11 +633,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String schedulerName,
         SchedulerUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -737,37 +657,14 @@ public final class SchedulersClientImpl implements SchedulersClient {
             SchedulerInner.class, SchedulerInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SchedulerInner>, SchedulerInner> beginUpdate(String resourceGroupName,
         String schedulerName, SchedulerUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, schedulerName, properties);
-        return this.client.<SchedulerInner, SchedulerInner>getLroResult(response, SchedulerInner.class,
-            SchedulerInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, schedulerName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SchedulerInner>, SchedulerInner> beginUpdate(String resourceGroupName,
         String schedulerName, SchedulerUpdate properties, Context context) {
@@ -794,38 +691,17 @@ public final class SchedulersClientImpl implements SchedulersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerInner update(String resourceGroupName, String schedulerName, SchedulerUpdate properties) {
-        return beginUpdate(resourceGroupName, schedulerName, properties).getFinalResult();
+        return update(resourceGroupName, schedulerName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Durable Task Scheduler resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerInner update(String resourceGroupName, String schedulerName, SchedulerUpdate properties,
         Context context) {
-        return beginUpdate(resourceGroupName, schedulerName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, schedulerName, properties, context));
     }
 
     /**
@@ -840,10 +716,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String schedulerName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -858,8 +734,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String schedulerName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, schedulerName, Context.NONE);
     }
 
     /**
@@ -896,33 +771,13 @@ public final class SchedulersClientImpl implements SchedulersClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String schedulerName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, schedulerName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, schedulerName, Context.NONE);
     }
 
-    /**
-     * Delete a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String schedulerName,
         Context context) {
@@ -945,33 +800,16 @@ public final class SchedulersClientImpl implements SchedulersClient {
         return beginDeleteAsync(resourceGroupName, schedulerName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String schedulerName) {
-        beginDelete(resourceGroupName, schedulerName).getFinalResult();
+        delete(resourceGroupName, schedulerName, Context.NONE);
     }
 
-    /**
-     * Delete a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String schedulerName, Context context) {
-        beginDelete(resourceGroupName, schedulerName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, schedulerName, context));
     }
 
     /**
@@ -986,13 +824,12 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<SchedulerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1014,24 +851,6 @@ public final class SchedulersClientImpl implements SchedulersClient {
      * List Schedulers by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SchedulerInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<SchedulerListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Schedulers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1040,38 +859,18 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<SchedulerListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Schedulers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List Schedulers by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1088,13 +887,12 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<SchedulerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1113,22 +911,6 @@ public final class SchedulersClientImpl implements SchedulersClient {
     /**
      * List Schedulers by subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SchedulerInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<SchedulerListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Schedulers by subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1137,34 +919,18 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<SchedulerListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Schedulers by subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List Schedulers by subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Scheduler list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1186,12 +952,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SchedulerPrivateLinkResourceInner>> getPrivateLinkWithResponseAsync(String resourceGroupName,
         String schedulerName, String privateLinkResourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getPrivateLink(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateLinkResourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getPrivateLink(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateLinkResourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1212,38 +975,16 @@ public final class SchedulersClientImpl implements SchedulersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a private link resource for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateLinkResourceName The name of the private link associated with the Azure resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private link resource for the durable task scheduler along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SchedulerPrivateLinkResourceInner> getPrivateLinkWithResponse(String resourceGroupName,
         String schedulerName, String privateLinkResourceName, Context context) {
-        final String accept = "application/json";
         return service.getPrivateLinkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateLinkResourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateLinkResourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a private link resource for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateLinkResourceName The name of the private link associated with the Azure resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private link resource for the durable task scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SchedulerPrivateLinkResourceInner getPrivateLink(String resourceGroupName, String schedulerName,
         String privateLinkResourceName) {
@@ -1265,13 +1006,12 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerPrivateLinkResourceInner>>
         listPrivateLinksSinglePageAsync(String resourceGroupName, String schedulerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPrivateLinks(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context))
-            .<PagedResponse<SchedulerPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPrivateLinks(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1297,27 +1037,6 @@ public final class SchedulersClientImpl implements SchedulersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SchedulerPrivateLinkResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SchedulerPrivateLinkResourceInner> listPrivateLinksSinglePage(String resourceGroupName,
-        String schedulerName) {
-        final String accept = "application/json";
-        Response<SchedulerPrivateLinkResourceListResult> res
-            = service.listPrivateLinksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List private link resources for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1327,44 +1046,20 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerPrivateLinkResourceInner> listPrivateLinksSinglePage(String resourceGroupName,
         String schedulerName, Context context) {
-        final String accept = "application/json";
         Response<SchedulerPrivateLinkResourceListResult> res
             = service.listPrivateLinksSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List private link resources for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SchedulerPrivateLinkResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerPrivateLinkResourceInner> listPrivateLinks(String resourceGroupName,
         String schedulerName) {
-        return new PagedIterable<>(() -> listPrivateLinksSinglePage(resourceGroupName, schedulerName),
-            nextLink -> listPrivateLinksNextSinglePage(nextLink));
+        return listPrivateLinks(resourceGroupName, schedulerName, Context.NONE);
     }
 
-    /**
-     * List private link resources for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SchedulerPrivateLinkResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SchedulerPrivateLinkResourceInner> listPrivateLinks(String resourceGroupName,
         String schedulerName, Context context) {
@@ -1388,12 +1083,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateEndpointConnectionInner>> getPrivateEndpointConnectionWithResponseAsync(
         String resourceGroupName, String schedulerName, String privateEndpointConnectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getPrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-                privateEndpointConnectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getPrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
+            privateEndpointConnectionName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -1415,40 +1107,16 @@ public final class SchedulersClientImpl implements SchedulersClient {
             privateEndpointConnectionName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection for the durable task scheduler along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateEndpointConnectionInner> getPrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, Context context) {
-        final String accept = "application/json";
         return service.getPrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateEndpointConnectionName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateEndpointConnectionName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection for the durable task scheduler.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner getPrivateEndpointConnection(String resourceGroupName, String schedulerName,
         String privateEndpointConnectionName) {
@@ -1474,13 +1142,11 @@ public final class SchedulersClientImpl implements SchedulersClient {
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdatePrivateEndpointConnectionWithResponseAsync(
         String resourceGroupName, String schedulerName, String privateEndpointConnectionName,
         PrivateEndpointConnectionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdatePrivateEndpointConnection(this.client.getEndpoint(),
+        return withContext(
+            context -> service.createOrUpdatePrivateEndpointConnection(this.client.getEndpoint(),
                 this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-                privateEndpointConnectionName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                privateEndpointConnectionName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1499,11 +1165,8 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdatePrivateEndpointConnectionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-            privateEndpointConnectionName, contentType, accept, resource, Context.NONE);
+        return createOrUpdatePrivateEndpointConnectionWithResponse(resourceGroupName, schedulerName,
+            privateEndpointConnectionName, resource, Context.NONE);
     }
 
     /**
@@ -1524,11 +1187,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     private Response<BinaryData> createOrUpdatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdatePrivateEndpointConnectionSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-            privateEndpointConnectionName, contentType, accept, resource, context);
+            privateEndpointConnectionName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -1555,43 +1216,16 @@ public final class SchedulersClientImpl implements SchedulersClient {
             this.client.getContext());
     }
 
-    /**
-     * Create or update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginCreateOrUpdatePrivateEndpointConnection(String resourceGroupName, String schedulerName,
             String privateEndpointConnectionName, PrivateEndpointConnectionInner resource) {
-        Response<BinaryData> response = createOrUpdatePrivateEndpointConnectionWithResponse(resourceGroupName,
-            schedulerName, privateEndpointConnectionName, resource);
-        return this.client.<PrivateEndpointConnectionInner, PrivateEndpointConnectionInner>getLroResult(response,
-            PrivateEndpointConnectionInner.class, PrivateEndpointConnectionInner.class, Context.NONE);
+        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, schedulerName,
+            privateEndpointConnectionName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginCreateOrUpdatePrivateEndpointConnection(String resourceGroupName, String schedulerName,
@@ -1622,46 +1256,21 @@ public final class SchedulersClientImpl implements SchedulersClient {
             privateEndpointConnectionName, resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner createOrUpdatePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionInner resource) {
-        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, schedulerName,
-            privateEndpointConnectionName, resource).getFinalResult();
+        return createOrUpdatePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
+            resource, Context.NONE);
     }
 
-    /**
-     * Create or update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner createOrUpdatePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionInner resource,
         Context context) {
-        return beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName, schedulerName,
-            privateEndpointConnectionName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdatePrivateEndpointConnection(resourceGroupName,
+            schedulerName, privateEndpointConnectionName, resource, context));
     }
 
     /**
@@ -1681,13 +1290,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updatePrivateEndpointConnectionWithResponseAsync(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updatePrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-                privateEndpointConnectionName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updatePrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
+            privateEndpointConnectionName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1706,11 +1312,8 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updatePrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateEndpointConnectionName,
-            contentType, accept, properties, Context.NONE);
+        return updatePrivateEndpointConnectionWithResponse(resourceGroupName, schedulerName,
+            privateEndpointConnectionName, properties, Context.NONE);
     }
 
     /**
@@ -1731,11 +1334,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     private Response<BinaryData> updatePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updatePrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateEndpointConnectionName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -1762,43 +1363,16 @@ public final class SchedulersClientImpl implements SchedulersClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginUpdatePrivateEndpointConnection(String resourceGroupName, String schedulerName,
             String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties) {
-        Response<BinaryData> response = updatePrivateEndpointConnectionWithResponse(resourceGroupName, schedulerName,
-            privateEndpointConnectionName, properties);
-        return this.client.<PrivateEndpointConnectionInner, PrivateEndpointConnectionInner>getLroResult(response,
-            PrivateEndpointConnectionInner.class, PrivateEndpointConnectionInner.class, Context.NONE);
+        return beginUpdatePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
+            properties, Context.NONE);
     }
 
-    /**
-     * Update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PrivateEndpointConnectionInner>, PrivateEndpointConnectionInner>
         beginUpdatePrivateEndpointConnection(String resourceGroupName, String schedulerName,
@@ -1829,46 +1403,21 @@ public final class SchedulersClientImpl implements SchedulersClient {
             privateEndpointConnectionName, properties).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner updatePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties) {
-        return beginUpdatePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
-            properties).getFinalResult();
+        return updatePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
+            properties, Context.NONE);
     }
 
-    /**
-     * Update a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a private endpoint connection resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateEndpointConnectionInner updatePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, PrivateEndpointConnectionUpdate properties,
         Context context) {
-        return beginUpdatePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
-            properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdatePrivateEndpointConnection(resourceGroupName,
+            schedulerName, privateEndpointConnectionName, properties, context));
     }
 
     /**
@@ -1886,11 +1435,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deletePrivateEndpointConnectionWithResponseAsync(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName) {
-        return FluxUtil
-            .withContext(context -> service.deletePrivateEndpointConnection(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
-                privateEndpointConnectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deletePrivateEndpointConnection(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName,
+            privateEndpointConnectionName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1908,9 +1455,8 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deletePrivateEndpointConnectionWithResponse(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName) {
-        return service.deletePrivateEndpointConnectionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, schedulerName, privateEndpointConnectionName,
-            Context.NONE);
+        return deletePrivateEndpointConnectionWithResponse(resourceGroupName, schedulerName,
+            privateEndpointConnectionName, Context.NONE);
     }
 
     /**
@@ -1954,39 +1500,15 @@ public final class SchedulersClientImpl implements SchedulersClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName) {
-        Response<BinaryData> response = deletePrivateEndpointConnectionWithResponse(resourceGroupName, schedulerName,
-            privateEndpointConnectionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDeletePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName,
+            Context.NONE);
     }
 
-    /**
-     * Delete a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnection(String resourceGroupName,
         String schedulerName, String privateEndpointConnectionName, Context context) {
@@ -2014,41 +1536,19 @@ public final class SchedulersClientImpl implements SchedulersClient {
             privateEndpointConnectionName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deletePrivateEndpointConnection(String resourceGroupName, String schedulerName,
         String privateEndpointConnectionName) {
-        beginDeletePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName)
-            .getFinalResult();
+        deletePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName, Context.NONE);
     }
 
-    /**
-     * Delete a private endpoint connection for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param privateEndpointConnectionName The name of the private endpoint connection associated with the Azure
-     * resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deletePrivateEndpointConnection(String resourceGroupName, String schedulerName,
         String privateEndpointConnectionName, Context context) {
-        beginDeletePrivateEndpointConnection(resourceGroupName, schedulerName, privateEndpointConnectionName, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(beginDeletePrivateEndpointConnection(resourceGroupName, schedulerName,
+            privateEndpointConnectionName, context));
     }
 
     /**
@@ -2065,14 +1565,12 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PrivateEndpointConnectionInner>>
         listPrivateEndpointConnectionsSinglePageAsync(String resourceGroupName, String schedulerName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPrivateEndpointConnections(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept,
-                context))
-            .<PagedResponse<PrivateEndpointConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPrivateEndpointConnections(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2097,27 +1595,6 @@ public final class SchedulersClientImpl implements SchedulersClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PrivateEndpointConnection list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PrivateEndpointConnectionInner>
-        listPrivateEndpointConnectionsSinglePage(String resourceGroupName, String schedulerName) {
-        final String accept = "application/json";
-        Response<PrivateEndpointConnectionListResult> res
-            = service.listPrivateEndpointConnectionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List private endpoint connections for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -2127,44 +1604,20 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PrivateEndpointConnectionInner>
         listPrivateEndpointConnectionsSinglePage(String resourceGroupName, String schedulerName, Context context) {
-        final String accept = "application/json";
         Response<PrivateEndpointConnectionListResult> res
             = service.listPrivateEndpointConnectionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List private endpoint connections for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PrivateEndpointConnection list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PrivateEndpointConnectionInner> listPrivateEndpointConnections(String resourceGroupName,
         String schedulerName) {
-        return new PagedIterable<>(() -> listPrivateEndpointConnectionsSinglePage(resourceGroupName, schedulerName),
-            nextLink -> listPrivateEndpointConnectionsNextSinglePage(nextLink));
+        return listPrivateEndpointConnections(resourceGroupName, schedulerName, Context.NONE);
     }
 
-    /**
-     * List private endpoint connections for the durable task scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PrivateEndpointConnection list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PrivateEndpointConnectionInner> listPrivateEndpointConnections(String resourceGroupName,
         String schedulerName, Context context) {
@@ -2185,10 +1638,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> restartWithResponseAsync(String resourceGroupName, String schedulerName) {
-        return FluxUtil
-            .withContext(context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, schedulerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.restart(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, schedulerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2206,32 +1659,14 @@ public final class SchedulersClientImpl implements SchedulersClient {
         return restartWithResponseAsync(resourceGroupName, schedulerName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Restart a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> restartWithResponse(String resourceGroupName, String schedulerName, Context context) {
         return service.restartSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, schedulerName, context);
     }
 
-    /**
-     * Restart a Scheduler.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param schedulerName The name of the Scheduler.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void restart(String resourceGroupName, String schedulerName) {
         restartWithResponse(resourceGroupName, schedulerName, Context.NONE);
@@ -2249,13 +1684,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SchedulerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2269,11 +1701,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SchedulerListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2288,11 +1716,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SchedulerListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2307,13 +1733,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SchedulerInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2327,11 +1750,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SchedulerListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2346,11 +1765,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SchedulerListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2366,12 +1783,10 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SchedulerPrivateLinkResourceInner>>
         listPrivateLinksNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listPrivateLinksNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SchedulerPrivateLinkResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listPrivateLinksNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2385,11 +1800,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerPrivateLinkResourceInner> listPrivateLinksNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SchedulerPrivateLinkResourceListResult> res
-            = service.listPrivateLinksNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listPrivateLinksNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2405,11 +1816,9 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SchedulerPrivateLinkResourceInner> listPrivateLinksNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SchedulerPrivateLinkResourceListResult> res
-            = service.listPrivateLinksNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listPrivateLinksNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -2425,12 +1834,11 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PrivateEndpointConnectionInner>>
         listPrivateEndpointConnectionsNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listPrivateEndpointConnectionsNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PrivateEndpointConnectionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listPrivateEndpointConnectionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2445,11 +1853,7 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PrivateEndpointConnectionInner>
         listPrivateEndpointConnectionsNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PrivateEndpointConnectionListResult> res
-            = service.listPrivateEndpointConnectionsNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listPrivateEndpointConnectionsNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -2465,10 +1869,8 @@ public final class SchedulersClientImpl implements SchedulersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PrivateEndpointConnectionInner> listPrivateEndpointConnectionsNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<PrivateEndpointConnectionListResult> res
-            = service.listPrivateEndpointConnectionsNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<PrivateEndpointConnectionListResult> res = service.listPrivateEndpointConnectionsNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

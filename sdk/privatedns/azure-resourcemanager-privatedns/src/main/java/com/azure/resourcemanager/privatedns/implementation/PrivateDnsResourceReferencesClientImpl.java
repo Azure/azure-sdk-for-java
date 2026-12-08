@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.privatedns.implementation;
 
+import static com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.privatedns.fluent.PrivateDnsResourceReferencesClient;
 import com.azure.resourcemanager.privatedns.fluent.models.PrivateDnsResourceReferenceResultInner;
 import com.azure.resourcemanager.privatedns.models.PrivateDnsResourceReferenceRequest;
@@ -68,38 +70,33 @@ public final class PrivateDnsResourceReferencesClientImpl implements PrivateDnsR
             @BodyParam("application/json") PrivateDnsResourceReferenceRequest parameters, Context context);
     }
 
-    /**
-     * Returns the private DNS zone records specified by the referencing targetResourceIds.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the properties of the private DNS Resource Reference Result along with {@link Response} on
-     * successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<PrivateDnsResourceReferenceResultInner>>
         getByTargetResourcesWithResponseAsync(PrivateDnsResourceReferenceRequest parameters) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByTargetResources(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByTargetResources(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -116,67 +113,35 @@ public final class PrivateDnsResourceReferencesClientImpl implements PrivateDnsR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PrivateDnsResourceReferenceResultInner>>
         getByTargetResourcesWithResponseAsync(PrivateDnsResourceReferenceRequest parameters, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getByTargetResources(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Returns the private DNS zone records specified by the referencing targetResourceIds.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the properties of the private DNS Resource Reference Result on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PrivateDnsResourceReferenceResultInner>
         getByTargetResourcesAsync(PrivateDnsResourceReferenceRequest parameters) {
         return getByTargetResourcesWithResponseAsync(parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns the private DNS zone records specified by the referencing targetResourceIds.
-     * 
-     * @param parameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the properties of the private DNS Resource Reference Result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PrivateDnsResourceReferenceResultInner>
         getByTargetResourcesWithResponse(PrivateDnsResourceReferenceRequest parameters, Context context) {
         return getByTargetResourcesWithResponseAsync(parameters, context).block();
     }
 
-    /**
-     * Returns the private DNS zone records specified by the referencing targetResourceIds.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return represents the properties of the private DNS Resource Reference Result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PrivateDnsResourceReferenceResultInner getByTargetResources(PrivateDnsResourceReferenceRequest parameters) {
         return getByTargetResourcesWithResponse(parameters, Context.NONE).getValue();

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.workloadorchestration.fluent.InstanceHistoriesClient;
 import com.azure.resourcemanager.workloadorchestration.fluent.models.InstanceHistoryInner;
 import com.azure.resourcemanager.workloadorchestration.implementation.models.InstanceHistoryListResult;
@@ -121,6 +122,8 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get InstanceHistory Resource.
      * 
@@ -137,12 +140,9 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InstanceHistoryInner>> getWithResponseAsync(String resourceGroupName, String targetName,
         String solutionName, String instanceName, String instanceHistoryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, targetName, solutionName, instanceName,
-                instanceHistoryName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, targetName, solutionName, instanceName,
+            instanceHistoryName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -165,41 +165,15 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get InstanceHistory Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param targetName Name of the target.
-     * @param solutionName Name of the solution.
-     * @param instanceName Name of the instance.
-     * @param instanceHistoryName Name of the instance history.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instanceHistory Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InstanceHistoryInner> getWithResponse(String resourceGroupName, String targetName,
         String solutionName, String instanceName, String instanceHistoryName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, targetName, solutionName, instanceName, instanceHistoryName, accept, context);
+            resourceGroupName, targetName, solutionName, instanceName, instanceHistoryName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get InstanceHistory Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param targetName Name of the target.
-     * @param solutionName Name of the solution.
-     * @param instanceName Name of the instance.
-     * @param instanceHistoryName Name of the instance history.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return instanceHistory Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public InstanceHistoryInner get(String resourceGroupName, String targetName, String solutionName,
         String instanceName, String instanceHistoryName) {
@@ -223,14 +197,12 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InstanceHistoryInner>> listByInstanceSinglePageAsync(String resourceGroupName,
         String targetName, String solutionName, String instanceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByInstance(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, targetName, solutionName, instanceName, accept,
-                context))
-            .<PagedResponse<InstanceHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstance(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, targetName, solutionName, instanceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -260,29 +232,6 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
      * @param targetName Name of the target.
      * @param solutionName Name of the solution.
      * @param instanceName Name of the instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a InstanceHistory list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<InstanceHistoryInner> listByInstanceSinglePage(String resourceGroupName, String targetName,
-        String solutionName, String instanceName) {
-        final String accept = "application/json";
-        Response<InstanceHistoryListResult> res = service.listByInstanceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, targetName, solutionName,
-            instanceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List InstanceHistory Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param targetName Name of the target.
-     * @param solutionName Name of the solution.
-     * @param instanceName Name of the instance.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -292,47 +241,20 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InstanceHistoryInner> listByInstanceSinglePage(String resourceGroupName, String targetName,
         String solutionName, String instanceName, Context context) {
-        final String accept = "application/json";
         Response<InstanceHistoryListResult> res = service.listByInstanceSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, targetName, solutionName,
-            instanceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            instanceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List InstanceHistory Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param targetName Name of the target.
-     * @param solutionName Name of the solution.
-     * @param instanceName Name of the instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a InstanceHistory list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InstanceHistoryInner> listByInstance(String resourceGroupName, String targetName,
         String solutionName, String instanceName) {
-        return new PagedIterable<>(
-            () -> listByInstanceSinglePage(resourceGroupName, targetName, solutionName, instanceName),
-            nextLink -> listByInstanceNextSinglePage(nextLink));
+        return listByInstance(resourceGroupName, targetName, solutionName, instanceName, Context.NONE);
     }
 
-    /**
-     * List InstanceHistory Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param targetName Name of the target.
-     * @param solutionName Name of the solution.
-     * @param instanceName Name of the instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a InstanceHistory list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<InstanceHistoryInner> listByInstance(String resourceGroupName, String targetName,
         String solutionName, String instanceName, Context context) {
@@ -353,12 +275,10 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InstanceHistoryInner>> listByInstanceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InstanceHistoryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByInstanceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -372,11 +292,7 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InstanceHistoryInner> listByInstanceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<InstanceHistoryListResult> res
-            = service.listByInstanceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByInstanceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -391,10 +307,8 @@ public final class InstanceHistoriesClientImpl implements InstanceHistoriesClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InstanceHistoryInner> listByInstanceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<InstanceHistoryListResult> res
-            = service.listByInstanceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByInstanceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.machinelearning.fluent.ModelVersionsClient;
@@ -199,6 +200,8 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get version.
      * 
@@ -214,11 +217,9 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ModelVersionInner>> getWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, String version) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -240,39 +241,15 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return version along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ModelVersionInner> getWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, name, version, accept, context);
+            resourceGroupName, workspaceName, name, version, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return version.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ModelVersionInner get(String resourceGroupName, String workspaceName, String name, String version) {
         return getWithResponse(resourceGroupName, workspaceName, name, version, Context.NONE).getValue();
@@ -295,13 +272,9 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ModelVersionInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String name, String version, ModelVersionInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -324,43 +297,16 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ModelVersionInner> createOrUpdateWithResponse(String resourceGroupName, String workspaceName,
         String name, String version, ModelVersionInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Create or update version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Version entity to create or update.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return azure Resource Manager resource envelope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ModelVersionInner createOrUpdate(String resourceGroupName, String workspaceName, String name, String version,
         ModelVersionInner body) {
@@ -383,10 +329,10 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName, String name,
         String version) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -407,19 +353,7 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, Context context) {
@@ -427,17 +361,7 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, context);
     }
 
-    /**
-     * Delete version.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String name, String version) {
         deleteWithResponse(resourceGroupName, workspaceName, name, version, Context.NONE);
@@ -469,14 +393,13 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     private Mono<PagedResponse<ModelVersionInner>> listSinglePageAsync(String resourceGroupName, String workspaceName,
         String name, String skip, String orderBy, Integer top, String version, String description, Integer offset,
         String tags, String properties, String feed, ListViewType listViewType) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip, orderBy, top, version,
-                description, offset, tags, properties, feed, listViewType, accept, context))
-            .<PagedResponse<ModelVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, name, skip, orderBy, top, version, description, offset, tags,
+                    properties, feed, listViewType, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -553,39 +476,6 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
      * @param properties Comma-separated list of property names (and optionally values). Example: prop1,prop2=value2.
      * @param feed Name of the feed.
      * @param listViewType View type for including/excluding (for example) archived entities.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of ModelVersion entities along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ModelVersionInner> listSinglePage(String resourceGroupName, String workspaceName, String name,
-        String skip, String orderBy, Integer top, String version, String description, Integer offset, String tags,
-        String properties, String feed, ListViewType listViewType) {
-        final String accept = "application/json";
-        Response<ModelVersionResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip,
-            orderBy, top, version, description, offset, tags, properties, feed, listViewType, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List model versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param skip Continuation token for pagination.
-     * @param orderBy Ordering of list.
-     * @param top Maximum number of records to return.
-     * @param version Model version.
-     * @param description Model description.
-     * @param offset Number of initial results to skip.
-     * @param tags Comma-separated list of tag names (and optionally values). Example: tag1,tag2=value2.
-     * @param properties Comma-separated list of property names (and optionally values). Example: prop1,prop2=value2.
-     * @param feed Name of the feed.
-     * @param listViewType View type for including/excluding (for example) archived entities.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -596,25 +486,14 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     private PagedResponse<ModelVersionInner> listSinglePage(String resourceGroupName, String workspaceName, String name,
         String skip, String orderBy, Integer top, String version, String description, Integer offset, String tags,
         String properties, String feed, ListViewType listViewType, Context context) {
-        final String accept = "application/json";
-        Response<ModelVersionResourceArmPaginatedResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, skip,
-            orderBy, top, version, description, offset, tags, properties, feed, listViewType, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ModelVersionResourceArmPaginatedResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                resourceGroupName, workspaceName, name, skip, orderBy, top, version, description, offset, tags,
+                properties, feed, listViewType, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List model versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of ModelVersion entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ModelVersionInner> list(String resourceGroupName, String workspaceName, String name) {
         final String skip = null;
@@ -627,33 +506,11 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
         final String properties = null;
         final String feed = null;
         final ListViewType listViewType = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, name, skip, orderBy, top,
-            version, description, offset, tags, properties, feed, listViewType),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, name, skip, orderBy, top, version, description, offset, tags,
+            properties, feed, listViewType, Context.NONE);
     }
 
-    /**
-     * List model versions.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param skip Continuation token for pagination.
-     * @param orderBy Ordering of list.
-     * @param top Maximum number of records to return.
-     * @param version Model version.
-     * @param description Model description.
-     * @param offset Number of initial results to skip.
-     * @param tags Comma-separated list of tag names (and optionally values). Example: tag1,tag2=value2.
-     * @param properties Comma-separated list of property names (and optionally values). Example: prop1,prop2=value2.
-     * @param feed Name of the feed.
-     * @param listViewType View type for including/excluding (for example) archived entities.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a paginated list of ModelVersion entities as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ModelVersionInner> list(String resourceGroupName, String workspaceName, String name,
         String skip, String orderBy, Integer top, String version, String description, Integer offset, String tags,
@@ -680,12 +537,9 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> publishWithResponseAsync(String resourceGroupName, String workspaceName,
         String name, String version, DestinationAsset body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.publish(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.publish(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -704,10 +558,7 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> publishWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, DestinationAsset body) {
-        final String contentType = "application/json";
-        return service.publishSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, body,
-            Context.NONE);
+        return publishWithResponse(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
     /**
@@ -727,9 +578,8 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> publishWithResponse(String resourceGroupName, String workspaceName, String name,
         String version, DestinationAsset body, Context context) {
-        final String contentType = "application/json";
         return service.publishSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, contentType, body,
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, name, version, APPLICATION_JSON, body,
             context);
     }
 
@@ -755,40 +605,14 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Publish version asset into registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Destination registry info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPublish(String resourceGroupName, String workspaceName, String name,
         String version, DestinationAsset body) {
-        Response<BinaryData> response = publishWithResponse(resourceGroupName, workspaceName, name, version, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginPublish(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Publish version asset into registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Destination registry info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginPublish(String resourceGroupName, String workspaceName, String name,
         String version, DestinationAsset body, Context context) {
@@ -817,41 +641,19 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Publish version asset into registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Destination registry info.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void publish(String resourceGroupName, String workspaceName, String name, String version,
         DestinationAsset body) {
-        beginPublish(resourceGroupName, workspaceName, name, version, body).getFinalResult();
+        publish(resourceGroupName, workspaceName, name, version, body, Context.NONE);
     }
 
-    /**
-     * Publish version asset into registry.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Name of Azure Machine Learning workspace.
-     * @param name Container name. This is case-sensitive.
-     * @param version Version identifier. This is case-sensitive.
-     * @param body Destination registry info.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void publish(String resourceGroupName, String workspaceName, String name, String version,
         DestinationAsset body, Context context) {
-        beginPublish(resourceGroupName, workspaceName, name, version, body, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginPublish(resourceGroupName, workspaceName, name, version, body, context));
     }
 
     /**
@@ -868,11 +670,10 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ModelVersionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ModelVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -888,11 +689,7 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelVersionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ModelVersionResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -909,10 +706,8 @@ public final class ModelVersionsClientImpl implements ModelVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ModelVersionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ModelVersionResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

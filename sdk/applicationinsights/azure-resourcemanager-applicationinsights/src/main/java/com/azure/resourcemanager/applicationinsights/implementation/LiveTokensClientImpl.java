@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.LiveTokensClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.LiveTokenResponseInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,10 @@ public final class LiveTokensClientImpl implements LiveTokensClient {
             Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_ZERO_ONE_FOUR = "2021-10-14";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * **Gets an access token for live metrics stream data.**.
      * 
@@ -87,11 +92,8 @@ public final class LiveTokensClientImpl implements LiveTokensClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<LiveTokenResponseInner>> getWithResponseAsync(String resourceUri) {
-        final String apiVersion = "2021-10-14";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceUri, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ONE_FOUR,
+            resourceUri, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -108,32 +110,14 @@ public final class LiveTokensClientImpl implements LiveTokensClient {
         return getWithResponseAsync(resourceUri).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * **Gets an access token for live metrics stream data.**.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response to a live token query along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<LiveTokenResponseInner> getWithResponse(String resourceUri, Context context) {
-        final String apiVersion = "2021-10-14";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, resourceUri, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_ZERO_ONE_FOUR, resourceUri,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * **Gets an access token for live metrics stream data.**.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response to a live token query.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LiveTokenResponseInner get(String resourceUri) {
         return getWithResponse(resourceUri, Context.NONE).getValue();

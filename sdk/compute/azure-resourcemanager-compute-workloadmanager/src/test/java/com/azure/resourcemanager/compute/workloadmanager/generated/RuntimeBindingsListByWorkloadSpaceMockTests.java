@@ -25,7 +25,7 @@ public final class RuntimeBindingsListByWorkloadSpaceMockTests {
     @Test
     public void testListByWorkloadSpace() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Failed\",\"providerResourceId\":\"qxj\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"idokgjlj\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"ServerlessContainers\",\"location\":\"ltbgsncghkj\",\"tags\":{\"xbf\":\"zhbijhtxfv\"},\"id\":\"mxnehmp\",\"name\":\"ec\",\"type\":\"godebfqkkrbmpu\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Accepted\",\"providerResourceId\":\"tvtc\",\"state\":\"Pending\",\"ownership\":\"Referenced\",\"message\":\"qmcbxvwvxyslqbhs\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"ytkblmpew\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"ServerlessContainers\",\"id\":\"rvrnsvshqjohxc\",\"name\":\"sbfov\",\"type\":\"srruvwbhsqfsubcg\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,12 @@ public final class RuntimeBindingsListByWorkloadSpaceMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<RuntimeBinding> response = manager.runtimeBindings()
-            .listByWorkloadSpace("wutttxfvjrbi", "phxepcyvahf", com.azure.core.util.Context.NONE);
+        PagedIterable<RuntimeBinding> response
+            = manager.runtimeBindings().listByWorkloadSpace("xqzvszjfa", "vjfdx", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ltbgsncghkj", response.iterator().next().location());
-        Assertions.assertEquals("zhbijhtxfv", response.iterator().next().tags().get("xbf"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             response.iterator().next().properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("idokgjlj",
+        Assertions.assertEquals("ytkblmpew",
             response.iterator().next().properties().networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED,
             response.iterator().next().properties().networkProfile().egressMode());

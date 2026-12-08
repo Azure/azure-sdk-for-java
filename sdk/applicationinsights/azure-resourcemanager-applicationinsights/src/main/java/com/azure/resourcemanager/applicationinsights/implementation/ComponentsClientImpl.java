@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.ComponentsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentInner;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ComponentPurgeResponseInner;
@@ -247,6 +248,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW = "2025-01-23-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns an Application Insights component.
      * 
@@ -261,12 +266,9 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentInner>>
         getByResourceGroupWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -286,36 +288,15 @@ public final class ComponentsClientImpl implements ComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentInner> getByResourceGroupWithResponse(String resourceGroupName,
         String resourceName, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return service.getByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, accept, context);
+        return service.getByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentInner getByResourceGroup(String resourceGroupName, String resourceName) {
         return getByResourceGroupWithResponse(resourceGroupName, resourceName, Context.NONE).getValue();
@@ -337,14 +318,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, ApplicationInsightsComponentInner insightProperties) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept,
-                insightProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, APPLICATION_JSON, APPLICATION_JSON, insightProperties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -366,41 +343,16 @@ public final class ComponentsClientImpl implements ComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates (or updates) an Application Insights component. Note: You cannot specify a different value for
-     * InstrumentationKey nor AppId in the Put operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param insightProperties Properties that need to be specified to create an Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentInner> createOrUpdateWithResponse(String resourceGroupName,
         String resourceName, ApplicationInsightsComponentInner insightProperties, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, insightProperties, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            insightProperties, context);
     }
 
-    /**
-     * Creates (or updates) an Application Insights component. Note: You cannot specify a different value for
-     * InstrumentationKey nor AppId in the Put operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param insightProperties Properties that need to be specified to create an Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentInner createOrUpdate(String resourceGroupName, String resourceName,
         ApplicationInsightsComponentInner insightProperties) {
@@ -422,14 +374,9 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentInner>> updateTagsWithResponseAsync(String resourceGroupName,
         String resourceName, TagsResource componentTags) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.updateTags(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                    resourceGroupName, resourceName, contentType, accept, componentTags, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, APPLICATION_JSON, APPLICATION_JSON, componentTags, context), () -> this.client.getContext());
     }
 
     /**
@@ -450,39 +397,16 @@ public final class ComponentsClientImpl implements ComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates an existing component's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param componentTags Updated tag information to set into the component instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentInner> updateTagsWithResponse(String resourceGroupName,
         String resourceName, TagsResource componentTags, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateTagsSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, componentTags, context);
+        return service.updateTagsSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON,
+            componentTags, context);
     }
 
-    /**
-     * Updates an existing component's tags. To update other fields use the CreateOrUpdate method.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param componentTags Updated tag information to set into the component instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Application Insights component definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentInner updateTags(String resourceGroupName, String resourceName,
         TagsResource componentTags) {
@@ -501,11 +425,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName) {
-        final String apiVersion = "2025-01-23-preview";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -523,33 +446,14 @@ public final class ComponentsClientImpl implements ComponentsClient {
         return deleteWithResponseAsync(resourceGroupName, resourceName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, context);
     }
 
-    /**
-     * Deletes an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName) {
         deleteWithResponse(resourceGroupName, resourceName, Context.NONE);
@@ -568,14 +472,12 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationInsightsComponentInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ApplicationInsightsComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -598,26 +500,6 @@ public final class ComponentsClientImpl implements ComponentsClient {
      * Gets a list of Application Insights components within a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Application Insights components within a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplicationInsightsComponentInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res
-            = service.listByResourceGroupSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets a list of Application Insights components within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -627,41 +509,19 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res = service.listByResourceGroupSync(
-            this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ApplicationInsightsComponentListResult> res
+            = service.listByResourceGroupSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets a list of Application Insights components within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Application Insights components within a resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationInsightsComponentInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Gets a list of Application Insights components within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Application Insights components within a resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationInsightsComponentInner> listByResourceGroup(String resourceGroupName,
         Context context) {
@@ -679,14 +539,12 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationInsightsComponentInner>> listSinglePageAsync() {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<ApplicationInsightsComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -705,23 +563,6 @@ public final class ComponentsClientImpl implements ComponentsClient {
     /**
      * Gets a list of all Application Insights components within a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all Application Insights components within a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplicationInsightsComponentInner> listSinglePage() {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res = service.listSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets a list of all Application Insights components within a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -730,37 +571,18 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listSinglePage(Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res
-            = service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ApplicationInsightsComponentListResult> res = service.listSync(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW, this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets a list of all Application Insights components within a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all Application Insights components within a subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationInsightsComponentInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Gets a list of all Application Insights components within a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of all Application Insights components within a subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplicationInsightsComponentInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context), nextLink -> listNextSinglePage(nextLink, context));
@@ -790,13 +612,9 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComponentPurgeResponseInner>> purgeWithResponseAsync(String resourceGroupName,
         String resourceName, ComponentPurgeBody body) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.purge(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.purge(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW, this.client.getSubscriptionId(), resourceGroupName,
+            resourceName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -826,57 +644,16 @@ public final class ComponentsClientImpl implements ComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Purges data in an Application Insights component by a set of user-defined filters.
-     * 
-     * In order to manage system resources, purge requests are throttled at 50 requests per hour. You should batch the
-     * execution of purge requests by sending a single command whose predicate includes all user identities that require
-     * purging. Use the in operator to specify multiple identities. You should run the query prior to using for a purge
-     * request to verify that the results are expected.
-     * Note: this operation is intended for Classic resources, for workspace-based Application Insights resource please
-     * run purge operation (directly on the
-     * workspace)(https://docs.microsoft.com/en-us/rest/api/loganalytics/workspace-purge/purge) , scoped to specific
-     * resource id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param body Describes the body of a request to purge data in a single table of an Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing operationId for a specific purge action along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComponentPurgeResponseInner> purgeWithResponse(String resourceGroupName, String resourceName,
         ComponentPurgeBody body, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.purgeSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, contentType, accept, body, context);
+        return service.purgeSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, APPLICATION_JSON, APPLICATION_JSON, body,
+            context);
     }
 
-    /**
-     * Purges data in an Application Insights component by a set of user-defined filters.
-     * 
-     * In order to manage system resources, purge requests are throttled at 50 requests per hour. You should batch the
-     * execution of purge requests by sending a single command whose predicate includes all user identities that require
-     * purging. Use the in operator to specify multiple identities. You should run the query prior to using for a purge
-     * request to verify that the results are expected.
-     * Note: this operation is intended for Classic resources, for workspace-based Application Insights resource please
-     * run purge operation (directly on the
-     * workspace)(https://docs.microsoft.com/en-us/rest/api/loganalytics/workspace-purge/purge) , scoped to specific
-     * resource id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param body Describes the body of a request to purge data in a single table of an Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response containing operationId for a specific purge action.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComponentPurgeResponseInner purge(String resourceGroupName, String resourceName, ComponentPurgeBody body) {
         return purgeWithResponse(resourceGroupName, resourceName, body, Context.NONE).getValue();
@@ -897,12 +674,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ComponentPurgeStatusResponseInner>> getPurgeStatusWithResponseAsync(String resourceGroupName,
         String resourceName, String purgeId) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getPurgeStatus(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, purgeId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getPurgeStatus(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, purgeId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -923,38 +698,15 @@ public final class ComponentsClientImpl implements ComponentsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get status for an ongoing purge operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param purgeId In a purge status request, this is the Id of the operation the status of which is returned.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return status for an ongoing purge operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ComponentPurgeStatusResponseInner> getPurgeStatusWithResponse(String resourceGroupName,
         String resourceName, String purgeId, Context context) {
-        final String apiVersion = "2025-01-23-preview";
-        final String accept = "application/json";
-        return service.getPurgeStatusSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, purgeId, accept, context);
+        return service.getPurgeStatusSync(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_ONE_TWO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, purgeId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get status for an ongoing purge operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param purgeId In a purge status request, this is the Id of the operation the status of which is returned.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return status for an ongoing purge operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ComponentPurgeStatusResponseInner getPurgeStatus(String resourceGroupName, String resourceName,
         String purgeId) {
@@ -974,13 +726,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationInsightsComponentInner>>
         listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplicationInsightsComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -994,11 +743,7 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1014,11 +759,9 @@ public final class ComponentsClientImpl implements ComponentsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ApplicationInsightsComponentListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1033,11 +776,10 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplicationInsightsComponentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplicationInsightsComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1051,11 +793,7 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ApplicationInsightsComponentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1070,10 +808,8 @@ public final class ComponentsClientImpl implements ComponentsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplicationInsightsComponentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ApplicationInsightsComponentListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

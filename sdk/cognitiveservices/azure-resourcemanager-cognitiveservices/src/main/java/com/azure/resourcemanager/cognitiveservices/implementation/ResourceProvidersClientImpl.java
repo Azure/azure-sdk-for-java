@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.CalculateModelCapacityResultInner;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.DomainAvailabilityInner;
@@ -113,6 +114,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @BodyParam("application/json") CalculateModelCapacityParameter parameters, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Check available SKUs.
      * 
@@ -126,12 +129,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuAvailabilityListResultInner>> checkSkuAvailabilityWithResponseAsync(String location,
         CheckSkuAvailabilityParameter parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkSkuAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkSkuAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -151,36 +152,15 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check available SKUs.
-     * 
-     * @param location The location name.
-     * @param parameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return check SKU availability result list along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuAvailabilityListResultInner> checkSkuAvailabilityWithResponse(String location,
         CheckSkuAvailabilityParameter parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkSkuAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), location, contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Check available SKUs.
-     * 
-     * @param location The location name.
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return check SKU availability result list.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuAvailabilityListResultInner checkSkuAvailability(String location,
         CheckSkuAvailabilityParameter parameters) {
@@ -199,12 +179,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DomainAvailabilityInner>>
         checkDomainAvailabilityWithResponseAsync(CheckDomainAvailabilityParameter parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkDomainAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkDomainAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -221,34 +199,15 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         return checkDomainAvailabilityWithResponseAsync(parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check whether a domain is available.
-     * 
-     * @param parameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return domain availability along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DomainAvailabilityInner>
         checkDomainAvailabilityWithResponse(CheckDomainAvailabilityParameter parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.checkDomainAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Check whether a domain is available.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return domain availability.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DomainAvailabilityInner checkDomainAvailability(CheckDomainAvailabilityParameter parameters) {
         return checkDomainAvailabilityWithResponse(parameters, Context.NONE).getValue();
@@ -266,12 +225,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CalculateModelCapacityResultInner>>
         calculateModelCapacityWithResponseAsync(CalculateModelCapacityParameter parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.calculateModelCapacity(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.calculateModelCapacity(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -289,34 +246,15 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         return calculateModelCapacityWithResponseAsync(parameters).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Model capacity calculator.
-     * 
-     * @param parameters The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return calculate Model Capacity result along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CalculateModelCapacityResultInner>
         calculateModelCapacityWithResponse(CalculateModelCapacityParameter parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.calculateModelCapacitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), contentType, accept, parameters, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Model capacity calculator.
-     * 
-     * @param parameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return calculate Model Capacity result.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CalculateModelCapacityResultInner calculateModelCapacity(CalculateModelCapacityParameter parameters) {
         return calculateModelCapacityWithResponse(parameters, Context.NONE).getValue();

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.ManagedComputeCapacitiesClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ManagedComputeCapacityInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.ManagedComputeCapacityListResult;
@@ -99,6 +100,8 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the managed compute capacities for a subscription. Returns available capacity
      * per accelerator type, including deployment size information.
@@ -123,13 +126,12 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedComputeCapacityInner>> listSinglePageAsync(String offer, String acceleratorType,
         String deploymentId, String location) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), offer, acceleratorType, deploymentId, location, accept, context))
-            .<PagedResponse<ManagedComputeCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), offer,
+                    acceleratorType, deploymentId, location, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -193,37 +195,6 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
      * nonblank location must match the parent account location, ignoring case and
      * surrounding whitespace, or the request returns HTTP 400. Capacity is still
      * returned for the deployment's backend region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed compute capacities for a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ManagedComputeCapacityInner> listSinglePage(String offer, String acceleratorType,
-        String deploymentId, String location) {
-        final String accept = "application/json";
-        Response<ManagedComputeCapacityListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                offer, acceleratorType, deploymentId, location, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the managed compute capacities for a subscription. Returns available capacity
-     * per accelerator type, including deployment size information.
-     * 
-     * @param offer The offer name to query capacity for (required).
-     * @param acceleratorType Optional accelerator type filter to narrow results to a specific accelerator type.
-     * @param deploymentId Optional deployment resource ID. When provided, returns capacity for the specific region
-     * where the deployment is hosted rather than the best available region.
-     * @param location Optional Azure location used to select a DataZone scope. Without a deployment ID,
-     * omitted or blank location returns Global and both US and EU DataZone capacities.
-     * A supported location returns Global and the matching DataZone capacities; an
-     * unsupported location returns Global capacity only. With a deployment ID, a
-     * nonblank location must match the parent account location, ignoring case and
-     * surrounding whitespace, or the request returns HTTP 400. Capacity is still
-     * returned for the deployment's backend region.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -233,54 +204,22 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedComputeCapacityInner> listSinglePage(String offer, String acceleratorType,
         String deploymentId, String location, Context context) {
-        final String accept = "application/json";
         Response<ManagedComputeCapacityListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                offer, acceleratorType, deploymentId, location, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                offer, acceleratorType, deploymentId, location, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the managed compute capacities for a subscription. Returns available capacity
-     * per accelerator type, including deployment size information.
-     * 
-     * @param offer The offer name to query capacity for (required).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed compute capacities for a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedComputeCapacityInner> list(String offer) {
         final String acceleratorType = null;
         final String deploymentId = null;
         final String location = null;
-        return new PagedIterable<>(() -> listSinglePage(offer, acceleratorType, deploymentId, location),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(offer, acceleratorType, deploymentId, location, Context.NONE);
     }
 
-    /**
-     * Gets the managed compute capacities for a subscription. Returns available capacity
-     * per accelerator type, including deployment size information.
-     * 
-     * @param offer The offer name to query capacity for (required).
-     * @param acceleratorType Optional accelerator type filter to narrow results to a specific accelerator type.
-     * @param deploymentId Optional deployment resource ID. When provided, returns capacity for the specific region
-     * where the deployment is hosted rather than the best available region.
-     * @param location Optional Azure location used to select a DataZone scope. Without a deployment ID,
-     * omitted or blank location returns Global and both US and EU DataZone capacities.
-     * A supported location returns Global and the matching DataZone capacities; an
-     * unsupported location returns Global capacity only. With a deployment ID, a
-     * nonblank location must match the parent account location, ignoring case and
-     * surrounding whitespace, or the request returns HTTP 400. Capacity is still
-     * returned for the deployment's backend region.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the managed compute capacities for a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ManagedComputeCapacityInner> list(String offer, String acceleratorType, String deploymentId,
         String location, Context context) {
@@ -300,11 +239,10 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ManagedComputeCapacityInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ManagedComputeCapacityInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -318,11 +256,7 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedComputeCapacityInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ManagedComputeCapacityListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -337,10 +271,8 @@ public final class ManagedComputeCapacitiesClientImpl implements ManagedComputeC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ManagedComputeCapacityInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ManagedComputeCapacityListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

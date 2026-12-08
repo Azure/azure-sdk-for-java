@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class SupportedVersion implements JsonSerializable<SupportedVersion
      * @throws IOException If an error occurs while reading the SupportedVersion.
      */
     public static SupportedVersion fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SupportedVersion deserializedSupportedVersion = new SupportedVersion();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SupportedVersion::new, (deserializedSupportedVersion, fieldName, reader) -> {
                 if ("metadata".equals(fieldName)) {
                     deserializedSupportedVersion.metadata = SupportedVersionMetadata.fromJson(reader);
                 } else if ("version".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class SupportedVersion implements JsonSerializable<SupportedVersion
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSupportedVersion;
-        });
+            });
     }
 }

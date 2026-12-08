@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridcompute.implementation;
 
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridcompute.fluent.VmApplicationsClient;
@@ -207,6 +208,8 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a VM application.
      * 
@@ -222,11 +225,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VmApplicationInner>> getWithResponseAsync(String resourceGroupName, String machineName,
         String applicationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -247,39 +248,15 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VmApplicationInner> getWithResponse(String resourceGroupName, String machineName,
         String applicationName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, machineName, applicationName, accept, context);
+            resourceGroupName, machineName, applicationName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner get(String resourceGroupName, String machineName, String applicationName) {
         return getWithResponse(resourceGroupName, machineName, applicationName, Context.NONE).getValue();
@@ -301,11 +278,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VmApplicationInner>> getInstanceViewWithResponseAsync(String resourceGroupName,
         String machineName, String applicationName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getInstanceView(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getInstanceView(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -327,39 +302,16 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the instance view of a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the instance view of a VM application along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VmApplicationInner> getInstanceViewWithResponse(String resourceGroupName, String machineName,
         String applicationName, Context context) {
-        final String accept = "application/json";
         return service.getInstanceViewSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets the instance view of a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the instance view of a VM application.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner getInstanceView(String resourceGroupName, String machineName, String applicationName) {
         return getInstanceViewWithResponse(resourceGroupName, machineName, applicationName, Context.NONE).getValue();
@@ -382,13 +334,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String machineName, String applicationName, VmApplicationInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -407,11 +355,7 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String machineName,
         String applicationName, VmApplicationInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, machineName, applicationName, resource, Context.NONE);
     }
 
     /**
@@ -431,11 +375,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String machineName,
         String applicationName, VmApplicationInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -460,42 +402,14 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             VmApplicationInner.class, VmApplicationInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param resource The VM application resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VmApplicationInner>, VmApplicationInner> beginCreateOrUpdate(String resourceGroupName,
         String machineName, String applicationName, VmApplicationInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, machineName, applicationName, resource);
-        return this.client.<VmApplicationInner, VmApplicationInner>getLroResult(response, VmApplicationInner.class,
-            VmApplicationInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, machineName, applicationName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param resource The VM application resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VmApplicationInner>, VmApplicationInner> beginCreateOrUpdate(String resourceGroupName,
         String machineName, String applicationName, VmApplicationInner resource, Context context) {
@@ -525,43 +439,19 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param resource The VM application resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner createOrUpdate(String resourceGroupName, String machineName, String applicationName,
         VmApplicationInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, machineName, applicationName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, machineName, applicationName, resource, Context.NONE);
     }
 
-    /**
-     * Creates or updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param resource The VM application resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner createOrUpdate(String resourceGroupName, String machineName, String applicationName,
         VmApplicationInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, machineName, applicationName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, machineName, applicationName, resource, context));
     }
 
     /**
@@ -581,13 +471,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String machineName,
         String applicationName, VmApplicationUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -606,11 +492,7 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String machineName,
         String applicationName, VmApplicationUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, machineName, applicationName, properties, Context.NONE);
     }
 
     /**
@@ -630,11 +512,9 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String machineName,
         String applicationName, VmApplicationUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -659,41 +539,14 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             VmApplicationInner.class, VmApplicationInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param properties The VM application update properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VmApplicationInner>, VmApplicationInner> beginUpdate(String resourceGroupName,
         String machineName, String applicationName, VmApplicationUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, machineName, applicationName, properties);
-        return this.client.<VmApplicationInner, VmApplicationInner>getLroResult(response, VmApplicationInner.class,
-            VmApplicationInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, machineName, applicationName, properties, Context.NONE);
     }
 
-    /**
-     * Updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param properties The VM application update properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VmApplicationInner>, VmApplicationInner> beginUpdate(String resourceGroupName,
         String machineName, String applicationName, VmApplicationUpdate properties, Context context) {
@@ -723,43 +576,19 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param properties The VM application update properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner update(String resourceGroupName, String machineName, String applicationName,
         VmApplicationUpdate properties) {
-        return beginUpdate(resourceGroupName, machineName, applicationName, properties).getFinalResult();
+        return update(resourceGroupName, machineName, applicationName, properties, Context.NONE);
     }
 
-    /**
-     * Updates a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param properties The VM application update properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a VM application installed on a hybrid machine.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VmApplicationInner update(String resourceGroupName, String machineName, String applicationName,
         VmApplicationUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, machineName, applicationName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, machineName, applicationName, properties, context));
     }
 
     /**
@@ -777,10 +606,10 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String machineName,
         String applicationName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -798,8 +627,7 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String machineName,
         String applicationName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, machineName, applicationName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, machineName, applicationName, Context.NONE);
     }
 
     /**
@@ -843,38 +671,14 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             this.client.getContext());
     }
 
-    /**
-     * Deletes a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName,
         String applicationName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, machineName, applicationName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, machineName, applicationName, Context.NONE);
     }
 
-    /**
-     * Deletes a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String machineName,
         String applicationName, Context context) {
@@ -900,37 +704,16 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName, String applicationName) {
-        beginDelete(resourceGroupName, machineName, applicationName).getFinalResult();
+        delete(resourceGroupName, machineName, applicationName, Context.NONE);
     }
 
-    /**
-     * Deletes a VM application.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param applicationName The name of the VM application. When creating the resource, this name must match the
-     * application name in the selected gallery reference.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String machineName, String applicationName, Context context) {
-        beginDelete(resourceGroupName, machineName, applicationName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, machineName, applicationName, context));
     }
 
     /**
@@ -948,13 +731,12 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VmApplicationInner>> listSinglePageAsync(String resourceGroupName, String machineName,
         Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, machineName, top, skipToken, accept, context))
-            .<PagedResponse<VmApplicationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, machineName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1001,29 +783,6 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
      * @param machineName The name of the hybrid machine.
      * @param top The maximum number of results to return.
      * @param skipToken The continuation token for the next page of results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of VM applications along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<VmApplicationInner> listSinglePage(String resourceGroupName, String machineName, Integer top,
-        String skipToken) {
-        final String accept = "application/json";
-        Response<VmApplicationsListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, machineName, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists the VM applications installed on a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param top The maximum number of results to return.
-     * @param skipToken The continuation token for the next page of results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1033,45 +792,21 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VmApplicationInner> listSinglePage(String resourceGroupName, String machineName, Integer top,
         String skipToken, Context context) {
-        final String accept = "application/json";
         Response<VmApplicationsListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, machineName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, machineName, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists the VM applications installed on a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of VM applications as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VmApplicationInner> list(String resourceGroupName, String machineName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, machineName, top, skipToken),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, machineName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Lists the VM applications installed on a hybrid machine.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param machineName The name of the hybrid machine.
-     * @param top The maximum number of results to return.
-     * @param skipToken The continuation token for the next page of results.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of VM applications as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VmApplicationInner> list(String resourceGroupName, String machineName, Integer top,
         String skipToken, Context context) {
@@ -1090,11 +825,10 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VmApplicationInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VmApplicationInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1108,11 +842,7 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VmApplicationInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<VmApplicationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1127,10 +857,8 @@ public final class VmApplicationsClientImpl implements VmApplicationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<VmApplicationInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<VmApplicationsListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

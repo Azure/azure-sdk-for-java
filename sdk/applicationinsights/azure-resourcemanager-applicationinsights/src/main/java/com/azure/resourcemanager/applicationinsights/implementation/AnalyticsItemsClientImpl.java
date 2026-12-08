@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.AnalyticsItemsClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentAnalyticsItemInner;
 import com.azure.resourcemanager.applicationinsights.models.ItemScope;
@@ -150,6 +151,10 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             @QueryParam("name") String name, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of Analytics Items defined within an Application Insights component.
      * 
@@ -172,12 +177,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     private Mono<Response<List<ApplicationInsightsComponentAnalyticsItemInner>>> listWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath, ItemScope scope, ItemTypeParameter type,
         Boolean includeContent) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, scope, type, includeContent, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, scope, type, includeContent,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -203,46 +205,17 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @param scope Enum indicating if this item definition is owned by a specific user or is shared between all users
-     * with access to the Application Insights component.
-     * @param type Enum indicating the type of the Analytics item.
-     * @param includeContent Flag indicating whether or not to return the content of each applicable item. If false,
-     * only return the item information.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Analytics Items defined within an Application Insights component along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<ApplicationInsightsComponentAnalyticsItemInner>> listWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, ItemScope scope, ItemTypeParameter type, Boolean includeContent,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, scope, type, includeContent, accept, context);
+        return service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, scope, type, includeContent,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of Analytics Items defined within an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<ApplicationInsightsComponentAnalyticsItemInner> list(String resourceGroupName, String resourceName,
         ItemScopePath scopePath) {
@@ -271,12 +244,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentAnalyticsItemInner>> getWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath, String id, String name) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, id, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -301,42 +271,16 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a specific Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @param id The Id of a specific item defined in the Application Insights component.
-     * @param name The name of a specific item defined in the Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific Analytics Items defined within an Application Insights component along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentAnalyticsItemInner> getWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, String id, String name, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, id, name, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Gets a specific Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a specific Analytics Items defined within an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentAnalyticsItemInner get(String resourceGroupName, String resourceName,
         ItemScopePath scopePath) {
@@ -366,13 +310,9 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     private Mono<Response<ApplicationInsightsComponentAnalyticsItemInner>> putWithResponseAsync(
         String resourceGroupName, String resourceName, ItemScopePath scopePath,
         ApplicationInsightsComponentAnalyticsItemInner itemProperties, Boolean overrideItem) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.put(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, scopePath, overrideItem, contentType, accept, itemProperties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.put(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, overrideItem, APPLICATION_JSON,
+            APPLICATION_JSON, itemProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -398,49 +338,17 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Adds or Updates a specific Analytics Item within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @param itemProperties Properties that need to be specified to create a new item and add it to an Application
-     * Insights component.
-     * @param overrideItem Flag indicating whether or not to force save an item. This allows overriding an item if it
-     * already exists.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define an Analytics item that is associated to an Application Insights component along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentAnalyticsItemInner> putWithResponse(String resourceGroupName,
         String resourceName, ItemScopePath scopePath, ApplicationInsightsComponentAnalyticsItemInner itemProperties,
         Boolean overrideItem, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.putSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, overrideItem, contentType, accept, itemProperties, context);
+        return service.putSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, overrideItem, APPLICATION_JSON,
+            APPLICATION_JSON, itemProperties, context);
     }
 
-    /**
-     * Adds or Updates a specific Analytics Item within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @param itemProperties Properties that need to be specified to create a new item and add it to an Application
-     * Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define an Analytics item that is associated to an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentAnalyticsItemInner put(String resourceGroupName, String resourceName,
         ItemScopePath scopePath, ApplicationInsightsComponentAnalyticsItemInner itemProperties) {
@@ -466,11 +374,10 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         ItemScopePath scopePath, String id, String name) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -493,40 +400,15 @@ public final class AnalyticsItemsClientImpl implements AnalyticsItemsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a specific Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @param id The Id of a specific item defined in the Application Insights component.
-     * @param name The name of a specific item defined in the Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, ItemScopePath scopePath,
         String id, String name, Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, scopePath, id, name, context);
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, scopePath, id, name, context);
     }
 
-    /**
-     * Deletes a specific Analytics Items defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param scopePath Enum indicating if this item definition is owned by a specific user or is shared between all
-     * users with access to the Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, ItemScopePath scopePath) {
         final String id = null;

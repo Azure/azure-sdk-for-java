@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.maintenance.implementation;
 
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.maintenance.fluent.ScheduledEventsClient;
 import com.azure.resourcemanager.maintenance.fluent.models.ScheduledEventsApproveResponseInner;
 import com.azure.resourcemanager.maintenance.models.ScheduledEventsIdList;
@@ -100,6 +101,8 @@ public final class ScheduledEventsClientImpl implements ScheduledEventsClient {
             @BodyParam("application/json") ScheduledEventsIdList scheduledEventsIdList, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Post ScheduledEvents Acknowledgement.
      * 
@@ -117,12 +120,9 @@ public final class ScheduledEventsClientImpl implements ScheduledEventsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ScheduledEventsApproveResponseInner>> acknowledgeWithResponseAsync(String resourceGroupName,
         String resourceType, String resourceName, String scheduledEventId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acknowledge(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, scheduledEventId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.acknowledge(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, scheduledEventId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -145,42 +145,16 @@ public final class ScheduledEventsClientImpl implements ScheduledEventsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Post ScheduledEvents Acknowledgement.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceType Resource type.
-     * @param resourceName Resource Name.
-     * @param scheduledEventId ScheduledEvents Id. This is a GUID-formatted string (e.g.
-     * 00000000-0000-0000-0000-000000000000).
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of ScheduledEvents acknowledge along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledEventsApproveResponseInner> acknowledgeWithResponse(String resourceGroupName,
         String resourceType, String resourceName, String scheduledEventId, Context context) {
-        final String accept = "application/json";
         return service.acknowledgeSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, scheduledEventId, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, scheduledEventId,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Post ScheduledEvents Acknowledgement.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceType Resource type.
-     * @param resourceName Resource Name.
-     * @param scheduledEventId ScheduledEvents Id. This is a GUID-formatted string (e.g.
-     * 00000000-0000-0000-0000-000000000000).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of ScheduledEvents acknowledge.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledEventsApproveResponseInner acknowledge(String resourceGroupName, String resourceType,
         String resourceName, String scheduledEventId) {
@@ -207,13 +181,9 @@ public final class ScheduledEventsClientImpl implements ScheduledEventsClient {
     private Mono<Response<ScheduledEventsApproveResponseInner>> acknowledgeListWithResponseAsync(
         String resourceGroupName, String resourceType, String resourceName,
         ScheduledEventsIdList scheduledEventsIdList) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.acknowledgeList(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, contentType, accept,
-                scheduledEventsIdList, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.acknowledgeList(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, APPLICATION_JSON,
+            APPLICATION_JSON, scheduledEventsIdList, context), () -> this.client.getContext());
     }
 
     /**
@@ -237,45 +207,16 @@ public final class ScheduledEventsClientImpl implements ScheduledEventsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Post ScheduledEvents List Acknowledgement
-     * 
-     * Post List of ScheduledEvents Acknowledgement.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param scheduledEventsIdList List of ScheduledEvents Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of ScheduledEvents acknowledge along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ScheduledEventsApproveResponseInner> acknowledgeListWithResponse(String resourceGroupName,
         String resourceType, String resourceName, ScheduledEventsIdList scheduledEventsIdList, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.acknowledgeListSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, contentType, accept,
-            scheduledEventsIdList, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceType, resourceName, APPLICATION_JSON,
+            APPLICATION_JSON, scheduledEventsIdList, context);
     }
 
-    /**
-     * Post ScheduledEvents List Acknowledgement
-     * 
-     * Post List of ScheduledEvents Acknowledgement.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param scheduledEventsIdList List of ScheduledEvents Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response of ScheduledEvents acknowledge.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ScheduledEventsApproveResponseInner acknowledgeList(String resourceGroupName, String resourceType,
         String resourceName, ScheduledEventsIdList scheduledEventsIdList) {

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.storage.implementation;
 
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storage.fluent.ContextCacheContainersClient;
@@ -134,46 +136,40 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container in a Context Cache along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContextCacheContainerInner>> getWithResponseAsync(String resourceGroupName,
         String contextCacheName, String contextCacheContainerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -191,43 +187,25 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContextCacheContainerInner>> getWithResponseAsync(String resourceGroupName,
         String contextCacheName, String contextCacheContainerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, contextCacheName, contextCacheContainerName, accept, context);
+            resourceGroupName, contextCacheName, contextCacheContainerName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container in a Context Cache on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContextCacheContainerInner> getAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName) {
@@ -235,89 +213,45 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container in a Context Cache along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContextCacheContainerInner> getWithResponse(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, Context context) {
         return getWithResponseAsync(resourceGroupName, contextCacheName, contextCacheContainerName, context).block();
     }
 
-    /**
-     * Get a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container in a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContextCacheContainerInner get(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName) {
         return getWithResponse(resourceGroupName, contextCacheName, contextCacheContainerName, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String contextCacheName, String contextCacheContainerName, ContextCacheContainerInner resource) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -338,51 +272,31 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String contextCacheName, String contextCacheContainerName, ContextCacheContainerInner resource,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        if (resource == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resource is required and cannot be null."));
+        if ((validationError = validateNotNull(resource, "resource")) != null) {
+            return Mono.error(validationError);
         } else {
             resource.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -418,18 +332,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             this.client.getHttpPipeline(), ContextCacheContainerInner.class, ContextCacheContainerInner.class, context);
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginCreateOrUpdate(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -438,19 +341,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginCreateOrUpdate(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -460,18 +351,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContextCacheContainerInner> createOrUpdateAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerInner resource) {
@@ -499,37 +379,14 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContextCacheContainerInner createOrUpdate(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerInner resource) {
         return createOrUpdateAsync(resourceGroupName, contextCacheName, contextCacheContainerName, resource).block();
     }
 
-    /**
-     * Create or update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContextCacheContainerInner createOrUpdate(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerInner resource, Context context) {
@@ -537,54 +394,31 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .block();
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerUpdate properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -604,50 +438,31 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerUpdate properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, contextCacheName, contextCacheContainerName, contentType, accept, properties, context);
+            resourceGroupName, contextCacheName, contextCacheContainerName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginUpdateAsync(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -683,18 +498,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             this.client.getHttpPipeline(), ContextCacheContainerInner.class, ContextCacheContainerInner.class, context);
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginUpdate(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -703,19 +507,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .getSyncPoller();
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ContextCacheContainerInner>, ContextCacheContainerInner> beginUpdate(
         String resourceGroupName, String contextCacheName, String contextCacheContainerName,
@@ -725,18 +517,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .getSyncPoller();
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ContextCacheContainerInner> updateAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerUpdate properties) {
@@ -765,80 +546,40 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContextCacheContainerInner update(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerUpdate properties) {
         return updateAsync(resourceGroupName, contextCacheName, contextCacheContainerName, properties).block();
     }
 
-    /**
-     * Update a container in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a container resource within a Context Cache.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ContextCacheContainerInner update(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, ContextCacheContainerUpdate properties, Context context) {
         return updateAsync(resourceGroupName, contextCacheName, contextCacheContainerName, properties, context).block();
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
-        }
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextCacheName, contextCacheContainerName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -856,42 +597,25 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
-        }
-        if (contextCacheContainerName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter contextCacheContainerName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheContainerName, "contextCacheContainerName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, contextCacheName, contextCacheContainerName, context);
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName) {
@@ -923,35 +647,14 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             context);
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName) {
         return this.beginDeleteAsync(resourceGroupName, contextCacheName, contextCacheContainerName).getSyncPoller();
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextCacheName,
         String contextCacheContainerName, Context context) {
@@ -959,17 +662,7 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .getSyncPoller();
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String contextCacheName, String contextCacheContainerName) {
         return beginDeleteAsync(resourceGroupName, contextCacheName, contextCacheContainerName).last()
@@ -995,32 +688,13 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextCacheName, String contextCacheContainerName) {
         deleteAsync(resourceGroupName, contextCacheName, contextCacheContainerName).block();
     }
 
-    /**
-     * Delete a container from a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param contextCacheContainerName The name of the context cache container.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextCacheName, String contextCacheContainerName,
         Context context) {
@@ -1041,29 +715,22 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContextCacheContainerInner>> listByContextCacheSinglePageAsync(String resourceGroupName,
         String contextCacheName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByContextCache(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextCacheName, accept, context))
-            .<PagedResponse<ContextCacheContainerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByContextCache(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, contextCacheName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1081,41 +748,24 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContextCacheContainerInner>> listByContextCacheSinglePageAsync(String resourceGroupName,
         String contextCacheName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(contextCacheName, "contextCacheName")) != null) {
+            return Mono.error(validationError);
         }
-        if (contextCacheName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter contextCacheName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .listByContextCache(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, contextCacheName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, contextCacheName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List all containers in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ContextCacheContainer list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ContextCacheContainerInner> listByContextCacheAsync(String resourceGroupName,
         String contextCacheName) {
@@ -1141,33 +791,14 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
             nextLink -> listByContextCacheNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all containers in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ContextCacheContainer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContextCacheContainerInner> listByContextCache(String resourceGroupName,
         String contextCacheName) {
         return new PagedIterable<>(listByContextCacheAsync(resourceGroupName, contextCacheName));
     }
 
-    /**
-     * List all containers in a Context Cache.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextCacheName The name of the context cache.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ContextCacheContainer list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ContextCacheContainerInner> listByContextCache(String resourceGroupName,
         String contextCacheName, Context context) {
@@ -1186,20 +817,17 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContextCacheContainerInner>> listByContextCacheNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByContextCacheNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ContextCacheContainerInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByContextCacheNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1216,17 +844,15 @@ public final class ContextCacheContainersClientImpl implements ContextCacheConta
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ContextCacheContainerInner>> listByContextCacheNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByContextCacheNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByContextCacheNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

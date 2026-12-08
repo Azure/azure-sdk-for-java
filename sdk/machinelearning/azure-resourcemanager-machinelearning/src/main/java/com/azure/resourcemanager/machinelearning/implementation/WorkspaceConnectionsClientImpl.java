@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.machinelearning.fluent.WorkspaceConnectionsClient;
 import com.azure.resourcemanager.machinelearning.fluent.models.WorkspaceConnectionPropertiesV2BasicResourceInner;
 import com.azure.resourcemanager.machinelearning.implementation.models.WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult;
@@ -203,6 +204,8 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists machine learning workspaces connections by name.
      * 
@@ -218,11 +221,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         getWithResponseAsync(String resourceGroupName, String workspaceName, String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -244,38 +245,15 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Lists machine learning workspaces connections by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> getWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, connectionName, accept, context);
+            resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Lists machine learning workspaces connections by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceConnectionPropertiesV2BasicResourceInner get(String resourceGroupName, String workspaceName,
         String connectionName) {
@@ -299,10 +277,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>> createWithResponseAsync(
         String resourceGroupName, String workspaceName, String connectionName,
         WorkspaceConnectionPropertiesV2BasicResourceInner body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -325,40 +302,17 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create or update machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @param body The object for creating or updating a new workspace connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> createWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, WorkspaceConnectionPropertiesV2BasicResourceInner body,
         Context context) {
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context);
     }
 
-    /**
-     * Create or update machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceConnectionPropertiesV2BasicResourceInner create(String resourceGroupName, String workspaceName,
         String connectionName) {
@@ -383,10 +337,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>> updateWithResponseAsync(
         String resourceGroupName, String workspaceName, String connectionName,
         WorkspaceConnectionUpdateParameter body) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -409,39 +362,16 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @param body Parameters for workspace connection update.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> updateWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, WorkspaceConnectionUpdateParameter body, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON, body,
+            context);
     }
 
-    /**
-     * Update machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceConnectionPropertiesV2BasicResourceInner update(String resourceGroupName, String workspaceName,
         String connectionName) {
@@ -463,10 +393,10 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String connectionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,18 +416,7 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete machine learning workspaces connections by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName, String connectionName,
         Context context) {
@@ -505,16 +424,7 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, context);
     }
 
-    /**
-     * Delete machine learning workspaces connections by name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String connectionName) {
         deleteWithResponse(resourceGroupName, workspaceName, connectionName, Context.NONE);
@@ -540,15 +450,12 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>> listSinglePageAsync(
         String resourceGroupName, String workspaceName, String target, String category, Boolean includeAll) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, target, category, includeAll, accept,
-                context))
-            .<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, target, category, includeAll, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -598,33 +505,6 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
         return new PagedFlux<>(
             () -> listSinglePageAsync(resourceGroupName, workspaceName, target, category, includeAll),
             nextLink -> listNextSinglePageAsync(nextLink));
-    }
-
-    /**
-     * List all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * Lists all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param target Target of the workspace connection.
-     * @param category Category of the workspace connection.
-     * @param includeAll query parameter that indicates if get connection call should return both connections and
-     * datastores.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of WorkspaceConnectionPropertiesV2BasicResource items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
-        String workspaceName, String target, String category, Boolean includeAll) {
-        final String accept = "application/json";
-        Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, target, category, includeAll, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
     }
 
     /**
@@ -647,55 +527,23 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listSinglePage(String resourceGroupName,
         String workspaceName, String target, String category, Boolean includeAll, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, target, category, includeAll, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, target, category, includeAll, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * Lists all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of WorkspaceConnectionPropertiesV2BasicResource items as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceConnectionPropertiesV2BasicResourceInner> list(String resourceGroupName,
         String workspaceName) {
         final String target = null;
         final String category = null;
         final Boolean includeAll = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, target, category, includeAll),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, target, category, includeAll, Context.NONE);
     }
 
-    /**
-     * List all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * Lists all the available machine learning workspaces connections under the specified workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param target Target of the workspace connection.
-     * @param category Category of the workspace connection.
-     * @param includeAll query parameter that indicates if get connection call should return both connections and
-     * datastores.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of WorkspaceConnectionPropertiesV2BasicResource items as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceConnectionPropertiesV2BasicResourceInner> list(String resourceGroupName,
         String workspaceName, String target, String category, Boolean includeAll, Context context) {
@@ -719,11 +567,9 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         listSecretsWithResponseAsync(String resourceGroupName, String workspaceName, String connectionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.listSecrets(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -745,38 +591,16 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * List all the secrets of a machine learning workspaces connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceConnectionPropertiesV2BasicResourceInner> listSecretsWithResponse(String resourceGroupName,
         String workspaceName, String connectionName, Context context) {
-        final String accept = "application/json";
         return service.listSecretsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, connectionName, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * List all the secrets of a machine learning workspaces connections.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param connectionName Friendly name of the workspace connection.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceConnectionPropertiesV2BasicResourceInner listSecrets(String resourceGroupName, String workspaceName,
         String connectionName) {
@@ -798,12 +622,10 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>
         listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -819,11 +641,7 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -841,10 +659,8 @@ public final class WorkspaceConnectionsClientImpl implements WorkspaceConnection
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceConnectionPropertiesV2BasicResourceInner> listNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<WorkspaceConnectionPropertiesV2BasicResourceArmPaginatedResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

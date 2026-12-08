@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.networksecurity.fluent.NeuroShieldOperationStatusesClient;
 import com.azure.resourcemanager.networksecurity.fluent.models.OperationStatusResultInner;
 import reactor.core.publisher.Mono;
@@ -76,6 +77,10 @@ public final class NeuroShieldOperationStatusesClientImpl implements NeuroShield
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW = "2026-10-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the status of an asynchronous NeuroShield operation.
      * 
@@ -89,12 +94,10 @@ public final class NeuroShieldOperationStatusesClientImpl implements NeuroShield
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getWithResponseAsync(String location, String operationId) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                location, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -112,35 +115,14 @@ public final class NeuroShieldOperationStatusesClientImpl implements NeuroShield
         return getWithResponseAsync(location, operationId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the status of an asynchronous NeuroShield operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId The ID of an ongoing asynchronous NeuroShield operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an asynchronous NeuroShield operation along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getWithResponse(String location, String operationId, Context context) {
-        final String apiVersion = "2026-10-01-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), location,
-            operationId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ZERO_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), location, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the status of an asynchronous NeuroShield operation.
-     * 
-     * @param location The name of the Azure region.
-     * @param operationId The ID of an ongoing asynchronous NeuroShield operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of an asynchronous NeuroShield operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResultInner get(String location, String operationId) {
         return getWithResponse(location, operationId, Context.NONE).getValue();

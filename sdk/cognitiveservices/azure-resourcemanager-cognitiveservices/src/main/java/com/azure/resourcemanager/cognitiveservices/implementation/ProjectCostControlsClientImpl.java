@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cognitiveservices.implementation;
 
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,12 +27,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.cognitiveservices.fluent.ProjectCostControlsClient;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.ProjectCostControlInner;
 import com.azure.resourcemanager.cognitiveservices.implementation.models.ProjectCostControlListResult;
@@ -211,6 +212,8 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a project-owned cost control and its representation entity tag.
      * 
@@ -227,12 +230,9 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ProjectCostControlsGetResponse> getWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String costControlName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -255,41 +255,15 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a project-owned cost control and its representation entity tag.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a project-owned cost control and its representation entity tag.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlsGetResponse getWithResponse(String resourceGroupName, String accountName,
         String projectName, String costControlName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, accountName, projectName, costControlName, accept, context);
+            resourceGroupName, accountName, projectName, costControlName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a project-owned cost control and its representation entity tag.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a project-owned cost control and its representation entity tag.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlInner get(String resourceGroupName, String accountName, String projectName,
         String costControlName) {
@@ -312,10 +286,10 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ProjectCostControlsCheckExistenceResponse> checkExistenceWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String costControlName) {
-        return FluxUtil
-            .withContext(context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkExistence(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -338,20 +312,7 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Checks whether a project-owned cost control exists without returning its body.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlsCheckExistenceResponse checkExistenceWithResponse(String resourceGroupName,
         String accountName, String projectName, String costControlName, Context context) {
@@ -359,18 +320,7 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, context);
     }
 
-    /**
-     * Checks whether a project-owned cost control exists without returning its body.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void checkExistence(String resourceGroupName, String accountName, String projectName,
         String costControlName) {
@@ -403,13 +353,9 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     private Mono<ProjectCostControlsCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String costControlName, ProjectCostControlInner resource,
         String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
-                ifNoneMatch, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -440,59 +386,17 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             ifMatch, ifNoneMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or replaces a project-owned cost control.
-     * The definition may contain at most one notification, including disabled notifications, and one Block action.
-     * Exceeding either limit returns HTTP 400 without persisting the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param resource Resource create parameters.
-     * @param ifMatch Proceeds only if the current entity tag matches this value.
-     * @param ifNoneMatch Proceeds only if the current entity tag does not match this value. Use * to create only if
-     * absent.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a budget that measures consumption and optionally alerts or blocks requests within its owning Foundry
-     * project.
-     * Reading, deleting, and enforcing stored identity selections requires
-     * Microsoft.CognitiveServices/CostControlsByIdentity registration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlsCreateOrUpdateResponse createOrUpdateWithResponse(String resourceGroupName,
         String accountName, String projectName, String costControlName, ProjectCostControlInner resource,
         String ifMatch, String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
-            ifNoneMatch, contentType, accept, resource, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Creates or replaces a project-owned cost control.
-     * The definition may contain at most one notification, including disabled notifications, and one Block action.
-     * Exceeding either limit returns HTTP 400 without persisting the request.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a budget that measures consumption and optionally alerts or blocks requests within its owning Foundry
-     * project.
-     * Reading, deleting, and enforcing stored identity selections requires
-     * Microsoft.CognitiveServices/CostControlsByIdentity registration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlInner createOrUpdate(String resourceGroupName, String accountName, String projectName,
         String costControlName, ProjectCostControlInner resource) {
@@ -529,13 +433,9 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ProjectCostControlsUpdateResponse> updateWithResponseAsync(String resourceGroupName,
         String accountName, String projectName, String costControlName, CostControlPatch properties, String ifMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -569,64 +469,16 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             ifMatch).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a Foundry project cost control. Omitting properties preserves all existing cost control properties;
-     * setting properties to null or an empty object ({}) clears them all.
-     * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves
-     * the cost control unchanged retains its entity tag.
-     * The complete merged result may contain at most one notification, including disabled notifications, and one Block
-     * action.
-     * Exceeding either limit returns HTTP 400 without changing the stored definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param properties The resource properties to be updated.
-     * @param ifMatch Proceeds only if the current entity tag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a budget that measures consumption and optionally alerts or blocks requests within its owning Foundry
-     * project.
-     * Reading, deleting, and enforcing stored identity selections requires
-     * Microsoft.CognitiveServices/CostControlsByIdentity registration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlsUpdateResponse updateWithResponse(String resourceGroupName, String accountName,
         String projectName, String costControlName, CostControlPatch properties, String ifMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Updates a Foundry project cost control. Omitting properties preserves all existing cost control properties;
-     * setting properties to null or an empty object ({}) clears them all.
-     * A non-empty properties object updates selected fields, preserving omitted fields; a successful update that leaves
-     * the cost control unchanged retains its entity tag.
-     * The complete merged result may contain at most one notification, including disabled notifications, and one Block
-     * action.
-     * Exceeding either limit returns HTTP 400 without changing the stored definition.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a budget that measures consumption and optionally alerts or blocks requests within its owning Foundry
-     * project.
-     * Reading, deleting, and enforcing stored identity selections requires
-     * Microsoft.CognitiveServices/CostControlsByIdentity registration.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProjectCostControlInner update(String resourceGroupName, String accountName, String projectName,
         String costControlName, CostControlPatch properties) {
@@ -652,11 +504,9 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String accountName,
         String projectName, String costControlName, String ifMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, costControlName, ifMatch,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -680,21 +530,7 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a project-owned cost control.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @param ifMatch Proceeds only if the current entity tag matches this value.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String accountName, String projectName,
         String costControlName, String ifMatch, Context context) {
@@ -703,18 +539,7 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
             context);
     }
 
-    /**
-     * Deletes a project-owned cost control.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param costControlName The cost-control name. Names contain 1-63 ASCII letters, numbers, underscores, or hyphens,
-     * including a leading underscore or hyphen.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String accountName, String projectName, String costControlName) {
         final String ifMatch = null;
@@ -736,13 +561,12 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProjectCostControlInner>> listSinglePageAsync(String resourceGroupName,
         String accountName, String projectName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accountName, projectName, accept, context))
-            .<PagedResponse<ProjectCostControlInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, accountName, projectName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -769,28 +593,6 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param accountName The name of Cognitive Services account.
      * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of cost controls owned by a Foundry project along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProjectCostControlInner> listSinglePage(String resourceGroupName, String accountName,
-        String projectName) {
-        final String accept = "application/json";
-        Response<ProjectCostControlListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists project-owned cost controls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -800,44 +602,20 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCostControlInner> listSinglePage(String resourceGroupName, String accountName,
         String projectName, Context context) {
-        final String accept = "application/json";
         Response<ProjectCostControlListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, accountName, projectName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, accountName, projectName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists project-owned cost controls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of cost controls owned by a Foundry project as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProjectCostControlInner> list(String resourceGroupName, String accountName,
         String projectName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, accountName, projectName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, accountName, projectName, Context.NONE);
     }
 
-    /**
-     * Lists project-owned cost controls.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param accountName The name of Cognitive Services account.
-     * @param projectName The name of Cognitive Services account's project.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a page of cost controls owned by a Foundry project as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProjectCostControlInner> list(String resourceGroupName, String accountName, String projectName,
         Context context) {
@@ -857,11 +635,10 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProjectCostControlInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProjectCostControlInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -875,11 +652,7 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCostControlInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProjectCostControlListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -894,10 +667,8 @@ public final class ProjectCostControlsClientImpl implements ProjectCostControlsC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProjectCostControlInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProjectCostControlListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

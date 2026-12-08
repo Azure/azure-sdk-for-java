@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.fluent.models.ArcSettingsPatchProperties;
 import java.io.IOException;
@@ -106,12 +105,8 @@ public final class ArcSettingsPatch implements JsonSerializable<ArcSettingsPatch
      * @throws IOException If an error occurs while reading the ArcSettingsPatch.
      */
     public static ArcSettingsPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ArcSettingsPatch deserializedArcSettingsPatch = new ArcSettingsPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ArcSettingsPatch::new, (deserializedArcSettingsPatch, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedArcSettingsPatch.tags = tags;
@@ -120,9 +115,6 @@ public final class ArcSettingsPatch implements JsonSerializable<ArcSettingsPatch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedArcSettingsPatch;
-        });
+            });
     }
 }

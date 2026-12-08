@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ExternalResource implements JsonSerializable<ExternalResource
      * @throws IOException If an error occurs while reading the ExternalResource.
      */
     public static ExternalResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExternalResource deserializedExternalResource = new ExternalResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExternalResource::new, (deserializedExternalResource, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedExternalResource.resourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExternalResource;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.workloadmanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class ExecutionIdentityUpdate implements JsonSerializable<Execution
      * @throws IOException If an error occurs while reading the ExecutionIdentityUpdate.
      */
     public static ExecutionIdentityUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExecutionIdentityUpdate deserializedExecutionIdentityUpdate = new ExecutionIdentityUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ExecutionIdentityUpdate::new, (deserializedExecutionIdentityUpdate, fieldName, reader) -> {
                 if ("scope".equals(fieldName)) {
                     deserializedExecutionIdentityUpdate.scope = ExecutionIdentityScope.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExecutionIdentityUpdate;
-        });
+            });
     }
 }

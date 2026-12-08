@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.AllowlistCustomAlertRule;
 import com.azure.resourcemanager.security.models.DenylistCustomAlertRule;
@@ -172,13 +171,8 @@ public final class DeviceSecurityGroupProperties implements JsonSerializable<Dev
      * @throws IOException If an error occurs while reading the DeviceSecurityGroupProperties.
      */
     public static DeviceSecurityGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DeviceSecurityGroupProperties deserializedDeviceSecurityGroupProperties
-                = new DeviceSecurityGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DeviceSecurityGroupProperties::new, (deserializedDeviceSecurityGroupProperties, fieldName, reader) -> {
                 if ("thresholdRules".equals(fieldName)) {
                     List<ThresholdCustomAlertRule> thresholdRules
                         = reader.readArray(reader1 -> ThresholdCustomAlertRule.fromJson(reader1));
@@ -198,9 +192,6 @@ public final class DeviceSecurityGroupProperties implements JsonSerializable<Dev
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDeviceSecurityGroupProperties;
-        });
+            });
     }
 }

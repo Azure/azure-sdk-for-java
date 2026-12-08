@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class StopRequest implements JsonSerializable<StopRequest> {
      * @throws IOException If an error occurs while reading the StopRequest.
      */
     public static StopRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StopRequest deserializedStopRequest = new StopRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils
+            .readObject(jsonReader, StopRequest::new, (deserializedStopRequest, fieldName, reader) -> {
                 if ("softStopTimeoutSeconds".equals(fieldName)) {
                     deserializedStopRequest.softStopTimeoutSeconds = reader.getNullable(JsonReader::getLong);
                 } else if ("deallocateVm".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class StopRequest implements JsonSerializable<StopRequest> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStopRequest;
-        });
+            });
     }
 }

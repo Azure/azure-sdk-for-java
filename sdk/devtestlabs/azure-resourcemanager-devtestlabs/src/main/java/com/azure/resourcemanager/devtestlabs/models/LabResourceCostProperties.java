@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -175,12 +174,8 @@ public final class LabResourceCostProperties implements JsonSerializable<LabReso
      * @throws IOException If an error occurs while reading the LabResourceCostProperties.
      */
     public static LabResourceCostProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LabResourceCostProperties deserializedLabResourceCostProperties = new LabResourceCostProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LabResourceCostProperties::new, (deserializedLabResourceCostProperties, fieldName, reader) -> {
                 if ("resourcename".equals(fieldName)) {
                     deserializedLabResourceCostProperties.resourcename = reader.getString();
                 } else if ("resourceUId".equals(fieldName)) {
@@ -202,9 +197,6 @@ public final class LabResourceCostProperties implements JsonSerializable<LabReso
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLabResourceCostProperties;
-        });
+            });
     }
 }

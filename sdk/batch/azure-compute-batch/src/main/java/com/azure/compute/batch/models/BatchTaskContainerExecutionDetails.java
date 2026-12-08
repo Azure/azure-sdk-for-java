@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -99,12 +98,9 @@ public final class BatchTaskContainerExecutionDetails implements JsonSerializabl
      */
     @Generated
     public static BatchTaskContainerExecutionDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchTaskContainerExecutionDetails deserializedBatchTaskContainerExecutionDetails
-                = new BatchTaskContainerExecutionDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchTaskContainerExecutionDetails::new,
+            (deserializedBatchTaskContainerExecutionDetails, fieldName, reader) -> {
                 if ("containerId".equals(fieldName)) {
                     deserializedBatchTaskContainerExecutionDetails.containerId = reader.getString();
                 } else if ("state".equals(fieldName)) {
@@ -114,8 +110,6 @@ public final class BatchTaskContainerExecutionDetails implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchTaskContainerExecutionDetails;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.DbSystemsClient;
@@ -212,6 +213,8 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List DbSystem resources by subscription ID.
      * 
@@ -222,13 +225,12 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbSystemInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<DbSystemInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -247,22 +249,6 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     /**
      * List DbSystem resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DbSystemInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<DbSystemListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DbSystem resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -271,34 +257,18 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<DbSystemListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DbSystem resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbSystemInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List DbSystem resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbSystemInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -319,13 +289,9 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String dbSystemName, DbSystemInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -342,11 +308,7 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dbSystemName,
         DbSystemInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, dbSystemName, resource, Context.NONE);
     }
 
     /**
@@ -364,10 +326,9 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String dbSystemName,
         DbSystemInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -390,37 +351,14 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             DbSystemInner.class, DbSystemInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DbSystemInner>, DbSystemInner> beginCreateOrUpdate(String resourceGroupName,
         String dbSystemName, DbSystemInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, dbSystemName, resource);
-        return this.client.<DbSystemInner, DbSystemInner>getLroResult(response, DbSystemInner.class,
-            DbSystemInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, dbSystemName, resource, Context.NONE);
     }
 
-    /**
-     * Create a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DbSystemInner>, DbSystemInner> beginCreateOrUpdate(String resourceGroupName,
         String dbSystemName, DbSystemInner resource, Context context) {
@@ -447,38 +385,18 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbSystemInner createOrUpdate(String resourceGroupName, String dbSystemName, DbSystemInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, dbSystemName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, dbSystemName, resource, Context.NONE);
     }
 
-    /**
-     * Create a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbSystemInner createOrUpdate(String resourceGroupName, String dbSystemName, DbSystemInner resource,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, dbSystemName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, dbSystemName, resource, context));
     }
 
     /**
@@ -494,11 +412,10 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DbSystemInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String dbSystemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dbSystemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -517,35 +434,15 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DbSystem along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DbSystemInner> getByResourceGroupWithResponse(String resourceGroupName, String dbSystemName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DbSystem.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbSystemInner getByResourceGroup(String resourceGroupName, String dbSystemName) {
         return getByResourceGroupWithResponse(resourceGroupName, dbSystemName, Context.NONE).getValue();
@@ -565,11 +462,9 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String dbSystemName,
         DbSystemUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -586,11 +481,7 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dbSystemName,
         DbSystemUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, dbSystemName, properties, Context.NONE);
     }
 
     /**
@@ -608,10 +499,9 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String dbSystemName,
         DbSystemUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, contentType, accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -633,37 +523,14 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             DbSystemInner.class, DbSystemInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DbSystemInner>, DbSystemInner> beginUpdate(String resourceGroupName,
         String dbSystemName, DbSystemUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, dbSystemName, properties);
-        return this.client.<DbSystemInner, DbSystemInner>getLroResult(response, DbSystemInner.class,
-            DbSystemInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, dbSystemName, properties, Context.NONE);
     }
 
-    /**
-     * Update a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DbSystemInner>, DbSystemInner> beginUpdate(String resourceGroupName,
         String dbSystemName, DbSystemUpdate properties, Context context) {
@@ -689,38 +556,17 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbSystemInner update(String resourceGroupName, String dbSystemName, DbSystemUpdate properties) {
-        return beginUpdate(resourceGroupName, dbSystemName, properties).getFinalResult();
+        return update(resourceGroupName, dbSystemName, properties, Context.NONE);
     }
 
-    /**
-     * Update a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return dbSystem resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DbSystemInner update(String resourceGroupName, String dbSystemName, DbSystemUpdate properties,
         Context context) {
-        return beginUpdate(resourceGroupName, dbSystemName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, dbSystemName, properties, context));
     }
 
     /**
@@ -735,10 +581,10 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String dbSystemName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, dbSystemName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, dbSystemName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -753,8 +599,7 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String dbSystemName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, dbSystemName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, dbSystemName, Context.NONE);
     }
 
     /**
@@ -791,33 +636,13 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dbSystemName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, dbSystemName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, dbSystemName, Context.NONE);
     }
 
-    /**
-     * Delete a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String dbSystemName,
         Context context) {
@@ -840,33 +665,16 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
         return beginDeleteAsync(resourceGroupName, dbSystemName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dbSystemName) {
-        beginDelete(resourceGroupName, dbSystemName).getFinalResult();
+        delete(resourceGroupName, dbSystemName, Context.NONE);
     }
 
-    /**
-     * Delete a DbSystem.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param dbSystemName The name of the DbSystem.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String dbSystemName, Context context) {
-        beginDelete(resourceGroupName, dbSystemName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, dbSystemName, context));
     }
 
     /**
@@ -881,13 +689,12 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbSystemInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<DbSystemInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -909,24 +716,6 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      * List DbSystem resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DbSystemInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<DbSystemListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DbSystem resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -935,38 +724,18 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listByResourceGroupSinglePage(String resourceGroupName, Context context) {
-        final String accept = "application/json";
         Response<DbSystemListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DbSystem resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbSystemInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List DbSystem resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DbSystem list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DbSystemInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -985,13 +754,10 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbSystemInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DbSystemInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1005,11 +771,7 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DbSystemListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1024,11 +786,9 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DbSystemListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1043,13 +803,10 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DbSystemInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DbSystemInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1063,11 +820,7 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DbSystemListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1082,10 +835,8 @@ public final class DbSystemsClientImpl implements DbSystemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DbSystemInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DbSystemListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

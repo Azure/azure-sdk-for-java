@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.applicationinsights.implementation;
 
+import static com.azure.resourcemanager.applicationinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,7 +26,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.applicationinsights.fluent.FavoritesClient;
 import com.azure.resourcemanager.applicationinsights.fluent.models.ApplicationInsightsComponentFavoriteInner;
 import com.azure.resourcemanager.applicationinsights.models.FavoriteSourceType;
@@ -171,6 +172,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
             @PathParam("favoriteId") String favoriteId, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE = "2015-05-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a list of favorites defined within an Application Insights component.
      * 
@@ -192,18 +197,14 @@ public final class FavoritesClientImpl implements FavoritesClient {
     private Mono<Response<List<ApplicationInsightsComponentFavoriteInner>>> listWithResponseAsync(
         String resourceGroupName, String resourceName, FavoriteType favoriteType, FavoriteSourceType sourceType,
         Boolean canFetchContent, List<String> tags) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent, tagsConverted, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent,
+            tagsConverted, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -228,48 +229,22 @@ public final class FavoritesClientImpl implements FavoritesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a list of favorites defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteType The type of favorite. Value can be either shared or user.
-     * @param sourceType Source type of favorite to return. When left out, the source type defaults to 'other' (not
-     * present in this enum).
-     * @param canFetchContent Flag indicating whether or not to return the full content for each applicable favorite. If
-     * false, only return summary content for favorites.
-     * @param tags Tags that must be present on each favorite returned.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of favorites defined within an Application Insights component along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<ApplicationInsightsComponentFavoriteInner>> listWithResponse(String resourceGroupName,
         String resourceName, FavoriteType favoriteType, FavoriteSourceType sourceType, Boolean canFetchContent,
         List<String> tags, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
         String tagsConverted = (tags == null)
             ? null
             : tags.stream()
                 .map(paramItemValue -> Objects.toString(paramItemValue, ""))
                 .collect(Collectors.joining(","));
-        return service.listSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent, tagsConverted, accept, context);
+        return service.listSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, favoriteType, sourceType, canFetchContent,
+            tagsConverted, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a list of favorites defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of favorites defined within an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public List<ApplicationInsightsComponentFavoriteInner> list(String resourceGroupName, String resourceName) {
         final FavoriteType favoriteType = null;
@@ -295,12 +270,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+                this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -322,39 +295,15 @@ public final class FavoritesClientImpl implements FavoritesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a single favorite by its FavoriteId, defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a single favorite by its FavoriteId, defined within an Application Insights component along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentFavoriteInner> getWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, Context context) {
-        final String apiVersion = "2015-05-01";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a single favorite by its FavoriteId, defined within an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a single favorite by its FavoriteId, defined within an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentFavoriteInner get(String resourceGroupName, String resourceName,
         String favoriteId) {
@@ -378,14 +327,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> addWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.add(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.add(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON,
+            APPLICATION_JSON, favoriteProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -409,46 +353,17 @@ public final class FavoritesClientImpl implements FavoritesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Adds a new favorites to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param favoriteProperties Properties that need to be specified to create a new favorite and add it to an
-     * Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define a favorite that is associated to an Application Insights component along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentFavoriteInner> addWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.addSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-            context);
+        return service.addSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, APPLICATION_JSON,
+            favoriteProperties, context);
     }
 
-    /**
-     * Adds a new favorites to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param favoriteProperties Properties that need to be specified to create a new favorite and add it to an
-     * Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define a favorite that is associated to an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentFavoriteInner add(String resourceGroupName, String resourceName,
         String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
@@ -472,14 +387,9 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplicationInsightsComponentFavoriteInner>> updateWithResponseAsync(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+            resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON,
+            APPLICATION_JSON, favoriteProperties, context), () -> this.client.getContext());
     }
 
     /**
@@ -502,44 +412,17 @@ public final class FavoritesClientImpl implements FavoritesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates a favorite that has already been added to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param favoriteProperties Properties that need to be specified to update the existing favorite.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define a favorite that is associated to an Application Insights component along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplicationInsightsComponentFavoriteInner> updateWithResponse(String resourceGroupName,
         String resourceName, String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
-            this.client.getSubscriptionId(), resourceName, favoriteId, contentType, accept, favoriteProperties,
-            context);
+        return service.updateSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
+            this.client.getSubscriptionId(), resourceName, favoriteId, APPLICATION_JSON, APPLICATION_JSON,
+            favoriteProperties, context);
     }
 
-    /**
-     * Updates a favorite that has already been added to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param favoriteProperties Properties that need to be specified to update the existing favorite.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return properties that define a favorite that is associated to an Application Insights component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplicationInsightsComponentFavoriteInner update(String resourceGroupName, String resourceName,
         String favoriteId, ApplicationInsightsComponentFavoriteInner favoriteProperties) {
@@ -561,11 +444,10 @@ public final class FavoritesClientImpl implements FavoritesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String favoriteId) {
-        final String apiVersion = "2015-05-01";
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), apiVersion, resourceGroupName,
-                this.client.getSubscriptionId(), resourceName, favoriteId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE,
+                resourceGroupName, this.client.getSubscriptionId(), resourceName, favoriteId, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -584,36 +466,15 @@ public final class FavoritesClientImpl implements FavoritesClient {
         return deleteWithResponseAsync(resourceGroupName, resourceName, favoriteId).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Remove a favorite that is associated to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String resourceName, String favoriteId,
         Context context) {
-        final String apiVersion = "2015-05-01";
-        return service.deleteSync(this.client.getEndpoint(), apiVersion, resourceGroupName,
+        return service.deleteSync(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_FIVE_ZERO_ONE, resourceGroupName,
             this.client.getSubscriptionId(), resourceName, favoriteId, context);
     }
 
-    /**
-     * Remove a favorite that is associated to an Application Insights component.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the Application Insights component resource.
-     * @param favoriteId The Id of a specific favorite defined in the Application Insights component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String favoriteId) {
         deleteWithResponse(resourceGroupName, resourceName, favoriteId, Context.NONE);

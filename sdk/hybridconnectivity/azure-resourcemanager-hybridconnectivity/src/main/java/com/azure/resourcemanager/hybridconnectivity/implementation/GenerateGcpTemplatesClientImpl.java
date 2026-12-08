@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridconnectivity.fluent.GenerateGcpTemplatesClient;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.GenerateGcpTemplateResponseInner;
 import com.azure.resourcemanager.hybridconnectivity.models.GenerateGcpTemplateRequest;
@@ -75,6 +76,8 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
             @BodyParam("application/json") GenerateGcpTemplateRequest generateGcpTemplateRequest, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Retrieve GCP Access Control template.
      * 
@@ -89,12 +92,9 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GenerateGcpTemplateResponseInner>>
         postWithResponseAsync(GenerateGcpTemplateRequest generateGcpTemplateRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), contentType, accept, generateGcpTemplateRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, generateGcpTemplateRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -112,36 +112,15 @@ public final class GenerateGcpTemplatesClientImpl implements GenerateGcpTemplate
         return postWithResponseAsync(generateGcpTemplateRequest).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Retrieve GCP Access Control template.
-     * 
-     * @param generateGcpTemplateRequest ConnectorId and SolutionTypes and their properties to Generate GCP Access
-     * Control Template.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the HybridConnectivity post operation response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GenerateGcpTemplateResponseInner>
         postWithResponse(GenerateGcpTemplateRequest generateGcpTemplateRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            contentType, accept, generateGcpTemplateRequest, context);
+            APPLICATION_JSON, APPLICATION_JSON, generateGcpTemplateRequest, context);
     }
 
-    /**
-     * Retrieve GCP Access Control template.
-     * 
-     * @param generateGcpTemplateRequest ConnectorId and SolutionTypes and their properties to Generate GCP Access
-     * Control Template.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the HybridConnectivity post operation response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GenerateGcpTemplateResponseInner post(GenerateGcpTemplateRequest generateGcpTemplateRequest) {
         return postWithResponse(generateGcpTemplateRequest, Context.NONE).getValue();

@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class EnvironmentSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EnvironmentSetting model = BinaryData.fromString("{\"name\":\"ystawfsdjpvkvp\",\"value\":\"xbkzbzkdvncj\"}")
-            .toObject(EnvironmentSetting.class);
-        Assertions.assertEquals("ystawfsdjpvkvp", model.name());
-        Assertions.assertEquals("xbkzbzkdvncj", model.value());
+        EnvironmentSetting model
+            = BinaryData.fromString("{\"name\":\"sobqw\",\"value\":\"dbnw\"}").toObject(EnvironmentSetting.class);
+        Assertions.assertEquals("sobqw", model.name());
+        Assertions.assertEquals("dbnw", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnvironmentSetting model = new EnvironmentSetting().withName("ystawfsdjpvkvp").withValue("xbkzbzkdvncj");
+        EnvironmentSetting model = new EnvironmentSetting().withName("sobqw").withValue("dbnw");
         model = BinaryData.fromObject(model).toObject(EnvironmentSetting.class);
-        Assertions.assertEquals("ystawfsdjpvkvp", model.name());
-        Assertions.assertEquals("xbkzbzkdvncj", model.value());
+        Assertions.assertEquals("sobqw", model.name());
+        Assertions.assertEquals("dbnw", model.value());
     }
 }

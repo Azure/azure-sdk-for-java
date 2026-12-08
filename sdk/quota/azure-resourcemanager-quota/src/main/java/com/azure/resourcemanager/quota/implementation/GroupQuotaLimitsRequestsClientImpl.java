@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.quota.implementation;
 
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.quota.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,14 +24,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.quota.fluent.GroupQuotaLimitsRequestsClient;
@@ -148,6 +149,8 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get API to check the status of a GroupQuota request by requestId.
      * 
@@ -166,13 +169,12 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SubmittedResourceRequestStatusInner>> listSinglePageAsync(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, filter, accept, context))
-            .<PagedResponse<SubmittedResourceRequestStatusInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId, groupQuotaName,
+                    resourceProviderName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -207,31 +209,6 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
      * Microsoft.Compute resource provider supports this API.
      * @param filter | Field | Supported operators \r\n|---------------------|------------------------\n\r\n location eq
      * {location} and resource eq {resourceName}\n Example: $filter=location eq eastus and resourceName eq cores.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return aPI to check the status of a GroupQuota request by requestId along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SubmittedResourceRequestStatusInner> listSinglePage(String managementGroupId,
-        String groupQuotaName, String resourceProviderName, String filter) {
-        final String accept = "application/json";
-        Response<SubmittedResourceRequestStatusList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-                groupQuotaName, resourceProviderName, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get API to check the status of a GroupQuota request by requestId.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param filter | Field | Supported operators \r\n|---------------------|------------------------\n\r\n location eq
-     * {location} and resource eq {resourceName}\n Example: $filter=location eq eastus and resourceName eq cores.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -241,53 +218,20 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SubmittedResourceRequestStatusInner> listSinglePage(String managementGroupId,
         String groupQuotaName, String resourceProviderName, String filter, Context context) {
-        final String accept = "application/json";
         Response<SubmittedResourceRequestStatusList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-                groupQuotaName, resourceProviderName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                groupQuotaName, resourceProviderName, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get API to check the status of a GroupQuota request by requestId.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param filter | Field | Supported operators \r\n|---------------------|------------------------\n\r\n location eq
-     * {location} and resource eq {resourceName}\n Example: $filter=location eq eastus and resourceName eq cores.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return aPI to check the status of a GroupQuota request by requestId as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SubmittedResourceRequestStatusInner> list(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String filter) {
-        return new PagedIterable<>(
-            () -> listSinglePage(managementGroupId, groupQuotaName, resourceProviderName, filter),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(managementGroupId, groupQuotaName, resourceProviderName, filter, Context.NONE);
     }
 
-    /**
-     * Get API to check the status of a GroupQuota request by requestId.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param filter | Field | Supported operators \r\n|---------------------|------------------------\n\r\n location eq
-     * {location} and resource eq {resourceName}\n Example: $filter=location eq eastus and resourceName eq cores.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return aPI to check the status of a GroupQuota request by requestId as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SubmittedResourceRequestStatusInner> list(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String filter, Context context) {
@@ -318,11 +262,10 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotaLimitListInner groupQuotaRequest) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, resourceProviderName, location, accept, groupQuotaRequest, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
+                groupQuotaName, resourceProviderName, location, APPLICATION_JSON, groupQuotaRequest, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -347,9 +290,8 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotaLimitListInner groupQuotaRequest) {
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, groupQuotaRequest, Context.NONE);
+        return updateWithResponse(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest,
+            Context.NONE);
     }
 
     /**
@@ -375,9 +317,8 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String managementGroupId, String groupQuotaName,
         String resourceProviderName, String location, GroupQuotaLimitListInner groupQuotaRequest, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, resourceProviderName, location, accept, groupQuotaRequest, context);
+            groupQuotaName, resourceProviderName, location, APPLICATION_JSON, groupQuotaRequest, context);
     }
 
     /**
@@ -439,83 +380,16 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
             this.client.getContext());
     }
 
-    /**
-     * Create the GroupQuota requests for a specific ResourceProvider/Location/Resource. The resourceName properties are
-     * specified in the request body. Only 1 resource quota can be requested. Please note that patch request creates a
-     * new groupQuota request.
-     * Use the polling API - OperationsStatus URI specified in Azure-AsyncOperation header field, with retry-after
-     * duration in seconds to check the intermediate status. This API provides the finals status with the request
-     * details and status.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param groupQuotaRequest The GroupQuotaRequest body details for specific resourceProvider/location/resources.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of list of Group Quota Limit details.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<GroupQuotaLimitListInner>, GroupQuotaLimitListInner> beginUpdate(
-        String managementGroupId, String groupQuotaName, String resourceProviderName, String location,
-        GroupQuotaLimitListInner groupQuotaRequest) {
-        Response<BinaryData> response
-            = updateWithResponse(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest);
-        return this.client.<GroupQuotaLimitListInner, GroupQuotaLimitListInner>getLroResult(response,
-            GroupQuotaLimitListInner.class, GroupQuotaLimitListInner.class, Context.NONE);
-    }
-
-    /**
-     * Create the GroupQuota requests for a specific ResourceProvider/Location/Resource. The resourceName properties are
-     * specified in the request body. Only 1 resource quota can be requested. Please note that patch request creates a
-     * new groupQuota request.
-     * Use the polling API - OperationsStatus URI specified in Azure-AsyncOperation header field, with retry-after
-     * duration in seconds to check the intermediate status. This API provides the finals status with the request
-     * details and status.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of list of Group Quota Limit details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GroupQuotaLimitListInner>, GroupQuotaLimitListInner>
         beginUpdate(String managementGroupId, String groupQuotaName, String resourceProviderName, String location) {
         final GroupQuotaLimitListInner groupQuotaRequest = null;
-        Response<BinaryData> response
-            = updateWithResponse(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest);
-        return this.client.<GroupQuotaLimitListInner, GroupQuotaLimitListInner>getLroResult(response,
-            GroupQuotaLimitListInner.class, GroupQuotaLimitListInner.class, Context.NONE);
+        return beginUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest,
+            Context.NONE);
     }
 
-    /**
-     * Create the GroupQuota requests for a specific ResourceProvider/Location/Resource. The resourceName properties are
-     * specified in the request body. Only 1 resource quota can be requested. Please note that patch request creates a
-     * new groupQuota request.
-     * Use the polling API - OperationsStatus URI specified in Azure-AsyncOperation header field, with retry-after
-     * duration in seconds to check the intermediate status. This API provides the finals status with the request
-     * details and status.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param groupQuotaRequest The GroupQuotaRequest body details for specific resourceProvider/location/resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of list of Group Quota Limit details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<GroupQuotaLimitListInner>, GroupQuotaLimitListInner> beginUpdate(
         String managementGroupId, String groupQuotaName, String resourceProviderName, String location,
@@ -580,57 +454,21 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create the GroupQuota requests for a specific ResourceProvider/Location/Resource. The resourceName properties are
-     * specified in the request body. Only 1 resource quota can be requested. Please note that patch request creates a
-     * new groupQuota request.
-     * Use the polling API - OperationsStatus URI specified in Azure-AsyncOperation header field, with retry-after
-     * duration in seconds to check the intermediate status. This API provides the finals status with the request
-     * details and status.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Group Quota Limit details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GroupQuotaLimitListInner update(String managementGroupId, String groupQuotaName, String resourceProviderName,
         String location) {
         final GroupQuotaLimitListInner groupQuotaRequest = null;
-        return beginUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest)
-            .getFinalResult();
+        return update(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest,
+            Context.NONE);
     }
 
-    /**
-     * Create the GroupQuota requests for a specific ResourceProvider/Location/Resource. The resourceName properties are
-     * specified in the request body. Only 1 resource quota can be requested. Please note that patch request creates a
-     * new groupQuota request.
-     * Use the polling API - OperationsStatus URI specified in Azure-AsyncOperation header field, with retry-after
-     * duration in seconds to check the intermediate status. This API provides the finals status with the request
-     * details and status.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param resourceProviderName The resource provider name, such as - Microsoft.Compute. Currently only
-     * Microsoft.Compute resource provider supports this API.
-     * @param location The name of the Azure region.
-     * @param groupQuotaRequest The GroupQuotaRequest body details for specific resourceProvider/location/resources.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of Group Quota Limit details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GroupQuotaLimitListInner update(String managementGroupId, String groupQuotaName, String resourceProviderName,
         String location, GroupQuotaLimitListInner groupQuotaRequest, Context context) {
-        return beginUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(managementGroupId, groupQuotaName, resourceProviderName, location, groupQuotaRequest, context));
     }
 
     /**
@@ -648,11 +486,8 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SubmittedResourceRequestStatusInner>> getWithResponseAsync(String managementGroupId,
         String groupQuotaName, String requestId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                managementGroupId, groupQuotaName, requestId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            managementGroupId, groupQuotaName, requestId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -673,37 +508,15 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get API to check the status of a GroupQuota request by requestId.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param requestId Request Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return aPI to check the status of a GroupQuota request by requestId along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SubmittedResourceRequestStatusInner> getWithResponse(String managementGroupId,
         String groupQuotaName, String requestId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), managementGroupId,
-            groupQuotaName, requestId, accept, context);
+            groupQuotaName, requestId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get API to check the status of a GroupQuota request by requestId.
-     * 
-     * @param managementGroupId The management group ID.
-     * @param groupQuotaName The GroupQuota name. The name should be unique for the provided context tenantId/MgId.
-     * @param requestId Request Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return aPI to check the status of a GroupQuota request by requestId.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SubmittedResourceRequestStatusInner get(String managementGroupId, String groupQuotaName, String requestId) {
         return getWithResponse(managementGroupId, groupQuotaName, requestId, Context.NONE).getValue();
@@ -721,11 +534,10 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SubmittedResourceRequestStatusInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SubmittedResourceRequestStatusInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -739,11 +551,7 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SubmittedResourceRequestStatusInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SubmittedResourceRequestStatusList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -758,10 +566,8 @@ public final class GroupQuotaLimitsRequestsClientImpl implements GroupQuotaLimit
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SubmittedResourceRequestStatusInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SubmittedResourceRequestStatusList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

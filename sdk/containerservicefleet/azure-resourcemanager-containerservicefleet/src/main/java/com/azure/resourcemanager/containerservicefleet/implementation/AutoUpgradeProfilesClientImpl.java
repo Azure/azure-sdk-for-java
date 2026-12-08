@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerservicefleet.implementation;
 
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservicefleet.fluent.AutoUpgradeProfilesClient;
@@ -170,6 +171,8 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AutoUpgradeProfile.
      * 
@@ -184,11 +187,9 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AutoUpgradeProfileInner>> getWithResponseAsync(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, fleetName, autoUpgradeProfileName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -209,37 +210,15 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AutoUpgradeProfile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AutoUpgradeProfileInner> getWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, fleetName, autoUpgradeProfileName, accept, context);
+            resourceGroupName, fleetName, autoUpgradeProfileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AutoUpgradeProfile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoUpgradeProfileInner get(String resourceGroupName, String fleetName, String autoUpgradeProfileName) {
         return getWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, Context.NONE).getValue();
@@ -262,13 +241,11 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, AutoUpgradeProfileInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName,
-                autoUpgradeProfileName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                autoUpgradeProfileName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -288,11 +265,8 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, AutoUpgradeProfileInner resource, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, autoUpgradeProfileName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, resource, ifMatch,
+            ifNoneMatch, Context.NONE);
     }
 
     /**
@@ -314,11 +288,9 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, AutoUpgradeProfileInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, ifMatch, ifNoneMatch, fleetName, autoUpgradeProfileName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -370,68 +342,17 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             this.client.getContext());
     }
 
-    /**
-     * Create a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AutoUpgradeProfile resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<AutoUpgradeProfileInner>, AutoUpgradeProfileInner> beginCreateOrUpdate(
-        String resourceGroupName, String fleetName, String autoUpgradeProfileName, AutoUpgradeProfileInner resource,
-        String ifMatch, String ifNoneMatch) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<AutoUpgradeProfileInner, AutoUpgradeProfileInner>getLroResult(response,
-            AutoUpgradeProfileInner.class, AutoUpgradeProfileInner.class, Context.NONE);
-    }
-
-    /**
-     * Create a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AutoUpgradeProfile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoUpgradeProfileInner>, AutoUpgradeProfileInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String autoUpgradeProfileName, AutoUpgradeProfileInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName,
-            resource, ifMatch, ifNoneMatch);
-        return this.client.<AutoUpgradeProfileInner, AutoUpgradeProfileInner>getLroResult(response,
-            AutoUpgradeProfileInner.class, AutoUpgradeProfileInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, fleetName, autoUpgradeProfileName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the AutoUpgradeProfile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AutoUpgradeProfileInner>, AutoUpgradeProfileInner> beginCreateOrUpdate(
         String resourceGroupName, String fleetName, String autoUpgradeProfileName, AutoUpgradeProfileInner resource,
@@ -484,48 +405,23 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the AutoUpgradeProfile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoUpgradeProfileInner createOrUpdate(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, AutoUpgradeProfileInner resource) {
         final String ifMatch = null;
         final String ifNoneMatch = null;
-        return beginCreateOrUpdate(resourceGroupName, fleetName, autoUpgradeProfileName, resource, ifMatch, ifNoneMatch)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, fleetName, autoUpgradeProfileName, resource, ifMatch, ifNoneMatch,
+            Context.NONE);
     }
 
-    /**
-     * Create a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param resource Resource create parameters.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param ifNoneMatch The request should only proceed if no entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the AutoUpgradeProfile resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AutoUpgradeProfileInner createOrUpdate(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, AutoUpgradeProfileInner resource, String ifMatch, String ifNoneMatch,
         Context context) {
-        return beginCreateOrUpdate(resourceGroupName, fleetName, autoUpgradeProfileName, resource, ifMatch, ifNoneMatch,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, fleetName,
+            autoUpgradeProfileName, resource, ifMatch, ifNoneMatch, context));
     }
 
     /**
@@ -543,9 +439,9 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, String ifMatch) {
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, autoUpgradeProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, autoUpgradeProfileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -563,9 +459,7 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, String ifMatch) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, ifMatch, fleetName, autoUpgradeProfileName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch, Context.NONE);
     }
 
     /**
@@ -630,59 +524,15 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             this.client.getContext());
     }
 
-    /**
-     * Delete a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
-        String autoUpgradeProfileName, String ifMatch) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Delete a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName) {
         final String ifMatch = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String fleetName,
         String autoUpgradeProfileName, String ifMatch, Context context) {
@@ -728,38 +578,19 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String autoUpgradeProfileName) {
         final String ifMatch = null;
-        beginDelete(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch).getFinalResult();
+        delete(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch, Context.NONE);
     }
 
-    /**
-     * Delete a AutoUpgradeProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param autoUpgradeProfileName The name of the AutoUpgradeProfile resource.
-     * @param ifMatch The request should only proceed if an entity matches this string.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String fleetName, String autoUpgradeProfileName, String ifMatch,
         Context context) {
-        beginDelete(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, fleetName, autoUpgradeProfileName, ifMatch, context));
     }
 
     /**
@@ -778,13 +609,12 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoUpgradeProfileInner>> listByFleetSinglePageAsync(String resourceGroupName,
         String fleetName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleet(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context))
-            .<PagedResponse<AutoUpgradeProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByFleet(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, fleetName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -831,29 +661,6 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
      * @param fleetName The name of the Fleet resource.
      * @param top The number of result items to return.
      * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AutoUpgradeProfile list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AutoUpgradeProfileInner> listByFleetSinglePage(String resourceGroupName, String fleetName,
-        Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<AutoUpgradeProfileListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AutoUpgradeProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param top The number of result items to return.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -863,45 +670,21 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoUpgradeProfileInner> listByFleetSinglePage(String resourceGroupName, String fleetName,
         Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<AutoUpgradeProfileListResult> res
-            = service.listByFleetSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<AutoUpgradeProfileListResult> res = service.listByFleetSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, fleetName, top, skipToken,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AutoUpgradeProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AutoUpgradeProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoUpgradeProfileInner> listByFleet(String resourceGroupName, String fleetName) {
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listByFleetSinglePage(resourceGroupName, fleetName, top, skipToken),
-            nextLink -> listByFleetNextSinglePage(nextLink));
+        return listByFleet(resourceGroupName, fleetName, top, skipToken, Context.NONE);
     }
 
-    /**
-     * List AutoUpgradeProfile resources by Fleet.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param fleetName The name of the Fleet resource.
-     * @param top The number of result items to return.
-     * @param skipToken The page-continuation token to use with a paged version of this API.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AutoUpgradeProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AutoUpgradeProfileInner> listByFleet(String resourceGroupName, String fleetName, Integer top,
         String skipToken, Context context) {
@@ -921,12 +704,10 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AutoUpgradeProfileInner>> listByFleetNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AutoUpgradeProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByFleetNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -940,11 +721,7 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoUpgradeProfileInner> listByFleetNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AutoUpgradeProfileListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByFleetNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -959,10 +736,8 @@ public final class AutoUpgradeProfilesClientImpl implements AutoUpgradeProfilesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AutoUpgradeProfileInner> listByFleetNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AutoUpgradeProfileListResult> res
-            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByFleetNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class DataDiskProperties implements JsonSerializable<DataDiskProper
      * @throws IOException If an error occurs while reading the DataDiskProperties.
      */
     public static DataDiskProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataDiskProperties deserializedDataDiskProperties = new DataDiskProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataDiskProperties::new, (deserializedDataDiskProperties, fieldName, reader) -> {
                 if ("attachNewDataDiskOptions".equals(fieldName)) {
                     deserializedDataDiskProperties.attachNewDataDiskOptions = AttachNewDataDiskOptions.fromJson(reader);
                 } else if ("existingLabDiskId".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class DataDiskProperties implements JsonSerializable<DataDiskProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataDiskProperties;
-        });
+            });
     }
 }

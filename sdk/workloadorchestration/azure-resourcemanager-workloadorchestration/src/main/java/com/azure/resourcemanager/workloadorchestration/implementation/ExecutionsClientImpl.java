@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.ExecutionsClient;
@@ -193,6 +194,8 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Execution Resource.
      * 
@@ -209,12 +212,9 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExecutionInner>> getWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
-                executionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -237,41 +237,15 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExecutionInner> getWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, contextName, workflowName, versionName, executionName, accept, context);
+            resourceGroupName, contextName, workflowName, versionName, executionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExecutionInner get(String resourceGroupName, String contextName, String workflowName, String versionName,
         String executionName) {
@@ -296,13 +270,9 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String contextName, String workflowName, String versionName, String executionName, ExecutionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
-                executionName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -322,11 +292,8 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName, ExecutionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
-            contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, contextName, workflowName, versionName, executionName,
+            resource, Context.NONE);
     }
 
     /**
@@ -347,11 +314,9 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName, ExecutionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -377,44 +342,15 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             ExecutionInner.class, ExecutionInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExecutionInner>, ExecutionInner> beginCreateOrUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, String executionName, ExecutionInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, contextName, workflowName,
-            versionName, executionName, resource);
-        return this.client.<ExecutionInner, ExecutionInner>getLroResult(response, ExecutionInner.class,
-            ExecutionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create or update Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExecutionInner>, ExecutionInner> beginCreateOrUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, String executionName, ExecutionInner resource,
@@ -446,47 +382,20 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExecutionInner createOrUpdate(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName, ExecutionInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create or update Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExecutionInner createOrUpdate(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName, ExecutionInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, resource,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, contextName, workflowName,
+            versionName, executionName, resource, context));
     }
 
     /**
@@ -506,13 +415,11 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName, ExecutionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
-                executionName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                executionName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -532,11 +439,8 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName, ExecutionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
-            contentType, accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, contextName, workflowName, versionName, executionName, properties,
+            Context.NONE);
     }
 
     /**
@@ -557,11 +461,9 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName, ExecutionInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -587,44 +489,15 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             ExecutionInner.class, ExecutionInner.class, this.client.getContext());
     }
 
-    /**
-     * update an Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExecutionInner>, ExecutionInner> beginUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, String executionName, ExecutionInner properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, contextName, workflowName, versionName, executionName, properties);
-        return this.client.<ExecutionInner, ExecutionInner>getLroResult(response, ExecutionInner.class,
-            ExecutionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, properties,
+            Context.NONE);
     }
 
-    /**
-     * update an Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExecutionInner>, ExecutionInner> beginUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, String executionName, ExecutionInner properties,
@@ -657,47 +530,20 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * update an Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExecutionInner update(String resourceGroupName, String contextName, String workflowName, String versionName,
         String executionName, ExecutionInner properties) {
-        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, properties)
-            .getFinalResult();
+        return update(resourceGroupName, contextName, workflowName, versionName, executionName, properties,
+            Context.NONE);
     }
 
-    /**
-     * update an Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return execution Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExecutionInner update(String resourceGroupName, String contextName, String workflowName, String versionName,
         String executionName, ExecutionInner properties, Context context) {
-        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, properties,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, contextName, workflowName, versionName, executionName, properties, context));
     }
 
     /**
@@ -716,11 +562,9 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
-                executionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -739,8 +583,7 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, String executionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, executionName,
+        return deleteWithResponse(resourceGroupName, contextName, workflowName, versionName, executionName,
             Context.NONE);
     }
 
@@ -788,41 +631,14 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, contextName, workflowName, versionName, executionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, contextName, workflowName, versionName, executionName, Context.NONE);
     }
 
-    /**
-     * Delete Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextName,
         String workflowName, String versionName, String executionName, Context context) {
@@ -851,41 +667,19 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextName, String workflowName, String versionName,
         String executionName) {
-        beginDelete(resourceGroupName, contextName, workflowName, versionName, executionName).getFinalResult();
+        delete(resourceGroupName, contextName, workflowName, versionName, executionName, Context.NONE);
     }
 
-    /**
-     * Delete Execution Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param executionName The name of the Execution.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextName, String workflowName, String versionName,
         String executionName, Context context) {
-        beginDelete(resourceGroupName, contextName, workflowName, versionName, executionName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, contextName, workflowName, versionName, executionName, context));
     }
 
     /**
@@ -904,14 +698,13 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExecutionInner>> listByWorkflowVersionSinglePageAsync(String resourceGroupName,
         String contextName, String workflowName, String versionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkflowVersion(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, contextName,
-                workflowName, versionName, accept, context))
-            .<PagedResponse<ExecutionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkflowVersion(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -941,29 +734,6 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
      * @param contextName The name of the Context.
      * @param workflowName Name of the workflow.
      * @param versionName The name of the workflowVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Execution list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExecutionInner> listByWorkflowVersionSinglePage(String resourceGroupName, String contextName,
-        String workflowName, String versionName) {
-        final String accept = "application/json";
-        Response<ExecutionListResult> res = service.listByWorkflowVersionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName,
-            versionName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Execution Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -973,47 +743,20 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExecutionInner> listByWorkflowVersionSinglePage(String resourceGroupName, String contextName,
         String workflowName, String versionName, Context context) {
-        final String accept = "application/json";
         Response<ExecutionListResult> res = service.listByWorkflowVersionSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName,
-            versionName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            versionName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Execution Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Execution list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExecutionInner> listByWorkflowVersion(String resourceGroupName, String contextName,
         String workflowName, String versionName) {
-        return new PagedIterable<>(
-            () -> listByWorkflowVersionSinglePage(resourceGroupName, contextName, workflowName, versionName),
-            nextLink -> listByWorkflowVersionNextSinglePage(nextLink));
+        return listByWorkflowVersion(resourceGroupName, contextName, workflowName, versionName, Context.NONE);
     }
 
-    /**
-     * List Execution Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Execution list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExecutionInner> listByWorkflowVersion(String resourceGroupName, String contextName,
         String workflowName, String versionName, Context context) {
@@ -1034,13 +777,10 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExecutionInner>> listByWorkflowVersionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByWorkflowVersionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExecutionInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkflowVersionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1054,11 +794,7 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExecutionInner> listByWorkflowVersionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExecutionListResult> res
-            = service.listByWorkflowVersionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWorkflowVersionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1073,10 +809,8 @@ public final class ExecutionsClientImpl implements ExecutionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExecutionInner> listByWorkflowVersionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ExecutionListResult> res
-            = service.listByWorkflowVersionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkflowVersionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

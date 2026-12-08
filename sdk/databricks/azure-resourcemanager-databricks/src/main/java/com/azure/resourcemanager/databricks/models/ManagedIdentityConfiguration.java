@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,12 +81,8 @@ public final class ManagedIdentityConfiguration implements JsonSerializable<Mana
      * @throws IOException If an error occurs while reading the ManagedIdentityConfiguration.
      */
     public static ManagedIdentityConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedIdentityConfiguration deserializedManagedIdentityConfiguration = new ManagedIdentityConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedIdentityConfiguration::new, (deserializedManagedIdentityConfiguration, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedManagedIdentityConfiguration.principalId = reader.getString();
                 } else if ("tenantId".equals(fieldName)) {
@@ -97,9 +92,6 @@ public final class ManagedIdentityConfiguration implements JsonSerializable<Mana
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedIdentityConfiguration;
-        });
+            });
     }
 }

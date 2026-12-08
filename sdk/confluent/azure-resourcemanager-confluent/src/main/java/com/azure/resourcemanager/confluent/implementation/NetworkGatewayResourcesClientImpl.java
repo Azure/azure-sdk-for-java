@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.confluent.fluent.NetworkGatewayResourcesClient;
@@ -172,6 +173,8 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get confluent network gateway by Id.
      * 
@@ -187,12 +190,9 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkGatewayResourceInner>> getWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String networkGatewayId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -214,39 +214,15 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get confluent network gateway by Id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent network gateway by Id along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkGatewayResourceInner> getWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, organizationName, environmentId, networkGatewayId, accept, context);
+            resourceGroupName, organizationName, environmentId, networkGatewayId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get confluent network gateway by Id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent network gateway by Id.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkGatewayResourceInner get(String resourceGroupName, String organizationName, String environmentId,
         String networkGatewayId) {
@@ -270,13 +246,9 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrReplaceWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String networkGatewayId, NetworkGatewayResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -295,11 +267,8 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, NetworkGatewayResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            contentType, accept, resource, Context.NONE);
+        return createOrReplaceWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId,
+            resource, Context.NONE);
     }
 
     /**
@@ -319,11 +288,9 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, NetworkGatewayResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -350,43 +317,16 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             this.client.getContext());
     }
 
-    /**
-     * Create or replace a confluent network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param resource Confluent Network Gateway resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of network gateway record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkGatewayResourceInner>, NetworkGatewayResourceInner> beginCreateOrReplace(
         String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
         NetworkGatewayResourceInner resource) {
-        Response<BinaryData> response = createOrReplaceWithResponse(resourceGroupName, organizationName, environmentId,
-            networkGatewayId, resource);
-        return this.client.<NetworkGatewayResourceInner, NetworkGatewayResourceInner>getLroResult(response,
-            NetworkGatewayResourceInner.class, NetworkGatewayResourceInner.class, Context.NONE);
+        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create or replace a confluent network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param resource Confluent Network Gateway resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of network gateway record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkGatewayResourceInner>, NetworkGatewayResourceInner> beginCreateOrReplace(
         String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
@@ -418,45 +358,20 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or replace a confluent network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param resource Confluent Network Gateway resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of network gateway record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkGatewayResourceInner createOrReplace(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, NetworkGatewayResourceInner resource) {
-        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, resource)
-            .getFinalResult();
+        return createOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, resource,
+            Context.NONE);
     }
 
-    /**
-     * Create or replace a confluent network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param resource Confluent Network Gateway resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of network gateway record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkGatewayResourceInner createOrReplace(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, NetworkGatewayResourceInner resource, Context context) {
-        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, resource,
-            context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrReplace(resourceGroupName, organizationName,
+            environmentId, networkGatewayId, resource, context));
     }
 
     /**
@@ -474,11 +389,9 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -496,9 +409,7 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId, Context.NONE);
     }
 
     /**
@@ -543,39 +454,14 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             this.client.getContext());
     }
 
-    /**
-     * Delete confluent network gateway by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, Context.NONE);
     }
 
-    /**
-     * Delete confluent network gateway by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, Context context) {
@@ -603,39 +489,19 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete confluent network gateway by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId,
         String networkGatewayId) {
-        beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId).getFinalResult();
+        delete(resourceGroupName, organizationName, environmentId, networkGatewayId, Context.NONE);
     }
 
-    /**
-     * Delete confluent network gateway by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
         Context context) {
-        beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, context));
     }
 
     /**
@@ -653,13 +519,12 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkGatewayResourceInner>> listSinglePageAsync(String resourceGroupName,
         String organizationName, String environmentId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, accept, context))
-            .<PagedResponse<NetworkGatewayResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, organizationName, environmentId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -686,28 +551,6 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param organizationName Organization resource name.
      * @param environmentId Confluent environment id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkGatewayResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NetworkGatewayResourceInner> listSinglePage(String resourceGroupName, String organizationName,
-        String environmentId) {
-        final String accept = "application/json";
-        Response<NetworkGatewayResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, organizationName, environmentId, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all network gateways in an environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -717,44 +560,20 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkGatewayResourceInner> listSinglePage(String resourceGroupName, String organizationName,
         String environmentId, Context context) {
-        final String accept = "application/json";
         Response<NetworkGatewayResourceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, organizationName, environmentId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, organizationName, environmentId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all network gateways in an environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkGatewayResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkGatewayResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, organizationName, environmentId),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, organizationName, environmentId, Context.NONE);
     }
 
-    /**
-     * Lists all network gateways in an environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkGatewayResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkGatewayResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId, Context context) {
@@ -774,11 +593,10 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkGatewayResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkGatewayResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -792,11 +610,7 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkGatewayResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NetworkGatewayResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -811,10 +625,8 @@ public final class NetworkGatewayResourcesClientImpl implements NetworkGatewayRe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkGatewayResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<NetworkGatewayResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

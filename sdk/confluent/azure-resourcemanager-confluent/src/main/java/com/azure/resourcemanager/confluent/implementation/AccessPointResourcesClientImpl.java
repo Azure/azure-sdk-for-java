@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.confluent.implementation;
 
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.confluent.fluent.AccessPointResourcesClient;
@@ -176,6 +177,8 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get confluent access point by Id.
      * 
@@ -192,12 +195,9 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessPointResourceInner>> getWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String networkGatewayId, String accessPointId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                accessPointId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            accessPointId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -220,41 +220,16 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get confluent access point by Id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent access point by Id along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessPointResourceInner> getWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId, accept, context);
+            resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId, APPLICATION_JSON,
+            context);
     }
 
-    /**
-     * Get confluent access point by Id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return confluent access point by Id.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessPointResourceInner get(String resourceGroupName, String organizationName, String environmentId,
         String networkGatewayId, String accessPointId) {
@@ -280,13 +255,9 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     private Mono<Response<Flux<ByteBuffer>>> createOrReplaceWithResponseAsync(String resourceGroupName,
         String organizationName, String environmentId, String networkGatewayId, String accessPointId,
         AccessPointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                accessPointId, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            accessPointId, APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -306,11 +277,8 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, AccessPointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            accessPointId, contentType, accept, resource, Context.NONE);
+        return createOrReplaceWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId,
+            accessPointId, resource, Context.NONE);
     }
 
     /**
@@ -332,11 +300,9 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, AccessPointResourceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            accessPointId, contentType, accept, resource, context);
+            accessPointId, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -364,45 +330,16 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             this.client.getContext());
     }
 
-    /**
-     * Create or replace a confluent access point.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param resource Confluent Access Point resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of access point record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessPointResourceInner>, AccessPointResourceInner> beginCreateOrReplace(
         String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
         String accessPointId, AccessPointResourceInner resource) {
-        Response<BinaryData> response = createOrReplaceWithResponse(resourceGroupName, organizationName, environmentId,
-            networkGatewayId, accessPointId, resource);
-        return this.client.<AccessPointResourceInner, AccessPointResourceInner>getLroResult(response,
-            AccessPointResourceInner.class, AccessPointResourceInner.class, Context.NONE);
+        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
+            resource, Context.NONE);
     }
 
-    /**
-     * Create or replace a confluent access point.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param resource Confluent Access Point resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of details of access point record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessPointResourceInner>, AccessPointResourceInner> beginCreateOrReplace(
         String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
@@ -434,48 +371,21 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             accessPointId, resource).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or replace a confluent access point.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param resource Confluent Access Point resource model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of access point record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessPointResourceInner createOrReplace(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, AccessPointResourceInner resource) {
-        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
-            resource).getFinalResult();
+        return createOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
+            resource, Context.NONE);
     }
 
-    /**
-     * Create or replace a confluent access point.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param resource Confluent Access Point resource model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return details of access point record.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessPointResourceInner createOrReplace(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, AccessPointResourceInner resource,
         Context context) {
-        return beginCreateOrReplace(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
-            resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrReplace(resourceGroupName, organizationName,
+            environmentId, networkGatewayId, accessPointId, resource, context));
     }
 
     /**
@@ -494,11 +404,9 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                accessPointId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
+            accessPointId, context), () -> this.client.getContext());
     }
 
     /**
@@ -517,9 +425,8 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-            accessPointId, Context.NONE);
+        return deleteWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
+            Context.NONE);
     }
 
     /**
@@ -566,41 +473,15 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             this.client.getContext());
     }
 
-    /**
-     * Delete confluent access point by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId,
+            Context.NONE);
     }
 
-    /**
-     * Delete confluent access point by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, String accessPointId, Context context) {
@@ -630,43 +511,19 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete confluent access point by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
         String accessPointId) {
-        beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId)
-            .getFinalResult();
+        delete(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId, Context.NONE);
     }
 
-    /**
-     * Delete confluent access point by id.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param accessPointId Confluent access point id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String organizationName, String environmentId, String networkGatewayId,
         String accessPointId, Context context) {
-        beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, organizationName, environmentId, networkGatewayId, accessPointId, context));
     }
 
     /**
@@ -685,14 +542,12 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessPointResourceInner>> listSinglePageAsync(String resourceGroupName,
         String organizationName, String environmentId, String networkGatewayId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, organizationName, environmentId, networkGatewayId,
-                accept, context))
-            .<PagedResponse<AccessPointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, organizationName, environmentId, networkGatewayId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -722,29 +577,6 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
      * @param organizationName Organization resource name.
      * @param environmentId Confluent environment id.
      * @param networkGatewayId Confluent network gateway id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AccessPointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccessPointResourceInner> listSinglePage(String resourceGroupName, String organizationName,
-        String environmentId, String networkGatewayId) {
-        final String accept = "application/json";
-        Response<AccessPointResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, organizationName, environmentId, networkGatewayId, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists all access points in a network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -754,47 +586,20 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessPointResourceInner> listSinglePage(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, Context context) {
-        final String accept = "application/json";
         Response<AccessPointResourceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, organizationName, environmentId, networkGatewayId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, organizationName, environmentId, networkGatewayId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists all access points in a network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AccessPointResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessPointResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId) {
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, organizationName, environmentId, networkGatewayId),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, organizationName, environmentId, networkGatewayId, Context.NONE);
     }
 
-    /**
-     * Lists all access points in a network gateway.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param organizationName Organization resource name.
-     * @param environmentId Confluent environment id.
-     * @param networkGatewayId Confluent network gateway id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AccessPointResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessPointResourceInner> list(String resourceGroupName, String organizationName,
         String environmentId, String networkGatewayId, Context context) {
@@ -815,11 +620,10 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessPointResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccessPointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -833,11 +637,7 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessPointResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AccessPointResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -852,10 +652,8 @@ public final class AccessPointResourcesClientImpl implements AccessPointResource
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessPointResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AccessPointResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

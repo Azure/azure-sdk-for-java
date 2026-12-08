@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networksecurity.implementation;
 
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networksecurity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.networksecurity.fluent.EgressTrustBundlesClient;
 import com.azure.resourcemanager.networksecurity.fluent.models.EgressTrustBundleInner;
 import com.azure.resourcemanager.networksecurity.implementation.models.EgressTrustBundleListResult;
@@ -119,6 +120,10 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW = "2026-11-03-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the egress TLS-inspection trust bundle for the fabric.
      * 
@@ -142,12 +147,10 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EgressTrustBundleInner>> getWithResponseAsync(String resourceGroupName,
         String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, agentFabricName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -175,54 +178,15 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the egress TLS-inspection trust bundle for the fabric.
-     * 
-     * The bundle changes rarely, so callers are expected to cache it for the advertised
-     * validity period rather than reading it per workload. To decide whether a cached copy is
-     * still current, compare `bundleVersion`: it is derived from the anchor set, so it changes
-     * exactly when the anchors change and is stable otherwise. Every read returns the full
-     * bundle together with refreshed cache metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the egress TLS-inspection trust bundle for the fabric.
-     * 
-     * The bundle changes rarely, so callers are expected to cache it for the advertised
-     * validity period rather than reading it per workload along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EgressTrustBundleInner> getWithResponse(String resourceGroupName, String agentFabricName,
         Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, agentFabricName, accept, context);
+        return service.getSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the egress TLS-inspection trust bundle for the fabric.
-     * 
-     * The bundle changes rarely, so callers are expected to cache it for the advertised
-     * validity period rather than reading it per workload. To decide whether a cached copy is
-     * still current, compare `bundleVersion`: it is derived from the anchor set, so it changes
-     * exactly when the anchors change and is stable otherwise. Every read returns the full
-     * bundle together with refreshed cache metadata.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the egress TLS-inspection trust bundle for the fabric.
-     * 
-     * The bundle changes rarely, so callers are expected to cache it for the advertised
-     * validity period rather than reading it per workload.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EgressTrustBundleInner get(String resourceGroupName, String agentFabricName) {
         return getWithResponse(resourceGroupName, agentFabricName, Context.NONE).getValue();
@@ -244,14 +208,12 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EgressTrustBundleInner>> listByParentSinglePageAsync(String resourceGroupName,
         String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context))
-            .<PagedResponse<EgressTrustBundleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                    this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -279,29 +241,6 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EgressTrustBundle list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EgressTrustBundleInner> listByParentSinglePage(String resourceGroupName,
-        String agentFabricName) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<EgressTrustBundleListResult> res = service.listByParentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Lists the egress TLS-inspection trust bundles for the fabric. The bundle is a singleton,
-     * so this returns the single `default` bundle. It exists because Azure Policy cannot
-     * populate compliance data for a resource type that has no collection GET.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -311,45 +250,19 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EgressTrustBundleInner> listByParentSinglePage(String resourceGroupName,
         String agentFabricName, Context context) {
-        final String apiVersion = "2026-11-03-preview";
-        final String accept = "application/json";
-        Response<EgressTrustBundleListResult> res = service.listByParentSync(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, agentFabricName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EgressTrustBundleListResult> res
+            = service.listByParentSync(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ONE_ONE_ZERO_THREE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, agentFabricName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Lists the egress TLS-inspection trust bundles for the fabric. The bundle is a singleton,
-     * so this returns the single `default` bundle. It exists because Azure Policy cannot
-     * populate compliance data for a resource type that has no collection GET.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EgressTrustBundle list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EgressTrustBundleInner> listByParent(String resourceGroupName, String agentFabricName) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceGroupName, agentFabricName),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceGroupName, agentFabricName, Context.NONE);
     }
 
-    /**
-     * Lists the egress TLS-inspection trust bundles for the fabric. The bundle is a singleton,
-     * so this returns the single `default` bundle. It exists because Azure Policy cannot
-     * populate compliance data for a resource type that has no collection GET.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param agentFabricName The name of the AgentFabric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EgressTrustBundle list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EgressTrustBundleInner> listByParent(String resourceGroupName, String agentFabricName,
         Context context) {
@@ -369,12 +282,10 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EgressTrustBundleInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EgressTrustBundleInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -388,11 +299,7 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EgressTrustBundleInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EgressTrustBundleListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -407,10 +314,8 @@ public final class EgressTrustBundlesClientImpl implements EgressTrustBundlesCli
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EgressTrustBundleInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<EgressTrustBundleListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

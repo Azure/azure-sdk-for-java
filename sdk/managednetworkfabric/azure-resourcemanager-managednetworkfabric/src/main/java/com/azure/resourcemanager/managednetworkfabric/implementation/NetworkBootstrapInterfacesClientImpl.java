@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.managednetworkfabric.implementation;
 
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.managednetworkfabric.fluent.NetworkBootstrapInterfacesClient;
@@ -223,6 +224,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the Network Bootstrap Interface resource details.
      * 
@@ -238,12 +241,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkBootstrapInterfaceInner>> getWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -264,37 +264,15 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the Network Bootstrap Interface resource details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Network Bootstrap Interface resource details along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkBootstrapInterfaceInner> getWithResponse(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, accept, context);
+            resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the Network Bootstrap Interface resource details.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the Network Bootstrap Interface resource details.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkBootstrapInterfaceInner get(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName) {
@@ -318,13 +296,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -342,11 +318,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, Context.NONE);
+        return createWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body,
+            Context.NONE);
     }
 
     /**
@@ -365,11 +338,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -395,41 +366,16 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             this.client.getContext());
     }
 
-    /**
-     * Create a Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkBootstrapInterfaceInner>, NetworkBootstrapInterfaceInner> beginCreate(
         String resourceGroupName, String networkBootstrapDeviceName, String networkBootstrapInterfaceName,
         NetworkBootstrapInterfaceInner body) {
-        Response<BinaryData> response
-            = createWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body);
-        return this.client.<NetworkBootstrapInterfaceInner, NetworkBootstrapInterfaceInner>getLroResult(response,
-            NetworkBootstrapInterfaceInner.class, NetworkBootstrapInterfaceInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body,
+            Context.NONE);
     }
 
-    /**
-     * Create a Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkBootstrapInterfaceInner>, NetworkBootstrapInterfaceInner> beginCreate(
         String resourceGroupName, String networkBootstrapDeviceName, String networkBootstrapInterfaceName,
@@ -460,43 +406,19 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkBootstrapInterfaceInner create(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body) {
-        return beginCreate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body)
-            .getFinalResult();
+        return create(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, Context.NONE);
     }
 
-    /**
-     * Create a Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkBootstrapInterfaceInner create(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfaceInner body, Context context) {
-        return beginCreate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, context));
     }
 
     /**
@@ -515,13 +437,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -539,11 +459,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, Context.NONE);
+        return updateWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body,
+            Context.NONE);
     }
 
     /**
@@ -562,11 +479,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -592,41 +507,16 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             this.client.getContext());
     }
 
-    /**
-     * Update certain properties of the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body NetworkBootstrapInterface properties to update. Only tags are supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkBootstrapInterfaceInner>, NetworkBootstrapInterfaceInner> beginUpdate(
         String resourceGroupName, String networkBootstrapDeviceName, String networkBootstrapInterfaceName,
         NetworkBootstrapInterfacePatch body) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body);
-        return this.client.<NetworkBootstrapInterfaceInner, NetworkBootstrapInterfaceInner>getLroResult(response,
-            NetworkBootstrapInterfaceInner.class, NetworkBootstrapInterfaceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body,
+            Context.NONE);
     }
 
-    /**
-     * Update certain properties of the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body NetworkBootstrapInterface properties to update. Only tags are supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<NetworkBootstrapInterfaceInner>, NetworkBootstrapInterfaceInner> beginUpdate(
         String resourceGroupName, String networkBootstrapDeviceName, String networkBootstrapInterfaceName,
@@ -657,43 +547,19 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update certain properties of the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body NetworkBootstrapInterface properties to update. Only tags are supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkBootstrapInterfaceInner update(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body) {
-        return beginUpdate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body)
-            .getFinalResult();
+        return update(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, Context.NONE);
     }
 
-    /**
-     * Update certain properties of the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body NetworkBootstrapInterface properties to update. Only tags are supported.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines the NetworkBootstrapInterface resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public NetworkBootstrapInterfaceInner update(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, NetworkBootstrapInterfacePatch body, Context context) {
-        return beginUpdate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, body, context));
     }
 
     /**
@@ -710,11 +576,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-                networkBootstrapInterfaceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, context), () -> this.client.getContext());
     }
 
     /**
@@ -731,9 +595,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName,
+            Context.NONE);
     }
 
     /**
@@ -776,37 +639,14 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             this.client.getContext());
     }
 
-    /**
-     * Delete the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, Context.NONE);
     }
 
-    /**
-     * Delete the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, Context context) {
@@ -833,38 +673,19 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName) {
-        beginDelete(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName).getFinalResult();
+        delete(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, Context.NONE);
     }
 
-    /**
-     * Delete the Network Bootstrap Interface resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String networkBootstrapDeviceName,
         String networkBootstrapInterfaceName, Context context) {
-        beginDelete(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, context)
-            .getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName, context));
     }
 
     /**
@@ -881,14 +702,13 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkBootstrapInterfaceInner>>
         listByNetworkBootstrapDeviceSinglePageAsync(String resourceGroupName, String networkBootstrapDeviceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByNetworkBootstrapDevice(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, accept, context))
-            .<PagedResponse<NetworkBootstrapInterfaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNetworkBootstrapDevice(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -914,27 +734,6 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkBootstrapInterface list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<NetworkBootstrapInterfaceInner>
-        listByNetworkBootstrapDeviceSinglePage(String resourceGroupName, String networkBootstrapDeviceName) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List all the Network Bootstrap Interface resources in a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -944,45 +743,20 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDeviceSinglePage(
         String resourceGroupName, String networkBootstrapDeviceName, Context context) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NetworkBootstrapInterfaceListResult> res = service.listByNetworkBootstrapDeviceSync(
+            this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
+            networkBootstrapDeviceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List all the Network Bootstrap Interface resources in a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkBootstrapInterface list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDevice(String resourceGroupName,
         String networkBootstrapDeviceName) {
-        return new PagedIterable<>(
-            () -> listByNetworkBootstrapDeviceSinglePage(resourceGroupName, networkBootstrapDeviceName),
-            nextLink -> listByNetworkBootstrapDeviceNextSinglePage(nextLink));
+        return listByNetworkBootstrapDevice(resourceGroupName, networkBootstrapDeviceName, Context.NONE);
     }
 
-    /**
-     * List all the Network Bootstrap Interface resources in a given resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a NetworkBootstrapInterface list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDevice(String resourceGroupName,
         String networkBootstrapDeviceName, Context context) {
@@ -1007,13 +781,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateAdministrativeStateWithResponseAsync(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateAdministrativeState(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName,
-                networkBootstrapDeviceName, networkBootstrapInterfaceName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateAdministrativeState(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
+                networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1031,11 +803,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, Context.NONE);
+        return updateAdministrativeStateWithResponse(resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, body, Context.NONE);
     }
 
     /**
@@ -1055,11 +824,9 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     private Response<BinaryData> updateAdministrativeStateWithResponse(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateAdministrativeStateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, contentType, accept, body, context);
+            networkBootstrapInterfaceName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1087,44 +854,17 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
                 CommonPostActionResponseForStateUpdateInner.class, this.client.getContext());
     }
 
-    /**
-     * Update the admin state of the Network Interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
         beginUpdateAdministrativeState(String resourceGroupName, String networkBootstrapDeviceName,
             String networkBootstrapInterfaceName, UpdateAdministrativeState body) {
-        Response<BinaryData> response = updateAdministrativeStateWithResponse(resourceGroupName,
-            networkBootstrapDeviceName, networkBootstrapInterfaceName, body);
-        return this.client
-            .<CommonPostActionResponseForStateUpdateInner, CommonPostActionResponseForStateUpdateInner>getLroResult(
-                response, CommonPostActionResponseForStateUpdateInner.class,
-                CommonPostActionResponseForStateUpdateInner.class, Context.NONE);
+        return beginUpdateAdministrativeState(resourceGroupName, networkBootstrapDeviceName,
+            networkBootstrapInterfaceName, body, Context.NONE);
     }
 
-    /**
-     * Update the admin state of the Network Interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<CommonPostActionResponseForStateUpdateInner>, CommonPostActionResponseForStateUpdateInner>
@@ -1157,44 +897,21 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
             networkBootstrapInterfaceName, body).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update the admin state of the Network Interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner updateAdministrativeState(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body) {
-        return beginUpdateAdministrativeState(resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, body).getFinalResult();
+        return updateAdministrativeState(resourceGroupName, networkBootstrapDeviceName, networkBootstrapInterfaceName,
+            body, Context.NONE);
     }
 
-    /**
-     * Update the admin state of the Network Interface.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param networkBootstrapDeviceName Name of the Network Bootstrap Device.
-     * @param networkBootstrapInterfaceName Name of the Network Bootstrap Interface.
-     * @param body Request payload.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return common response for the state updates.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CommonPostActionResponseForStateUpdateInner updateAdministrativeState(String resourceGroupName,
         String networkBootstrapDeviceName, String networkBootstrapInterfaceName, UpdateAdministrativeState body,
         Context context) {
-        return beginUpdateAdministrativeState(resourceGroupName, networkBootstrapDeviceName,
-            networkBootstrapInterfaceName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdateAdministrativeState(resourceGroupName,
+            networkBootstrapDeviceName, networkBootstrapInterfaceName, body, context));
     }
 
     /**
@@ -1210,12 +927,11 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<NetworkBootstrapInterfaceInner>>
         listByNetworkBootstrapDeviceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listByNetworkBootstrapDeviceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<NetworkBootstrapInterfaceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByNetworkBootstrapDeviceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1229,11 +945,7 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDeviceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByNetworkBootstrapDeviceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1249,10 +961,8 @@ public final class NetworkBootstrapInterfacesClientImpl implements NetworkBootst
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<NetworkBootstrapInterfaceInner> listByNetworkBootstrapDeviceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<NetworkBootstrapInterfaceListResult> res
-            = service.listByNetworkBootstrapDeviceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<NetworkBootstrapInterfaceListResult> res = service.listByNetworkBootstrapDeviceNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -124,12 +123,8 @@ public final class CommitConfigurationRequest implements JsonSerializable<Commit
      * @throws IOException If an error occurs while reading the CommitConfigurationRequest.
      */
     public static CommitConfigurationRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommitConfigurationRequest deserializedCommitConfigurationRequest = new CommitConfigurationRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommitConfigurationRequest::new, (deserializedCommitConfigurationRequest, fieldName, reader) -> {
                 if ("commitStage".equals(fieldName)) {
                     deserializedCommitConfigurationRequest.commitStage = CommitStage.fromString(reader.getString());
                 } else if ("commitPolicy".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class CommitConfigurationRequest implements JsonSerializable<Commit
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommitConfigurationRequest;
-        });
+            });
     }
 }

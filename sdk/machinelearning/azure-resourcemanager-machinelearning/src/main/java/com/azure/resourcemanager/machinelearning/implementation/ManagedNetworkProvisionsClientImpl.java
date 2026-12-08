@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.machinelearning.implementation;
 
+import static com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +25,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.machinelearning.fluent.ManagedNetworkProvisionsClient;
@@ -86,6 +87,8 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Provisions the managed network of a machine learning workspace.
      * 
@@ -101,12 +104,10 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> provisionManagedNetworkWithResponseAsync(String resourceGroupName,
         String workspaceName, ManagedNetworkProvisionOptions body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.provisionManagedNetwork(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.provisionManagedNetwork(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -124,9 +125,7 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> provisionManagedNetworkWithResponse(String resourceGroupName, String workspaceName,
         ManagedNetworkProvisionOptions body) {
-        final String accept = "application/json";
-        return service.provisionManagedNetworkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, body, Context.NONE);
+        return provisionManagedNetworkWithResponse(resourceGroupName, workspaceName, body, Context.NONE);
     }
 
     /**
@@ -145,9 +144,8 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> provisionManagedNetworkWithResponse(String resourceGroupName, String workspaceName,
         ManagedNetworkProvisionOptions body, Context context) {
-        final String accept = "application/json";
         return service.provisionManagedNetworkSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -195,60 +193,15 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
             ManagedNetworkProvisionStatusInner.class, this.client.getContext());
     }
 
-    /**
-     * Provisions the managed network of a machine learning workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param body Managed Network Provisioning Options for a machine learning workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of status of the Provisioning for the managed network of a machine
-     * learning workspace.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<ManagedNetworkProvisionStatusInner>, ManagedNetworkProvisionStatusInner>
-        beginProvisionManagedNetwork(String resourceGroupName, String workspaceName,
-            ManagedNetworkProvisionOptions body) {
-        Response<BinaryData> response = provisionManagedNetworkWithResponse(resourceGroupName, workspaceName, body);
-        return this.client.<ManagedNetworkProvisionStatusInner, ManagedNetworkProvisionStatusInner>getLroResult(
-            response, ManagedNetworkProvisionStatusInner.class, ManagedNetworkProvisionStatusInner.class, Context.NONE);
-    }
-
-    /**
-     * Provisions the managed network of a machine learning workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of status of the Provisioning for the managed network of a machine
-     * learning workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedNetworkProvisionStatusInner>, ManagedNetworkProvisionStatusInner>
         beginProvisionManagedNetwork(String resourceGroupName, String workspaceName) {
         final ManagedNetworkProvisionOptions body = null;
-        Response<BinaryData> response = provisionManagedNetworkWithResponse(resourceGroupName, workspaceName, body);
-        return this.client.<ManagedNetworkProvisionStatusInner, ManagedNetworkProvisionStatusInner>getLroResult(
-            response, ManagedNetworkProvisionStatusInner.class, ManagedNetworkProvisionStatusInner.class, Context.NONE);
+        return beginProvisionManagedNetwork(resourceGroupName, workspaceName, body, Context.NONE);
     }
 
-    /**
-     * Provisions the managed network of a machine learning workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param body Managed Network Provisioning Options for a machine learning workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of status of the Provisioning for the managed network of a machine
-     * learning workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ManagedNetworkProvisionStatusInner>, ManagedNetworkProvisionStatusInner>
         beginProvisionManagedNetwork(String resourceGroupName, String workspaceName,
@@ -297,37 +250,18 @@ public final class ManagedNetworkProvisionsClientImpl implements ManagedNetworkP
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Provisions the managed network of a machine learning workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return status of the Provisioning for the managed network of a machine learning workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedNetworkProvisionStatusInner provisionManagedNetwork(String resourceGroupName, String workspaceName) {
         final ManagedNetworkProvisionOptions body = null;
-        return beginProvisionManagedNetwork(resourceGroupName, workspaceName, body).getFinalResult();
+        return provisionManagedNetwork(resourceGroupName, workspaceName, body, Context.NONE);
     }
 
-    /**
-     * Provisions the managed network of a machine learning workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName Azure Machine Learning Workspace Name.
-     * @param body Managed Network Provisioning Options for a machine learning workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return status of the Provisioning for the managed network of a machine learning workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManagedNetworkProvisionStatusInner provisionManagedNetwork(String resourceGroupName, String workspaceName,
         ManagedNetworkProvisionOptions body, Context context) {
-        return beginProvisionManagedNetwork(resourceGroupName, workspaceName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginProvisionManagedNetwork(resourceGroupName, workspaceName, body, context));
     }
 }

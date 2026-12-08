@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -124,12 +123,8 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
      * @throws IOException If an error occurs while reading the BackupForPatch.
      */
     public static BackupForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupForPatch deserializedBackupForPatch = new BackupForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, BackupForPatch::new, (deserializedBackupForPatch, fieldName, reader) -> {
                 if ("backupRetentionDays".equals(fieldName)) {
                     deserializedBackupForPatch.backupRetentionDays = reader.getNullable(JsonReader::getInt);
                 } else if ("geoRedundantBackup".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class BackupForPatch implements JsonSerializable<BackupForPatch> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupForPatch;
-        });
+            });
     }
 }
