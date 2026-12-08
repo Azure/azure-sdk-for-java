@@ -156,6 +156,7 @@ public class AuthorizationChallengeHandler {
                 = new ConcurrentHashMap<>(challengesByType.get(algorithm).get(0));
             String authorizationHeader = createDigestAuthorizationHeader(method, uri, challenge, algorithm,
                 entityBodySupplier, digestFunction);
+            // Cache the challenge first so concurrent requests never observe DIGEST without a challenge.
             lastChallenge.set(challenge);
             authorizationPipeliningType.set(DIGEST);
             return authorizationHeader;

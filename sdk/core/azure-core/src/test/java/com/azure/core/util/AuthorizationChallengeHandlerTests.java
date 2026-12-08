@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests {@link AuthorizationChallengeHandler}.
@@ -340,6 +341,21 @@ public class AuthorizationChallengeHandlerTests {
         assertEquals(EXPECTED_BASIC, challengeHandler.handleBasic());
         assertNull(challengeHandler.handleDigest(method, uri, Collections.emptyList(), () -> new byte[0]));
         assertEquals(EXPECTED_BASIC, challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]));
+    }
+
+    @Test
+    public void digestHeaderCreationFailureDoesNotEnablePipelining() {
+        AuthorizationChallengeHandler challengeHandler
+            = prepareChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD, "0a4f113b");
+        String method = HttpMethod.GET.name();
+        String uri = "/get";
+        Map<String, String> challenge = createChallenge("realm", "auth", "MD5", "nonce", "opaque", null);
+        challenge.remove(NONCE);
+        List<Map<String, String>> challenges = Collections.singletonList(challenge);
+
+        assertThrows(NullPointerException.class,
+            () -> challengeHandler.handleDigest(method, uri, challenges, () -> new byte[0]));
+        assertNull(challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]));
     }
 
     /**
