@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -74,12 +73,8 @@ public final class DataEffect implements JsonSerializable<DataEffect> {
      * @throws IOException If an error occurs while reading the DataEffect.
      */
     public static DataEffect fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataEffect deserializedDataEffect = new DataEffect();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataEffect::new, (deserializedDataEffect, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDataEffect.name = reader.getString();
                 } else if ("detailsSchema".equals(fieldName)) {
@@ -88,9 +83,6 @@ public final class DataEffect implements JsonSerializable<DataEffect> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataEffect;
-        });
+            });
     }
 }

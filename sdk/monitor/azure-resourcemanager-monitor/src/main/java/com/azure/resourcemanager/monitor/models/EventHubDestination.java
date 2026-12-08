@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class EventHubDestination implements JsonSerializable<EventHubDesti
      * @throws IOException If an error occurs while reading the EventHubDestination.
      */
     public static EventHubDestination fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventHubDestination deserializedEventHubDestination = new EventHubDestination();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventHubDestination::new, (deserializedEventHubDestination, fieldName, reader) -> {
                 if ("eventHubResourceId".equals(fieldName)) {
                     deserializedEventHubDestination.eventHubResourceId = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -119,9 +114,6 @@ public final class EventHubDestination implements JsonSerializable<EventHubDesti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventHubDestination;
-        });
+            });
     }
 }

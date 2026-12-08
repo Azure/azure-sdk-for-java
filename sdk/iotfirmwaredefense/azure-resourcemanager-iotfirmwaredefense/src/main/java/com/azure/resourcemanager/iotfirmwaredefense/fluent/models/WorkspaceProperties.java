@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
 import java.io.IOException;
@@ -55,21 +54,14 @@ public final class WorkspaceProperties implements JsonSerializable<WorkspaceProp
      * @throws IOException If an error occurs while reading the WorkspaceProperties.
      */
     public static WorkspaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkspaceProperties deserializedWorkspaceProperties = new WorkspaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkspaceProperties::new, (deserializedWorkspaceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkspaceProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkspaceProperties;
-        });
+            });
     }
 }

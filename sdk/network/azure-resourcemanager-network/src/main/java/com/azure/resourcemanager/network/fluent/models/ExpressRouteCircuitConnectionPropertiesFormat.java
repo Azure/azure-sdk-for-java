@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.CircuitConnectionStatus;
 import com.azure.resourcemanager.network.models.Ipv6CircuitConnectionConfig;
@@ -223,13 +222,9 @@ public final class ExpressRouteCircuitConnectionPropertiesFormat
      * @throws IOException If an error occurs while reading the ExpressRouteCircuitConnectionPropertiesFormat.
      */
     public static ExpressRouteCircuitConnectionPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpressRouteCircuitConnectionPropertiesFormat deserializedExpressRouteCircuitConnectionPropertiesFormat
-                = new ExpressRouteCircuitConnectionPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpressRouteCircuitConnectionPropertiesFormat::new,
+            (deserializedExpressRouteCircuitConnectionPropertiesFormat, fieldName, reader) -> {
                 if ("expressRouteCircuitPeering".equals(fieldName)) {
                     deserializedExpressRouteCircuitConnectionPropertiesFormat.expressRouteCircuitPeering
                         = SubResource.fromJson(reader);
@@ -252,9 +247,6 @@ public final class ExpressRouteCircuitConnectionPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpressRouteCircuitConnectionPropertiesFormat;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.netapp.models.MirrorState;
 import com.azure.resourcemanager.netapp.models.VolumeReplicationRelationshipStatus;
@@ -126,12 +125,8 @@ public final class ReplicationStatusInner implements JsonSerializable<Replicatio
      * @throws IOException If an error occurs while reading the ReplicationStatusInner.
      */
     public static ReplicationStatusInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationStatusInner deserializedReplicationStatusInner = new ReplicationStatusInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicationStatusInner::new, (deserializedReplicationStatusInner, fieldName, reader) -> {
                 if ("healthy".equals(fieldName)) {
                     deserializedReplicationStatusInner.healthy = reader.getNullable(JsonReader::getBoolean);
                 } else if ("relationshipStatus".equals(fieldName)) {
@@ -146,9 +141,6 @@ public final class ReplicationStatusInner implements JsonSerializable<Replicatio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationStatusInner;
-        });
+            });
     }
 }

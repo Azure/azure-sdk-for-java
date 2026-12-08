@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,11 +77,8 @@ public final class NameAndDescription implements JsonSerializable<NameAndDescrip
      */
     @Generated
     public static NameAndDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NameAndDescription deserializedNameAndDescription = new NameAndDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.developer.loadtesting.implementation.ClientUtils.readObject(jsonReader,
+            NameAndDescription::new, (deserializedNameAndDescription, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedNameAndDescription.description = reader.getString();
                 } else if ("name".equals(fieldName)) {
@@ -90,8 +86,6 @@ public final class NameAndDescription implements JsonSerializable<NameAndDescrip
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedNameAndDescription;
-        });
+            });
     }
 }

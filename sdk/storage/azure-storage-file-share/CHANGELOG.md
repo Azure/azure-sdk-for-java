@@ -3,6 +3,7 @@
 ## 12.34.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 
 ### Breaking Changes
 

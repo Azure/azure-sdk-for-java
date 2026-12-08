@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,12 +72,8 @@ public final class PatchSettingsStatus implements JsonSerializable<PatchSettings
      * @throws IOException If an error occurs while reading the PatchSettingsStatus.
      */
     public static PatchSettingsStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PatchSettingsStatus deserializedPatchSettingsStatus = new PatchSettingsStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PatchSettingsStatus::new, (deserializedPatchSettingsStatus, fieldName, reader) -> {
                 if ("hotpatchEnablementStatus".equals(fieldName)) {
                     deserializedPatchSettingsStatus.hotpatchEnablementStatus
                         = HotpatchEnablementStatus.fromString(reader.getString());
@@ -87,9 +82,6 @@ public final class PatchSettingsStatus implements JsonSerializable<PatchSettings
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPatchSettingsStatus;
-        });
+            });
     }
 }

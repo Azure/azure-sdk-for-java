@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -128,12 +127,8 @@ public final class EntraIdAkvConfigPatch implements JsonSerializable<EntraIdAkvC
      * @throws IOException If an error occurs while reading the EntraIdAkvConfigPatch.
      */
     public static EntraIdAkvConfigPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EntraIdAkvConfigPatch deserializedEntraIdAkvConfigPatch = new EntraIdAkvConfigPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EntraIdAkvConfigPatch::new, (deserializedEntraIdAkvConfigPatch, fieldName, reader) -> {
                 if ("azureKeyVaultUri".equals(fieldName)) {
                     deserializedEntraIdAkvConfigPatch.azureKeyVaultUri = reader.getString();
                 } else if ("certificateName".equals(fieldName)) {
@@ -143,9 +138,6 @@ public final class EntraIdAkvConfigPatch implements JsonSerializable<EntraIdAkvC
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEntraIdAkvConfigPatch;
-        });
+            });
     }
 }

@@ -6,12 +6,14 @@ package com.azure.spring.cloud.autoconfigure.implementation;
 import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.cosmos.properties.AzureCosmosProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.eventhubs.properties.AzureEventHubsProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.kafka.AbstractKafkaPropertiesBeanPostProcessor;
 import com.azure.spring.cloud.autoconfigure.implementation.keyvault.secrets.properties.AzureKeyVaultSecretProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.passwordless.properties.AzureJdbcPasswordlessProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.servicebus.properties.AzureServiceBusProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.storage.blob.properties.AzureStorageBlobProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.storage.queue.properties.AzureStorageQueueProperties;
 import com.azure.spring.cloud.service.implementation.passwordless.AzurePasswordlessProperties;
+import org.springframework.aot.hint.ExecutableMode;
 import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
@@ -24,7 +26,6 @@ import java.util.Arrays;
 class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar {
 
     @Override
-    @SuppressWarnings("removal")
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
         // Environment and JDBC post-processors bind these types outside bean registration.
         BindableRuntimeHintsRegistrar.forTypes(AzureGlobalProperties.class, AzurePasswordlessProperties.class,
@@ -32,25 +33,24 @@ class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar
             .registerHints(hints);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
         hints.reflection().registerTypeIfPresent(classLoader,
             "com.azure.spring.cloud.service.implementation.identity.credential.provider.SpringTokenCredentialProvider",
-            MemberCategory.DECLARED_CLASSES,
-            MemberCategory.DECLARED_FIELDS,
+            MemberCategory.ACCESS_DECLARED_FIELDS,
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
             MemberCategory.INVOKE_DECLARED_METHODS);
 
         hints.reflection().registerTypeIfPresent(classLoader, "com.azure.identity.AzureIdentityEnvVars",
             MemberCategory.INVOKE_DECLARED_CONSTRUCTORS);
+
+        registerKafkaHints(hints, classLoader);
 
         // ConnectionDetails factories bind properties without @ConfigurationProperties.
         if (ClassUtils.isPresent("com.azure.cosmos.CosmosClientBuilder", classLoader)) {
@@ -113,6 +113,18 @@ class SpringCloudAzureAutoconfigureRuntimeHints implements RuntimeHintsRegistrar
                 "com.azure.security.keyvault.secrets.implementation.models.SecretBundle",
                 MemberCategory.INVOKE_PUBLIC_METHODS);
         }
+    }
+
+    private void registerKafkaHints(RuntimeHints hints, ClassLoader classLoader) {
+        Class<?> kafkaPropertiesType;
+        try {
+            kafkaPropertiesType = ClassUtils.forName("org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+                classLoader);
+        } catch (ClassNotFoundException ex) {
+            return;
+        }
+        AbstractKafkaPropertiesBeanPostProcessor.resolveKafkaConfigMethods(kafkaPropertiesType, classLoader)
+            .forEach(method -> hints.reflection().registerMethod(method, ExecutableMode.INVOKE));
     }
 
     private void registerQpidFactoryHints(RuntimeHints hints, ClassLoader classLoader, String resource, String type) {
