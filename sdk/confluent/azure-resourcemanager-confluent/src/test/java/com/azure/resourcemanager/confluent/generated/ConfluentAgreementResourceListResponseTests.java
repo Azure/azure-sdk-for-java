@@ -13,16 +13,16 @@ public final class ConfluentAgreementResourceListResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConfluentAgreementResourceListResponse model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"yibcy\",\"name\":\"hsgqc\",\"type\":\"hohsd\",\"properties\":{\"publisher\":\"zsu\",\"product\":\"ohdxbzlmcmu\",\"plan\":\"cvhd\",\"licenseTextLink\":\"v\",\"privacyPolicyLink\":\"qxeysko\",\"retrieveDatetime\":\"2020-12-31T09:10:56Z\",\"signature\":\"nkfkbgbzb\",\"accepted\":false}}],\"nextLink\":\"qocl\"}")
+            "{\"value\":[{\"id\":\"ddgamquhiosr\",\"name\":\"uivfcdis\",\"type\":\"rnxzh\",\"properties\":{\"publisher\":\"rxzbujr\",\"product\":\"hqvwrevkhgnlnzon\",\"plan\":\"rpiqywncv\",\"licenseTextLink\":\"szcofizeht\",\"privacyPolicyLink\":\"gbjkvreljeamur\",\"retrieveDatetime\":\"2021-05-30T08:24:19Z\",\"signature\":\"ov\",\"accepted\":false}},{\"id\":\"shcxlpmjerbdk\",\"name\":\"vidizozsdb\",\"type\":\"xjmonf\",\"properties\":{\"publisher\":\"n\",\"product\":\"puuw\",\"plan\":\"tvuqjctzenkeifzz\",\"licenseTextLink\":\"kdasvflyhbxcudch\",\"privacyPolicyLink\":\"srboldforobw\",\"retrieveDatetime\":\"2021-05-11T16:50:17Z\",\"signature\":\"zbfhfovvac\",\"accepted\":true}},{\"id\":\"uodxesza\",\"name\":\"elawumu\",\"type\":\"lzkwrrwoy\",\"properties\":{\"publisher\":\"wyh\",\"product\":\"nomdrkywuhpsv\",\"plan\":\"urut\",\"licenseTextLink\":\"exxwlalniexzsrz\",\"privacyPolicyLink\":\"epqtybb\",\"retrieveDatetime\":\"2021-03-26T20:31:48Z\",\"signature\":\"dakchzyvl\",\"accepted\":false}},{\"id\":\"rkcxkj\",\"name\":\"nxm\",\"type\":\"uxswqrntvl\",\"properties\":{\"publisher\":\"sttex\",\"product\":\"qpwcyyufmh\",\"plan\":\"nc\",\"licenseTextLink\":\"mqspkcdqzhlctdd\",\"privacyPolicyLink\":\"qn\",\"retrieveDatetime\":\"2021-11-26T13:26:50Z\",\"signature\":\"chrqb\",\"accepted\":false}}],\"nextLink\":\"cgegydcwbo\"}")
             .toObject(ConfluentAgreementResourceListResponse.class);
-        Assertions.assertEquals("zsu", model.value().get(0).publisher());
-        Assertions.assertEquals("ohdxbzlmcmu", model.value().get(0).product());
-        Assertions.assertEquals("cvhd", model.value().get(0).plan());
-        Assertions.assertEquals("v", model.value().get(0).licenseTextLink());
-        Assertions.assertEquals("qxeysko", model.value().get(0).privacyPolicyLink());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-31T09:10:56Z"), model.value().get(0).retrieveDatetime());
-        Assertions.assertEquals("nkfkbgbzb", model.value().get(0).signature());
+        Assertions.assertEquals("rxzbujr", model.value().get(0).publisher());
+        Assertions.assertEquals("hqvwrevkhgnlnzon", model.value().get(0).product());
+        Assertions.assertEquals("rpiqywncv", model.value().get(0).plan());
+        Assertions.assertEquals("szcofizeht", model.value().get(0).licenseTextLink());
+        Assertions.assertEquals("gbjkvreljeamur", model.value().get(0).privacyPolicyLink());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-30T08:24:19Z"), model.value().get(0).retrieveDatetime());
+        Assertions.assertEquals("ov", model.value().get(0).signature());
         Assertions.assertFalse(model.value().get(0).accepted());
-        Assertions.assertEquals("qocl", model.nextLink());
+        Assertions.assertEquals("cgegydcwbo", model.nextLink());
     }
 }

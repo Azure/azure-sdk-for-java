@@ -12,16 +12,16 @@ public final class ServiceAccountRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ServiceAccountRecord model = BinaryData.fromString(
-            "{\"kind\":\"vfcluyovwxnbkfe\",\"id\":\"xscyhwzdgirujbz\",\"metadata\":{\"self\":\"vzzbtdcq\",\"resource_name\":\"niyujv\",\"created_at\":\"l\",\"updated_at\":\"shfssnrbgyef\",\"deleted_at\":\"msgaoj\"},\"display_name\":\"wncot\",\"description\":\"fhir\"}")
+            "{\"kind\":\"kvtkkg\",\"id\":\"qwjygvja\",\"metadata\":{\"self\":\"lmhvkzuhbxv\",\"resource_name\":\"hgsopbyrqufegx\",\"created_at\":\"wz\",\"updated_at\":\"nhlmctlpdng\",\"deleted_at\":\"vgbmhr\"},\"display_name\":\"kw\",\"description\":\"ijejvegrhbpn\"}")
             .toObject(ServiceAccountRecord.class);
-        Assertions.assertEquals("vfcluyovwxnbkfe", model.kind());
-        Assertions.assertEquals("xscyhwzdgirujbz", model.id());
-        Assertions.assertEquals("vzzbtdcq", model.metadata().self());
-        Assertions.assertEquals("niyujv", model.metadata().resourceName());
-        Assertions.assertEquals("l", model.metadata().createdAt());
-        Assertions.assertEquals("shfssnrbgyef", model.metadata().updatedAt());
-        Assertions.assertEquals("msgaoj", model.metadata().deletedAt());
-        Assertions.assertEquals("wncot", model.displayName());
-        Assertions.assertEquals("fhir", model.description());
+        Assertions.assertEquals("kvtkkg", model.kind());
+        Assertions.assertEquals("qwjygvja", model.id());
+        Assertions.assertEquals("lmhvkzuhbxv", model.metadata().self());
+        Assertions.assertEquals("hgsopbyrqufegx", model.metadata().resourceName());
+        Assertions.assertEquals("wz", model.metadata().createdAt());
+        Assertions.assertEquals("nhlmctlpdng", model.metadata().updatedAt());
+        Assertions.assertEquals("vgbmhr", model.metadata().deletedAt());
+        Assertions.assertEquals("kw", model.displayName());
+        Assertions.assertEquals("ijejvegrhbpn", model.description());
     }
 }

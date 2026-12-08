@@ -12,18 +12,18 @@ public final class ListRegionsSuccessResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListRegionsSuccessResponseInner model = BinaryData.fromString(
-            "{\"data\":[{\"kind\":\"mjmwvvjektcx\",\"id\":\"nhwlrsffrzpwvl\",\"properties\":{\"metadata\":{\"self\":\"biqylihkaet\",\"resourceName\":\"tvfcivfsn\",\"createdTimestamp\":\"m\",\"updatedTimestamp\":\"tqhjfbebrjcx\",\"deletedTimestamp\":\"fuwutttxf\"},\"spec\":{\"name\":\"birphxepcyva\",\"cloud\":\"nljky\",\"regionName\":\"j\",\"packages\":[\"j\",\"gidokgjljyoxgvcl\"]}}},{\"kind\":\"gsncghkjeszz\",\"id\":\"ijhtxf\",\"properties\":{\"metadata\":{\"self\":\"fsm\",\"resourceName\":\"eh\",\"createdTimestamp\":\"vecxgodebfqkk\",\"updatedTimestamp\":\"mpukgriw\",\"deletedTimestamp\":\"zlfbxzpuzycispnq\"},\"spec\":{\"name\":\"mgkbrpyydhibn\",\"cloud\":\"qkpikadrgvtqagnb\",\"regionName\":\"nhijggmebfsi\",\"packages\":[\"utrc\"]}}},{\"kind\":\"na\",\"id\":\"mhjrunmpxttdbhr\",\"properties\":{\"metadata\":{\"self\":\"nkxmyskpbhenbtk\",\"resourceName\":\"ywn\",\"createdTimestamp\":\"nrs\",\"updatedTimestamp\":\"lqidyby\",\"deletedTimestamp\":\"zfcl\"},\"spec\":{\"name\":\"xdbabphlwr\",\"cloud\":\"fkts\",\"regionName\":\"sucocmnyyazttbtw\",\"packages\":[\"puedckzywbiexzf\",\"yueaxibxujwb\",\"qwalmuzyoxaepd\",\"zjancuxr\"]}}},{\"kind\":\"wbavxbniwdj\",\"id\":\"zt\",\"properties\":{\"metadata\":{\"self\":\"gnxytxhpzxbz\",\"resourceName\":\"zabglcuhxwt\",\"createdTimestamp\":\"yqiklbbovplwzb\",\"updatedTimestamp\":\"gy\",\"deletedTimestamp\":\"uosvmkfssxqukk\"},\"spec\":{\"name\":\"gmgsxnkjzkde\",\"cloud\":\"pvlopwiyighxpkd\",\"regionName\":\"baiuebbaumny\",\"packages\":[\"edeojnabc\"]}}}]}")
+            "{\"data\":[{\"kind\":\"yq\",\"id\":\"vuujq\",\"properties\":{\"metadata\":{\"self\":\"kgj\",\"resourceName\":\"yoxgvcltbgsnc\",\"createdTimestamp\":\"kjeszz\",\"updatedTimestamp\":\"ijhtxf\",\"deletedTimestamp\":\"xbf\"},\"spec\":{\"name\":\"nehmpvecx\",\"cloud\":\"debfqkkrbmpukgri\",\"regionName\":\"lzlfbxzpuz\",\"packages\":[\"spnqzahmgkb\",\"pyydhi\",\"nuqqkpikadrgvt\",\"agnb\"]}}}]}")
             .toObject(ListRegionsSuccessResponseInner.class);
-        Assertions.assertEquals("mjmwvvjektcx", model.data().get(0).kind());
-        Assertions.assertEquals("nhwlrsffrzpwvl", model.data().get(0).id());
-        Assertions.assertEquals("biqylihkaet", model.data().get(0).metadata().self());
-        Assertions.assertEquals("tvfcivfsn", model.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("m", model.data().get(0).metadata().createdTimestamp());
-        Assertions.assertEquals("tqhjfbebrjcx", model.data().get(0).metadata().updatedTimestamp());
-        Assertions.assertEquals("fuwutttxf", model.data().get(0).metadata().deletedTimestamp());
-        Assertions.assertEquals("birphxepcyva", model.data().get(0).spec().name());
-        Assertions.assertEquals("nljky", model.data().get(0).spec().cloud());
-        Assertions.assertEquals("j", model.data().get(0).spec().regionName());
-        Assertions.assertEquals("j", model.data().get(0).spec().packages().get(0));
+        Assertions.assertEquals("yq", model.data().get(0).kind());
+        Assertions.assertEquals("vuujq", model.data().get(0).id());
+        Assertions.assertEquals("kgj", model.data().get(0).metadata().self());
+        Assertions.assertEquals("yoxgvcltbgsnc", model.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("kjeszz", model.data().get(0).metadata().createdTimestamp());
+        Assertions.assertEquals("ijhtxf", model.data().get(0).metadata().updatedTimestamp());
+        Assertions.assertEquals("xbf", model.data().get(0).metadata().deletedTimestamp());
+        Assertions.assertEquals("nehmpvecx", model.data().get(0).spec().name());
+        Assertions.assertEquals("debfqkkrbmpukgri", model.data().get(0).spec().cloud());
+        Assertions.assertEquals("lzlfbxzpuz", model.data().get(0).spec().regionName());
+        Assertions.assertEquals("spnqzahmgkb", model.data().get(0).spec().packages().get(0));
     }
 }

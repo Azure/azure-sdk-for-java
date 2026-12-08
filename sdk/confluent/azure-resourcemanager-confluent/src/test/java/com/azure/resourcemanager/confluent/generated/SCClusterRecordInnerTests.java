@@ -19,10 +19,10 @@ public final class SCClusterRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCClusterRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"e\",\"properties\":{\"metadata\":{\"self\":\"rrwlquuijfqkace\",\"resourceName\":\"ipfpubji\",\"createdTimestamp\":\"wifto\",\"updatedTimestamp\":\"kvpuvksgplsaknyn\",\"deletedTimestamp\":\"ynl\"},\"spec\":{\"name\":\"uopxodlqiyntor\",\"availability\":\"hleosjsw\",\"cloud\":\"mslyzrpzbchckqqz\",\"zone\":\"ox\",\"package\":\"ADVANCED\",\"region\":\"iizynkedyatrwyh\",\"kafkaBootstrapEndpoint\":\"ibzyhwitsmyp\",\"httpEndpoint\":\"npcdpumnzgm\",\"apiEndpoint\":\"nmabik\",\"config\":{\"kind\":\"rgjhxb\"},\"environment\":{\"id\":\"lwwrl\",\"environment\":\"m\",\"related\":\"cvokotllxdyhg\",\"resourceName\":\"ocogj\"},\"network\":{\"id\":\"tbnnha\",\"environment\":\"ocrkvcikh\",\"related\":\"p\",\"resourceName\":\"qgxqquezikyw\"},\"byok\":{\"id\":\"kallatmel\",\"related\":\"ipicc\",\"resourceName\":\"kzivgvvcnayrh\"}},\"status\":{\"phase\":\"xxmueedn\",\"cku\":1429248323}},\"id\":\"stkwqqtch\",\"name\":\"alm\",\"type\":\"mtdaa\"}")
+            "{\"kind\":\"neqn\",\"properties\":{\"metadata\":{\"self\":\"wlquuijfqkace\",\"resourceName\":\"ipfpubji\",\"createdTimestamp\":\"wifto\",\"updatedTimestamp\":\"kvpuvksgplsaknyn\",\"deletedTimestamp\":\"ynl\"},\"spec\":{\"name\":\"uopxodlqiyntor\",\"availability\":\"hleosjsw\",\"cloud\":\"mslyzrpzbchckqqz\",\"zone\":\"ox\",\"package\":\"ADVANCED\",\"region\":\"iizynkedyatrwyh\",\"kafkaBootstrapEndpoint\":\"ibzyhwitsmyp\",\"httpEndpoint\":\"npcdpumnzgm\",\"apiEndpoint\":\"nmabik\",\"config\":{\"kind\":\"rgjhxb\"},\"environment\":{\"id\":\"lwwrl\",\"environment\":\"m\",\"related\":\"cvokotllxdyhg\",\"resourceName\":\"ocogj\"},\"network\":{\"id\":\"tbnnha\",\"environment\":\"ocrkvcikh\",\"related\":\"p\",\"resourceName\":\"qgxqquezikyw\"},\"byok\":{\"id\":\"kallatmel\",\"related\":\"ipicc\",\"resourceName\":\"kzivgvvcnayrh\"}},\"status\":{\"phase\":\"xxmueedn\",\"cku\":1429248323}},\"id\":\"stkwqqtch\",\"name\":\"alm\",\"type\":\"mtdaa\"}")
             .toObject(SCClusterRecordInner.class);
-        Assertions.assertEquals("e", model.kind());
-        Assertions.assertEquals("rrwlquuijfqkace", model.metadata().self());
+        Assertions.assertEquals("neqn", model.kind());
+        Assertions.assertEquals("wlquuijfqkace", model.metadata().self());
         Assertions.assertEquals("ipfpubji", model.metadata().resourceName());
         Assertions.assertEquals("wifto", model.metadata().createdTimestamp());
         Assertions.assertEquals("kvpuvksgplsaknyn", model.metadata().updatedTimestamp());
@@ -54,8 +54,8 @@ public final class SCClusterRecordInnerTests {
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCClusterRecordInner model = new SCClusterRecordInner().withKind("e")
-            .withMetadata(new SCMetadataEntity().withSelf("rrwlquuijfqkace")
+        SCClusterRecordInner model = new SCClusterRecordInner().withKind("neqn")
+            .withMetadata(new SCMetadataEntity().withSelf("wlquuijfqkace")
                 .withResourceName("ipfpubji")
                 .withCreatedTimestamp("wifto")
                 .withUpdatedTimestamp("kvpuvksgplsaknyn")
@@ -83,8 +83,8 @@ public final class SCClusterRecordInnerTests {
                     .withResourceName("kzivgvvcnayrh")))
             .withStatus(new ClusterStatusEntity().withPhase("xxmueedn").withCku(1429248323));
         model = BinaryData.fromObject(model).toObject(SCClusterRecordInner.class);
-        Assertions.assertEquals("e", model.kind());
-        Assertions.assertEquals("rrwlquuijfqkace", model.metadata().self());
+        Assertions.assertEquals("neqn", model.kind());
+        Assertions.assertEquals("wlquuijfqkace", model.metadata().self());
         Assertions.assertEquals("ipfpubji", model.metadata().resourceName());
         Assertions.assertEquals("wifto", model.metadata().createdTimestamp());
         Assertions.assertEquals("kvpuvksgplsaknyn", model.metadata().updatedTimestamp());

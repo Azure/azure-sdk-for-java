@@ -12,9 +12,9 @@ public final class LatestLinkedSaaSResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LatestLinkedSaaSResponseInner model
-            = BinaryData.fromString("{\"saaSResourceId\":\"tslhspkdeem\",\"isHiddenSaaS\":false}")
+            = BinaryData.fromString("{\"saaSResourceId\":\"eojnabc\",\"isHiddenSaaS\":true}")
                 .toObject(LatestLinkedSaaSResponseInner.class);
-        Assertions.assertEquals("tslhspkdeem", model.saaSResourceId());
-        Assertions.assertFalse(model.isHiddenSaaS());
+        Assertions.assertEquals("eojnabc", model.saaSResourceId());
+        Assertions.assertTrue(model.isHiddenSaaS());
     }
 }

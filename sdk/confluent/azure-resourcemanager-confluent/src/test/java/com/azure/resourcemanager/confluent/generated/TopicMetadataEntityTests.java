@@ -12,17 +12,17 @@ public final class TopicMetadataEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TopicMetadataEntity model
-            = BinaryData.fromString("{\"self\":\"hxgsrboldfor\",\"resourceName\":\"wjlvizbfhfov\"}")
+            = BinaryData.fromString("{\"self\":\"cansymoyqhlwigd\",\"resourceName\":\"bkbxgomfa\"}")
                 .toObject(TopicMetadataEntity.class);
-        Assertions.assertEquals("hxgsrboldfor", model.self());
-        Assertions.assertEquals("wjlvizbfhfov", model.resourceName());
+        Assertions.assertEquals("cansymoyqhlwigd", model.self());
+        Assertions.assertEquals("bkbxgomfa", model.resourceName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TopicMetadataEntity model = new TopicMetadataEntity().withSelf("hxgsrboldfor").withResourceName("wjlvizbfhfov");
+        TopicMetadataEntity model = new TopicMetadataEntity().withSelf("cansymoyqhlwigd").withResourceName("bkbxgomfa");
         model = BinaryData.fromObject(model).toObject(TopicMetadataEntity.class);
-        Assertions.assertEquals("hxgsrboldfor", model.self());
-        Assertions.assertEquals("wjlvizbfhfov", model.resourceName());
+        Assertions.assertEquals("cansymoyqhlwigd", model.self());
+        Assertions.assertEquals("bkbxgomfa", model.resourceName());
     }
 }

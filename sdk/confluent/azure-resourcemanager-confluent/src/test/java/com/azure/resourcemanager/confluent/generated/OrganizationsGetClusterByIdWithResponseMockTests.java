@@ -32,7 +32,8 @@ public final class OrganizationsGetClusterByIdWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SCClusterRecord response = manager.organizations()
-            .getClusterByIdWithResponse("lxrzvhqjwtr", "tgvgzp", "rrkolawjmjs", "wro", com.azure.core.util.Context.NONE)
+            .getClusterByIdWithResponse("zolxrzvhqjwtr", "tgvgzp", "rrkolawjmjs", "wro",
+                com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertEquals("dxfzzzwyjaf", response.kind());

@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class OrganizationsLatestLinkedSaaSWithResponseMockTests {
     @Test
     public void testLatestLinkedSaaSWithResponse() throws Exception {
-        String responseStr = "{\"saaSResourceId\":\"ddm\",\"isHiddenSaaS\":true}";
+        String responseStr = "{\"saaSResourceId\":\"tprwnw\",\"isHiddenSaaS\":true}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,10 +30,10 @@ public final class OrganizationsLatestLinkedSaaSWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         LatestLinkedSaaSResponse response = manager.organizations()
-            .latestLinkedSaaSWithResponse("invudbch", "qdtvqecrqctmxx", com.azure.core.util.Context.NONE)
+            .latestLinkedSaaSWithResponse("zna", "xbannovvoxc", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ddm", response.saaSResourceId());
+        Assertions.assertEquals("tprwnw", response.saaSResourceId());
         Assertions.assertTrue(response.isHiddenSaaS());
     }
 }

@@ -23,7 +23,7 @@ public final class MonitorTagRulesListByMonitorMockTests {
     @Test
     public void testListByMonitor() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":true,\"filteringTags\":[{\"name\":\"tbzbkiwbuqnyophz\",\"value\":\"l\",\"action\":\"Exclude\"}]}},\"id\":\"rpfbcunezz\",\"name\":\"e\",\"type\":\"elfwy\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"glcfhmlrqryxyn\",\"value\":\"zrdpsovwxznptgoe\",\"action\":\"Exclude\"},{\"name\":\"bbabp\",\"value\":\"vf\",\"action\":\"Include\"},{\"name\":\"kvntjlrigjkskyri\",\"value\":\"vzidsxwaab\",\"action\":\"Exclude\"},{\"name\":\"ifrygzn\",\"value\":\"axri\",\"action\":\"Exclude\"}]}},\"id\":\"obgop\",\"name\":\"lhslnelxieixyn\",\"type\":\"lxecwcrojphslh\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,14 +33,15 @@ public final class MonitorTagRulesListByMonitorMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<MonitorTagRule> response = manager.monitorTagRules()
-            .listByMonitor("zjedmstkvnlv", "bcuiiz", "ktwfa", com.azure.core.util.Context.NONE);
+            .listByMonitor("ijjumfq", "azlnqnmcjngzqdqx", "bjwgnyfus", com.azure.core.util.Context.NONE);
 
         Assertions.assertTrue(response.iterator().next().properties().logRules().sendAadLogs());
         Assertions.assertFalse(response.iterator().next().properties().logRules().sendSubscriptionLogs());
-        Assertions.assertTrue(response.iterator().next().properties().logRules().sendActivityLogs());
-        Assertions.assertEquals("tbzbkiwbuqnyophz",
+        Assertions.assertFalse(response.iterator().next().properties().logRules().sendActivityLogs());
+        Assertions.assertEquals("glcfhmlrqryxyn",
             response.iterator().next().properties().logRules().filteringTags().get(0).name());
-        Assertions.assertEquals("l", response.iterator().next().properties().logRules().filteringTags().get(0).value());
+        Assertions.assertEquals("zrdpsovwxznptgoe",
+            response.iterator().next().properties().logRules().filteringTags().get(0).value());
         Assertions.assertEquals(TagAction.EXCLUDE,
             response.iterator().next().properties().logRules().filteringTags().get(0).action());
     }

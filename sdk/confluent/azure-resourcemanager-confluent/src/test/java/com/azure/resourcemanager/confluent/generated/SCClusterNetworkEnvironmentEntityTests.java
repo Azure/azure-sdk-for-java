@@ -12,24 +12,24 @@ public final class SCClusterNetworkEnvironmentEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCClusterNetworkEnvironmentEntity model = BinaryData.fromString(
-            "{\"id\":\"iodkooebwnujhem\",\"environment\":\"bvdkcrodtjin\",\"related\":\"jlfltkacjvefkdlf\",\"resourceName\":\"kggkfpa\"}")
+            "{\"id\":\"oadsuvar\",\"environment\":\"wdmjsjqbjhhyx\",\"related\":\"wlycoduhpkxkg\",\"resourceName\":\"areqna\"}")
             .toObject(SCClusterNetworkEnvironmentEntity.class);
-        Assertions.assertEquals("iodkooebwnujhem", model.id());
-        Assertions.assertEquals("bvdkcrodtjin", model.environment());
-        Assertions.assertEquals("jlfltkacjvefkdlf", model.related());
-        Assertions.assertEquals("kggkfpa", model.resourceName());
+        Assertions.assertEquals("oadsuvar", model.id());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.environment());
+        Assertions.assertEquals("wlycoduhpkxkg", model.related());
+        Assertions.assertEquals("areqna", model.resourceName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCClusterNetworkEnvironmentEntity model = new SCClusterNetworkEnvironmentEntity().withId("iodkooebwnujhem")
-            .withEnvironment("bvdkcrodtjin")
-            .withRelated("jlfltkacjvefkdlf")
-            .withResourceName("kggkfpa");
+        SCClusterNetworkEnvironmentEntity model = new SCClusterNetworkEnvironmentEntity().withId("oadsuvar")
+            .withEnvironment("wdmjsjqbjhhyx")
+            .withRelated("wlycoduhpkxkg")
+            .withResourceName("areqna");
         model = BinaryData.fromObject(model).toObject(SCClusterNetworkEnvironmentEntity.class);
-        Assertions.assertEquals("iodkooebwnujhem", model.id());
-        Assertions.assertEquals("bvdkcrodtjin", model.environment());
-        Assertions.assertEquals("jlfltkacjvefkdlf", model.related());
-        Assertions.assertEquals("kggkfpa", model.resourceName());
+        Assertions.assertEquals("oadsuvar", model.id());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.environment());
+        Assertions.assertEquals("wlycoduhpkxkg", model.related());
+        Assertions.assertEquals("areqna", model.resourceName());
     }
 }

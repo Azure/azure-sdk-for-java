@@ -12,19 +12,19 @@ public final class ListTopicsSuccessResponseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListTopicsSuccessResponse model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"kind\":\"cwyhahno\",\"topicId\":\"rkywuhpsvfuu\",\"metadata\":{\"self\":\"lwexxwl\",\"resourceName\":\"niexzsrzpgepq\"},\"partitions\":{\"related\":\"bwwpgdakchzy\"},\"configs\":{\"related\":\"xqnrkcxk\"},\"inputConfigs\":[{\"name\":\"xmysuxswqrntv\",\"value\":\"ijpstte\"}],\"partitionsReassignments\":{\"related\":\"qpwcyyufmh\"},\"partitionsCount\":\"nc\",\"replicationFactor\":\"mqspkcdqzhlctdd\"},\"id\":\"qn\",\"name\":\"yfp\",\"type\":\"hrqbnjjrcg\"},{\"properties\":{\"kind\":\"dcwboxjum\",\"topicId\":\"qoli\",\"metadata\":{\"self\":\"aiouaubrjt\",\"resourceName\":\"qxfuojrngif\"},\"partitions\":{\"related\":\"pasccbi\"},\"configs\":{\"related\":\"zdlyjdfqw\"},\"inputConfigs\":[{\"name\":\"qufdvruzslzojh\",\"value\":\"tfnmdx\"},{\"name\":\"ngfdgugeyzihgrky\",\"value\":\"zabs\"},{\"name\":\"fpphoj\",\"value\":\"vyhyhsgzfc\"}],\"partitionsReassignments\":{\"related\":\"omfgbeglqgleohib\"},\"partitionsCount\":\"nlu\",\"replicationFactor\":\"krrfx\"},\"id\":\"ebtijvacvbmqzbqq\",\"name\":\"lajrnwxacevehj\",\"type\":\"uyxoaf\"},{\"properties\":{\"kind\":\"qltfaey\",\"topicId\":\"nm\",\"metadata\":{\"self\":\"xirpghriy\",\"resourceName\":\"q\"},\"partitions\":{\"related\":\"lqhykprlpyz\"},\"configs\":{\"related\":\"iq\"},\"inputConfigs\":[{\"name\":\"xiitdfuxt\",\"value\":\"siibmiybnnustgn\"},{\"name\":\"hnmgixhcm\",\"value\":\"mqfoudorh\"},{\"name\":\"yyprotwyp\",\"value\":\"d\"}],\"partitionsReassignments\":{\"related\":\"hu\"},\"partitionsCount\":\"mjkavlgorbmft\",\"replicationFactor\":\"dtzfjltfvnzcy\"},\"id\":\"otp\",\"name\":\"opv\",\"type\":\"bdb\"}],\"nextLink\":\"gqqihedsvqwt\"}")
+            "{\"value\":[{\"properties\":{\"kind\":\"vjskgfmoc\",\"topicId\":\"hpqgatjeaahhvj\",\"metadata\":{\"self\":\"akz\",\"resourceName\":\"bjjidjksyxky\"},\"partitions\":{\"related\":\"evblbje\"},\"configs\":{\"related\":\"jlageu\"},\"inputConfigs\":[{\"name\":\"unsmjbnkpp\",\"value\":\"nenlsvxeizzg\"},{\"name\":\"lnsrmffe\",\"value\":\"xcktpiymerteeamm\"},{\"name\":\"iekkkzddrtkgdojb\",\"value\":\"vavrefdees\"},{\"name\":\"cuijpxt\",\"value\":\"uwprtujwsawd\"}],\"partitionsReassignments\":{\"related\":\"babxvitit\"},\"partitionsCount\":\"zeexavoxtfgle\",\"replicationFactor\":\"m\"},\"id\":\"bwpypqtgsfjacb\",\"name\":\"lhhxudbxvodhtnsi\",\"type\":\"ud\"},{\"properties\":{\"kind\":\"mes\",\"topicId\":\"dlpagzrcxfail\",\"metadata\":{\"self\":\"wmdboxdfgsftuf\",\"resourceName\":\"brjlnacgcckknhxk\"},\"partitions\":{\"related\":\"ytnrzvuljraae\"},\"configs\":{\"related\":\"okqgukkjq\"},\"inputConfigs\":[{\"name\":\"oylaxxul\",\"value\":\"isdos\"},{\"name\":\"b\",\"value\":\"vgjrwhr\"}],\"partitionsReassignments\":{\"related\":\"cytdclxgccknfnwm\"},\"partitionsCount\":\"mvpdvjdhttzaef\",\"replicationFactor\":\"x\"},\"id\":\"ch\",\"name\":\"phkmcrjdqnsdfz\",\"type\":\"bg\"},{\"properties\":{\"kind\":\"ylkdghrje\",\"topicId\":\"tl\",\"metadata\":{\"self\":\"z\",\"resourceName\":\"hokvbwnh\"},\"partitions\":{\"related\":\"lgehg\"},\"configs\":{\"related\":\"pifhpfeoajvgcxtx\"},\"inputConfigs\":[{\"name\":\"eafidltugsresm\",\"value\":\"sjhoiftxfkfwegpr\"},{\"name\":\"tillucbiqtg\",\"value\":\"ohmcwsld\"}],\"partitionsReassignments\":{\"related\":\"etpwbralll\"},\"partitionsCount\":\"phbqz\",\"replicationFactor\":\"zakakankjpdn\"},\"id\":\"ha\",\"name\":\"oylhjlmuoyxprimr\",\"type\":\"opteecj\"},{\"properties\":{\"kind\":\"slstvasy\",\"topicId\":\"xdza\",\"metadata\":{\"self\":\"eoohguufuzboyj\",\"resourceName\":\"hwtzolb\"},\"partitions\":{\"related\":\"wm\"},\"configs\":{\"related\":\"ebwjscjpahlxvea\"},\"inputConfigs\":[{\"name\":\"nmwmqtibx\",\"value\":\"jddtvqct\"},{\"name\":\"dija\",\"value\":\"kmr\"}],\"partitionsReassignments\":{\"related\":\"ekpndzaapmudq\"},\"partitionsCount\":\"qwigpibudqwyxe\",\"replicationFactor\":\"ybpmzznrtffyaq\"},\"id\":\"mhh\",\"name\":\"ioqaqhvs\",\"type\":\"ufuqyrx\"}],\"nextLink\":\"lcgqlsismj\"}")
             .toObject(ListTopicsSuccessResponse.class);
-        Assertions.assertEquals("cwyhahno", model.value().get(0).kind());
-        Assertions.assertEquals("rkywuhpsvfuu", model.value().get(0).topicId());
-        Assertions.assertEquals("lwexxwl", model.value().get(0).metadata().self());
-        Assertions.assertEquals("niexzsrzpgepq", model.value().get(0).metadata().resourceName());
-        Assertions.assertEquals("bwwpgdakchzy", model.value().get(0).partitions().related());
-        Assertions.assertEquals("xqnrkcxk", model.value().get(0).configs().related());
-        Assertions.assertEquals("xmysuxswqrntv", model.value().get(0).inputConfigs().get(0).name());
-        Assertions.assertEquals("ijpstte", model.value().get(0).inputConfigs().get(0).value());
-        Assertions.assertEquals("qpwcyyufmh", model.value().get(0).partitionsReassignments().related());
-        Assertions.assertEquals("nc", model.value().get(0).partitionsCount());
-        Assertions.assertEquals("mqspkcdqzhlctdd", model.value().get(0).replicationFactor());
-        Assertions.assertEquals("gqqihedsvqwt", model.nextLink());
+        Assertions.assertEquals("vjskgfmoc", model.value().get(0).kind());
+        Assertions.assertEquals("hpqgatjeaahhvj", model.value().get(0).topicId());
+        Assertions.assertEquals("akz", model.value().get(0).metadata().self());
+        Assertions.assertEquals("bjjidjksyxky", model.value().get(0).metadata().resourceName());
+        Assertions.assertEquals("evblbje", model.value().get(0).partitions().related());
+        Assertions.assertEquals("jlageu", model.value().get(0).configs().related());
+        Assertions.assertEquals("unsmjbnkpp", model.value().get(0).inputConfigs().get(0).name());
+        Assertions.assertEquals("nenlsvxeizzg", model.value().get(0).inputConfigs().get(0).value());
+        Assertions.assertEquals("babxvitit", model.value().get(0).partitionsReassignments().related());
+        Assertions.assertEquals("zeexavoxtfgle", model.value().get(0).partitionsCount());
+        Assertions.assertEquals("m", model.value().get(0).replicationFactor());
+        Assertions.assertEquals("lcgqlsismj", model.nextLink());
     }
 }

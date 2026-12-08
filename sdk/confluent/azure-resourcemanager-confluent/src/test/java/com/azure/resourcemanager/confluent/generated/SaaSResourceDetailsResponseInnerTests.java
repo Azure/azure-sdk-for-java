@@ -12,8 +12,9 @@ public final class SaaSResourceDetailsResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SaaSResourceDetailsResponseInner model = BinaryData
-            .fromString("{\"saasId\":\"elmqk\",\"id\":\"ahvljuaha\",\"name\":\"uhcdhm\",\"type\":\"ualaexqpvfadmw\"}")
+            .fromString(
+                "{\"saasId\":\"rdqmhjjdhtldwkyz\",\"id\":\"utknc\",\"name\":\"scwsv\",\"type\":\"xotogtwrupqsxv\"}")
             .toObject(SaaSResourceDetailsResponseInner.class);
-        Assertions.assertEquals("elmqk", model.saasId());
+        Assertions.assertEquals("rdqmhjjdhtldwkyz", model.saasId());
     }
 }

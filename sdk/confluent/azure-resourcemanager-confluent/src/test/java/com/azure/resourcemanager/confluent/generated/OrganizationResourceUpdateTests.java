@@ -13,16 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class OrganizationResourceUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        OrganizationResourceUpdate model = BinaryData.fromString("{\"tags\":{\"shxmzsbbzoggigrx\":\"zy\"}}")
-            .toObject(OrganizationResourceUpdate.class);
-        Assertions.assertEquals("zy", model.tags().get("shxmzsbbzoggigrx"));
+        OrganizationResourceUpdate model
+            = BinaryData.fromString("{\"tags\":{\"yp\":\"iucgygevqzn\"}}").toObject(OrganizationResourceUpdate.class);
+        Assertions.assertEquals("iucgygevqzn", model.tags().get("yp"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OrganizationResourceUpdate model = new OrganizationResourceUpdate().withTags(mapOf("shxmzsbbzoggigrx", "zy"));
+        OrganizationResourceUpdate model = new OrganizationResourceUpdate().withTags(mapOf("yp", "iucgygevqzn"));
         model = BinaryData.fromObject(model).toObject(OrganizationResourceUpdate.class);
-        Assertions.assertEquals("zy", model.tags().get("shxmzsbbzoggigrx"));
+        Assertions.assertEquals("iucgygevqzn", model.tags().get("yp"));
     }
 
     // Use "Map.of" if available

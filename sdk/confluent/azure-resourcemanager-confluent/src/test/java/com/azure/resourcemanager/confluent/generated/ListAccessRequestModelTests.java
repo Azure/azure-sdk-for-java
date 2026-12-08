@@ -14,17 +14,17 @@ public final class ListAccessRequestModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ListAccessRequestModel model = BinaryData.fromString(
-            "{\"searchFilters\":{\"cohoq\":\"hzls\",\"hgyxzkonoc\":\"nwvlryavwhheunmm\",\"uconuqszfkbey\":\"koklya\"}}")
+            "{\"searchFilters\":{\"vf\":\"hkaetcktvfc\",\"xerf\":\"nkymuctqhjfbebrj\",\"phxepcyvahf\":\"wutttxfvjrbi\"}}")
             .toObject(ListAccessRequestModel.class);
-        Assertions.assertEquals("hzls", model.searchFilters().get("cohoq"));
+        Assertions.assertEquals("hkaetcktvfc", model.searchFilters().get("vf"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ListAccessRequestModel model = new ListAccessRequestModel()
-            .withSearchFilters(mapOf("cohoq", "hzls", "hgyxzkonoc", "nwvlryavwhheunmm", "uconuqszfkbey", "koklya"));
+            .withSearchFilters(mapOf("vf", "hkaetcktvfc", "xerf", "nkymuctqhjfbebrj", "phxepcyvahf", "wutttxfvjrbi"));
         model = BinaryData.fromObject(model).toObject(ListAccessRequestModel.class);
-        Assertions.assertEquals("hzls", model.searchFilters().get("cohoq"));
+        Assertions.assertEquals("hkaetcktvfc", model.searchFilters().get("vf"));
     }
 
     // Use "Map.of" if available

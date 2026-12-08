@@ -14,39 +14,39 @@ public final class OfferDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OfferDetail model = BinaryData.fromString(
-            "{\"publisherId\":\"ulexxbczwtr\",\"id\":\"wiqzbqjvsovmyo\",\"planId\":\"acspkwl\",\"planName\":\"zdobpxjmflbvvnch\",\"termUnit\":\"kcciwwzjuqkhr\",\"termId\":\"jiwkuofoskghsau\",\"privateOfferId\":\"mjmvxieduugidyjr\",\"privateOfferIds\":[\"y\"],\"status\":\"Started\"}")
+            "{\"publisherId\":\"iwkuofos\",\"id\":\"ghsauuimjmvxied\",\"planId\":\"ugidyjrr\",\"planName\":\"byao\",\"termUnit\":\"v\",\"termId\":\"csonpclhoco\",\"privateOfferId\":\"lkevle\",\"privateOfferIds\":[\"fbuhfmvfaxkffe\",\"ithlvmezyvshxm\"],\"status\":\"Started\"}")
             .toObject(OfferDetail.class);
-        Assertions.assertEquals("ulexxbczwtr", model.publisherId());
-        Assertions.assertEquals("wiqzbqjvsovmyo", model.id());
-        Assertions.assertEquals("acspkwl", model.planId());
-        Assertions.assertEquals("zdobpxjmflbvvnch", model.planName());
-        Assertions.assertEquals("kcciwwzjuqkhr", model.termUnit());
-        Assertions.assertEquals("jiwkuofoskghsau", model.termId());
-        Assertions.assertEquals("mjmvxieduugidyjr", model.privateOfferId());
-        Assertions.assertEquals("y", model.privateOfferIds().get(0));
+        Assertions.assertEquals("iwkuofos", model.publisherId());
+        Assertions.assertEquals("ghsauuimjmvxied", model.id());
+        Assertions.assertEquals("ugidyjrr", model.planId());
+        Assertions.assertEquals("byao", model.planName());
+        Assertions.assertEquals("v", model.termUnit());
+        Assertions.assertEquals("csonpclhoco", model.termId());
+        Assertions.assertEquals("lkevle", model.privateOfferId());
+        Assertions.assertEquals("fbuhfmvfaxkffe", model.privateOfferIds().get(0));
         Assertions.assertEquals(SaaSOfferStatus.STARTED, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OfferDetail model = new OfferDetail().withPublisherId("ulexxbczwtr")
-            .withId("wiqzbqjvsovmyo")
-            .withPlanId("acspkwl")
-            .withPlanName("zdobpxjmflbvvnch")
-            .withTermUnit("kcciwwzjuqkhr")
-            .withTermId("jiwkuofoskghsau")
-            .withPrivateOfferId("mjmvxieduugidyjr")
-            .withPrivateOfferIds(Arrays.asList("y"))
+        OfferDetail model = new OfferDetail().withPublisherId("iwkuofos")
+            .withId("ghsauuimjmvxied")
+            .withPlanId("ugidyjrr")
+            .withPlanName("byao")
+            .withTermUnit("v")
+            .withTermId("csonpclhoco")
+            .withPrivateOfferId("lkevle")
+            .withPrivateOfferIds(Arrays.asList("fbuhfmvfaxkffe", "ithlvmezyvshxm"))
             .withStatus(SaaSOfferStatus.STARTED);
         model = BinaryData.fromObject(model).toObject(OfferDetail.class);
-        Assertions.assertEquals("ulexxbczwtr", model.publisherId());
-        Assertions.assertEquals("wiqzbqjvsovmyo", model.id());
-        Assertions.assertEquals("acspkwl", model.planId());
-        Assertions.assertEquals("zdobpxjmflbvvnch", model.planName());
-        Assertions.assertEquals("kcciwwzjuqkhr", model.termUnit());
-        Assertions.assertEquals("jiwkuofoskghsau", model.termId());
-        Assertions.assertEquals("mjmvxieduugidyjr", model.privateOfferId());
-        Assertions.assertEquals("y", model.privateOfferIds().get(0));
+        Assertions.assertEquals("iwkuofos", model.publisherId());
+        Assertions.assertEquals("ghsauuimjmvxied", model.id());
+        Assertions.assertEquals("ugidyjrr", model.planId());
+        Assertions.assertEquals("byao", model.planName());
+        Assertions.assertEquals("v", model.termUnit());
+        Assertions.assertEquals("csonpclhoco", model.termId());
+        Assertions.assertEquals("lkevle", model.privateOfferId());
+        Assertions.assertEquals("fbuhfmvfaxkffe", model.privateOfferIds().get(0));
         Assertions.assertEquals(SaaSOfferStatus.STARTED, model.status());
     }
 }

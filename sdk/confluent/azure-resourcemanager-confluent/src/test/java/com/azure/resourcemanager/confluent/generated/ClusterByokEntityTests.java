@@ -12,10 +12,10 @@ public final class ClusterByokEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterByokEntity model
-            = BinaryData.fromString("{\"id\":\"nhl\",\"related\":\"rqnkkzjcjbtr\",\"resource_name\":\"ehvvib\"}")
+            = BinaryData.fromString("{\"id\":\"qeevt\",\"related\":\"pryu\",\"resource_name\":\"wytpzdmovz\"}")
                 .toObject(ClusterByokEntity.class);
-        Assertions.assertEquals("nhl", model.id());
-        Assertions.assertEquals("rqnkkzjcjbtr", model.related());
-        Assertions.assertEquals("ehvvib", model.resourceName());
+        Assertions.assertEquals("qeevt", model.id());
+        Assertions.assertEquals("pryu", model.related());
+        Assertions.assertEquals("wytpzdmovz", model.resourceName());
     }
 }

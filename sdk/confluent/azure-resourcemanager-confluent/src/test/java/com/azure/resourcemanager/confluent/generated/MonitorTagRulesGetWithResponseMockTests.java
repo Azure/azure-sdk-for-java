@@ -22,7 +22,7 @@ public final class MonitorTagRulesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Deleted\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"imht\",\"value\":\"winhehfqpo\",\"action\":\"Exclude\"},{\"name\":\"wbcb\",\"value\":\"mbnkb\",\"action\":\"Include\"},{\"name\":\"qvxkd\",\"value\":\"qihebw\",\"action\":\"Exclude\"}]}},\"id\":\"bzuwfmdurag\",\"name\":\"gi\",\"type\":\"vcjfelisdjubggb\"}";
+            = "{\"properties\":{\"provisioningState\":\"Updating\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"wexjkmfxapjwogq\",\"value\":\"o\",\"action\":\"Include\"}]}},\"id\":\"dcdab\",\"name\":\"qwpwyawbzasqbuc\",\"type\":\"jg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,15 @@ public final class MonitorTagRulesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MonitorTagRule response = manager.monitorTagRules()
-            .getWithResponse("xmvwfg", "ayxonsupeujl", "qnhcvsqltnzoibg", "xgnxfyqonmpqoxwd",
+            .getWithResponse("nmokayzejnhlbk", "bzpcpiljhahzvec", "ndbnwieh", "lewjwiuubwef",
                 com.azure.core.util.Context.NONE)
             .getValue();
 
         Assertions.assertTrue(response.properties().logRules().sendAadLogs());
         Assertions.assertFalse(response.properties().logRules().sendSubscriptionLogs());
         Assertions.assertFalse(response.properties().logRules().sendActivityLogs());
-        Assertions.assertEquals("imht", response.properties().logRules().filteringTags().get(0).name());
-        Assertions.assertEquals("winhehfqpo", response.properties().logRules().filteringTags().get(0).value());
-        Assertions.assertEquals(TagAction.EXCLUDE, response.properties().logRules().filteringTags().get(0).action());
+        Assertions.assertEquals("wexjkmfxapjwogq", response.properties().logRules().filteringTags().get(0).name());
+        Assertions.assertEquals("o", response.properties().logRules().filteringTags().get(0).value());
+        Assertions.assertEquals(TagAction.INCLUDE, response.properties().logRules().filteringTags().get(0).action());
     }
 }

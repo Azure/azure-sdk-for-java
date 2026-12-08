@@ -22,7 +22,7 @@ public final class OrganizationsActivateResourceMockTests {
     @Test
     public void testActivateResource() throws Exception {
         String responseStr
-            = "{\"saasId\":\"oevytlyokr\",\"id\":\"o\",\"name\":\"uxvnsasbcrymodi\",\"type\":\"rxklobdxnazpmk\"}";
+            = "{\"saasId\":\"vnsasbcrymodi\",\"id\":\"xkl\",\"name\":\"bdxnaz\",\"type\":\"mkmlmvevfx\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,9 @@ public final class OrganizationsActivateResourceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SaaSResourceDetailsResponse response = manager.organizations()
-            .activateResource(
-                new ActivateSaaSParameterRequest().withSaasGuid("uytxzvtznapxban").withPublisherId("vvoxczytprwnw"),
+            .activateResource(new ActivateSaaSParameterRequest().withSaasGuid("ev").withPublisherId("lyokrrrou"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("oevytlyokr", response.saasId());
+        Assertions.assertEquals("vnsasbcrymodi", response.saasId());
     }
 }

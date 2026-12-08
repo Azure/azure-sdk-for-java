@@ -15,31 +15,31 @@ public final class EnvironmentPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentProperties model = BinaryData.fromString(
-            "{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"nrjawgqwg\",\"resourceName\":\"ni\",\"createdTimestamp\":\"x\",\"updatedTimestamp\":\"kpycgklwndnhjd\",\"deletedTimestamp\":\"whvylw\"}}")
+            "{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"vce\",\"resourceName\":\"eil\",\"createdTimestamp\":\"notyfjfcnjbkcn\",\"updatedTimestamp\":\"hbttkphyw\",\"deletedTimestamp\":\"vjtoqnermclfp\"}}")
             .toObject(EnvironmentProperties.class);
         Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("nrjawgqwg", model.metadata().self());
-        Assertions.assertEquals("ni", model.metadata().resourceName());
-        Assertions.assertEquals("x", model.metadata().createdTimestamp());
-        Assertions.assertEquals("kpycgklwndnhjd", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("whvylw", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("vce", model.metadata().self());
+        Assertions.assertEquals("eil", model.metadata().resourceName());
+        Assertions.assertEquals("notyfjfcnjbkcn", model.metadata().createdTimestamp());
+        Assertions.assertEquals("hbttkphyw", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("vjtoqnermclfp", model.metadata().deletedTimestamp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnvironmentProperties model = new EnvironmentProperties()
             .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ESSENTIALS))
-            .withMetadata(new SCMetadataEntity().withSelf("nrjawgqwg")
-                .withResourceName("ni")
-                .withCreatedTimestamp("x")
-                .withUpdatedTimestamp("kpycgklwndnhjd")
-                .withDeletedTimestamp("whvylw"));
+            .withMetadata(new SCMetadataEntity().withSelf("vce")
+                .withResourceName("eil")
+                .withCreatedTimestamp("notyfjfcnjbkcn")
+                .withUpdatedTimestamp("hbttkphyw")
+                .withDeletedTimestamp("vjtoqnermclfp"));
         model = BinaryData.fromObject(model).toObject(EnvironmentProperties.class);
         Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("nrjawgqwg", model.metadata().self());
-        Assertions.assertEquals("ni", model.metadata().resourceName());
-        Assertions.assertEquals("x", model.metadata().createdTimestamp());
-        Assertions.assertEquals("kpycgklwndnhjd", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("whvylw", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("vce", model.metadata().self());
+        Assertions.assertEquals("eil", model.metadata().resourceName());
+        Assertions.assertEquals("notyfjfcnjbkcn", model.metadata().createdTimestamp());
+        Assertions.assertEquals("hbttkphyw", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("vjtoqnermclfp", model.metadata().deletedTimestamp());
     }
 }

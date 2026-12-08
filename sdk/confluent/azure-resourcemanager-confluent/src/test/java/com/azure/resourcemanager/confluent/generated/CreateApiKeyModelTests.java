@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class CreateApiKeyModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CreateApiKeyModel model = BinaryData.fromString("{\"name\":\"tnvyqiatkzwp\",\"description\":\"p\"}")
+        CreateApiKeyModel model = BinaryData.fromString("{\"name\":\"nhltiugcxn\",\"description\":\"vwxqibyqunyo\"}")
             .toObject(CreateApiKeyModel.class);
-        Assertions.assertEquals("tnvyqiatkzwp", model.name());
-        Assertions.assertEquals("p", model.description());
+        Assertions.assertEquals("nhltiugcxn", model.name());
+        Assertions.assertEquals("vwxqibyqunyo", model.description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CreateApiKeyModel model = new CreateApiKeyModel().withName("tnvyqiatkzwp").withDescription("p");
+        CreateApiKeyModel model = new CreateApiKeyModel().withName("nhltiugcxn").withDescription("vwxqibyqunyo");
         model = BinaryData.fromObject(model).toObject(CreateApiKeyModel.class);
-        Assertions.assertEquals("tnvyqiatkzwp", model.name());
-        Assertions.assertEquals("p", model.description());
+        Assertions.assertEquals("nhltiugcxn", model.name());
+        Assertions.assertEquals("vwxqibyqunyo", model.description());
     }
 }

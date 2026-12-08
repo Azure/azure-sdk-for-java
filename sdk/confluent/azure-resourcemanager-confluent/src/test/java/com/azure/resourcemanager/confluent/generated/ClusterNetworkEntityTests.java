@@ -12,11 +12,11 @@ public final class ClusterNetworkEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterNetworkEntity model = BinaryData.fromString(
-            "{\"id\":\"ihhrmo\",\"environment\":\"z\",\"related\":\"eypxiutcxapzhyr\",\"resource_name\":\"togebjoxsl\"}")
+            "{\"id\":\"ztcktyh\",\"environment\":\"qedcgzulwm\",\"related\":\"qzz\",\"resource_name\":\"jvpglydzgk\"}")
             .toObject(ClusterNetworkEntity.class);
-        Assertions.assertEquals("ihhrmo", model.id());
-        Assertions.assertEquals("z", model.environment());
-        Assertions.assertEquals("eypxiutcxapzhyr", model.related());
-        Assertions.assertEquals("togebjoxsl", model.resourceName());
+        Assertions.assertEquals("ztcktyh", model.id());
+        Assertions.assertEquals("qedcgzulwm", model.environment());
+        Assertions.assertEquals("qzz", model.related());
+        Assertions.assertEquals("jvpglydzgk", model.resourceName());
     }
 }

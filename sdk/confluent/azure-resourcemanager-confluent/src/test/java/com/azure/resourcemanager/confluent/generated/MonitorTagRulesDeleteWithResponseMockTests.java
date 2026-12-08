@@ -27,8 +27,7 @@ public final class MonitorTagRulesDeleteWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.monitorTagRules()
-            .deleteWithResponse("igkxkbsazga", "gacyrcmjdmspo", "apvu", "rylniofrzg", com.azure.core.util.Context.NONE);
+        manager.monitorTagRules().deleteWithResponse("yexaoguy", "i", "ids", "ault", com.azure.core.util.Context.NONE);
 
     }
 }
