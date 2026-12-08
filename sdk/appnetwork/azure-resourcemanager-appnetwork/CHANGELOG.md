@@ -1,14 +1,16 @@
 # Release History
 
-## 1.0.0-beta.3 (Unreleased)
+## 1.0.0 (2026-12-08)
+
+- Azure Resource Manager appnetwork client library for Java. This package contains Microsoft Azure SDK for appnetwork Management SDK.  Package api-version 2026-11-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.AppLink to `2026-11-01`.
 
-### Bugs Fixed
+#### `models.ConnectivityProfile` was modified
 
-### Other Changes
+* `controlPlaneFqdn()` was added
 
 ## 1.0.0-beta.2 (2026-09-22)
 
