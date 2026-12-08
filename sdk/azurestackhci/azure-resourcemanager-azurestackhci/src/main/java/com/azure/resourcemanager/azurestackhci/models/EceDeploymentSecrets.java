@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class EceDeploymentSecrets implements JsonSerializable<EceDeploymen
      * @throws IOException If an error occurs while reading the EceDeploymentSecrets.
      */
     public static EceDeploymentSecrets fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EceDeploymentSecrets deserializedEceDeploymentSecrets = new EceDeploymentSecrets();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EceDeploymentSecrets::new, (deserializedEceDeploymentSecrets, fieldName, reader) -> {
                 if ("secretName".equals(fieldName)) {
                     deserializedEceDeploymentSecrets.secretName = reader.getString();
                 } else if ("eceSecretName".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class EceDeploymentSecrets implements JsonSerializable<EceDeploymen
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEceDeploymentSecrets;
-        });
+            });
     }
 }

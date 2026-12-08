@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -120,12 +119,8 @@ public final class TagProperty implements JsonSerializable<TagProperty> {
      * @throws IOException If an error occurs while reading the TagProperty.
      */
     public static TagProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TagProperty deserializedTagProperty = new TagProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TagProperty::new, (deserializedTagProperty, fieldName, reader) -> {
                 if ("tag".equals(fieldName)) {
                     deserializedTagProperty.tag = reader.getString();
                 } else if ("timestamp".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class TagProperty implements JsonSerializable<TagProperty> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTagProperty;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,13 +117,8 @@ public final class ScheduledOperationsTypeUpdate implements JsonSerializable<Sch
      * @throws IOException If an error occurs while reading the ScheduledOperationsTypeUpdate.
      */
     public static ScheduledOperationsTypeUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScheduledOperationsTypeUpdate deserializedScheduledOperationsTypeUpdate
-                = new ScheduledOperationsTypeUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScheduledOperationsTypeUpdate::new, (deserializedScheduledOperationsTypeUpdate, fieldName, reader) -> {
                 if ("dayOfWeek".equals(fieldName)) {
                     deserializedScheduledOperationsTypeUpdate.dayOfWeek = DayOfWeekUpdate.fromJson(reader);
                 } else if ("scheduledStartTime".equals(fieldName)) {
@@ -134,9 +128,6 @@ public final class ScheduledOperationsTypeUpdate implements JsonSerializable<Sch
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScheduledOperationsTypeUpdate;
-        });
+            });
     }
 }

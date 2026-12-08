@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.hybridconnectivity.fluent.InventoriesClient;
 import com.azure.resourcemanager.hybridconnectivity.fluent.models.InventoryResourceInner;
 import com.azure.resourcemanager.hybridconnectivity.implementation.models.InventoryResourceListResult;
@@ -119,6 +120,8 @@ public final class InventoriesClientImpl implements InventoriesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a InventoryResource.
      * 
@@ -133,11 +136,8 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<InventoryResourceInner>> getWithResponseAsync(String resourceUri,
         String solutionConfiguration, String inventoryId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                solutionConfiguration, inventoryId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            solutionConfiguration, inventoryId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -162,9 +162,8 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<InventoryResourceInner> getWithResponse(String resourceUri, String solutionConfiguration,
         String inventoryId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            solutionConfiguration, inventoryId, accept, context);
+            solutionConfiguration, inventoryId, APPLICATION_JSON, context);
     }
 
     @Override
@@ -187,13 +186,12 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InventoryResourceInner>> listBySolutionConfigurationSinglePageAsync(String resourceUri,
         String solutionConfiguration) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySolutionConfiguration(this.client.getEndpoint(),
-                this.client.getApiVersion(), resourceUri, solutionConfiguration, accept, context))
-            .<PagedResponse<InventoryResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionConfiguration(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                    solutionConfiguration, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -218,22 +216,6 @@ public final class InventoriesClientImpl implements InventoriesClient {
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param solutionConfiguration Represent Solution Configuration Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a InventoryResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<InventoryResourceInner> listBySolutionConfigurationSinglePage(String resourceUri,
-        String solutionConfiguration) {
-        return listBySolutionConfigurationSinglePage(resourceUri, solutionConfiguration, Context.NONE);
-    }
-
-    /**
-     * List InventoryResource resources by SolutionConfiguration.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param solutionConfiguration Represent Solution Configuration Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -243,11 +225,9 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InventoryResourceInner> listBySolutionConfigurationSinglePage(String resourceUri,
         String solutionConfiguration, Context context) {
-        final String accept = "application/json";
         Response<InventoryResourceListResult> res = service.listBySolutionConfigurationSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, solutionConfiguration, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, solutionConfiguration, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -279,12 +259,11 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<InventoryResourceInner>>
         listBySolutionConfigurationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listBySolutionConfigurationNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<InventoryResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySolutionConfigurationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -314,10 +293,8 @@ public final class InventoriesClientImpl implements InventoriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<InventoryResourceInner> listBySolutionConfigurationNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
-        Response<InventoryResourceListResult> res
-            = service.listBySolutionConfigurationNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<InventoryResourceListResult> res = service.listBySolutionConfigurationNextSync(nextLink,
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

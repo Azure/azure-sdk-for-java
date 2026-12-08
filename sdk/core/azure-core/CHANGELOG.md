@@ -1,5 +1,18 @@
 # Release History
 
+## 1.63.0-beta.1 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+- Fixed Digest authentication pipelining throwing `NullPointerException` after receiving an empty challenge list or
+  only unsupported challenges. ([#51516](https://github.com/Azure/azure-sdk-for-java/issues/51516))
+
+### Other Changes
+
 ## 1.62.0 (2026-12-02)
 
 ### Features Added

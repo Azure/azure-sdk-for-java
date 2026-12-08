@@ -7,7 +7,6 @@ package com.azure.resourcemanager.databricks.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -122,13 +121,9 @@ public final class EnhancedSecurityComplianceDefinition
      * @throws IOException If an error occurs while reading the EnhancedSecurityComplianceDefinition.
      */
     public static EnhancedSecurityComplianceDefinition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EnhancedSecurityComplianceDefinition deserializedEnhancedSecurityComplianceDefinition
-                = new EnhancedSecurityComplianceDefinition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EnhancedSecurityComplianceDefinition::new,
+            (deserializedEnhancedSecurityComplianceDefinition, fieldName, reader) -> {
                 if ("automaticClusterUpdate".equals(fieldName)) {
                     deserializedEnhancedSecurityComplianceDefinition.automaticClusterUpdate
                         = AutomaticClusterUpdateDefinition.fromJson(reader);
@@ -141,9 +136,6 @@ public final class EnhancedSecurityComplianceDefinition
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEnhancedSecurityComplianceDefinition;
-        });
+            });
     }
 }

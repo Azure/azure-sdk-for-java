@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -95,12 +94,8 @@ public final class ServerCertificateCommonNames implements JsonSerializable<Serv
      * @throws IOException If an error occurs while reading the ServerCertificateCommonNames.
      */
     public static ServerCertificateCommonNames fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerCertificateCommonNames deserializedServerCertificateCommonNames = new ServerCertificateCommonNames();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerCertificateCommonNames::new, (deserializedServerCertificateCommonNames, fieldName, reader) -> {
                 if ("commonNames".equals(fieldName)) {
                     List<ServerCertificateCommonName> commonNames
                         = reader.readArray(reader1 -> ServerCertificateCommonName.fromJson(reader1));
@@ -110,9 +105,6 @@ public final class ServerCertificateCommonNames implements JsonSerializable<Serv
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerCertificateCommonNames;
-        });
+            });
     }
 }

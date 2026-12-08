@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.ScopeAccessReviewHistoryDefinitionInstancesClient;
 import com.azure.resourcemanager.authorization.fluent.models.AccessReviewHistoryInstanceInner;
 import reactor.core.publisher.Mono;
@@ -70,30 +72,35 @@ public final class ScopeAccessReviewHistoryDefinitionInstancesClientImpl
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW = "2021-12-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AccessReviewHistoryInstanceInner>> generateDownloadUriWithResponseAsync(String scope,
         String historyDefinitionId, String instanceId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (instanceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter instanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.generateDownloadUri(this.client.getEndpoint(), apiVersion, scope,
-                historyDefinitionId, instanceId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.generateDownloadUri(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW,
+                scope, historyDefinitionId, instanceId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -113,25 +120,22 @@ public final class ScopeAccessReviewHistoryDefinitionInstancesClientImpl
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessReviewHistoryInstanceInner>> generateDownloadUriWithResponseAsync(String scope,
         String historyDefinitionId, String instanceId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (scope == null) {
-            return Mono.error(new IllegalArgumentException("Parameter scope is required and cannot be null."));
+        if ((validationError = validateNotNull(scope, "scope")) != null) {
+            return Mono.error(validationError);
         }
-        if (historyDefinitionId == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter historyDefinitionId is required and cannot be null."));
+        if ((validationError = validateNotNull(historyDefinitionId, "historyDefinitionId")) != null) {
+            return Mono.error(validationError);
         }
-        if (instanceId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter instanceId is required and cannot be null."));
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2021-12-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.generateDownloadUri(this.client.getEndpoint(), apiVersion, scope, historyDefinitionId,
-            instanceId, accept, context);
+        return service.generateDownloadUri(this.client.getEndpoint(), TWO_ZERO_TWO_ONE_ONE_TWO_ZERO_ONE_PREVIEW, scope,
+            historyDefinitionId, instanceId, APPLICATION_JSON, context);
     }
 
     @Override

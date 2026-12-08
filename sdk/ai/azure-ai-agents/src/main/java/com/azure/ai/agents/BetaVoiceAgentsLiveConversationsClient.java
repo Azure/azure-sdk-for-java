@@ -104,7 +104,9 @@ public final class BetaVoiceAgentsLiveConversationsClient {
      *         }
      *     }
      *     usage (Optional): {
-     *         seconds: double (Required)
+     *         seconds: long (Required)
+     *         active_seconds: Long (Optional)
+     *         paused_seconds: Long (Optional)
      *     }
      * }
      * }
@@ -165,7 +167,9 @@ public final class BetaVoiceAgentsLiveConversationsClient {
      *         }
      *     }
      *     usage (Optional): {
-     *         seconds: double (Required)
+     *         seconds: long (Required)
+     *         active_seconds: Long (Optional)
+     *         paused_seconds: Long (Optional)
      *     }
      * }
      * }

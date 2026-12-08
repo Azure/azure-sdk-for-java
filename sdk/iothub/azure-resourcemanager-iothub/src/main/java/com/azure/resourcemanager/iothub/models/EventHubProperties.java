@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iothub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -143,12 +142,8 @@ public final class EventHubProperties implements JsonSerializable<EventHubProper
      * @throws IOException If an error occurs while reading the EventHubProperties.
      */
     public static EventHubProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventHubProperties deserializedEventHubProperties = new EventHubProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventHubProperties::new, (deserializedEventHubProperties, fieldName, reader) -> {
                 if ("retentionTimeInDays".equals(fieldName)) {
                     deserializedEventHubProperties.retentionTimeInDays = reader.getNullable(JsonReader::getLong);
                 } else if ("partitionCount".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class EventHubProperties implements JsonSerializable<EventHubProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventHubProperties;
-        });
+            });
     }
 }

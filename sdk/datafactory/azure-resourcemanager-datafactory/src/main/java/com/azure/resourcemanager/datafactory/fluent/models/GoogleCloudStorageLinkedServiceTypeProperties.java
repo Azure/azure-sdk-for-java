@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
 import java.io.IOException;
@@ -164,13 +163,9 @@ public final class GoogleCloudStorageLinkedServiceTypeProperties
      * @throws IOException If an error occurs while reading the GoogleCloudStorageLinkedServiceTypeProperties.
      */
     public static GoogleCloudStorageLinkedServiceTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GoogleCloudStorageLinkedServiceTypeProperties deserializedGoogleCloudStorageLinkedServiceTypeProperties
-                = new GoogleCloudStorageLinkedServiceTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GoogleCloudStorageLinkedServiceTypeProperties::new,
+            (deserializedGoogleCloudStorageLinkedServiceTypeProperties, fieldName, reader) -> {
                 if ("accessKeyId".equals(fieldName)) {
                     deserializedGoogleCloudStorageLinkedServiceTypeProperties.accessKeyId = reader.readUntyped();
                 } else if ("secretAccessKey".equals(fieldName)) {
@@ -183,9 +178,6 @@ public final class GoogleCloudStorageLinkedServiceTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGoogleCloudStorageLinkedServiceTypeProperties;
-        });
+            });
     }
 }

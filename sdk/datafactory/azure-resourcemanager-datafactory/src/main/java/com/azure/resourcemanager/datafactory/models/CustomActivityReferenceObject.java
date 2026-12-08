@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,13 +93,8 @@ public final class CustomActivityReferenceObject implements JsonSerializable<Cus
      * @throws IOException If an error occurs while reading the CustomActivityReferenceObject.
      */
     public static CustomActivityReferenceObject fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomActivityReferenceObject deserializedCustomActivityReferenceObject
-                = new CustomActivityReferenceObject();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomActivityReferenceObject::new, (deserializedCustomActivityReferenceObject, fieldName, reader) -> {
                 if ("linkedServices".equals(fieldName)) {
                     List<LinkedServiceReference> linkedServices
                         = reader.readArray(reader1 -> LinkedServiceReference.fromJson(reader1));
@@ -111,9 +105,6 @@ public final class CustomActivityReferenceObject implements JsonSerializable<Cus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomActivityReferenceObject;
-        });
+            });
     }
 }

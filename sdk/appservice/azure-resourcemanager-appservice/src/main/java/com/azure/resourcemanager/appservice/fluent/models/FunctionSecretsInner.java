@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -78,12 +77,8 @@ public final class FunctionSecretsInner implements JsonSerializable<FunctionSecr
      * @throws IOException If an error occurs while reading the FunctionSecretsInner.
      */
     public static FunctionSecretsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FunctionSecretsInner deserializedFunctionSecretsInner = new FunctionSecretsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FunctionSecretsInner::new, (deserializedFunctionSecretsInner, fieldName, reader) -> {
                 if ("key".equals(fieldName)) {
                     deserializedFunctionSecretsInner.key = reader.getString();
                 } else if ("trigger_url".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class FunctionSecretsInner implements JsonSerializable<FunctionSecr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFunctionSecretsInner;
-        });
+            });
     }
 }

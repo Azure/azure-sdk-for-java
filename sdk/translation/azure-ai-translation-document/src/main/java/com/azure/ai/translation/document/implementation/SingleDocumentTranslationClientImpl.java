@@ -179,6 +179,10 @@ public final class SingleDocumentTranslationClientImpl {
             Context context);
     }
 
+    private static final String MULTIPART_FORM_DATA = "multipart/form-data";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Submit a single document translation request to the Document Translation service
      * 
@@ -239,11 +243,9 @@ public final class SingleDocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> translateWithResponseInternalAsync(String targetLanguage,
         BinaryData documentTranslateContent, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/octet-stream";
-        return FluxUtil
-            .withContext(context -> service.translate(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                targetLanguage, contentType, accept, documentTranslateContent, requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.translate(this.getEndpoint(), this.getServiceVersion().getVersion(), targetLanguage,
+                MULTIPART_FORM_DATA, APPLICATION_OCTET_STREAM, documentTranslateContent, requestOptions, context));
     }
 
     /**
@@ -306,9 +308,7 @@ public final class SingleDocumentTranslationClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> translateWithResponseInternal(String targetLanguage,
         BinaryData documentTranslateContent, RequestOptions requestOptions) {
-        final String contentType = "multipart/form-data";
-        final String accept = "application/octet-stream";
         return service.translateSync(this.getEndpoint(), this.getServiceVersion().getVersion(), targetLanguage,
-            contentType, accept, documentTranslateContent, requestOptions, Context.NONE);
+            MULTIPART_FORM_DATA, APPLICATION_OCTET_STREAM, documentTranslateContent, requestOptions, Context.NONE);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -126,13 +125,8 @@ public final class AuthorizedApplicationProperties implements JsonSerializable<A
      * @throws IOException If an error occurs while reading the AuthorizedApplicationProperties.
      */
     public static AuthorizedApplicationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AuthorizedApplicationProperties deserializedAuthorizedApplicationProperties
-                = new AuthorizedApplicationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AuthorizedApplicationProperties::new, (deserializedAuthorizedApplicationProperties, fieldName, reader) -> {
                 if ("providerAuthorization".equals(fieldName)) {
                     deserializedAuthorizedApplicationProperties.providerAuthorization
                         = ApplicationProviderAuthorization.fromJson(reader);
@@ -146,9 +140,6 @@ public final class AuthorizedApplicationProperties implements JsonSerializable<A
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAuthorizedApplicationProperties;
-        });
+            });
     }
 }

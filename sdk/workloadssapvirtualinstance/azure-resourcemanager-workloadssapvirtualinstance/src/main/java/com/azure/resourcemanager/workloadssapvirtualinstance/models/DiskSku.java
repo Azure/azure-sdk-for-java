@@ -7,7 +7,6 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class DiskSku implements JsonSerializable<DiskSku> {
      * @throws IOException If an error occurs while reading the DiskSku.
      */
     public static DiskSku fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskSku deserializedDiskSku = new DiskSku();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils
+            .readObject(jsonReader, DiskSku::new, (deserializedDiskSku, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedDiskSku.name = DiskSkuName.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskSku;
-        });
+            });
     }
 }

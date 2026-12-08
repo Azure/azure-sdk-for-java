@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.sovereign.implementation;
 
+import static com.azure.resourcemanager.sovereign.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sovereign.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sovereign.fluent.SovereignViewOperationsClient;
@@ -380,6 +381,8 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the Sovereign View resource.
      * 
@@ -393,11 +396,10 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewResourceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String sovereignViewName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -421,9 +423,8 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewResourceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String sovereignViewName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -446,13 +447,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String sovereignViewName,
         SovereignViewResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -487,11 +484,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sovereignViewName,
         SovereignViewResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -577,13 +572,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String sovereignViewName,
         SovereignViewResourcePatch properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -618,11 +609,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String sovereignViewName,
         SovereignViewResourcePatch properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -708,10 +697,10 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String sovereignViewName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -819,13 +808,12 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SovereignViewResourceInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<SovereignViewResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -847,20 +835,6 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
      * Lists the Sovereign View resources within a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SovereignViewResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SovereignViewResourceInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        return listByResourceGroupSinglePage(resourceGroupName, Context.NONE);
-    }
-
-    /**
-     * Lists the Sovereign View resources within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -870,11 +844,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SovereignViewResourceInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<SovereignViewResourceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -900,13 +872,12 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SovereignViewResourceInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<SovereignViewResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -925,18 +896,6 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     /**
      * Lists the Sovereign View resources within a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a SovereignViewResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SovereignViewResourceInner> listSinglePage() {
-        return listSinglePage(Context.NONE);
-    }
-
-    /**
-     * Lists the Sovereign View resources within a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -945,11 +904,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SovereignViewResourceInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<SovereignViewResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -979,11 +936,10 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewComplianceSummaryResultInner>>
         complianceSummaryWithResponseAsync(String resourceGroupName, String sovereignViewName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.complianceSummary(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.complianceSummary(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1007,9 +963,8 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewComplianceSummaryResultInner> complianceSummaryWithResponse(String resourceGroupName,
         String sovereignViewName, Context context) {
-        final String accept = "application/json";
         return service.complianceSummarySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -1034,13 +989,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewComplianceDetailsResultInner>> complianceDetailsWithResponseAsync(
         String resourceGroupName, String sovereignViewName, SovereignViewComplianceDetailsContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.complianceDetails(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.complianceDetails(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1065,10 +1016,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewComplianceDetailsResultInner> complianceDetailsWithResponse(String resourceGroupName,
         String sovereignViewName, SovereignViewComplianceDetailsContent body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.complianceDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1093,13 +1043,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewFilterValuesResultInner>> filterValuesWithResponseAsync(String resourceGroupName,
         String sovereignViewName, SovereignViewFilterValuesContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.filterValues(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.filterValues(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1124,10 +1070,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewFilterValuesResultInner> filterValuesWithResponse(String resourceGroupName,
         String sovereignViewName, SovereignViewFilterValuesContent body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.filterValuesSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1152,13 +1097,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewOperationalStatusResultInner>> operationalStatusWithResponseAsync(
         String resourceGroupName, String sovereignViewName, SovereignViewOperationalStatusContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.operationalStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.operationalStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1183,10 +1124,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewOperationalStatusResultInner> operationalStatusWithResponse(String resourceGroupName,
         String sovereignViewName, SovereignViewOperationalStatusContent body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.operationalStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1213,13 +1153,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     private Mono<Response<SovereignViewComplianceResourceDetailsResultInner>>
         complianceResourceDetailsWithResponseAsync(String resourceGroupName, String sovereignViewName,
             SovereignViewComplianceResourceDetailsContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.complianceResourceDetails(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, sovereignViewName,
-                contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.complianceResourceDetails(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, sovereignViewName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1247,10 +1183,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     public Response<SovereignViewComplianceResourceDetailsResultInner> complianceResourceDetailsWithResponse(
         String resourceGroupName, String sovereignViewName, SovereignViewComplianceResourceDetailsContent body,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.complianceResourceDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1276,11 +1211,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> remediateWithResponseAsync(String resourceGroupName,
         String sovereignViewName, SovereignViewRemediateContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.remediate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.remediate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1315,10 +1248,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> remediateWithResponse(String resourceGroupName, String sovereignViewName,
         SovereignViewRemediateContent body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.remediateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -1405,13 +1337,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SovereignViewRemediationResultInner>> remediationResultWithResponseAsync(
         String resourceGroupName, String sovereignViewName, SovereignViewRemediationResultContent body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.remediationResult(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.remediationResult(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1436,10 +1364,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SovereignViewRemediationResultInner> remediationResultWithResponse(String resourceGroupName,
         String sovereignViewName, SovereignViewRemediationResultContent body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.remediationResultSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, sovereignViewName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     @Override
@@ -1461,13 +1388,10 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SovereignViewResourceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SovereignViewResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1497,11 +1421,9 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SovereignViewResourceInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SovereignViewResourceListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1516,13 +1438,10 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SovereignViewResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SovereignViewResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1552,10 +1471,8 @@ public final class SovereignViewOperationsClientImpl implements SovereignViewOpe
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SovereignViewResourceInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<SovereignViewResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

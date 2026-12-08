@@ -3,6 +3,7 @@
 ## 12.38.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 

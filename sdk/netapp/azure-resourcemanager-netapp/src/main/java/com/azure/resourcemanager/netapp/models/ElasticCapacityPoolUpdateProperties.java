@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -139,13 +138,9 @@ public final class ElasticCapacityPoolUpdateProperties
      * @throws IOException If an error occurs while reading the ElasticCapacityPoolUpdateProperties.
      */
     public static ElasticCapacityPoolUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticCapacityPoolUpdateProperties deserializedElasticCapacityPoolUpdateProperties
-                = new ElasticCapacityPoolUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticCapacityPoolUpdateProperties::new,
+            (deserializedElasticCapacityPoolUpdateProperties, fieldName, reader) -> {
                 if ("size".equals(fieldName)) {
                     deserializedElasticCapacityPoolUpdateProperties.size = reader.getNullable(JsonReader::getLong);
                 } else if ("encryption".equals(fieldName)) {
@@ -157,9 +152,6 @@ public final class ElasticCapacityPoolUpdateProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticCapacityPoolUpdateProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,12 +70,8 @@ public final class FqdnEndpoints implements JsonSerializable<FqdnEndpoints> {
      * @throws IOException If an error occurs while reading the FqdnEndpoints.
      */
     public static FqdnEndpoints fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FqdnEndpoints deserializedFqdnEndpoints = new FqdnEndpoints();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FqdnEndpoints::new, (deserializedFqdnEndpoints, fieldName, reader) -> {
                 if ("category".equals(fieldName)) {
                     deserializedFqdnEndpoints.category = reader.getString();
                 } else if ("endpoints".equals(fieldName)) {
@@ -85,9 +80,6 @@ public final class FqdnEndpoints implements JsonSerializable<FqdnEndpoints> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFqdnEndpoints;
-        });
+            });
     }
 }

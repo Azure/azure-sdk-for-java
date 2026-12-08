@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.iotfirmwaredefense.models.CertificateUsage;
 import com.azure.resourcemanager.iotfirmwaredefense.models.CryptoCertificateEntity;
@@ -366,12 +365,8 @@ public final class CryptoCertificate implements JsonSerializable<CryptoCertifica
      * @throws IOException If an error occurs while reading the CryptoCertificate.
      */
     public static CryptoCertificate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CryptoCertificate deserializedCryptoCertificate = new CryptoCertificate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CryptoCertificate::new, (deserializedCryptoCertificate, fieldName, reader) -> {
                 if ("cryptoCertId".equals(fieldName)) {
                     deserializedCryptoCertificate.cryptoCertId = reader.getString();
                 } else if ("certificateName".equals(fieldName)) {
@@ -422,9 +417,6 @@ public final class CryptoCertificate implements JsonSerializable<CryptoCertifica
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCryptoCertificate;
-        });
+            });
     }
 }

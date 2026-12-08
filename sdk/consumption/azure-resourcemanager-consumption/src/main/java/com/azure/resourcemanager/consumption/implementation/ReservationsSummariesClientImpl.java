@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.consumption.implementation;
 
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.consumption.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.consumption.fluent.ReservationsSummariesClient;
 import com.azure.resourcemanager.consumption.fluent.models.ReservationSummaryInner;
 import com.azure.resourcemanager.consumption.implementation.models.ReservationSummariesListResult;
@@ -176,6 +177,8 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Lists the reservations summaries for daily or monthly grain. Note: ARM has a payload size limit of 12MB, so
      * currently callers get 400 when the response size exceeds the ARM limit. In such cases, API call should be made
@@ -194,13 +197,12 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>>
         listByReservationOrderSinglePageAsync(String reservationOrderId, Datagrain grain, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrder(this.client.getEndpoint(),
-                this.client.getApiVersion(), reservationOrderId, grain, filter, accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrder(this.client.getEndpoint(), this.client.getApiVersion(), reservationOrderId,
+                    grain, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -252,26 +254,6 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      * @param grain Can be daily or monthly.
      * @param filter Required only for daily grain. The properties/UsageDate for start date and end date. The filter
      * supports 'le' and 'ge'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationSummaryInner> listByReservationOrderSinglePage(String reservationOrderId,
-        Datagrain grain, String filter) {
-        return listByReservationOrderSinglePage(reservationOrderId, grain, filter, Context.NONE);
-    }
-
-    /**
-     * Lists the reservations summaries for daily or monthly grain. Note: ARM has a payload size limit of 12MB, so
-     * currently callers get 400 when the response size exceeds the ARM limit. In such cases, API call should be made
-     * with smaller date ranges.
-     * 
-     * @param reservationOrderId Order Id of the reservation.
-     * @param grain Can be daily or monthly.
-     * @param filter Required only for daily grain. The properties/UsageDate for start date and end date. The filter
-     * supports 'le' and 'ge'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -281,11 +263,9 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationSummaryInner> listByReservationOrderSinglePage(String reservationOrderId,
         Datagrain grain, String filter, Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res = service.listByReservationOrderSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), reservationOrderId, grain, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), reservationOrderId, grain, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -322,13 +302,12 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>> listByReservationOrderAndReservationSinglePageAsync(
         String reservationOrderId, String reservationId, Datagrain grain, String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrderAndReservation(this.client.getEndpoint(),
-                this.client.getApiVersion(), reservationOrderId, reservationId, grain, filter, accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderAndReservation(this.client.getEndpoint(), this.client.getApiVersion(),
+                    reservationOrderId, reservationId, grain, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -386,28 +365,6 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      * @param grain Can be daily or monthly.
      * @param filter Required only for daily grain. The properties/UsageDate for start date and end date. The filter
      * supports 'le' and 'ge'.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationSummaryInner> listByReservationOrderAndReservationSinglePage(
-        String reservationOrderId, String reservationId, Datagrain grain, String filter) {
-        return listByReservationOrderAndReservationSinglePage(reservationOrderId, reservationId, grain, filter,
-            Context.NONE);
-    }
-
-    /**
-     * Lists the reservations summaries for daily or monthly grain. Note: ARM has a payload size limit of 12MB, so
-     * currently callers get 400 when the response size exceeds the ARM limit. In such cases, API call should be made
-     * with smaller date ranges.
-     * 
-     * @param reservationOrderId Order Id of the reservation.
-     * @param reservationId Id of the reservation.
-     * @param grain Can be daily or monthly.
-     * @param filter Required only for daily grain. The properties/UsageDate for start date and end date. The filter
-     * supports 'le' and 'ge'.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -417,12 +374,10 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationSummaryInner> listByReservationOrderAndReservationSinglePage(
         String reservationOrderId, String reservationId, Datagrain grain, String filter, Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res
             = service.listByReservationOrderAndReservationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                reservationOrderId, reservationId, grain, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                reservationOrderId, reservationId, grain, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -466,13 +421,12 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>> listSinglePageAsync(String resourceScope, Datagrain grain,
         String startDate, String endDate, String filter, String reservationId, String reservationOrderId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope,
-                grain, startDate, endDate, filter, reservationId, reservationOrderId, accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, grain, startDate, endDate,
+                    filter, reservationId, reservationOrderId, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -540,33 +494,6 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      * reservation.
      * @param reservationOrderId Reservation Order Id GUID. Required if reservationId is provided. Filter to a specific
      * reservation order.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of listing reservation summaries along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReservationSummaryInner> listSinglePage(String resourceScope, Datagrain grain,
-        String startDate, String endDate, String filter, String reservationId, String reservationOrderId) {
-        return listSinglePage(resourceScope, grain, startDate, endDate, filter, reservationId, reservationOrderId,
-            Context.NONE);
-    }
-
-    /**
-     * Lists the reservations summaries for the defined scope daily or monthly grain. Note: ARM has a payload size limit
-     * of 12MB, so currently callers get 400 when the response size exceeds the ARM limit. In such cases, API call
-     * should be made with smaller date ranges.
-     * 
-     * @param resourceScope The fully qualified Azure Resource manager identifier of the resource.
-     * @param grain Can be daily or monthly.
-     * @param startDate Start date. Only applicable when querying with billing profile.
-     * @param endDate End date. Only applicable when querying with billing profile.
-     * @param filter Required only for daily grain. The properties/UsageDate for start date and end date. The filter
-     * supports 'le' and 'ge'. Not applicable when querying with billing profile.
-     * @param reservationId Reservation Id GUID. Only valid if reservationOrderId is also provided. Filter to a specific
-     * reservation.
-     * @param reservationOrderId Reservation Order Id GUID. Required if reservationId is provided. Filter to a specific
-     * reservation order.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -577,12 +504,10 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     private PagedResponse<ReservationSummaryInner> listSinglePage(String resourceScope, Datagrain grain,
         String startDate, String endDate, String filter, String reservationId, String reservationOrderId,
         Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceScope, grain, startDate,
-                endDate, filter, reservationId, reservationOrderId, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                endDate, filter, reservationId, reservationOrderId, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -616,13 +541,11 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>> listByReservationOrderNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByReservationOrderNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -652,11 +575,9 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationSummaryInner> listByReservationOrderNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res
-            = service.listByReservationOrderNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByReservationOrderNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -672,13 +593,12 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>>
         listByReservationOrderAndReservationNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByReservationOrderAndReservationNext(nextLink,
-                this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByReservationOrderAndReservationNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -708,11 +628,9 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationSummaryInner> listByReservationOrderAndReservationNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res = service.listByReservationOrderAndReservationNextSync(nextLink,
-            this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -727,11 +645,10 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ReservationSummaryInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ReservationSummaryInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -760,10 +677,8 @@ public final class ReservationsSummariesClientImpl implements ReservationsSummar
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ReservationSummaryInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ReservationSummariesListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
