@@ -7,7 +7,6 @@ package com.azure.resourcemanager.authorization.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -97,12 +96,8 @@ public final class ResourceType implements JsonSerializable<ResourceType> {
      * @throws IOException If an error occurs while reading the ResourceType.
      */
     public static ResourceType fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceType deserializedResourceType = new ResourceType();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceType::new, (deserializedResourceType, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedResourceType.name = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -114,9 +109,6 @@ public final class ResourceType implements JsonSerializable<ResourceType> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceType;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -113,12 +112,8 @@ public final class VirtualMachineSkuProfile implements JsonSerializable<VirtualM
      * @throws IOException If an error occurs while reading the VirtualMachineSkuProfile.
      */
     public static VirtualMachineSkuProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineSkuProfile deserializedVirtualMachineSkuProfile = new VirtualMachineSkuProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineSkuProfile::new, (deserializedVirtualMachineSkuProfile, fieldName, reader) -> {
                 if ("vmSizes".equals(fieldName)) {
                     List<VirtualMachineSkuProfileVmSize> vmSizes
                         = reader.readArray(reader1 -> VirtualMachineSkuProfileVmSize.fromJson(reader1));
@@ -129,9 +124,6 @@ public final class VirtualMachineSkuProfile implements JsonSerializable<VirtualM
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineSkuProfile;
-        });
+            });
     }
 }

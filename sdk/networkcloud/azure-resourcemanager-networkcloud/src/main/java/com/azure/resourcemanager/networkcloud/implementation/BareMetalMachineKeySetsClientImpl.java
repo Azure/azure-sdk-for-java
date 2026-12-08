@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.networkcloud.implementation;
 
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.networkcloud.fluent.BareMetalMachineKeySetsClient;
@@ -200,6 +201,8 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get bare metal machine key set of the provided cluster.
      * 
@@ -215,12 +218,9 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BareMetalMachineKeySetInner>> getWithResponseAsync(String resourceGroupName,
         String clusterName, String bareMetalMachineKeySetName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -245,9 +245,8 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BareMetalMachineKeySetInner> getWithResponse(String resourceGroupName, String clusterName,
         String bareMetalMachineKeySetName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, bareMetalMachineKeySetName, accept, context);
+            resourceGroupName, clusterName, bareMetalMachineKeySetName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -278,13 +277,11 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String clusterName, String bareMetalMachineKeySetName,
         BareMetalMachineKeySetInner bareMetalMachineKeySetParameters, String ifMatch, String ifNoneMatch) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
-                ifNoneMatch, contentType, accept, bareMetalMachineKeySetParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, bareMetalMachineKeySetParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -332,11 +329,9 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String clusterName,
         String bareMetalMachineKeySetName, BareMetalMachineKeySetInner bareMetalMachineKeySetParameters, String ifMatch,
         String ifNoneMatch, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
-            ifNoneMatch, contentType, accept, bareMetalMachineKeySetParameters, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, bareMetalMachineKeySetParameters, context);
     }
 
     /**
@@ -389,30 +384,6 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
         return this.client.<BareMetalMachineKeySetInner, BareMetalMachineKeySetInner>getLroResult(mono,
             this.client.getHttpPipeline(), BareMetalMachineKeySetInner.class, BareMetalMachineKeySetInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Create a new bare metal machine key set or update the existing one for the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param bareMetalMachineKeySetName The name of the bare metal machine key set.
-     * @param bareMetalMachineKeySetParameters The request body.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachineKeySet represents the bare metal machine key set.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BareMetalMachineKeySetInner>, BareMetalMachineKeySetInner> beginCreateOrUpdate(
-        String resourceGroupName, String clusterName, String bareMetalMachineKeySetName,
-        BareMetalMachineKeySetInner bareMetalMachineKeySetParameters, String ifMatch, String ifNoneMatch) {
-        return beginCreateOrUpdate(resourceGroupName, clusterName, bareMetalMachineKeySetName,
-            bareMetalMachineKeySetParameters, ifMatch, ifNoneMatch, Context.NONE);
     }
 
     @Override
@@ -528,12 +499,11 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String clusterName,
         String bareMetalMachineKeySetName, String ifMatch, String ifNoneMatch,
         BareMetalMachineKeySetPatchParameters bareMetalMachineKeySetUpdateParameters) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
-                ifNoneMatch, accept, bareMetalMachineKeySetUpdateParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                ifNoneMatch, APPLICATION_JSON, bareMetalMachineKeySetUpdateParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -583,10 +553,9 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String clusterName,
         String bareMetalMachineKeySetName, String ifMatch, String ifNoneMatch,
         BareMetalMachineKeySetPatchParameters bareMetalMachineKeySetUpdateParameters, Context context) {
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
-            ifNoneMatch, accept, bareMetalMachineKeySetUpdateParameters, context);
+            ifNoneMatch, APPLICATION_JSON, bareMetalMachineKeySetUpdateParameters, context);
     }
 
     /**
@@ -640,31 +609,6 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
         return this.client.<BareMetalMachineKeySetInner, BareMetalMachineKeySetInner>getLroResult(mono,
             this.client.getHttpPipeline(), BareMetalMachineKeySetInner.class, BareMetalMachineKeySetInner.class,
             this.client.getContext());
-    }
-
-    /**
-     * Patch properties of bare metal machine key set for the provided cluster, or update the tags associated with it.
-     * Properties and tag updates can be done independently.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param bareMetalMachineKeySetName The name of the bare metal machine key set.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @param bareMetalMachineKeySetUpdateParameters The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of bareMetalMachineKeySet represents the bare metal machine key set.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<BareMetalMachineKeySetInner>, BareMetalMachineKeySetInner> beginUpdate(
-        String resourceGroupName, String clusterName, String bareMetalMachineKeySetName, String ifMatch,
-        String ifNoneMatch, BareMetalMachineKeySetPatchParameters bareMetalMachineKeySetUpdateParameters) {
-        return beginUpdate(resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch, ifNoneMatch,
-            bareMetalMachineKeySetUpdateParameters, Context.NONE);
     }
 
     @Override
@@ -777,11 +721,9 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String clusterName,
         String bareMetalMachineKeySetName, String ifMatch, String ifNoneMatch) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
-                ifNoneMatch, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch,
+            ifNoneMatch, context), () -> this.client.getContext());
     }
 
     /**
@@ -874,28 +816,6 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
             = deleteWithResponseAsync(resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch, ifNoneMatch);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
-    }
-
-    /**
-     * Delete the bare metal machine key set of the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param bareMetalMachineKeySetName The name of the bare metal machine key set.
-     * @param ifMatch The ETag of the transformation. Omit this value to always overwrite the current resource. Specify
-     * the last-seen ETag value to prevent accidentally overwriting concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new record set to be created, but to prevent updating an existing
-     * resource. Other values will result in error from server as they are not supported.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String clusterName,
-        String bareMetalMachineKeySetName, String ifMatch, String ifNoneMatch) {
-        return beginDelete(resourceGroupName, clusterName, bareMetalMachineKeySetName, ifMatch, ifNoneMatch,
-            Context.NONE);
     }
 
     @Override
@@ -991,13 +911,12 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineKeySetInner>> listByClusterSinglePageAsync(String resourceGroupName,
         String clusterName, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCluster(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, top, skipToken, accept, context))
-            .<PagedResponse<BareMetalMachineKeySetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCluster(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1048,25 +967,6 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
      * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
      * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
      * This is used for paging through large result sets.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a list of bare metal machine key sets for the provided cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BareMetalMachineKeySetInner> listByClusterSinglePage(String resourceGroupName,
-        String clusterName, Integer top, String skipToken) {
-        return listByClusterSinglePage(resourceGroupName, clusterName, top, skipToken, Context.NONE);
-    }
-
-    /**
-     * Get a list of bare metal machine key sets for the provided cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param top The maximum number of resources to return from the operation. Example: '$top=10'.
-     * @param skipToken The opaque token that the server returns to indicate where to continue listing resources from.
-     * This is used for paging through large result sets.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1076,12 +976,10 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineKeySetInner> listByClusterSinglePage(String resourceGroupName,
         String clusterName, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
-        Response<BareMetalMachineKeySetList> res
-            = service.listByClusterSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<BareMetalMachineKeySetList> res = service.listByClusterSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, clusterName, top,
+            skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
@@ -1113,12 +1011,10 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BareMetalMachineKeySetInner>> listByClusterNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<BareMetalMachineKeySetInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByClusterNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1147,10 +1043,8 @@ public final class BareMetalMachineKeySetsClientImpl implements BareMetalMachine
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BareMetalMachineKeySetInner> listByClusterNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<BareMetalMachineKeySetList> res
-            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByClusterNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

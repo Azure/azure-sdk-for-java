@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,22 +79,15 @@ public final class ReplicationUpdateParametersProperties
      * @throws IOException If an error occurs while reading the ReplicationUpdateParametersProperties.
      */
     public static ReplicationUpdateParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReplicationUpdateParametersProperties deserializedReplicationUpdateParametersProperties
-                = new ReplicationUpdateParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReplicationUpdateParametersProperties::new,
+            (deserializedReplicationUpdateParametersProperties, fieldName, reader) -> {
                 if ("regionEndpointEnabled".equals(fieldName)) {
                     deserializedReplicationUpdateParametersProperties.regionEndpointEnabled
                         = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReplicationUpdateParametersProperties;
-        });
+            });
     }
 }

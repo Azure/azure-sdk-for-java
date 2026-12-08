@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class DatabaseAccountKeysMetadata implements JsonSerializable<Datab
      * @throws IOException If an error occurs while reading the DatabaseAccountKeysMetadata.
      */
     public static DatabaseAccountKeysMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatabaseAccountKeysMetadata deserializedDatabaseAccountKeysMetadata = new DatabaseAccountKeysMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatabaseAccountKeysMetadata::new, (deserializedDatabaseAccountKeysMetadata, fieldName, reader) -> {
                 if ("primaryMasterKey".equals(fieldName)) {
                     deserializedDatabaseAccountKeysMetadata.primaryMasterKey = AccountKeyMetadata.fromJson(reader);
                 } else if ("secondaryMasterKey".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class DatabaseAccountKeysMetadata implements JsonSerializable<Datab
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatabaseAccountKeysMetadata;
-        });
+            });
     }
 }

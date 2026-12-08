@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.MaintenanceWindowTimeRange;
 import java.io.IOException;
@@ -162,13 +161,9 @@ public final class MaintenanceWindowOptionsProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the MaintenanceWindowOptionsProperties.
      */
     public static MaintenanceWindowOptionsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceWindowOptionsProperties deserializedMaintenanceWindowOptionsProperties
-                = new MaintenanceWindowOptionsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceWindowOptionsProperties::new,
+            (deserializedMaintenanceWindowOptionsProperties, fieldName, reader) -> {
                 if ("isEnabled".equals(fieldName)) {
                     deserializedMaintenanceWindowOptionsProperties.isEnabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -193,9 +188,6 @@ public final class MaintenanceWindowOptionsProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceWindowOptionsProperties;
-        });
+            });
     }
 }

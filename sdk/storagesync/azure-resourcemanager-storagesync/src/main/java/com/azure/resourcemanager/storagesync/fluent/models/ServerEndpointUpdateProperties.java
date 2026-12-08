@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.models.FeatureStatus;
 import com.azure.resourcemanager.storagesync.models.LocalCacheMode;
@@ -203,13 +202,8 @@ public final class ServerEndpointUpdateProperties implements JsonSerializable<Se
      * @throws IOException If an error occurs while reading the ServerEndpointUpdateProperties.
      */
     public static ServerEndpointUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerEndpointUpdateProperties deserializedServerEndpointUpdateProperties
-                = new ServerEndpointUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServerEndpointUpdateProperties::new, (deserializedServerEndpointUpdateProperties, fieldName, reader) -> {
                 if ("cloudTiering".equals(fieldName)) {
                     deserializedServerEndpointUpdateProperties.cloudTiering
                         = FeatureStatus.fromString(reader.getString());
@@ -230,9 +224,6 @@ public final class ServerEndpointUpdateProperties implements JsonSerializable<Se
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerEndpointUpdateProperties;
-        });
+            });
     }
 }

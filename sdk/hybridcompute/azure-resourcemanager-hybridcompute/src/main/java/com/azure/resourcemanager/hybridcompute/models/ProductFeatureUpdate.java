@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class ProductFeatureUpdate implements JsonSerializable<ProductFeatu
      * @throws IOException If an error occurs while reading the ProductFeatureUpdate.
      */
     public static ProductFeatureUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ProductFeatureUpdate deserializedProductFeatureUpdate = new ProductFeatureUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ProductFeatureUpdate::new, (deserializedProductFeatureUpdate, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedProductFeatureUpdate.name = reader.getString();
                 } else if ("subscriptionStatus".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class ProductFeatureUpdate implements JsonSerializable<ProductFeatu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedProductFeatureUpdate;
-        });
+            });
     }
 }

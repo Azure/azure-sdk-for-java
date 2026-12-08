@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,21 +66,14 @@ public final class EventGroupingSettings implements JsonSerializable<EventGroupi
      * @throws IOException If an error occurs while reading the EventGroupingSettings.
      */
     public static EventGroupingSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventGroupingSettings deserializedEventGroupingSettings = new EventGroupingSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventGroupingSettings::new, (deserializedEventGroupingSettings, fieldName, reader) -> {
                 if ("aggregationKind".equals(fieldName)) {
                     deserializedEventGroupingSettings.aggregationKind
                         = EventGroupingAggregationKind.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventGroupingSettings;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class VMAttributeMinMaxInteger implements JsonSerializable<VMAttrib
      * @throws IOException If an error occurs while reading the VMAttributeMinMaxInteger.
      */
     public static VMAttributeMinMaxInteger fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMAttributeMinMaxInteger deserializedVMAttributeMinMaxInteger = new VMAttributeMinMaxInteger();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMAttributeMinMaxInteger::new, (deserializedVMAttributeMinMaxInteger, fieldName, reader) -> {
                 if ("min".equals(fieldName)) {
                     deserializedVMAttributeMinMaxInteger.min = reader.getNullable(JsonReader::getInt);
                 } else if ("max".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class VMAttributeMinMaxInteger implements JsonSerializable<VMAttrib
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMAttributeMinMaxInteger;
-        });
+            });
     }
 }

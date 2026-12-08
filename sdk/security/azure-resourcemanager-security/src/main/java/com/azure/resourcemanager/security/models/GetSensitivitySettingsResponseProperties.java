@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -118,13 +117,9 @@ public final class GetSensitivitySettingsResponseProperties
      * @throws IOException If an error occurs while reading the GetSensitivitySettingsResponseProperties.
      */
     public static GetSensitivitySettingsResponseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GetSensitivitySettingsResponseProperties deserializedGetSensitivitySettingsResponseProperties
-                = new GetSensitivitySettingsResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GetSensitivitySettingsResponseProperties::new,
+            (deserializedGetSensitivitySettingsResponseProperties, fieldName, reader) -> {
                 if ("sensitiveInfoTypesIds".equals(fieldName)) {
                     List<String> sensitiveInfoTypesIds = reader.readArray(reader1 -> reader1.getString());
                     deserializedGetSensitivitySettingsResponseProperties.sensitiveInfoTypesIds = sensitiveInfoTypesIds;
@@ -140,9 +135,6 @@ public final class GetSensitivitySettingsResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGetSensitivitySettingsResponseProperties;
-        });
+            });
     }
 }

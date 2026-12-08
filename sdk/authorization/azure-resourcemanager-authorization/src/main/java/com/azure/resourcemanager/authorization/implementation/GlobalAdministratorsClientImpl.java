@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.authorization.implementation;
 
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
@@ -18,7 +21,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.authorization.fluent.GlobalAdministratorsClient;
 import reactor.core.publisher.Mono;
 
@@ -62,16 +64,22 @@ public final class GlobalAdministratorsClientImpl implements GlobalAdministrator
             @QueryParam("api-version") String apiVersion, Context context);
     }
 
+    private static final String TWO_ZERO_ONE_FIVE_ZERO_SEVEN_ZERO_ONE = "2015-07-01";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> elevateAccessWithResponseAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2015-07-01";
-        return FluxUtil.withContext(context -> service.elevateAccess(this.client.getEndpoint(), apiVersion, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.elevateAccess(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SEVEN_ZERO_ONE, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -85,13 +93,12 @@ public final class GlobalAdministratorsClientImpl implements GlobalAdministrator
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> elevateAccessWithResponseAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2015-07-01";
         context = this.client.mergeContext(context);
-        return service.elevateAccess(this.client.getEndpoint(), apiVersion, context);
+        return service.elevateAccess(this.client.getEndpoint(), TWO_ZERO_ONE_FIVE_ZERO_SEVEN_ZERO_ONE, context);
     }
 
     @Override

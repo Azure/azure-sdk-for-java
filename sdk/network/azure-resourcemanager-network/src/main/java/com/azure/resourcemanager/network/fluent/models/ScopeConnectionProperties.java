@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ScopeConnectionState;
 import java.io.IOException;
@@ -141,12 +140,8 @@ public final class ScopeConnectionProperties implements JsonSerializable<ScopeCo
      * @throws IOException If an error occurs while reading the ScopeConnectionProperties.
      */
     public static ScopeConnectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ScopeConnectionProperties deserializedScopeConnectionProperties = new ScopeConnectionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ScopeConnectionProperties::new, (deserializedScopeConnectionProperties, fieldName, reader) -> {
                 if ("tenantId".equals(fieldName)) {
                     deserializedScopeConnectionProperties.tenantId = reader.getString();
                 } else if ("resourceId".equals(fieldName)) {
@@ -159,9 +154,6 @@ public final class ScopeConnectionProperties implements JsonSerializable<ScopeCo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedScopeConnectionProperties;
-        });
+            });
     }
 }

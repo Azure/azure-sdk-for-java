@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class DefenderCspmAwsOfferingDatabasesDspm
      * @throws IOException If an error occurs while reading the DefenderCspmAwsOfferingDatabasesDspm.
      */
     public static DefenderCspmAwsOfferingDatabasesDspm fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefenderCspmAwsOfferingDatabasesDspm deserializedDefenderCspmAwsOfferingDatabasesDspm
-                = new DefenderCspmAwsOfferingDatabasesDspm();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefenderCspmAwsOfferingDatabasesDspm::new,
+            (deserializedDefenderCspmAwsOfferingDatabasesDspm, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedDefenderCspmAwsOfferingDatabasesDspm.enabled
                         = reader.getNullable(JsonReader::getBoolean);
@@ -116,9 +111,6 @@ public final class DefenderCspmAwsOfferingDatabasesDspm
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefenderCspmAwsOfferingDatabasesDspm;
-        });
+            });
     }
 }

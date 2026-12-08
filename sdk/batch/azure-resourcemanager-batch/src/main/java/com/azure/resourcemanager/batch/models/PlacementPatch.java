@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,21 +76,14 @@ public final class PlacementPatch implements JsonSerializable<PlacementPatch> {
      * @throws IOException If an error occurs while reading the PlacementPatch.
      */
     public static PlacementPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlacementPatch deserializedPlacementPatch = new PlacementPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlacementPatch::new, (deserializedPlacementPatch, fieldName, reader) -> {
                 if ("zonePlacementPolicy".equals(fieldName)) {
                     deserializedPlacementPatch.zonePlacementPolicy
                         = ZonePlacementPolicyType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacementPatch;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -95,13 +94,8 @@ public final class NeighborGroupDestinationPatch implements JsonSerializable<Nei
      * @throws IOException If an error occurs while reading the NeighborGroupDestinationPatch.
      */
     public static NeighborGroupDestinationPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NeighborGroupDestinationPatch deserializedNeighborGroupDestinationPatch
-                = new NeighborGroupDestinationPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NeighborGroupDestinationPatch::new, (deserializedNeighborGroupDestinationPatch, fieldName, reader) -> {
                 if ("ipv4Addresses".equals(fieldName)) {
                     List<String> ipv4Addresses = reader.readArray(reader1 -> reader1.getString());
                     deserializedNeighborGroupDestinationPatch.ipv4Addresses = ipv4Addresses;
@@ -111,9 +105,6 @@ public final class NeighborGroupDestinationPatch implements JsonSerializable<Nei
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNeighborGroupDestinationPatch;
-        });
+            });
     }
 }
