@@ -19,7 +19,7 @@ directories and have distinct Maven and Java identities:
 
 This enables side-by-side migration without dependency mediation selecting one
 Cosmos version over the other. Foundation tests load the released v4 SDK alongside
-the v5 metadata on the classpath and in a JPMS module layer. The JUnit harness
+the v5 metadata on the classpath and in a Java module layer. The JUnit harness
 runs on the classpath so its module-layer test can resolve both SDKs without
 inheriting another v5 module in the boot layer; inherited JaCoCo hooks remain.
 This is not yet proof of service-operation or native-runtime interoperability;
@@ -79,10 +79,10 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:MAVEN_HOME\bin;$env:PATH"
 $COSMOS_MAVEN_REPO = Join-Path $HOME ".m2/cosmos-v5"
 ```
 
-Use the Windows [long-path setup](../../../docs/contributor/getting-started.md#3-git--long-path-support-windows)
+Use the Windows [long-path setup](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/getting-started.md#3-git--long-path-support-windows)
 if checkout reports paths that are too long. On each OS, run `java -version` and
 `mvn -version`; Maven must report the selected JDK 17 or newer. See the repository's
-[build guide](../../../docs/contributor/building.md) for shared tooling and
+[build guide](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/building.md) for shared tooling and
 dependency-feed authentication guidance.
 
 ### Direct Maven build
@@ -173,7 +173,7 @@ python3 -B -m unittest discover -s sdk/cosmos-v5/azure-cosmos -p test_build_conf
 
 On Windows, replace `python3` with `py -3`.
 
-Use the repository's [versioning tools](../../../docs/contributor/versioning.md)
+Use the repository's [versioning tools](https://github.com/Azure/azure-sdk-for-java/blob/main/docs/contributor/versioning.md)
 with the full `com.azure.v2:azure-cosmos` identity when changing v5 versions.
 Do not change the v4 entry as part of a v5 update.
 

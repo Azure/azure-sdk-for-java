@@ -3,6 +3,8 @@
 
 """Cold, nonpublishing build validation for the Cosmos v5 SDK."""
 
+# cspell:ignore Doutput Dalt
+
 import argparse
 from pathlib import Path
 import shutil
@@ -80,7 +82,7 @@ def verify_artifacts():
         require(Path(str(base) + suffix).is_file(), f"Missing required artifact: {base}{suffix}")
     with zipfile.ZipFile(str(base) + ".jar") as jar:
         classes = [name for name in jar.namelist() if name.endswith(".class")]
-        require("module-info.class" in classes, "Missing JPMS descriptor")
+        require("module-info.class" in classes, "Missing Java module descriptor")
         require(all(name.endswith("package-info.class") or name == "module-info.class" for name in classes),
                 "The foundation must not contain legacy implementation or placeholder public clients")
         require(not any(name.endswith((".dll", ".so", ".dylib")) for name in jar.namelist()),

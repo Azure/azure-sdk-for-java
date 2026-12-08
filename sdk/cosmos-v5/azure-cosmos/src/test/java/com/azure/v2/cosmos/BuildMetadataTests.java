@@ -112,14 +112,15 @@ class BuildMetadataTests {
 
     private static Path[] testRuntimePaths() {
         assertFalse(BuildMetadataTests.class.getModule().isNamed());
-        Path classes = Path.of("target", "classes").toAbsolutePath();
+        Path testClasses = Path.of("target", "test-classes").toAbsolutePath();
         String classpath = System.getProperty("surefire.test.class.path");
         assertNotNull(classpath);
         String searchPath = classpath + File.pathSeparator + System.getProperty("jdk.module.path", "");
         return Arrays.stream(searchPath.split(File.pathSeparator))
             .map(Path::of)
             .map(Path::toAbsolutePath)
-            .filter(path -> path.equals(classes) || path.toString().endsWith(".jar"))
+            .filter(path -> !path.equals(testClasses))
+            .filter(path -> path.toString().endsWith(".jar") || Files.isRegularFile(path.resolve("module-info.class")))
             .distinct()
             .toArray(Path[]::new);
     }
