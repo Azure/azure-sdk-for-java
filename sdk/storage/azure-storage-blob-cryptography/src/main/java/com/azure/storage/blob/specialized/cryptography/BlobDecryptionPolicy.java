@@ -127,7 +127,7 @@ public class BlobDecryptionPolicy implements HttpPipelinePolicy {
             // If it was a ranged request, we would have already called get properties and set encryption data.
             // Since there is no encryption data, the request is not encrypted
             if (!isEncryptedBlob(context)) {
-                return validateEncryptionDataConsistency(next.process());
+                return validateUnencryptedRangedResponse(next.process());
             }
             EncryptionData encryptionData
                 = (EncryptionData) context.getData(CryptographyConstants.ENCRYPTION_DATA_KEY).get();
@@ -147,10 +147,17 @@ public class BlobDecryptionPolicy implements HttpPipelinePolicy {
             return next.process().map(httpResponse -> {
                 if (isDownloadResponse(httpResponse)) {
                     HttpHeaders responseHeaders = httpResponse.getHeaders();
-                    // Checking that encryption data at least exists on the download call even if we didn't use
-                    // it for deserialization ensures that the download response was not an error response.
+                    // Error responses don't carry blob metadata, so let them surface as service errors. A successful
+                    // response without encryption data means the blob changed after get properties found encryption
+                    // data; the range was already expanded, so the body must never be returned.
                     if (httpResponse.getHeaderValue(ENCRYPTION_METADATA_HEADER) == null) {
-                        return httpResponse;
+                        if (!isSuccessfulResponse(httpResponse)) {
+                            return httpResponse;
+                        }
+                        httpResponse.close();
+                        EncryptionData.getAndValidateEncryptionData(null, requiresEncryption);
+                        throw LOGGER.logExceptionAsError(new IllegalStateException("GetProperties found encryption "
+                            + "data, but download request did not return encryption data."));
                     }
                     encryptedRange.setAdjustedDownloadCount(
                         Long.parseLong(responseHeaders.getValue(HttpHeaderName.CONTENT_LENGTH)));
@@ -184,14 +191,25 @@ public class BlobDecryptionPolicy implements HttpPipelinePolicy {
         return encryptionData != null;
     }
 
-    private Mono<HttpResponse> validateEncryptionDataConsistency(Mono<HttpResponse> responseMono) {
+    private Mono<HttpResponse> validateUnencryptedRangedResponse(Mono<HttpResponse> responseMono) {
         return responseMono.map(response -> {
             if (response.getHeaderValue(ENCRYPTION_METADATA_HEADER) != null) {
+                response.close();
                 throw LOGGER.logExceptionAsError(new IllegalStateException(
                     "GetProperties did not find" + " encryption data, but download request returned encryption data."));
             }
+            // Error responses don't carry blob metadata, so let them surface as service errors.
+            if (requiresEncryption && isDownloadResponse(response) && isSuccessfulResponse(response)) {
+                response.close();
+                // Throws the same exception as a full download of unencrypted data.
+                EncryptionData.getAndValidateEncryptionData(null, true);
+            }
             return response;
         });
+    }
+
+    private static boolean isSuccessfulResponse(HttpResponse httpResponse) {
+        return httpResponse.getStatusCode() / 100 == 2;
     }
 
     private boolean hasPadding(HttpHeaders responseHeaders, EncryptionData encryptionData,
