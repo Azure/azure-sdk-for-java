@@ -83,7 +83,8 @@ public final class DataLakeFileSystemCreateOptions {
      * system.
      * @return The updated options.
      */
-    public DataLakeFileSystemCreateOptions setBlobAccessPointConfigurationName(String blobAccessPointConfigurationName) {
+    public DataLakeFileSystemCreateOptions
+        setBlobAccessPointConfigurationName(String blobAccessPointConfigurationName) {
         this.blobAccessPointConfigurationName = blobAccessPointConfigurationName;
         return this;
     }

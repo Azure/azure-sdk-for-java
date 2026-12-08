@@ -201,8 +201,8 @@ public class BlobAccessPointTests {
             .verifyComplete();
 
         StepVerifier
-            .create(
-                serviceClient.listBlobContainers().collectMap(BlobContainerItem::getName, BlobContainerItem::getProperties))
+            .create(serviceClient.listBlobContainers()
+                .collectMap(BlobContainerItem::getName, BlobContainerItem::getProperties))
             .assertNext(listedContainers -> {
                 assertAccessPointItemProperties(listedContainers.get(NEW_CONTAINER_NAME));
                 assertOrdinaryItemProperties(listedContainers.get(ORDINARY_CONTAINER_NAME));
@@ -424,9 +424,10 @@ public class BlobAccessPointTests {
     }
 
     private String listContainersBody() {
-        StringBuilder body = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?><EnumerationResults ServiceEndpoint=\"")
-            .append(ENDPOINT)
-            .append("/\"><Containers>");
+        StringBuilder body
+            = new StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?><EnumerationResults ServiceEndpoint=\"")
+                .append(ENDPOINT)
+                .append("/\"><Containers>");
         for (String containerName : createdContainers) {
             body.append("<Container><Name>").append(containerName).append("</Name><Properties>");
             HttpHeaders accessPointHeaders = accessPointContainers.get(containerName);

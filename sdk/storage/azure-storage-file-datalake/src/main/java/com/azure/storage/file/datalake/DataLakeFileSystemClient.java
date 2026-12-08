@@ -480,8 +480,11 @@ public class DataLakeFileSystemClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Boolean> createIfNotExistsWithResponse(DataLakeFileSystemCreateOptions options, Duration timeout,
         Context context) {
-        return DataLakeImplUtils.returnOrConvertException(() -> blobContainerClient
-            .createIfNotExistsWithResponse(Transforms.toBlobContainerCreateOptions(options), timeout, context), LOGGER);
+        return DataLakeImplUtils
+            .returnOrConvertException(
+                () -> blobContainerClient
+                    .createIfNotExistsWithResponse(Transforms.toBlobContainerCreateOptions(options), timeout, context),
+                LOGGER);
     }
 
     /**

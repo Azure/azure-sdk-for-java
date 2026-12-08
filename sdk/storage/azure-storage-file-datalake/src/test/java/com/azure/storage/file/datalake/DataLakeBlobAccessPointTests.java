@@ -147,8 +147,8 @@ public class DataLakeBlobAccessPointTests {
     @Test
     public void createWithNullOptionsOmitsHeadersAsync() {
         StepVerifier
-            .create(fileSystemClientBuilder().buildAsyncClient()
-                .createWithResponse((DataLakeFileSystemCreateOptions) null))
+            .create(
+                fileSystemClientBuilder().buildAsyncClient().createWithResponse((DataLakeFileSystemCreateOptions) null))
             .expectNextCount(1)
             .verifyComplete();
 
