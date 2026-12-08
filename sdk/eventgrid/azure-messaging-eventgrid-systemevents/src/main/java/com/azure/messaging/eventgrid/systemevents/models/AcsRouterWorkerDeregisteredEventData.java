@@ -7,7 +7,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -62,19 +61,14 @@ public final class AcsRouterWorkerDeregisteredEventData
      */
     @Generated
     public static AcsRouterWorkerDeregisteredEventData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AcsRouterWorkerDeregisteredEventData deserializedAcsRouterWorkerDeregisteredEventData
-                = new AcsRouterWorkerDeregisteredEventData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AcsRouterWorkerDeregisteredEventData::new,
+            (deserializedAcsRouterWorkerDeregisteredEventData, fieldName, reader) -> {
                 if ("workerId".equals(fieldName)) {
                     deserializedAcsRouterWorkerDeregisteredEventData.workerId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAcsRouterWorkerDeregisteredEventData;
-        });
+            });
     }
 }

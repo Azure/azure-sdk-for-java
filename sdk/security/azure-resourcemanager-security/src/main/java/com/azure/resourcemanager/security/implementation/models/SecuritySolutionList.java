@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.SecuritySolutionInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class SecuritySolutionList implements JsonSerializable<SecuritySolu
      * @throws IOException If an error occurs while reading the SecuritySolutionList.
      */
     public static SecuritySolutionList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecuritySolutionList deserializedSecuritySolutionList = new SecuritySolutionList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecuritySolutionList::new, (deserializedSecuritySolutionList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<SecuritySolutionInner> value
                         = reader.readArray(reader1 -> SecuritySolutionInner.fromJson(reader1));
@@ -97,9 +92,6 @@ public final class SecuritySolutionList implements JsonSerializable<SecuritySolu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecuritySolutionList;
-        });
+            });
     }
 }

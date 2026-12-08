@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.resources.implementation;
 
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.resources.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.resources.fluent.ProvidersClient;
 import com.azure.resourcemanager.resources.fluent.models.ProviderInner;
 import com.azure.resourcemanager.resources.fluent.models.ProviderPermissionListResultInner;
@@ -153,6 +155,24 @@ public final class ProvidersClientImpl implements ProvidersClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties3() {
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Gets all resource providers for the tenant.
      * 
@@ -165,17 +185,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listAtTenantScopeSinglePageAsync(String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                expand, accept, context))
-            .<PagedResponse<ProviderInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), expand, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -191,16 +210,15 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listAtTenantScopeSinglePageAsync(String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), expand, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), expand, APPLICATION_JSON,
+                context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -250,23 +268,17 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderInner>> unregisterWithResponseAsync(String resourceProviderNamespace) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.unregister(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceProviderNamespace, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.unregister(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceProviderNamespace, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -282,22 +294,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderInner>> unregisterWithResponseAsync(String resourceProviderNamespace,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.unregister(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceProviderNamespace, accept, context);
+            this.client.getSubscriptionId(), resourceProviderNamespace, APPLICATION_JSON, context);
     }
 
     @Override
@@ -322,21 +328,18 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> registerAtManagementGroupScopeWithResponseAsync(String resourceProviderNamespace,
         String groupId) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupId is required and cannot be null."));
+        if ((validationError = validateNotNull(groupId, "groupId")) != null) {
+            return Mono.error(validationError);
         }
-        return FluxUtil
-            .withContext(context -> service.registerAtManagementGroupScope(this.client.getEndpoint(),
-                this.client.getApiVersion(), resourceProviderNamespace, groupId, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.registerAtManagementGroupScope(this.client.getEndpoint(),
+            this.client.getApiVersion(), resourceProviderNamespace, groupId, context), () -> this.client.getContext());
     }
 
     /**
@@ -355,16 +358,15 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> registerAtManagementGroupScopeWithResponseAsync(String resourceProviderNamespace,
         String groupId, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupId == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupId is required and cannot be null."));
+        if ((validationError = validateNotNull(groupId, "groupId")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.registerAtManagementGroupScope(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -395,23 +397,17 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderPermissionListResultInner>>
         providerPermissionsWithResponseAsync(String resourceProviderNamespace) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.providerPermissions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceProviderNamespace, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.providerPermissions(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceProviderNamespace, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -427,22 +423,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderPermissionListResultInner>>
         providerPermissionsWithResponseAsync(String resourceProviderNamespace, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.providerPermissions(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceProviderNamespace, accept, context);
+            this.client.getSubscriptionId(), resourceProviderNamespace, APPLICATION_JSON, context);
     }
 
     @Override
@@ -469,26 +459,20 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderInner>> registerWithResponseAsync(String resourceProviderNamespace,
         ProviderRegistrationRequest properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
         if (properties != null) {
             properties.validate();
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.register(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceProviderNamespace, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.register(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceProviderNamespace, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -505,25 +489,19 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderInner>> registerWithResponseAsync(String resourceProviderNamespace,
         ProviderRegistrationRequest properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
         if (properties != null) {
             properties.validate();
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.register(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceProviderNamespace, accept, properties, context);
+            resourceProviderNamespace, APPLICATION_JSON, properties, context);
     }
 
     @Override
@@ -562,21 +540,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listSinglePageAsync(String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), expand,
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ProviderInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), expand, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -594,21 +567,15 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listSinglePageAsync(String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), expand, this.client.getSubscriptionId(),
-                accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
@@ -658,23 +625,20 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderInner>> getWithResponseAsync(String resourceProviderNamespace, String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), expand,
-                resourceProviderNamespace, this.client.getSubscriptionId(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), expand,
+                resourceProviderNamespace, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -692,22 +656,19 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderInner>> getWithResponseAsync(String resourceProviderNamespace, String expand,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateClientProperties3()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), expand, resourceProviderNamespace,
-            this.client.getSubscriptionId(), accept, context);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
     @Override
@@ -734,19 +695,15 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProviderInner>> getAtTenantScopeWithResponseAsync(String resourceProviderNamespace,
         String expand) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
-                expand, resourceProviderNamespace, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(),
+            expand, resourceProviderNamespace, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -765,18 +722,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProviderInner>> getAtTenantScopeWithResponseAsync(String resourceProviderNamespace,
         String expand, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceProviderNamespace == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter resourceProviderNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceProviderNamespace, "resourceProviderNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.getAtTenantScope(this.client.getEndpoint(), this.client.getApiVersion(), expand,
-            resourceProviderNamespace, accept, context);
+            resourceProviderNamespace, APPLICATION_JSON, context);
     }
 
     @Override
@@ -813,19 +768,17 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listAtTenantScopeNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProviderInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -841,18 +794,16 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listAtTenantScopeNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listAtTenantScopeNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -867,18 +818,17 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProviderInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -894,17 +844,15 @@ public final class ProvidersClientImpl implements ProvidersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProviderInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

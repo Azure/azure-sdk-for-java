@@ -4,6 +4,8 @@
 
 package com.azure.ai.discovery.implementation;
 
+import static com.azure.ai.discovery.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.ai.discovery.DiscoveryServiceVersion;
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
@@ -28,7 +30,6 @@ import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -286,6 +287,10 @@ public final class TasksImpl {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
     /**
      * Get a task by ID.
      * <p><strong>Response Body Schema</strong></p>
@@ -367,10 +372,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getWithResponseAsync(String projectName, String investigationName,
         String taskName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.get(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, taskName, accept, requestOptions, context));
+                projectName, investigationName, taskName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -454,9 +458,8 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getWithResponse(String projectName, String investigationName, String taskName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, taskName, accept, requestOptions, Context.NONE);
+            investigationName, taskName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -548,13 +551,12 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listSinglePageAsync(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(
                 context -> service.list(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                    projectName, investigationName, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                    projectName, investigationName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -742,12 +744,11 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listSinglePage(String projectName, String investigationName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
             = service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-                investigationName, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+                investigationName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -992,11 +993,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createWithResponseAsync(String projectName, String investigationName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.create(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, contentType, accept, body, requestOptions, context));
+                projectName, investigationName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1146,10 +1145,8 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> createWithResponse(String projectName, String investigationName, BinaryData body,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, contentType, accept, body, requestOptions, Context.NONE);
+            investigationName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -1300,11 +1297,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateWithResponseAsync(String projectName, String investigationName,
         String taskName, BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.update(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, taskName, contentType, accept, resource, requestOptions, context));
+        return FluxUtil.withContext(context -> service.update(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, taskName,
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions, context));
     }
 
     /**
@@ -1455,10 +1450,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> updateWithResponse(String projectName, String investigationName, String taskName,
         BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, taskName, contentType, accept, resource, requestOptions, Context.NONE);
+            investigationName, taskName, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, resource, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1604,7 +1598,6 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> startWithResponseAsync(String projectName, String investigationName,
         String taskName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1613,7 +1606,7 @@ public final class TasksImpl {
         });
         return FluxUtil.withContext(
             context -> service.start(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, taskName, accept, requestOptionsLocal, context));
+                projectName, investigationName, taskName, APPLICATION_JSON, requestOptionsLocal, context));
     }
 
     /**
@@ -1718,7 +1711,6 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> startWithResponse(String projectName, String investigationName, String taskName,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getBody() != null && requestLocal.getHeaders().get(HttpHeaderName.CONTENT_TYPE) == null) {
@@ -1726,7 +1718,7 @@ public final class TasksImpl {
             }
         });
         return service.startSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            investigationName, taskName, accept, requestOptionsLocal, Context.NONE);
+            investigationName, taskName, APPLICATION_JSON, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -1824,11 +1816,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> addCommentWithResponseAsync(String projectName, String investigationName,
         String taskName, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.addComment(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, investigationName, taskName, contentType, accept, body, requestOptions, context));
+        return FluxUtil.withContext(context -> service.addComment(this.client.getEndpoint(),
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1926,10 +1916,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> addCommentWithResponse(String projectName, String investigationName, String taskName,
         BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addCommentSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, taskName, contentType, accept, body, requestOptions, Context.NONE);
+            projectName, investigationName, taskName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2033,11 +2022,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> addExecutionHistoryWithResponseAsync(String projectName, String investigationName,
         String taskName, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.addExecutionHistory(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, investigationName, taskName, contentType, accept,
-            body, requestOptions, context));
+            this.client.getServiceVersion().getVersion(), projectName, investigationName, taskName, APPLICATION_JSON,
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2141,10 +2128,9 @@ public final class TasksImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> addExecutionHistoryWithResponse(String projectName, String investigationName,
         String taskName, BinaryData body, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.addExecutionHistorySync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, investigationName, taskName, contentType, accept, body, requestOptions, Context.NONE);
+            projectName, investigationName, taskName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -2225,12 +2211,10 @@ public final class TasksImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listNextSinglePageAsync(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listNext(nextLink, this.client.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2311,11 +2295,10 @@ public final class TasksImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

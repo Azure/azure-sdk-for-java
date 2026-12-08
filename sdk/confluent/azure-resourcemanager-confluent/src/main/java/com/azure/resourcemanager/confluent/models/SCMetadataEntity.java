@@ -7,7 +7,6 @@ package com.azure.resourcemanager.confluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class SCMetadataEntity implements JsonSerializable<SCMetadataEntity
      * @throws IOException If an error occurs while reading the SCMetadataEntity.
      */
     public static SCMetadataEntity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SCMetadataEntity deserializedSCMetadataEntity = new SCMetadataEntity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.confluent.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SCMetadataEntity::new, (deserializedSCMetadataEntity, fieldName, reader) -> {
                 if ("self".equals(fieldName)) {
                     deserializedSCMetadataEntity.self = reader.getString();
                 } else if ("resourceName".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class SCMetadataEntity implements JsonSerializable<SCMetadataEntity
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSCMetadataEntity;
-        });
+            });
     }
 }

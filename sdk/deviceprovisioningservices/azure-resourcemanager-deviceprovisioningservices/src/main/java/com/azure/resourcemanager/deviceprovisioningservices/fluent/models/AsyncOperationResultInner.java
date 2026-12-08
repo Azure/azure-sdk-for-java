@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.models.ErrorMessage;
 import java.io.IOException;
@@ -71,12 +70,8 @@ public final class AsyncOperationResultInner implements JsonSerializable<AsyncOp
      * @throws IOException If an error occurs while reading the AsyncOperationResultInner.
      */
     public static AsyncOperationResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AsyncOperationResultInner deserializedAsyncOperationResultInner = new AsyncOperationResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AsyncOperationResultInner::new, (deserializedAsyncOperationResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedAsyncOperationResultInner.status = reader.getString();
                 } else if ("error".equals(fieldName)) {
@@ -84,9 +79,6 @@ public final class AsyncOperationResultInner implements JsonSerializable<AsyncOp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAsyncOperationResultInner;
-        });
+            });
     }
 }

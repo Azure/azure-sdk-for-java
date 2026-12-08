@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class DatabricksProperties implements JsonSerializable<DatabricksPr
      * @throws IOException If an error occurs while reading the DatabricksProperties.
      */
     public static DatabricksProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DatabricksProperties deserializedDatabricksProperties = new DatabricksProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DatabricksProperties::new, (deserializedDatabricksProperties, fieldName, reader) -> {
                 if ("databricksAccessToken".equals(fieldName)) {
                     deserializedDatabricksProperties.databricksAccessToken = reader.getString();
                 } else if ("workspaceUrl".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class DatabricksProperties implements JsonSerializable<DatabricksPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDatabricksProperties;
-        });
+            });
     }
 }

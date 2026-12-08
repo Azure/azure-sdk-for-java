@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class MxRecord implements JsonSerializable<MxRecord> {
      * @throws IOException If an error occurs while reading the MxRecord.
      */
     public static MxRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MxRecord deserializedMxRecord = new MxRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader, MxRecord::new,
+            (deserializedMxRecord, fieldName, reader) -> {
                 if ("preference".equals(fieldName)) {
                     deserializedMxRecord.preference = reader.getNullable(JsonReader::getInt);
                 } else if ("exchange".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class MxRecord implements JsonSerializable<MxRecord> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMxRecord;
-        });
+            });
     }
 }

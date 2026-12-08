@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.GetsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.RecommendationInner;
 import reactor.core.publisher.Mono;
@@ -77,6 +78,8 @@ public final class GetsClientImpl implements GetsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a recommendation by its id.
      * 
@@ -91,11 +94,9 @@ public final class GetsClientImpl implements GetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RecommendationInner>> singleRecommendationWithResponseAsync(String resourceGroupName,
         String workspaceName, String recommendationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.singleRecommendation(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.singleRecommendation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, workspaceName,
+            recommendationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -120,9 +121,9 @@ public final class GetsClientImpl implements GetsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RecommendationInner> singleRecommendationWithResponse(String resourceGroupName,
         String workspaceName, String recommendationId, Context context) {
-        final String accept = "application/json";
         return service.singleRecommendationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, recommendationId, APPLICATION_JSON,
+            context);
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -148,12 +147,8 @@ public final class DiagnosticMetricSample implements JsonSerializable<Diagnostic
      * @throws IOException If an error occurs while reading the DiagnosticMetricSample.
      */
     public static DiagnosticMetricSample fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticMetricSample deserializedDiagnosticMetricSample = new DiagnosticMetricSample();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticMetricSample::new, (deserializedDiagnosticMetricSample, fieldName, reader) -> {
                 if ("timestamp".equals(fieldName)) {
                     deserializedDiagnosticMetricSample.timestamp = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
@@ -170,9 +165,6 @@ public final class DiagnosticMetricSample implements JsonSerializable<Diagnostic
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticMetricSample;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.relay.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,13 @@ public final class RelayNamespaceReference implements JsonSerializable<RelayName
      * @throws IOException If an error occurs while reading the RelayNamespaceReference.
      */
     public static RelayNamespaceReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RelayNamespaceReference deserializedRelayNamespaceReference = new RelayNamespaceReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RelayNamespaceReference::new, (deserializedRelayNamespaceReference, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedRelayNamespaceReference.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRelayNamespaceReference;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appconfiguration.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class TelemetryProperties implements JsonSerializable<TelemetryProp
      * @throws IOException If an error occurs while reading the TelemetryProperties.
      */
     public static TelemetryProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TelemetryProperties deserializedTelemetryProperties = new TelemetryProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appconfiguration.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TelemetryProperties::new, (deserializedTelemetryProperties, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedTelemetryProperties.resourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTelemetryProperties;
-        });
+            });
     }
 }

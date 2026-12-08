@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.fluent.models.BmcKeySetPatchProperties;
 import java.io.IOException;
@@ -133,12 +132,8 @@ public final class BmcKeySetPatchParameters implements JsonSerializable<BmcKeySe
      * @throws IOException If an error occurs while reading the BmcKeySetPatchParameters.
      */
     public static BmcKeySetPatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BmcKeySetPatchParameters deserializedBmcKeySetPatchParameters = new BmcKeySetPatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BmcKeySetPatchParameters::new, (deserializedBmcKeySetPatchParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedBmcKeySetPatchParameters.innerProperties = BmcKeySetPatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class BmcKeySetPatchParameters implements JsonSerializable<BmcKeySe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBmcKeySetPatchParameters;
-        });
+            });
     }
 }

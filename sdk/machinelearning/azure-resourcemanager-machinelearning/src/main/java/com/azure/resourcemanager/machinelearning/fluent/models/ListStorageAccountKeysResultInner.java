@@ -7,7 +7,6 @@ package com.azure.resourcemanager.machinelearning.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,21 +53,14 @@ public final class ListStorageAccountKeysResultInner implements JsonSerializable
      * @throws IOException If an error occurs while reading the ListStorageAccountKeysResultInner.
      */
     public static ListStorageAccountKeysResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ListStorageAccountKeysResultInner deserializedListStorageAccountKeysResultInner
-                = new ListStorageAccountKeysResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.machinelearning.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ListStorageAccountKeysResultInner::new,
+            (deserializedListStorageAccountKeysResultInner, fieldName, reader) -> {
                 if ("userStorageKey".equals(fieldName)) {
                     deserializedListStorageAccountKeysResultInner.userStorageKey = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedListStorageAccountKeysResultInner;
-        });
+            });
     }
 }

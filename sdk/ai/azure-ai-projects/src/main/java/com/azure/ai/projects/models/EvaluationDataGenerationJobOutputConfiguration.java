@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -180,12 +179,9 @@ public final class EvaluationDataGenerationJobOutputConfiguration
      */
     @Generated
     public static EvaluationDataGenerationJobOutputConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EvaluationDataGenerationJobOutputConfiguration deserializedEvaluationDataGenerationJobOutputConfiguration
-                = new EvaluationDataGenerationJobOutputConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader,
+            EvaluationDataGenerationJobOutputConfiguration::new,
+            (deserializedEvaluationDataGenerationJobOutputConfiguration, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedEvaluationDataGenerationJobOutputConfiguration.name = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -199,8 +195,6 @@ public final class EvaluationDataGenerationJobOutputConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedEvaluationDataGenerationJobOutputConfiguration;
-        });
+            });
     }
 }

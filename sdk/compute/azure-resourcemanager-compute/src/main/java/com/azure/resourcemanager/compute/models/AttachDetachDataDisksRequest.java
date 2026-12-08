@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -109,12 +108,8 @@ public final class AttachDetachDataDisksRequest implements JsonSerializable<Atta
      * @throws IOException If an error occurs while reading the AttachDetachDataDisksRequest.
      */
     public static AttachDetachDataDisksRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttachDetachDataDisksRequest deserializedAttachDetachDataDisksRequest = new AttachDetachDataDisksRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttachDetachDataDisksRequest::new, (deserializedAttachDetachDataDisksRequest, fieldName, reader) -> {
                 if ("dataDisksToAttach".equals(fieldName)) {
                     List<DataDisksToAttach> dataDisksToAttach
                         = reader.readArray(reader1 -> DataDisksToAttach.fromJson(reader1));
@@ -126,9 +121,6 @@ public final class AttachDetachDataDisksRequest implements JsonSerializable<Atta
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttachDetachDataDisksRequest;
-        });
+            });
     }
 }
