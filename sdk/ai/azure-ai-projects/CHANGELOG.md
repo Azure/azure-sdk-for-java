@@ -6,10 +6,14 @@
 
 ### Breaking Changes
 
+- Removed the preview-only `buildBetaSkillsClient` and `buildBetaSkillsAsyncClient` builder methods. Build Skills clients
+  directly with `buildSkillsClient` or `buildSkillsAsyncClient`, using `allowPreview(true)` for preview skill features.
+
 ### Bugs Fixed
 
 ### Other Changes
 
+- Marked endpoint evaluator schema-version accessors as preview and exposed Skills delete convenience methods as GA.
 ## 2.10.0 (2026-11-12)
 
 ### Features Added

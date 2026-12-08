@@ -19,6 +19,7 @@ class;com.azure.ai.projects.models.DimensionAddedDiagnosticChange;Preview API. E
 class;com.azure.ai.projects.models.DimensionRemovedDiagnosticChange;Preview API. Evaluations=V1Preview;
 class;com.azure.ai.projects.models.DimensionUpdatedDiagnosticChange;Preview API. Evaluations=V1Preview;
 class;com.azure.ai.projects.models.DispatchRoutineResult;Preview API. Routines=V2Preview;
+field;com.azure.ai.projects.models.EndpointBasedEvaluatorDefinition;Preview API. Evaluations=V1Preview;schema_version
 class;com.azure.ai.projects.models.EndpointEvaluatorSchemaVersion;Preview API. Evaluations=V1Preview;
 class;com.azure.ai.projects.models.EvaluationComparisonInsightRequest;Preview API. Insights=V1Preview;
 class;com.azure.ai.projects.models.EvaluationComparisonInsightResult;Preview API. Insights=V1Preview;

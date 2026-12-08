@@ -4,7 +4,6 @@
 package com.azure.ai.agents.models;
 
 import com.azure.ai.agents.implementation.JsonMergePatchHelper;
-import com.azure.ai.agents.implementation.utils.Beta;
 import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
@@ -32,7 +31,6 @@ public final class AgentEndpointConfig implements JsonSerializable<AgentEndpoint
      * The authorization schemes supported by the agent endpoint
      */
     @Generated
-    @Beta(warningText = "Preview API. DigitalWorker=V1Preview")
     private List<AgentEndpointAuthorizationScheme> authorizationSchemes;
 
     /**
@@ -104,7 +102,6 @@ public final class AgentEndpointConfig implements JsonSerializable<AgentEndpoint
      * @return the authorizationSchemes value.
      */
     @Generated
-    @Beta(warningText = "Preview API. DigitalWorker=V1Preview")
     public List<AgentEndpointAuthorizationScheme> getAuthorizationSchemes() {
         return this.authorizationSchemes;
     }
@@ -116,7 +113,6 @@ public final class AgentEndpointConfig implements JsonSerializable<AgentEndpoint
      * @return the AgentEndpointConfig object itself.
      */
     @Generated
-    @Beta(warningText = "Preview API. DigitalWorker=V1Preview")
     public AgentEndpointConfig setAuthorizationSchemes(List<AgentEndpointAuthorizationScheme> authorizationSchemes) {
         this.authorizationSchemes = authorizationSchemes;
         this.updatedProperties.add("authorizationSchemes");

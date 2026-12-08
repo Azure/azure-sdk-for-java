@@ -152,10 +152,10 @@ public class FoundryFeaturesHeaderVerificationTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    public void betaSkillDeletesDiscardBodyAndPreserveResponse(boolean version) {
+    public void skillDeletesDiscardBodyAndPreserveResponse(boolean version) {
         RecordingHttpClient httpClient = new RecordingHttpClient(
             request -> jsonResponse(request, "{\"id\":\"skill-1\",\"name\":\"skill\",\"deleted\":true}"));
-        SkillsClient client = createBuilder(httpClient).beta().buildBetaSkillsClient();
+        SkillsClient client = createBuilder(httpClient).allowPreview(true).buildSkillsClient();
         RequestOptions options
             = new RequestOptions().addHeader(HttpHeaderName.fromString("X-Delete-Test"), "preserved");
 
@@ -182,10 +182,10 @@ public class FoundryFeaturesHeaderVerificationTest {
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
-    public void betaSkillAsyncDeletesDiscardBodyAndComplete(boolean version) {
+    public void skillAsyncDeletesDiscardBodyAndComplete(boolean version) {
         RecordingHttpClient httpClient = new RecordingHttpClient(
             request -> jsonResponse(request, "{\"id\":\"skill-1\",\"name\":\"skill\",\"deleted\":true}"));
-        SkillsAsyncClient client = createBuilder(httpClient).beta().buildBetaSkillsAsyncClient();
+        SkillsAsyncClient client = createBuilder(httpClient).allowPreview(true).buildSkillsAsyncClient();
         RequestOptions options
             = new RequestOptions().addHeader(HttpHeaderName.fromString("X-Delete-Test"), "preserved");
 
@@ -238,7 +238,7 @@ public class FoundryFeaturesHeaderVerificationTest {
         builder.beta().buildBetaRoutinesClient().getRoutineWithResponse("routine", new RequestOptions());
         assertEquals("Routines=V2Preview", foundryFeatures(httpClient));
 
-        builder.beta().buildBetaSkillsClient().getSkillWithResponse("skill", new RequestOptions());
+        builder.buildSkillsClient().getSkillWithResponse("skill", new RequestOptions());
         assertEquals("Skills=V1Preview", foundryFeatures(httpClient));
 
         builder.buildDatasetsClient().getGenerationJobWithResponse("job", new RequestOptions());
@@ -279,8 +279,8 @@ public class FoundryFeaturesHeaderVerificationTest {
         builder.beta().buildBetaRoutinesClient().getRoutineWithResponse("routine", new RequestOptions());
         assertEquals("Routines=V2Preview", foundryFeatures(httpClient));
 
-        builder.beta().buildBetaSkillsClient().getSkillWithResponse("skill", new RequestOptions());
-        assertEquals("Skills=V1Preview", foundryFeatures(httpClient));
+        builder.buildSkillsClient().getSkillWithResponse("skill", new RequestOptions());
+        assertNull(foundryFeatures(httpClient));
 
     }
 
@@ -297,6 +297,20 @@ public class FoundryFeaturesHeaderVerificationTest {
             .getAgentInsightMonitorWithResponse("monitor", new RequestOptions())
             .block();
         assertNull(foundryFeatures(httpClient));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void skillClientsOnlyAddPreviewHeaderWhenAllowed(boolean allowPreview) {
+        RecordingHttpClient httpClient = new RecordingHttpClient();
+        AIProjectClientBuilder builder = createBuilder(httpClient).allowPreview(allowPreview);
+        String expectedHeader = allowPreview ? "Skills=V1Preview" : null;
+
+        builder.buildSkillsClient().getSkillWithResponse("skill", new RequestOptions());
+        assertEquals(expectedHeader, foundryFeatures(httpClient));
+
+        builder.buildSkillsAsyncClient().getSkillWithResponse("skill", new RequestOptions()).block();
+        assertEquals(expectedHeader, foundryFeatures(httpClient));
     }
 
     @Test

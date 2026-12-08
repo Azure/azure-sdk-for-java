@@ -38,7 +38,7 @@ public class SkillsPackageAsyncSample {
     private static final SkillsAsyncClient SKILLS_ASYNC_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
-        .beta().buildBetaSkillsAsyncClient();
+        .allowPreview(true).buildSkillsAsyncClient();
 
     public static void main(String[] args) throws IOException {
         AtomicReference<String> skillNameRef = new AtomicReference<>(SKILL_NAME);

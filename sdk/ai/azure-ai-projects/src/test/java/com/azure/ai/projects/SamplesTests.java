@@ -37,7 +37,7 @@ public class SamplesTests extends ClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.projects.TestUtils#getTestParameters")
     public void skillsPackageSample(HttpClient httpClient, AIProjectsServiceVersion serviceVersion) throws IOException {
-        SkillsClient skillsClient = getClientBuilder(httpClient, serviceVersion).beta().buildBetaSkillsClient();
+        SkillsClient skillsClient = getClientBuilder(httpClient, serviceVersion).allowPreview(true).buildSkillsClient();
         String skillName = SAMPLE_SKILL_NAME;
 
         try {
@@ -75,7 +75,7 @@ public class SamplesTests extends ClientTestBase {
     public void skillsPackageAsyncSample(HttpClient httpClient, AIProjectsServiceVersion serviceVersion)
         throws IOException {
         SkillsAsyncClient skillsAsyncClient
-            = getClientBuilder(httpClient, serviceVersion).beta().buildBetaSkillsAsyncClient();
+            = getClientBuilder(httpClient, serviceVersion).allowPreview(true).buildSkillsAsyncClient();
         String skillName = SAMPLE_SKILL_ASYNC_NAME;
 
         StepVerifier.create(skillsAsyncClient.deleteSkill(skillName)

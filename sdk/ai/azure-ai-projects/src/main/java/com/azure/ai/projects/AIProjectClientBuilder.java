@@ -737,7 +737,7 @@ public final class AIProjectClientBuilder
      * The returned builder uses the configuration set on this builder, including endpoint, credential, HTTP pipeline,
      * policies, retry settings, logging options, client options, and service version. Use this method
      * when you want to build a client whose type is prefixed with {@code Beta}, such as {@link BetaModelsClient},
-     * {@link BetaRedTeamsClient}, {@link SkillsClient}, or their async counterparts.
+     * {@link BetaRedTeamsClient} or their async counterparts.
      * <p>
      * Clients created by this sub-builder automatically opt in to the preview service area they target by adding the
      * required {@code Foundry-Features} header. Calling {@link #allowPreview(boolean)} is not required for these
@@ -766,15 +766,13 @@ public final class AIProjectClientBuilder
             BetaInsightsAsyncClient.class,
             BetaSchedulesAsyncClient.class,
             BetaRoutinesAsyncClient.class,
-            SkillsAsyncClient.class,
             BetaModelsClient.class,
             BetaRedTeamsClient.class,
             BetaEvaluationTaxonomiesClient.class,
             BetaEvaluatorsClient.class,
             BetaInsightsClient.class,
             BetaSchedulesClient.class,
-            BetaRoutinesClient.class,
-            SkillsClient.class })
+            BetaRoutinesClient.class })
     public final class BetaAIProjectClientBuilder {
 
         /**
@@ -891,21 +889,6 @@ public final class AIProjectClientBuilder
         }
 
         /**
-         * Builds an asynchronous beta Skills client for preview skill operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for skills preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of SkillsAsyncClient.
-         */
-        @Beta
-        public SkillsAsyncClient buildBetaSkillsAsyncClient() {
-            return new SkillsAsyncClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getSkills());
-        }
-
-        /**
          * Builds a synchronous beta Models client for preview model operations.
          * <p>
          * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
@@ -1010,21 +993,6 @@ public final class AIProjectClientBuilder
         public BetaRoutinesClient buildBetaRoutinesClient() {
             return new BetaRoutinesClient(buildInnerClient(ROUTINES_PREVIEW_FEATURES).getBetaRoutines());
         }
-
-        /**
-         * Builds a synchronous beta Skills client for preview skill operations.
-         * <p>
-         * The client is created using the endpoint, credential, pipeline, policies, and other configuration set on the
-         * enclosing {@link AIProjectClientBuilder}. Requests made by the client automatically include the
-         * {@code Foundry-Features} header required for skills preview operations, so
-         * {@link AIProjectClientBuilder#allowPreview(boolean)} does not need to be enabled.
-         *
-         * @return an instance of SkillsClient.
-         */
-        @Beta
-        public SkillsClient buildBetaSkillsClient() {
-            return new SkillsClient(buildInnerClient(SKILLS_PREVIEW_FEATURES).getSkills());
-        }
     }
 
     /**
@@ -1072,9 +1040,8 @@ public final class AIProjectClientBuilder
      *
      * @return an instance of SkillsAsyncClient.
      */
-    @Generated
     public SkillsAsyncClient buildSkillsAsyncClient() {
-        return new SkillsAsyncClient(buildInnerClient().getSkills());
+        return new SkillsAsyncClient(buildInnerClient(allowPreview ? SKILLS_PREVIEW_FEATURES : null).getSkills());
     }
 
     /**
@@ -1082,8 +1049,7 @@ public final class AIProjectClientBuilder
      *
      * @return an instance of SkillsClient.
      */
-    @Generated
     public SkillsClient buildSkillsClient() {
-        return new SkillsClient(buildInnerClient().getSkills());
+        return new SkillsClient(buildInnerClient(allowPreview ? SKILLS_PREVIEW_FEATURES : null).getSkills());
     }
 }

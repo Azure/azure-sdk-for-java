@@ -31,17 +31,17 @@ public final class ReadmeSamples {
         DatasetsClient datasetsClient = builder.buildDatasetsClient();
         DeploymentsClient deploymentsClient = builder.buildDeploymentsClient();
         EvaluationRulesClient evaluationRulesClient = builder.buildEvaluationRulesClient();
+        EvaluatorsClient evaluatorsClient = builder.buildEvaluatorsClient();
+        IndexesClient indexesClient = builder.buildIndexesClient();
+        SkillsClient skillsClient = builder.buildSkillsClient();
         // Beta* clients automatically opt in to their preview service area.
         BetaEvaluationTaxonomiesClient evaluationTaxonomiesClient
             = builder.beta().buildBetaEvaluationTaxonomiesClient();
-        EvaluatorsClient evaluatorsClient = builder.buildEvaluatorsClient();
-        IndexesClient indexesClient = builder.buildIndexesClient();
         BetaInsightsClient insightsClient = builder.beta().buildBetaInsightsClient();
         BetaModelsClient modelsClient = builder.beta().buildBetaModelsClient();
         BetaRedTeamsClient redTeamsClient = builder.beta().buildBetaRedTeamsClient();
         BetaRoutinesClient routinesClient = builder.beta().buildBetaRoutinesClient();
         BetaSchedulesClient schedulesClient = builder.beta().buildBetaSchedulesClient();
-        SkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
         // END: com.azure.ai.projects.clientInitialization
 
         // BEGIN: com.azure.ai.projects.evalsServices

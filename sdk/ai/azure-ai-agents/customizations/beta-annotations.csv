@@ -5,7 +5,7 @@ class;com.azure.ai.agents.models.A2AToolCall;Preview API. preview_tool;
 class;com.azure.ai.agents.models.A2AToolCallOutput;Preview API. preview_tool;
 class;com.azure.ai.agents.models.AccessBoundaryAuthorizationScheme;Preview API. DigitalWorker=V1Preview;
 field;com.azure.ai.agents.models.AgentDetails;Preview API. DigitalWorker=V1Preview;digital_worker_type
-field;com.azure.ai.agents.models.AgentEndpointConfig;Preview API. DigitalWorker=V1Preview;authorization_schemes
+field;com.azure.ai.agents.models.AgentEndpointAuthorizationSchemeType;Preview API.;ACCESS_BOUNDARY
 class;com.azure.ai.agents.models.AgentHarness;Preview API. GitHubCopilot=V1Preview, MicrosoftCopilot=V1Preview;
 field;com.azure.ai.agents.models.AgentVersionDetails;Preview API. DraftAgents=V1Preview;draft
 field;com.azure.ai.agents.models.AzureCreateResponseDetails;Preview API. ModelRouterControls=V1Preview;model_selection_details
@@ -18,10 +18,22 @@ class;com.azure.ai.agents.models.BingCustomSearchToolParameters;Preview API. pre
 class;com.azure.ai.agents.models.BrowserAutomationPreviewTool;Preview API. preview_tool;
 class;com.azure.ai.agents.models.BrowserAutomationPreviewToolboxTool;Preview API. preview_tool;
 class;com.azure.ai.agents.models.ChatSummaryMemoryItem;Preview API. MemoryStores=V1Preview;
+class;com.azure.ai.agents.models.ConnectionCredentialRule;Preview API. EgressCredentialRules=V1Preview;
 field;com.azure.ai.agents.models.CreateAgentVersionInput;Preview API. A2AAgents=V1Preview, DigitalWorker=V1Preview, DraftAgents=V1Preview, GitHubCopilot=V1Preview, MicrosoftCopilot=V1Preview, Skills=V1Preview, VoiceAgents=V1Preview, WorkflowAgents=V1Preview;definition
 field;com.azure.ai.agents.models.CreateAgentVersionInput;Preview API. DigitalWorker=V1Preview;digital_worker_type
 field;com.azure.ai.agents.models.CreateAgentVersionInput;Preview API. DraftAgents=V1Preview;draft
+class;com.azure.ai.agents.models.CredentialDestination;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialHeader;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialHeaderType;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialMatch;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialRule;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialRuleIdentity;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialRuleMode;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.CredentialRuleType;Preview API. EgressCredentialRules=V1Preview;
 class;com.azure.ai.agents.models.DatasetReference;Preview API. VoiceAgents=V1Preview;
+class;com.azure.ai.agents.models.EgressPolicy;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.EntraCredentialRule;Preview API. EgressCredentialRules=V1Preview;
+class;com.azure.ai.agents.models.EntraWildcardCredentialRule;Preview API. EgressCredentialRules=V1Preview;
 class;com.azure.ai.agents.models.FabricDataAgentToolCall;Preview API. preview_tool;
 class;com.azure.ai.agents.models.FabricDataAgentToolCallOutput;Preview API. preview_tool;
 class;com.azure.ai.agents.models.FabricDataAgentToolParameters;Preview API. preview_tool;
@@ -202,6 +214,7 @@ class;com.azure.ai.agents.models.ProceduralMemoryItem;Preview API. MemoryStores=
 field;com.azure.ai.agents.models.PromptAgentDefinition;Preview API. GitHubCopilot=V1Preview, MicrosoftCopilot=V1Preview;harness
 field;com.azure.ai.agents.models.PromptAgentDefinition;Preview API. Skills=V1Preview;skills
 class;com.azure.ai.agents.models.ReadAccessPolicy;Preview API. DigitalWorker=V1Preview;
+class;com.azure.ai.agents.models.ReadAccessResponder;Preview API. DigitalWorker=V1Preview;
 class;com.azure.ai.agents.models.ReminderPreviewToolboxTool;Preview API. preview_tool;
 field;com.azure.ai.agents.models.Response;Preview API. ModelRouterControls=V1Preview;model_selection_details
 field;com.azure.ai.agents.models.RoutingConfiguration;Preview API. ModelRouterControls=V1Preview;require_parameters

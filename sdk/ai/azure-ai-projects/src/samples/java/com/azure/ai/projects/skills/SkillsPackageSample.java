@@ -36,7 +36,7 @@ public class SkillsPackageSample {
     private static final SkillsClient SKILLS_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
-        .beta().buildBetaSkillsClient();
+        .allowPreview(true).buildSkillsClient();
 
     public static void main(String[] args) throws IOException {
         try {

@@ -26,7 +26,7 @@ public class SkillsAsyncSample {
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())
-            .beta().buildBetaSkillsAsyncClient();
+            .allowPreview(true).buildSkillsAsyncClient();
 
     public static void main(String[] args) {
         // Using block() to wait for the async operations to complete in the sample

@@ -25,7 +25,7 @@ public class SkillsSample {
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())
-            .beta().buildBetaSkillsClient();
+            .allowPreview(true).buildSkillsClient();
 
     public static void main(String[] args) {
         // Uncomment the sample you want to run
