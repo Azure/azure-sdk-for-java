@@ -3,10 +3,13 @@
 
 package com.azure.core.util;
 
+import com.azure.core.util.logging.ClientLogger;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -21,7 +24,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.azure.core.util.CoreUtils.bytesToHexString;
 
@@ -29,6 +31,8 @@ import static com.azure.core.util.CoreUtils.bytesToHexString;
  * This class handles Basic and Digest authorization challenges, complying to RFC 2617 and RFC 7616.
  */
 public class AuthorizationChallengeHandler {
+    private static final ClientLogger LOGGER = new ClientLogger(AuthorizationChallengeHandler.class);
+
     private static final String BASIC = "Basic ";
     private static final String DIGEST = "Digest ";
 
@@ -220,10 +224,12 @@ public class AuthorizationChallengeHandler {
     /**
      * Parses the {@code Authorization} or {@code Authentication} header into its key-value pairs.
      * <p>
-     * This will remove quotes on quoted string values.
+     * Commas inside quoted string values are preserved. Surrounding quotes are removed and backslash-escaped
+     * characters in quoted strings are decoded.
      *
      * @param header Authorization or Authentication header.
      * @return The Authorization or Authentication header split into its key-value pairs.
+     * @throws IllegalArgumentException If a parameter is missing an equals sign or a quoted string is malformed.
      */
     public static Map<String, String> parseAuthenticationOrAuthorizationHeader(String header) {
         if (CoreUtils.isNullOrEmpty(header)) {
@@ -234,11 +240,67 @@ public class AuthorizationChallengeHandler {
             header = header.split(" ", 2)[1];
         }
 
-        return Stream.of(header.split(","))
-            .map(String::trim)
-            .map(kvp -> kvp.split("=", 2))
-            .collect(Collectors.toMap(kvpPieces -> kvpPieces[0].toLowerCase(Locale.ROOT),
-                kvpPieces -> kvpPieces[1].replace("\"", "")));
+        List<String> parameters = new ArrayList<>();
+        boolean quoted = false;
+        int parameterStart = 0;
+        for (int i = 0; i < header.length(); i++) {
+            char c = header.charAt(i);
+            if (quoted && c == '\\') {
+                i++;
+            } else if (c == '"') {
+                quoted = !quoted;
+            } else if (c == ',' && !quoted) {
+                parameters.add(header.substring(parameterStart, i));
+                parameterStart = i + 1;
+            }
+        }
+
+        if (quoted) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Quoted string was not terminated."));
+        }
+
+        if (parameterStart < header.length()) {
+            parameters.add(header.substring(parameterStart));
+        }
+
+        return parameters.stream().map(String::trim).map(kvp -> {
+            String[] pieces = kvp.split("=", 2);
+            if (pieces.length != 2) {
+                throw LOGGER
+                    .logExceptionAsError(new IllegalArgumentException("Header parameter was missing an equals sign."));
+            }
+            return pieces;
+        })
+            .collect(Collectors.toMap(kvpPieces -> kvpPieces[0].trim().toLowerCase(Locale.ROOT),
+                kvpPieces -> decodeHeaderValue(kvpPieces[1].trim())));
+    }
+
+    private static String decodeHeaderValue(String value) {
+        if (!value.startsWith("\"")) {
+            return value;
+        }
+
+        if (value.length() < 2 || !value.endsWith("\"")) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Quoted string was not terminated."));
+        }
+
+        StringBuilder decoded = new StringBuilder(value.length() - 2);
+        for (int i = 1; i < value.length() - 1; i++) {
+            char c = value.charAt(i);
+            if (c == '\\') {
+                i++;
+                if (i == value.length() - 1) {
+                    throw LOGGER
+                        .logExceptionAsError(new IllegalArgumentException("Quoted string ended with an escape."));
+                }
+                c = value.charAt(i);
+            } else if (c == '"') {
+                throw LOGGER
+                    .logExceptionAsError(new IllegalArgumentException("Quoted string contained an unescaped quote."));
+            }
+            decoded.append(c);
+        }
+        return decoded.toString();
     }
 
     /*
