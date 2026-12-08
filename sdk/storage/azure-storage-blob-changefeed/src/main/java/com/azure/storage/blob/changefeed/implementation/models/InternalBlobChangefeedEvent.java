@@ -39,23 +39,6 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
      * @param data {@link InternalBlobChangefeedEventData}
      * @param dataVersion The data version.
      * @param metadataVersion The metadata version.
-     */
-    public InternalBlobChangefeedEvent(String topic, String subject, BlobChangefeedEventType eventType,
-        OffsetDateTime eventTime, String id, BlobChangefeedEventData data, Long dataVersion, String metadataVersion) {
-        this(topic, subject, eventType, eventTime, id, data, dataVersion, metadataVersion, null);
-    }
-
-    /**
-     * Constructs a {@link InternalBlobChangefeedEvent}.
-     *
-     * @param topic The topic.
-     * @param subject The subject.
-     * @param eventType {@link BlobChangefeedEventType}
-     * @param eventTime The {@link OffsetDateTime event time}.
-     * @param id The identifier.
-     * @param data {@link InternalBlobChangefeedEventData}
-     * @param dataVersion The data version.
-     * @param metadataVersion The metadata version.
      * @param schemaVersion The schema version.
      */
     public InternalBlobChangefeedEvent(String topic, String subject, BlobChangefeedEventType eventType,

@@ -12,7 +12,7 @@ import java.util.Objects;
 /**
  * This class contains properties of a BlobChangefeedEventPreviousInfo.
  */
-final class InternalBlobChangefeedEventPreviousInfo implements BlobChangefeedEventPreviousInfo {
+public class InternalBlobChangefeedEventPreviousInfo implements BlobChangefeedEventPreviousInfo {
 
     private final String softDeleteSnapshot;
     private final boolean blobSoftDeleted;
@@ -29,7 +29,7 @@ final class InternalBlobChangefeedEventPreviousInfo implements BlobChangefeedEve
      * @param oldBlobVersion The old blob version.
      * @param previousTier The previous {@link AccessTier}.
      */
-    private InternalBlobChangefeedEventPreviousInfo(String softDeleteSnapshot, boolean blobSoftDeleted,
+    public InternalBlobChangefeedEventPreviousInfo(String softDeleteSnapshot, boolean blobSoftDeleted,
         String newBlobVersion, String oldBlobVersion, AccessTier previousTier) {
         this.softDeleteSnapshot = softDeleteSnapshot;
         this.blobSoftDeleted = blobSoftDeleted;

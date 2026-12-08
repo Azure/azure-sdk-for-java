@@ -13,7 +13,7 @@ import java.util.Objects;
 /**
  * This class contains properties of a BlobChangefeedTagsChange.
  */
-final class InternalBlobChangefeedTagsChange implements BlobChangefeedTagsChange {
+public class InternalBlobChangefeedTagsChange implements BlobChangefeedTagsChange {
 
     private final Map<String, String> oldTags;
     private final Map<String, String> newTags;
@@ -24,7 +24,7 @@ final class InternalBlobChangefeedTagsChange implements BlobChangefeedTagsChange
      * @param oldTags The old tags.
      * @param newTags The new tags.
      */
-    private InternalBlobChangefeedTagsChange(Map<String, String> oldTags, Map<String, String> newTags) {
+    public InternalBlobChangefeedTagsChange(Map<String, String> oldTags, Map<String, String> newTags) {
         this.oldTags = oldTags == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(oldTags));
         this.newTags = newTags == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(newTags));
     }

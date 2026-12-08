@@ -13,7 +13,7 @@ import java.util.Objects;
 /**
  * This class contains properties of a BlobChangefeedPropertyChange.
  */
-final class InternalBlobChangefeedPropertyChange implements BlobChangefeedPropertyChange {
+public class InternalBlobChangefeedPropertyChange implements BlobChangefeedPropertyChange {
 
     private final String propertyName;
     private final String oldValue;
@@ -26,7 +26,7 @@ final class InternalBlobChangefeedPropertyChange implements BlobChangefeedProper
      * @param oldValue The old value.
      * @param newValue The new value.
      */
-    private InternalBlobChangefeedPropertyChange(String propertyName, String oldValue, String newValue) {
+    public InternalBlobChangefeedPropertyChange(String propertyName, String oldValue, String newValue) {
         this.propertyName = propertyName;
         this.oldValue = oldValue;
         this.newValue = newValue;

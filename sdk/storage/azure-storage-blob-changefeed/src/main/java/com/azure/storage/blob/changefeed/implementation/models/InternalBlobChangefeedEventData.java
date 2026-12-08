@@ -64,30 +64,6 @@ public class InternalBlobChangefeedEventData implements BlobChangefeedEventData 
      * @param blobUrl The blob url.
      * @param recursive Whether this operation was recursive.
      * @param sequencer The sequencer.
-     */
-    public InternalBlobChangefeedEventData(String api, String clientRequestId, String requestId, String eTag,
-        String contentType, Long contentLength, BlobType blobType, Long contentOffset, String destinationUrl,
-        String sourceUrl, String blobUrl, boolean recursive, String sequencer) {
-        this(api, clientRequestId, requestId, eTag, contentType, contentLength, blobType, contentOffset, destinationUrl,
-            sourceUrl, blobUrl, recursive, sequencer, null, null, null, null, null, null, null, null, null, null, null);
-    }
-
-    /**
-     * Constructs a {@link InternalBlobChangefeedEventData}.
-     *
-     * @param api The api.
-     * @param clientRequestId The client request id.
-     * @param requestId The request id.
-     * @param eTag The eTag.
-     * @param contentType The content type.
-     * @param contentLength The content length.
-     * @param blobType {@link BlobType}
-     * @param contentOffset The content offset.
-     * @param destinationUrl The destination url.
-     * @param sourceUrl The source url.
-     * @param blobUrl The blob url.
-     * @param recursive Whether this operation was recursive.
-     * @param sequencer The sequencer.
      * @param blobVersion The blob version.
      * @param containerVersion The container version.
      * @param restoredContainerVersion The restored container version.
@@ -100,7 +76,7 @@ public class InternalBlobChangefeedEventData implements BlobChangefeedEventData 
      * @param longRunningOperationInfo The {@link BlobChangefeedOperationResult}.
      * @param updatedBlobTags The {@link BlobChangefeedTagsChange}.
      */
-    private InternalBlobChangefeedEventData(String api, String clientRequestId, String requestId, String eTag,
+    public InternalBlobChangefeedEventData(String api, String clientRequestId, String requestId, String eTag,
         String contentType, Long contentLength, BlobType blobType, Long contentOffset, String destinationUrl,
         String sourceUrl, String blobUrl, boolean recursive, String sequencer, String blobVersion,
         String containerVersion, String restoredContainerVersion, AccessTier blobAccessTier,

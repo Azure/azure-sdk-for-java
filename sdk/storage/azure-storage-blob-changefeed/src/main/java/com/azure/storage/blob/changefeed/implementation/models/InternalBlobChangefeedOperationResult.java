@@ -12,7 +12,7 @@ import java.util.Objects;
 /**
  * This class contains properties of a BlobChangefeedOperationResult.
  */
-final class InternalBlobChangefeedOperationResult implements BlobChangefeedOperationResult {
+public class InternalBlobChangefeedOperationResult implements BlobChangefeedOperationResult {
 
     private final AccessTier destinationAccessTier;
     private final boolean async;
@@ -25,7 +25,7 @@ final class InternalBlobChangefeedOperationResult implements BlobChangefeedOpera
      * @param async Whether the operation was asynchronous.
      * @param copyId The copy id.
      */
-    private InternalBlobChangefeedOperationResult(AccessTier destinationAccessTier, boolean async, String copyId) {
+    public InternalBlobChangefeedOperationResult(AccessTier destinationAccessTier, boolean async, String copyId) {
         this.destinationAccessTier = destinationAccessTier;
         this.async = async;
         this.copyId = copyId;
