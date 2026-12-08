@@ -74,7 +74,7 @@ public final class DeploymentsImpl {
      * The interface defining all the services for AIProjectClientDeployments to be used by the proxy service to perform
      * REST calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AIProjectClientDeployments")
     public interface DeploymentsService {
 

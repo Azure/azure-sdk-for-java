@@ -77,7 +77,7 @@ BetaModelsClient modelsClient = builder.beta().buildBetaModelsClient();
 BetaRedTeamsClient redTeamsClient = builder.beta().buildBetaRedTeamsClient();
 BetaRoutinesClient routinesClient = builder.beta().buildBetaRoutinesClient();
 BetaSchedulesClient schedulesClient = builder.beta().buildBetaSchedulesClient();
-BetaSkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
+SkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
 ```
 
 In the particular case of the `Evals` feature, this client library exposes [OpenAI's official SDK][openai_java_sdk] directly, so you can use the [official OpenAI docs][openai_api_docs] to access this feature.

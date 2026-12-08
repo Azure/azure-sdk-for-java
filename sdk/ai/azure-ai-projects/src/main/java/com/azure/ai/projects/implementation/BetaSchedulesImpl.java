@@ -77,7 +77,7 @@ public final class BetaSchedulesImpl {
      * The interface defining all the services for AIProjectClientBetaSchedules to be used by the proxy service to
      * perform REST calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AIProjectClientBetaSchedules")
     public interface BetaSchedulesService {
 

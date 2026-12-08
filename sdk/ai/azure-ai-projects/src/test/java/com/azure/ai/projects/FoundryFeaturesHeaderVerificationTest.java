@@ -155,7 +155,7 @@ public class FoundryFeaturesHeaderVerificationTest {
     public void betaSkillDeletesDiscardBodyAndPreserveResponse(boolean version) {
         RecordingHttpClient httpClient = new RecordingHttpClient(
             request -> jsonResponse(request, "{\"id\":\"skill-1\",\"name\":\"skill\",\"deleted\":true}"));
-        BetaSkillsClient client = createBuilder(httpClient).beta().buildBetaSkillsClient();
+        SkillsClient client = createBuilder(httpClient).beta().buildBetaSkillsClient();
         RequestOptions options
             = new RequestOptions().addHeader(HttpHeaderName.fromString("X-Delete-Test"), "preserved");
 
@@ -185,7 +185,7 @@ public class FoundryFeaturesHeaderVerificationTest {
     public void betaSkillAsyncDeletesDiscardBodyAndComplete(boolean version) {
         RecordingHttpClient httpClient = new RecordingHttpClient(
             request -> jsonResponse(request, "{\"id\":\"skill-1\",\"name\":\"skill\",\"deleted\":true}"));
-        BetaSkillsAsyncClient client = createBuilder(httpClient).beta().buildBetaSkillsAsyncClient();
+        SkillsAsyncClient client = createBuilder(httpClient).beta().buildBetaSkillsAsyncClient();
         RequestOptions options
             = new RequestOptions().addHeader(HttpHeaderName.fromString("X-Delete-Test"), "preserved");
 

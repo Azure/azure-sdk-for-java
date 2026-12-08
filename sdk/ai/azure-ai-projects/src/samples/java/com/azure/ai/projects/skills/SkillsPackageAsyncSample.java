@@ -3,7 +3,7 @@
 package com.azure.ai.projects.skills;
 
 import com.azure.ai.projects.AIProjectClientBuilder;
-import com.azure.ai.projects.BetaSkillsAsyncClient;
+import com.azure.ai.projects.SkillsAsyncClient;
 import com.azure.ai.projects.models.CreateSkillVersionFromFilesBody;
 import com.azure.ai.projects.models.SkillFileDetails;
 import com.azure.ai.projects.models.SkillDetails;
@@ -25,7 +25,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Sample demonstrating uploading and downloading a skill package using the asynchronous BetaSkillsAsyncClient.
+ * Sample demonstrating uploading and downloading a skill package using the asynchronous SkillsAsyncClient.
  *
  * <p>Skills are a preview feature. Before running, set the following environment variable:</p>
  * <ul>
@@ -35,7 +35,7 @@ import java.util.zip.ZipOutputStream;
 public class SkillsPackageAsyncSample {
     private static final String SKILL_NAME = "java-sample-skill-package";
 
-    private static final BetaSkillsAsyncClient SKILLS_ASYNC_CLIENT = new AIProjectClientBuilder()
+    private static final SkillsAsyncClient SKILLS_ASYNC_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
         .beta().buildBetaSkillsAsyncClient();

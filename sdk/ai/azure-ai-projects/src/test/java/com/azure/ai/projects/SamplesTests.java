@@ -37,7 +37,7 @@ public class SamplesTests extends ClientTestBase {
     @ParameterizedTest(name = DISPLAY_NAME_WITH_ARGUMENTS)
     @MethodSource("com.azure.ai.projects.TestUtils#getTestParameters")
     public void skillsPackageSample(HttpClient httpClient, AIProjectsServiceVersion serviceVersion) throws IOException {
-        BetaSkillsClient skillsClient = getClientBuilder(httpClient, serviceVersion).beta().buildBetaSkillsClient();
+        SkillsClient skillsClient = getClientBuilder(httpClient, serviceVersion).beta().buildBetaSkillsClient();
         String skillName = SAMPLE_SKILL_NAME;
 
         try {
@@ -74,7 +74,7 @@ public class SamplesTests extends ClientTestBase {
     @MethodSource("com.azure.ai.projects.TestUtils#getTestParameters")
     public void skillsPackageAsyncSample(HttpClient httpClient, AIProjectsServiceVersion serviceVersion)
         throws IOException {
-        BetaSkillsAsyncClient skillsAsyncClient
+        SkillsAsyncClient skillsAsyncClient
             = getClientBuilder(httpClient, serviceVersion).beta().buildBetaSkillsAsyncClient();
         String skillName = SAMPLE_SKILL_ASYNC_NAME;
 

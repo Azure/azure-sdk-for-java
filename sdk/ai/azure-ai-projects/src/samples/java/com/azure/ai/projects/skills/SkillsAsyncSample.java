@@ -3,7 +3,7 @@
 package com.azure.ai.projects.skills;
 
 import com.azure.ai.projects.AIProjectClientBuilder;
-import com.azure.ai.projects.BetaSkillsAsyncClient;
+import com.azure.ai.projects.SkillsAsyncClient;
 import com.azure.ai.projects.models.SkillDetails;
 import com.azure.ai.projects.models.SkillInlineContent;
 import com.azure.ai.projects.models.SkillVersion;
@@ -13,7 +13,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Sample demonstrating CRUD operations on Skills using the asynchronous BetaSkillsAsyncClient.
+ * Sample demonstrating CRUD operations on Skills using the asynchronous SkillsAsyncClient.
  *
  * <p>Skills are a preview feature. Before running, set the following environment variable:
  * <ul>
@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
  */
 public class SkillsAsyncSample {
 
-    private static BetaSkillsAsyncClient skillsAsyncClient
+    private static SkillsAsyncClient skillsAsyncClient
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())

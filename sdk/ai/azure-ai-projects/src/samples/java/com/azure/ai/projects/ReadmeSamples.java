@@ -41,7 +41,7 @@ public final class ReadmeSamples {
         BetaRedTeamsClient redTeamsClient = builder.beta().buildBetaRedTeamsClient();
         BetaRoutinesClient routinesClient = builder.beta().buildBetaRoutinesClient();
         BetaSchedulesClient schedulesClient = builder.beta().buildBetaSchedulesClient();
-        BetaSkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
+        SkillsClient skillsClient = builder.beta().buildBetaSkillsClient();
         // END: com.azure.ai.projects.clientInitialization
 
         // BEGIN: com.azure.ai.projects.evalsServices

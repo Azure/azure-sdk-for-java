@@ -3,7 +3,7 @@
 package com.azure.ai.projects.skills;
 
 import com.azure.ai.projects.AIProjectClientBuilder;
-import com.azure.ai.projects.BetaSkillsClient;
+import com.azure.ai.projects.SkillsClient;
 import com.azure.ai.projects.models.CreateSkillVersionFromFilesBody;
 import com.azure.ai.projects.models.SkillFileDetails;
 import com.azure.ai.projects.models.SkillDetails;
@@ -23,7 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Sample demonstrating uploading and downloading a skill package using the synchronous BetaSkillsClient.
+ * Sample demonstrating uploading and downloading a skill package using the synchronous SkillsClient.
  *
  * <p>Skills are a preview feature. Before running, set the following environment variable:</p>
  * <ul>
@@ -33,7 +33,7 @@ import java.util.zip.ZipOutputStream;
 public class SkillsPackageSample {
     private static final String SKILL_NAME = "java-sample-skill-package";
 
-    private static final BetaSkillsClient SKILLS_CLIENT = new AIProjectClientBuilder()
+    private static final SkillsClient SKILLS_CLIENT = new AIProjectClientBuilder()
         .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
         .credential(new DefaultAzureCredentialBuilder().build())
         .beta().buildBetaSkillsClient();

@@ -3,7 +3,7 @@
 package com.azure.ai.projects.skills;
 
 import com.azure.ai.projects.AIProjectClientBuilder;
-import com.azure.ai.projects.BetaSkillsClient;
+import com.azure.ai.projects.SkillsClient;
 import com.azure.ai.projects.models.SkillDetails;
 import com.azure.ai.projects.models.SkillInlineContent;
 import com.azure.ai.projects.models.SkillVersion;
@@ -12,7 +12,7 @@ import com.azure.core.util.Configuration;
 import com.azure.identity.DefaultAzureCredentialBuilder;
 
 /**
- * Sample demonstrating CRUD operations on Skills using the synchronous BetaSkillsClient.
+ * Sample demonstrating CRUD operations on Skills using the synchronous SkillsClient.
  *
  * <p>Skills are a preview feature. Before running, set the following environment variable:
  * <ul>
@@ -21,7 +21,7 @@ import com.azure.identity.DefaultAzureCredentialBuilder;
  */
 public class SkillsSample {
 
-    private static BetaSkillsClient skillsClient
+    private static SkillsClient skillsClient
         = new AIProjectClientBuilder()
             .endpoint(Configuration.getGlobalConfiguration().get("FOUNDRY_PROJECT_ENDPOINT", "endpoint"))
             .credential(new DefaultAzureCredentialBuilder().build())
