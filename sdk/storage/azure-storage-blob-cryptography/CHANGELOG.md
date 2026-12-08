@@ -1,17 +1,11 @@
 # Release History
 
-## 12.37.0-beta.2 (Unreleased)
-
-### Features Added
-
-### Breaking Changes
+## 12.36.3 (2026-12-08)
 
 ### Bugs Fixed
 - Fixed a bug where `requiresEncryption(true)` was not enforced for ranged downloads, `openInputStream`, and
   `downloadToFile` on `EncryptedBlobClient` and `EncryptedBlobAsyncClient`. These downloads now throw an
   `IllegalStateException` when the downloaded data is not encrypted, matching full-blob downloads.
-
-### Other Changes
 
 ## 12.37.0-beta.1 (2026-11-05)
 
