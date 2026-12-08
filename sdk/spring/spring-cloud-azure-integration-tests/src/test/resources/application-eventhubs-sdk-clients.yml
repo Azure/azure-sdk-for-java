@@ -1,4 +1,10 @@
 spring:
+  autoconfigure:
+    exclude:
+      # exclude these two configurations to avoid activating the Spring Cloud Stream Binder, which will be
+      # activated unintentionally by error handler (which is a Consumer<> bean)
+      - org.springframework.cloud.stream.config.BindingServiceConfiguration
+      - org.springframework.cloud.stream.function.FunctionConfiguration
   cloud:
     azure:
       credential:
