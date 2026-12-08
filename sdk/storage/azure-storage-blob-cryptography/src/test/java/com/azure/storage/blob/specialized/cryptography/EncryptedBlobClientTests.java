@@ -11,18 +11,14 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.core.test.http.NoOpHttpClient;
-import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
 import com.azure.json.JsonProviders;
 import com.azure.json.JsonWriter;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobClientBuilder;
-// TODO: Re-enable when getLayout is made public.
-// import com.azure.storage.blob.implementation.util.BlobLayoutRange;
 import com.azure.storage.blob.models.BlobRange;
 import com.azure.storage.blob.models.BlobRequestConditions;
 import com.azure.storage.blob.models.BlobStorageException;
-import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
 import com.azure.storage.blob.options.BlobInputStreamOptions;
 import com.azure.storage.blob.specialized.BlobInputStream;
@@ -32,15 +28,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.test.StepVerifier;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-// TODO: Re-enable when getLayout is made public.
-// import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -61,10 +52,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class EncryptedBlobClientTests {
     private static final String ENDPOINT = "https://account.blob.core.windows.net";
     private static final String ETAG = "0x8DABC";
-    private static final byte[] LAYOUT_BODY = ("<?xml version=\"1.0\" encoding=\"utf-8\"?>"
-        + "<BlobLayout><Ranges><Range Start=\"0\" End=\"99\" EndpointIndex=\"0\" /></Ranges>"
-        + "<Endpoints><Endpoint Index=\"0\" Value=\"https://host-a:443\" /></Endpoints></BlobLayout>")
-            .getBytes(StandardCharsets.UTF_8);
     private static final String REQUIRES_ENCRYPTION_MESSAGE
         = "'requiresEncryption' set to true but downloaded data is not encrypted.";
     private static final byte[] PLAINTEXT
@@ -135,71 +122,6 @@ public class EncryptedBlobClientTests {
 
         assertArrayEquals(plaintext, encryptedBlobClient.downloadContent().toBytes());
     }
-
-    // TODO: Delete when getLayout is made public; replaced by encryptedClientGetLayoutBypassesDecryption below.
-    @Test
-    void encryptedClientLayoutRequestBypassesDecryption() {
-        EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-        EncryptedBlobClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobClient();
-
-        try (HttpResponse response = encryptedBlobClient.getHttpPipeline()
-            .sendSync(new HttpRequest(HttpMethod.GET, encryptedBlobClient.getBlobUrl() + "?comp=layout"),
-                Context.NONE)) {
-            assertArrayEquals(LAYOUT_BODY, response.getBodyAsByteArray().block());
-        }
-        assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    }
-
-    // TODO: Delete when getLayout is made public; replaced by encryptedAsyncClientGetLayoutBypassesDecryption below.
-    @Test
-    void encryptedAsyncClientLayoutRequestBypassesDecryption() {
-        EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-        EncryptedBlobAsyncClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobAsyncClient();
-
-        StepVerifier
-            .create(encryptedBlobClient.getHttpPipeline()
-                .send(new HttpRequest(HttpMethod.GET, encryptedBlobClient.getBlobUrl() + "?comp=layout"))
-                .flatMap(response -> response.getBodyAsByteArray().doFinally(signal -> response.close())))
-            .assertNext(body -> assertArrayEquals(LAYOUT_BODY, body))
-            .verifyComplete();
-
-        assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    }
-
-    // TODO: Delete when getLayout is made public.
-    @ParameterizedTest
-    @ValueSource(classes = { EncryptedBlobClient.class, EncryptedBlobAsyncClient.class })
-    void encryptedClientsDoNotExposeGetLayout(Class<?> clientClass) {
-        assertThrows(NoSuchMethodException.class, () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class));
-        assertThrows(NoSuchMethodException.class,
-            () -> clientClass.getMethod("getLayout", BlobGetLayoutOptions.class, Context.class));
-    }
-
-    // TODO: Re-enable when getLayout is made public.
-    // @Test
-    // void encryptedClientGetLayoutBypassesDecryption() {
-    //     EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-    //     EncryptedBlobClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobClient();
-    //
-    //     BlobLayoutRange layoutRange
-    //         = encryptedBlobClient.getLayout(null).stream().findFirst().orElseThrow(AssertionError::new);
-    //
-    //     assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint());
-    //     assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    // }
-
-    // TODO: Re-enable when getLayout is made public.
-    // @Test
-    // void encryptedAsyncClientGetLayoutBypassesDecryption() {
-    //     EncryptedLayoutHttpClient httpClient = new EncryptedLayoutHttpClient();
-    //     EncryptedBlobAsyncClient encryptedBlobClient = createBuilder(httpClient).buildEncryptedBlobAsyncClient();
-    //
-    //     StepVerifier.create(encryptedBlobClient.getLayout(null).next())
-    //         .assertNext(layoutRange -> assertEquals(URI.create("https://host-a:443"), layoutRange.getEndpoint()))
-    //         .verifyComplete();
-    //
-    //     assertTrue(httpClient.requestUrl.get().contains("comp=layout"));
-    // }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("downloadPathSupplier")
@@ -499,20 +421,6 @@ public class EncryptedBlobClientTests {
             if (encryptionData != null) {
                 headers.set(CryptographyConstants.ENCRYPTION_METADATA_HEADER, encryptionData);
             }
-        }
-    }
-
-    private static final class EncryptedLayoutHttpClient implements HttpClient {
-        private final AtomicReference<String> requestUrl = new AtomicReference<>();
-
-        @Override
-        public Mono<HttpResponse> send(HttpRequest request) {
-            requestUrl.set(request.getUrl().toString());
-            HttpHeaders headers
-                = new HttpHeaders().set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(LAYOUT_BODY.length))
-                    .set(HttpHeaderName.CONTENT_TYPE, "application/xml")
-                    .set(CryptographyConstants.ENCRYPTION_METADATA_HEADER, "encryption metadata");
-            return Mono.just(new MockHttpResponse(request, 200, headers, LAYOUT_BODY));
         }
     }
 }
