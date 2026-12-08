@@ -4,13 +4,12 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.generated;
 
-import com.azure.resourcemanager.compute.workloadmanager.models.ExecutionIdentityScope;
+import com.azure.resourcemanager.compute.workloadmanager.models.EgressMode;
 import com.azure.resourcemanager.compute.workloadmanager.models.ManagedRuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.ManagedRuntimeProfile;
 import com.azure.resourcemanager.compute.workloadmanager.models.ReferencedRuntimeBindingProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingKind;
-import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeIdentityProfile;
-import com.azure.resourcemanager.compute.workloadmanager.models.ServiceManagedExecutionIdentity;
+import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeNetworkProfile;
 
 /**
  * Samples for RuntimeBindings CreateOrUpdate.
@@ -28,7 +27,6 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("customer-aks")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ReferencedRuntimeBindingProperties().withResourceId(
                 "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/aks-rg/providers/Microsoft.ContainerService/managedClusters/aks-prod"))
@@ -48,11 +46,9 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("serverless-default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ManagedRuntimeBindingProperties()
-                .withIdentityProfile(new RuntimeIdentityProfile().withExecutionIdentity(
-                    new ServiceManagedExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
+                .withNetworkProfile(new RuntimeNetworkProfile().withEgressMode(EgressMode.SERVICE_MANAGED))
                 .withManagedProfile(new ManagedRuntimeProfile().withProvider("ACI")))
             .withKind(RuntimeBindingKind.SERVERLESS_CONTAINERS)
             .create();
@@ -70,7 +66,6 @@ public final class RuntimeBindingsCreateOrUpdateSamples {
         com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerManager manager) {
         manager.runtimeBindings()
             .define("kubernetes-default")
-            .withRegion("eastus2")
             .withExistingWorkloadSpace("rg-workload", "managed-agents-prod")
             .withProperties(new ManagedRuntimeBindingProperties()
                 .withManagedProfile(new ManagedRuntimeProfile().withOffering("Automatic")))
