@@ -85,7 +85,7 @@ public final class BetaMemoryStoresImpl {
      * The interface defining all the services for AgentsClientBetaMemoryStores to be used by the proxy service to
      * perform REST calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AgentsClientBetaMemoryStores")
     public interface BetaMemoryStoresService {
 
@@ -1524,7 +1524,6 @@ public final class BetaMemoryStoresImpl {
             () -> this.internalUpdateMemoriesWithResponseAsync(name, updateMemoriesRequest, requestOptions),
             new com.azure.ai.agents.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1636,7 +1635,6 @@ public final class BetaMemoryStoresImpl {
             () -> this.internalUpdateMemoriesWithResponse(name, updateMemoriesRequest, requestOptions),
             new com.azure.ai.agents.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1748,7 +1746,6 @@ public final class BetaMemoryStoresImpl {
             () -> this.internalUpdateMemoriesWithResponseAsync(name, updateMemoriesRequest, requestOptions),
             new com.azure.ai.agents.implementation.OperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1859,7 +1856,6 @@ public final class BetaMemoryStoresImpl {
             () -> this.internalUpdateMemoriesWithResponse(name, updateMemoriesRequest, requestOptions),
             new com.azure.ai.agents.implementation.SyncOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)

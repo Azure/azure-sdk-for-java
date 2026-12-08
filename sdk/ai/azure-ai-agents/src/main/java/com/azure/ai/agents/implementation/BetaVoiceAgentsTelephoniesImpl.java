@@ -86,7 +86,7 @@ public final class BetaVoiceAgentsTelephoniesImpl {
      * The interface defining all the services for AgentsClientBetaVoiceAgentsTelephonies to be used by the proxy
      * service to perform REST calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AgentsClientBetaVoiceAgentsTelephonies")
     public interface BetaVoiceAgentsTelephoniesService {
 
@@ -804,7 +804,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.createCampaignWithResponseAsync(agentName, campaignName, campaign, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -999,7 +998,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.createCampaignWithResponse(agentName, campaignName, campaign, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1194,7 +1192,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.createCampaignWithResponseAsync(agentName, campaignName, campaign, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -1388,7 +1385,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.createCampaignWithResponse(agentName, campaignName, campaign, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2335,7 +2331,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.cancelCampaignWithResponseAsync(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2415,7 +2410,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.cancelCampaignWithResponse(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2495,7 +2489,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.cancelCampaignWithResponseAsync(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2574,7 +2567,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.cancelCampaignWithResponse(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2685,7 +2677,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.deleteCampaignWithResponseAsync(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2728,7 +2719,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.deleteCampaignWithResponse(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2771,7 +2761,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.deleteCampaignWithResponseAsync(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.CampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)
@@ -2814,7 +2803,6 @@ public final class BetaVoiceAgentsTelephoniesImpl {
             () -> this.deleteCampaignWithResponse(agentName, campaignName, ifMatch, requestOptions),
             new com.azure.ai.agents.implementation.SyncCampaignOperationLocationPollingStrategy<>(
                 new PollingStrategyOptions(this.client.getHttpPipeline())
-                    .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
                     .setContext(requestOptions != null && requestOptions.getContext() != null
                         ? requestOptions.getContext()
                         : Context.NONE)

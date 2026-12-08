@@ -67,4 +67,10 @@ public final class AgentEndpointAuthorizationSchemeType
      */
     @Generated
     public static final AgentEndpointAuthorizationSchemeType BOT_SERVICE_TENANT = fromString("BotServiceTenant");
+
+    /**
+     * Use the Autopilot's instance read policy to authorize inbound Activity Protocol messages.
+     */
+    @Generated
+    public static final AgentEndpointAuthorizationSchemeType ACCESS_BOUNDARY = fromString("AccessBoundary");
 }

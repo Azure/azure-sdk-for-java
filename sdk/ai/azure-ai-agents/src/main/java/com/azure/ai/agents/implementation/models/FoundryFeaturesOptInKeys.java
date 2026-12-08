@@ -61,7 +61,12 @@ public enum FoundryFeaturesOptInKeys {
     /**
      * Enum value FineTuningSessions=V1Preview.
      */
-    FINETUNING_SESSIONS_V1_PREVIEW("FineTuningSessions=V1Preview");
+    FINETUNING_SESSIONS_V1_PREVIEW("FineTuningSessions=V1Preview"),
+
+    /**
+     * Connection authorizations preview: get, grant, and revoke a user's authorization of a connection for an agent.
+     */
+    CONNECTION_AUTHORIZATIONS_V1_PREVIEW("ConnectionAuthorizations=V1Preview");
 
     /**
      * The actual serialized value for a FoundryFeaturesOptInKeys instance.

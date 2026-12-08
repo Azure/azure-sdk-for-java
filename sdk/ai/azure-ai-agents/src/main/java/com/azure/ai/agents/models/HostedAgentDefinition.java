@@ -126,6 +126,7 @@ public final class HostedAgentDefinition extends AgentDefinition {
         jsonWriter.writeJsonField("telemetry_config", this.telemetryConfig);
         jsonWriter.writeJsonField("session_configuration", this.sessionConfiguration);
         jsonWriter.writeBooleanField("enable_memory_snapshot", this.memorySnapshotEnabled);
+        jsonWriter.writeJsonField("egress_policy", this.egressPolicy);
         return jsonWriter.writeEndObject();
     }
 
@@ -152,6 +153,7 @@ public final class HostedAgentDefinition extends AgentDefinition {
             TelemetryConfig telemetryConfig = null;
             SessionConfiguration sessionConfiguration = null;
             Boolean memorySnapshotEnabled = null;
+            EgressPolicy egressPolicy = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -177,6 +179,8 @@ public final class HostedAgentDefinition extends AgentDefinition {
                     sessionConfiguration = SessionConfiguration.fromJson(reader);
                 } else if ("enable_memory_snapshot".equals(fieldName)) {
                     memorySnapshotEnabled = reader.getNullable(JsonReader::getBoolean);
+                } else if ("egress_policy".equals(fieldName)) {
+                    egressPolicy = EgressPolicy.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
@@ -191,6 +195,7 @@ public final class HostedAgentDefinition extends AgentDefinition {
             deserializedHostedAgentDefinition.telemetryConfig = telemetryConfig;
             deserializedHostedAgentDefinition.sessionConfiguration = sessionConfiguration;
             deserializedHostedAgentDefinition.memorySnapshotEnabled = memorySnapshotEnabled;
+            deserializedHostedAgentDefinition.egressPolicy = egressPolicy;
             return deserializedHostedAgentDefinition;
         });
     }
@@ -396,6 +401,40 @@ public final class HostedAgentDefinition extends AgentDefinition {
     @Generated
     public HostedAgentDefinition setMemorySnapshotEnabled(Boolean memorySnapshotEnabled) {
         this.memorySnapshotEnabled = memorySnapshotEnabled;
+        return this;
+    }
+
+    /*
+     * Egress settings for this agent version. `credential_rules` say which credential Foundry may deliver and where
+     * egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`.
+     */
+    @Generated
+    @Beta(warningText = "Preview API. EgressCredentialRules=V1Preview")
+    private EgressPolicy egressPolicy;
+
+    /**
+     * Get the egressPolicy property: Egress settings for this agent version. `credential_rules` say which credential
+     * Foundry may deliver and where egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`.
+     *
+     * @return the egressPolicy value.
+     */
+    @Generated
+    @Beta(warningText = "Preview API. EgressCredentialRules=V1Preview")
+    public EgressPolicy getEgressPolicy() {
+        return this.egressPolicy;
+    }
+
+    /**
+     * Set the egressPolicy property: Egress settings for this agent version. `credential_rules` say which credential
+     * Foundry may deliver and where egress may use it. Requires `Foundry-Features: EgressCredentialRules=V1Preview`.
+     *
+     * @param egressPolicy the egressPolicy value to set.
+     * @return the HostedAgentDefinition object itself.
+     */
+    @Generated
+    @Beta(warningText = "Preview API. EgressCredentialRules=V1Preview")
+    public HostedAgentDefinition setEgressPolicy(EgressPolicy egressPolicy) {
+        this.egressPolicy = egressPolicy;
         return this;
     }
 }

@@ -79,7 +79,7 @@ public final class ToolboxesImpl {
      * The interface defining all the services for AgentsClientToolboxes to be used by the proxy service to perform REST
      * calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AgentsClientToolboxes")
     public interface ToolboxesService {
 

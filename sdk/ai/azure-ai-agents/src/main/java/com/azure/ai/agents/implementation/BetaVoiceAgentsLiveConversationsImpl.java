@@ -76,7 +76,7 @@ public final class BetaVoiceAgentsLiveConversationsImpl {
      * The interface defining all the services for AgentsClientBetaVoiceAgentsLiveConversations to be used by the proxy
      * service to perform REST calls.
      */
-    @Host("{endpoint}")
+    @Host("{project_endpoint}")
     @ServiceInterface(name = "AgentsClientBetaVoiceAgentsLiveConversations")
     public interface BetaVoiceAgentsLiveConversationsService {
 

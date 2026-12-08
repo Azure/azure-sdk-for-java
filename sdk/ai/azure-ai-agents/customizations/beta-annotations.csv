@@ -3,7 +3,9 @@ class;com.azure.ai.agents.models.A2APreviewTool;Preview API. preview_tool;
 class;com.azure.ai.agents.models.A2APreviewToolboxTool;Preview API. preview_tool;
 class;com.azure.ai.agents.models.A2AToolCall;Preview API. preview_tool;
 class;com.azure.ai.agents.models.A2AToolCallOutput;Preview API. preview_tool;
+class;com.azure.ai.agents.models.AccessBoundaryAuthorizationScheme;Preview API. DigitalWorker=V1Preview;
 field;com.azure.ai.agents.models.AgentDetails;Preview API. DigitalWorker=V1Preview;digital_worker_type
+field;com.azure.ai.agents.models.AgentEndpointConfig;Preview API. DigitalWorker=V1Preview;authorization_schemes
 class;com.azure.ai.agents.models.AgentHarness;Preview API. GitHubCopilot=V1Preview, MicrosoftCopilot=V1Preview;
 field;com.azure.ai.agents.models.AgentVersionDetails;Preview API. DraftAgents=V1Preview;draft
 field;com.azure.ai.agents.models.AzureCreateResponseDetails;Preview API. ModelRouterControls=V1Preview;model_selection_details
@@ -28,6 +30,7 @@ class;com.azure.ai.agents.models.FabricIqPreviewToolboxTool;Preview API. preview
 field;com.azure.ai.agents.models.GenerateVoiceAgentRequest;Preview API. DraftAgents=V1Preview;draft
 class;com.azure.ai.agents.models.GitHubCopilotHarness;Preview API. GitHubCopilot=V1Preview;
 class;com.azure.ai.agents.models.GitHubCopilotToolsetPreview;Preview API. GitHubCopilot=V1Preview;
+field;com.azure.ai.agents.models.HostedAgentDefinition;Preview API. EgressCredentialRules=V1Preview;egress_policy
 field;com.azure.ai.agents.models.HostedAgentDefinition;Preview API. A2AAgents=V1Preview;protocol_versions
 class;com.azure.ai.agents.models.InlineVoiceSubagent;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveAllowedServerEventParam;Preview API. VoiceAgents=V1Preview;
@@ -131,6 +134,8 @@ class;com.azure.ai.agents.models.LiveServerEventLiveSessionUpdated;Preview API. 
 class;com.azure.ai.agents.models.LiveServerEventLiveSessionUsageUpdated;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveServerEventLiveThinkingAppended;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveServerEventLiveTransportAnswered;Preview API. VoiceAgents=V1Preview;
+class;com.azure.ai.agents.models.LiveServerEventLiveTransportDtmfReceived;Preview API. VoiceAgents=V1Preview;
+class;com.azure.ai.agents.models.LiveServerEventLiveTransportDtmfSent;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveServerEventLiveTransportFailed;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveServerEventLiveTransportRinging;Preview API. VoiceAgents=V1Preview;
 class;com.azure.ai.agents.models.LiveServerEventType;Preview API. VoiceAgents=V1Preview;
@@ -196,6 +201,7 @@ class;com.azure.ai.agents.models.ModelSelectionDetails;Preview API. ModelRouterC
 class;com.azure.ai.agents.models.ProceduralMemoryItem;Preview API. MemoryStores=V1Preview;
 field;com.azure.ai.agents.models.PromptAgentDefinition;Preview API. GitHubCopilot=V1Preview, MicrosoftCopilot=V1Preview;harness
 field;com.azure.ai.agents.models.PromptAgentDefinition;Preview API. Skills=V1Preview;skills
+class;com.azure.ai.agents.models.ReadAccessPolicy;Preview API. DigitalWorker=V1Preview;
 class;com.azure.ai.agents.models.ReminderPreviewToolboxTool;Preview API. preview_tool;
 field;com.azure.ai.agents.models.Response;Preview API. ModelRouterControls=V1Preview;model_selection_details
 field;com.azure.ai.agents.models.RoutingConfiguration;Preview API. ModelRouterControls=V1Preview;require_parameters
