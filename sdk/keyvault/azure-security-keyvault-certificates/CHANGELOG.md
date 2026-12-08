@@ -1,6 +1,6 @@
 # Release History
 
-## 4.11.2 (Unreleased)
+## 4.11.2 (2026-12-08)
 
 ### Bugs Fixed
 
