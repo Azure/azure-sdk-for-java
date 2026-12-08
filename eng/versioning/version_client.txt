@@ -380,7 +380,7 @@ com.azure.resourcemanager:azure-resourcemanager-baremetalinfrastructure;1.0.0;1.
 com.azure.resourcemanager:azure-resourcemanager-quota;2.0.0;2.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-extendedlocation;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-storagepool;1.0.0;1.1.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-dataprotection;1.6.0;1.7.0-beta.2
+com.azure.resourcemanager:azure-resourcemanager-dataprotection;1.6.0;1.7.0
 com.azure.resourcemanager:azure-resourcemanager-desktopvirtualization;1.2.0;1.3.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-loadtesting;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-automanage;1.0.0;1.1.0-beta.1
@@ -502,7 +502,7 @@ com.azure.resourcemanager:azure-resourcemanager-containerregistry-tasks;1.0.0-be
 com.azure.resourcemanager:azure-resourcemanager-edgeactions;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-computebulkactions;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-artifactsigning;1.0.0;1.1.0-beta.2
-com.azure.resourcemanager:azure-resourcemanager-appnetwork;1.0.0-beta.2;1.0.0-beta.3
+com.azure.resourcemanager:azure-resourcemanager-appnetwork;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-servicegroups;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-horizondb;1.0.0-beta.4;1.0.0-beta.5
 com.azure.resourcemanager:azure-resourcemanager-relationships;1.0.0;1.1.0-beta.1
@@ -512,7 +512,7 @@ com.azure.resourcemanager:azure-resourcemanager-monitor-workspaces;1.0.0;1.1.0-b
 com.azure.resourcemanager:azure-resourcemanager-programenrollment;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-resiliencemanagement;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-napsteromniagentapi;1.0.0-beta.1;1.0.0-beta.2
-com.azure.resourcemanager:azure-resourcemanager-compute-bulkactions;1.0.0-beta.8;1.0.0-beta.9
+com.azure.resourcemanager:azure-resourcemanager-compute-bulkactions;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-commvaultcontentstore;1.1.0;1.2.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-billing-trust;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-containerservicepreparedimgspec;1.0.0-beta.1;1.0.0-beta.2
@@ -525,7 +525,7 @@ com.azure.resourcemanager:azure-resourcemanager-edgeoperator;1.0.0-beta.1;1.0.0-
 com.azure.resourcemanager:azure-resourcemanager-resources-deployments;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-resources-policy;1.0.0;1.1.0-beta.1
 com.azure.resourcemanager:azure-resourcemanager-resources-templatespecs;1.0.0;1.1.0-beta.1
-com.azure.resourcemanager:azure-resourcemanager-compute-workloadmanager;1.0.0-beta.1;1.0.0-beta.2
+com.azure.resourcemanager:azure-resourcemanager-compute-workloadmanager;1.0.0-beta.2;1.0.0-beta.3
 com.azure.resourcemanager:azure-resourcemanager-koreaiartemis;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-datatransfer;1.0.0-beta.1;1.0.0-beta.2
 com.azure.resourcemanager:azure-resourcemanager-sovereign;1.0.0-beta.1;1.0.0-beta.2

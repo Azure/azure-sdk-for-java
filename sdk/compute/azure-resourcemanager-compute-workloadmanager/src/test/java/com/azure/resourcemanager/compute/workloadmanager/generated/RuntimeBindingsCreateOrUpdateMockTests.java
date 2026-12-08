@@ -20,8 +20,6 @@ import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeIdentityP
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeNetworkProfile;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.util.HashMap;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -30,7 +28,7 @@ public final class RuntimeBindingsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"fclhaaxdbabphlwr\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"thsu\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"ServerlessContainers\",\"location\":\"yazttbtwwrqpue\",\"tags\":{\"fey\":\"zywbiex\",\"ujwb\":\"eaxib\"},\"id\":\"qwalmuzyoxaepd\",\"name\":\"zjancuxr\",\"type\":\"d\"}";
+            = "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"qig\",\"state\":\"Ready\",\"ownership\":\"Referenced\",\"message\":\"vhqlkthumaqo\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"duiertgcc\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"Kubernetes\",\"id\":\"l\",\"name\":\"ssl\",\"type\":\"lfmmdnbbglzpswi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -40,36 +38,20 @@ public final class RuntimeBindingsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuntimeBinding response = manager.runtimeBindings()
-            .define("ispnqzahmgkbrp")
-            .withRegion("ebf")
-            .withExistingWorkloadSpace("gr", "wflzlfbxzpuzy")
-            .withTags(mapOf("rcvpnazzmhjrunmp", "rbu"))
+            .define("sotftpvj")
+            .withExistingWorkloadSpace("birx", "pybsrfbjfdtw")
             .withProperties(new RuntimeBindingProperties()
                 .withIdentityProfile(new RuntimeIdentityProfile()
                     .withExecutionIdentity(new ExecutionIdentity().withScope(ExecutionIdentityScope.SANDBOX_GROUP)))
-                .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("qagnbuyn")
-                    .withEgressMode(EgressMode.CUSTOMER_MANAGED)))
-            .withKind(RuntimeBindingKind.SERVERLESS_CONTAINERS)
+                .withNetworkProfile(new RuntimeNetworkProfile().withSubnetResourceId("jewgdrjerv")
+                    .withEgressMode(EgressMode.SERVICE_MANAGED)))
+            .withKind(RuntimeBindingKind.KUBERNETES)
             .create();
 
-        Assertions.assertEquals("yazttbtwwrqpue", response.location());
-        Assertions.assertEquals("zywbiex", response.tags().get("fey"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             response.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("thsu", response.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals("duiertgcc", response.properties().networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, response.properties().networkProfile().egressMode());
-        Assertions.assertEquals(RuntimeBindingKind.SERVERLESS_CONTAINERS, response.kind());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals(RuntimeBindingKind.KUBERNETES, response.kind());
     }
 }

@@ -4,6 +4,8 @@ package com.azure.spring.cloud.autoconfigure.implementation.kafka;
 
 import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
 import com.azure.spring.cloud.service.implementation.kafka.AzureKafkaPropertiesUtils;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -13,6 +15,8 @@ import org.springframework.cloud.stream.binder.kafka.properties.KafkaBinderConfi
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.azure.spring.cloud.autoconfigure.implementation.kafka.EventHubsKafkaClientConfiguration.METADATA_CLUSTER_CHECK;
+import static com.azure.spring.cloud.autoconfigure.implementation.kafka.EventHubsKafkaClientConfiguration.needsClusterCheckDefault;
 import static org.springframework.cloud.stream.binder.kafka.provisioning.KafkaTopicProvisioner.normalalizeBootPropsWithBinder;
 
 /**
@@ -61,6 +65,17 @@ class KafkaBinderConfigurationPropertiesBeanPostProcessor extends AbstractKafkaP
     @Override
     protected Logger getLogger() {
         return LOGGER;
+    }
+
+    @Override
+    protected void customizeProcess(KafkaBinderConfigurationProperties properties) {
+        // Binder metrics use the merged consumer configuration without invoking binding customizers.
+        if (needsClusterCheckDefault(properties.mergedConsumerConfiguration(), ConsumerConfig.configNames())) {
+            properties.getConsumerProperties().put(METADATA_CLUSTER_CHECK, "false");
+        }
+        if (needsClusterCheckDefault(properties.mergedProducerConfiguration(), ProducerConfig.configNames())) {
+            properties.getProducerProperties().put(METADATA_CLUSTER_CHECK, "false");
+        }
     }
 
     private Map<String, Object> mergeNonAdminProperties(Map<String, Object> mergedPropertiesWithoutDefault, Map<String, String> defaultProperties) {
