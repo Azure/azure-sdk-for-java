@@ -7,17 +7,6 @@
   `downloadToFile` on `EncryptedBlobClient` and `EncryptedBlobAsyncClient`. These downloads now throw an
   `IllegalStateException` when the downloaded data is not encrypted, matching full-blob downloads.
 
-## 12.37.0-beta.1 (2026-11-05)
-
-### Features Added
-- Added support for service version 2027-03-07.
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-storage-blob` from `12.37.2` to version `12.38.0-beta.1`.
-
 ## 12.36.2 (2026-11-03)
 
 ### Bugs Fixed
