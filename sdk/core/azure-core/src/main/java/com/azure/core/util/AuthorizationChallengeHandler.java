@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.azure.core.util.CoreUtils.bytesToHexString;
 
@@ -226,11 +227,12 @@ public class AuthorizationChallengeHandler {
      * <p>
      * Commas inside quoted string values are preserved. Surrounding quotes are removed and backslash-escaped
      * characters in quoted strings are decoded. Empty list elements, such as those produced by trailing commas, are
-     * ignored.
+     * ignored. If the header contains malformed quoted strings, such as unterminated or stray quotes, it is parsed
+     * leniently by splitting on commas and removing all quotes from values.
      *
      * @param header Authorization or Authentication header.
      * @return The Authorization or Authentication header split into its key-value pairs.
-     * @throws IllegalArgumentException If a parameter is missing an equals sign or a quoted string is malformed.
+     * @throws IllegalArgumentException If a parameter is missing an equals sign.
      */
     public static Map<String, String> parseAuthenticationOrAuthorizationHeader(String header) {
         if (CoreUtils.isNullOrEmpty(header)) {
@@ -241,6 +243,15 @@ public class AuthorizationChallengeHandler {
             header = header.split(" ", 2)[1];
         }
 
+        Map<String, String> parsed = parseQuotedHeaderParameters(header);
+        return (parsed != null) ? parsed : parseLegacyHeaderParameters(header);
+    }
+
+    /*
+     * Parses header parameters while honoring quoted strings. Returns null if the header contains malformed quoted
+     * strings or a parameter without an equals sign, letting the caller fall back to lenient parsing.
+     */
+    private static Map<String, String> parseQuotedHeaderParameters(String header) {
         List<String> parameters = new ArrayList<>();
         boolean quoted = false;
         int parameterStart = 0;
@@ -257,14 +268,46 @@ public class AuthorizationChallengeHandler {
         }
 
         if (quoted) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Quoted string was not terminated."));
+            return null;
         }
 
         if (parameterStart < header.length()) {
             parameters.add(header.substring(parameterStart));
         }
 
-        return parameters.stream().map(String::trim).filter(kvp -> !kvp.isEmpty()).map(kvp -> {
+        Map<String, String> parsed = new HashMap<>();
+        for (String parameter : parameters) {
+            String kvp = parameter.trim();
+            if (kvp.isEmpty()) {
+                continue;
+            }
+
+            String[] pieces = kvp.split("=", 2);
+            if (pieces.length != 2) {
+                return null;
+            }
+
+            String value = decodeHeaderValue(pieces[1].trim());
+            if (value == null) {
+                return null;
+            }
+
+            String key = pieces[0].trim().toLowerCase(Locale.ROOT);
+            if (parsed.containsKey(key)) {
+                throw LOGGER.logExceptionAsError(new IllegalStateException("Duplicate header parameter: " + key));
+            }
+            parsed.put(key, value);
+        }
+
+        return parsed;
+    }
+
+    /*
+     * Lenient parsing used when the header contains malformed quoted strings: split on commas, ignore empty elements
+     * and remove all quotes from values.
+     */
+    private static Map<String, String> parseLegacyHeaderParameters(String header) {
+        return Stream.of(header.split(",")).map(String::trim).filter(kvp -> !kvp.isEmpty()).map(kvp -> {
             String[] pieces = kvp.split("=", 2);
             if (pieces.length != 2) {
                 throw LOGGER
@@ -273,16 +316,19 @@ public class AuthorizationChallengeHandler {
             return pieces;
         })
             .collect(Collectors.toMap(kvpPieces -> kvpPieces[0].trim().toLowerCase(Locale.ROOT),
-                kvpPieces -> decodeHeaderValue(kvpPieces[1].trim())));
+                kvpPieces -> kvpPieces[1].trim().replace("\"", "")));
     }
 
+    /*
+     * Decodes a header parameter value, returning null if it contains a malformed quoted string.
+     */
     private static String decodeHeaderValue(String value) {
         if (!value.startsWith("\"")) {
-            return value;
+            return (value.indexOf('"') >= 0) ? null : value;
         }
 
         if (value.length() < 2 || !value.endsWith("\"")) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Quoted string was not terminated."));
+            return null;
         }
 
         StringBuilder decoded = new StringBuilder(value.length() - 2);
@@ -291,13 +337,11 @@ public class AuthorizationChallengeHandler {
             if (c == '\\') {
                 i++;
                 if (i == value.length() - 1) {
-                    throw LOGGER
-                        .logExceptionAsError(new IllegalArgumentException("Quoted string ended with an escape."));
+                    return null;
                 }
                 c = value.charAt(i);
             } else if (c == '"') {
-                throw LOGGER
-                    .logExceptionAsError(new IllegalArgumentException("Quoted string contained an unescaped quote."));
+                return null;
             }
             decoded.append(c);
         }

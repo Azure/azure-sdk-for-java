@@ -487,9 +487,43 @@ public class AuthorizationChallengeHandlerTests {
             Arguments.of("nextnonce=\"abc\", , ", 1, Collections.singletonMap(NEXT_NONCE, "abc")));
     }
 
+    /**
+     * Tests that headers with malformed quoted strings fall back to lenient parsing, matching the previous behavior.
+     */
     @ParameterizedTest
-    @ValueSource(
-        strings = { "nextnonce=\"unterminated", "nextnonce=\"escaped\\\"", "nextnonce=\"a\" \"b\"", "nextnonce" })
+    @MethodSource("malformedQuotedAuthenticationOrAuthorizationHeaderSupplier")
+    public void malformedQuotedAuthenticationOrAuthorizationHeaderIsParsedLeniently(String header,
+        Map<String, String> expectedMap) {
+        assertEquals(expectedMap, AuthorizationChallengeHandler.parseAuthenticationOrAuthorizationHeader(header));
+    }
+
+    private static Stream<Arguments> malformedQuotedAuthenticationOrAuthorizationHeaderSupplier() {
+        Map<String, String> escapedUsername = new HashMap<>();
+        escapedUsername.put("username", "user\\");
+        escapedUsername.put(REALM, "r");
+        escapedUsername.put(NONCE, "n");
+        escapedUsername.put("uri", "/");
+        escapedUsername.put(RESPONSE, "x");
+        escapedUsername.put("cnonce", "c");
+        escapedUsername.put("nc", "00000001");
+
+        Map<String, String> strayQuoteUsername = new HashMap<>();
+        strayQuoteUsername.put("username", "weird");
+        strayQuoteUsername.put(REALM, "r");
+        strayQuoteUsername.put("cnonce", "c");
+        strayQuoteUsername.put("nc", "00000001");
+
+        return Stream.of(Arguments.of("nextnonce=\"abc", Collections.singletonMap(NEXT_NONCE, "abc")),
+            Arguments.of("realm=ab\"c", Collections.singletonMap(REALM, "abc")),
+            Arguments.of("nextnonce=\"escaped\\\"", Collections.singletonMap(NEXT_NONCE, "escaped\\")),
+            Arguments.of("nextnonce=\"a\" \"b\"", Collections.singletonMap(NEXT_NONCE, "a b")),
+            Arguments.of("Digest username=\"user\\\", realm=\"r\", nonce=\"n\", uri=\"/\", response=\"x\", "
+                + "cnonce=\"c\", nc=00000001", escapedUsername),
+            Arguments.of("Digest username=\"we\"ird\", realm=\"r\", cnonce=\"c\", nc=00000001", strayQuoteUsername));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "nextnonce", "nextnonce=\"abc\", nc", "nextnonce=\"abc, nc" })
     public void malformedAuthenticationOrAuthorizationHeader(String header) {
         assertThrows(IllegalArgumentException.class,
             () -> AuthorizationChallengeHandler.parseAuthenticationOrAuthorizationHeader(header));
