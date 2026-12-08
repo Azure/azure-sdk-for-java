@@ -247,7 +247,7 @@ public class FeatureFlagIntegrationTest extends TestProxyTestBase {
         assertTrue(historical.isEnabled());
         assertEquals(initial.getETag(), historical.getETag());
         List<FeatureFlag> historicalList = listFeatureFlags(
-            new FeatureFlagSelector().setNameFilter(namePrefix).setAcceptDatetime(historicalTime), false);
+            new FeatureFlagSelector().setNameFilter(namePrefix).setAcceptDateTime(historicalTime), false);
         assertEquals(1, historicalList.size());
         assertEquals(initial.getETag(), historicalList.get(0).getETag());
 
