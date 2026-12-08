@@ -1,5 +1,13 @@
 # Release History
 
+## 4.10.1 (Unreleased)
+
+### Bugs Fixed
+
+- Require absolute pagination links with the same scheme, hostname, and effective port as the configured endpoint.
+  Reverse proxies must return links using the client-facing origin. Hostnames with underscores are still accepted.
+- Keep authentication challenges and tokens scoped to their origin and preserve request-specific claims across retries.
+
 ## 4.10.0 (2026-11-13)
 
 ### Features Added
