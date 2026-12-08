@@ -47,8 +47,8 @@
 
 #### `ConfluentManager` was modified
 
-* `monitorResources()` was added
 * `monitorTagRules()` was added
+* `monitorResources()` was added
 
 ## 1.3.0-beta.2 (2026-11-18)
 
