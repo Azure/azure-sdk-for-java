@@ -6,14 +6,14 @@ the encoded ID normally using the Cosmos DB Spark connector. It is not a connect
 fix, a production migration, or a create-copy/delete workaround.
 
 Live execution is **disabled by default** and the source notebook has no saved
-outputs. See [validation](#observed-live-validation-2026-12-03) for observed results
+outputs. See [validation](#observed-live-validation-2026-12-08) for observed results
 and untested environments.
 
 ## Requirements
 
-- Spark **3.5.x**, Scala **2.12**, JDK **11 or 17**.
+- Spark **4.0.x**, Scala **2.13**, JDK **17** (for example, [Databricks Runtime 17.3 LTS][runtime]).
 - Install this pinned Maven library on the cluster:
-  `com.azure.cosmos.spark:azure-cosmos-spark_3-5_2-12:4.47.0`.
+  `com.azure.cosmos.spark:azure-cosmos-spark_4-0_2-13:4.47.0`.
   Do not add a separate Cosmos SDK dependency or override the bundled shaded SDK.
 - An approved network path to a **provisioned-throughput Azure Cosmos DB for NoSQL**
   account. The sample requests a manual **400 RU/s** container with partition key
@@ -25,7 +25,7 @@ and untested environments.
 
 ## Import and run
 
-1. Import [CosmosInvalidIdWorkaround.scala](CosmosInvalidIdWorkaround.scala) as a
+1. Import [CosmosInvalidIdWorkaround.scala][notebook] as a
    **Scala source notebook** in Azure Databricks. Attach the compatible cluster
    with the pinned connector installed; restart after library/configuration changes.
 2. In the configuration cell near the top, set `cosmosEndpoint`,
@@ -138,10 +138,10 @@ and string `/pk` fixtures only, does not truncate/hash IDs, and does not change 
 partition key. The detection query is limited to the public guide's four invalid
 characters, not all possible malformed identifiers.
 
-## Observed live validation (2026-12-03)
+## Observed live validation (2026-12-08)
 
 The simplified staged workflow ran against a live provisioned-throughput account:
-Spark **3.5.3** `local[1]`, Scala **2.12.18**, JDK **17.0.20.1**, unchanged connector
+Spark **4.0.0** `local[1]`, Scala **2.13.16**, JDK **17.0.20.1**, unchanged connector
 **4.47.0**, Gateway mode. After the read-only probe it used only a new UUID database
 and 400 RU/s `/pk` container. The harness called `runDemo` with driver-injected
 credentials, not the Databricks secret API.
@@ -190,7 +190,9 @@ executed outputs, or account diagnostics.
 - [Databricks secrets utility][secrets]
 - [Replace a document and optimistic concurrency][replace]
 
-[invalid-id]: https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
-[client-cache]: ../../src/main/scala/com/azure/cosmos/spark/udf/CosmosAsyncClientCache.scala
-[secrets]: https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-utils#secrets-utility-dbutilssecrets
-[replace]: https://learn.microsoft.com/en-us/rest/api/cosmos-db/replace-a-document
+[notebook]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/cosmos/azure-cosmos-spark_3/Samples/InvalidIdWorkaround/CosmosInvalidIdWorkaround.scala
+[runtime]: https://learn.microsoft.com/azure/databricks/release-notes/runtime/17.3lts
+[invalid-id]: https://learn.microsoft.com/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
+[client-cache]: https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/cosmos/azure-cosmos-spark_3/src/main/scala/com/azure/cosmos/spark/udf/CosmosAsyncClientCache.scala
+[secrets]: https://learn.microsoft.com/azure/databricks/dev-tools/databricks-utils#secrets-utility-dbutilssecrets
+[replace]: https://learn.microsoft.com/rest/api/cosmos-db/replace-a-document

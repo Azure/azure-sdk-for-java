@@ -2,10 +2,10 @@
 // MAGIC %md
 // MAGIC # Repair invalid Cosmos DB IDs, then delete normally
 // MAGIC This is a **synthetic, disposable-data demonstration**, not a production migration.
-// MAGIC Based on https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
+// MAGIC Based on https://learn.microsoft.com/azure/cosmos-db/troubleshoot-not-found#invalid-character-in-an-item-id
 // MAGIC The documented repair is **RID-addressed replacement with a new ID**, not URL-encoding a delete request.
-// MAGIC Requires Spark 3.5 / Scala 2.12, JDK 11+, and
-// MAGIC `com.azure.cosmos.spark:azure-cosmos-spark_3-5_2-12:4.47.0`.
+// MAGIC Requires Spark 4.0 / Scala 2.13, JDK 17, and
+// MAGIC `com.azure.cosmos.spark:azure-cosmos-spark_4-0_2-13:4.47.0`.
 // MAGIC Set the endpoint and Databricks secret-scope/key names below; never paste an account key into this notebook.
 // MAGIC Use an approved network path; no TLS/access changes or existing-data mutations.
 // MAGIC Configure cluster `spark.redaction.regex` to include `(?i)secret|password|token|key`
@@ -43,7 +43,7 @@ import com.azure.cosmos.spark.udf.CosmosAsyncClientCache
 import org.apache.spark.SparkException
 import org.apache.spark.sql.{Row, SparkSession}
 import org.apache.spark.sql.types.{StringType, StructField, StructType}
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 import scala.collection.mutable.ArrayBuffer
 import scala.util.control.NonFatal
 
@@ -228,12 +228,13 @@ object CosmosInvalidIdWorkaround {
     } finally { executor.shutdownNow() }
   }
   def selfTest(): Unit = {
-    Seq("/id", "id/", "a#b", "a?b", "a\\b", "\uffff", "\u083e").foreach { id =>
+    val underscoreId = 0xffff.toChar.toString
+    Seq("/id", "id/", "a#b", "a?b", "a\\b", underscoreId, "\u083e").foreach { id =>
       val encoded = encodedId(id)
       assert(!invalid(encoded))
       assert(new String(Base64.getUrlDecoder.decode(encoded), UTF_8) == id)
     }
-    assert(encodedId("\uffff").contains("_") && encodedId("\u083e").contains("-"),
+    assert(encodedId(underscoreId).contains("_") && encodedId("\u083e").contains("-"),
       "URL-safe Base64 alphabet was not exercised")
     val original = mapper.readTree("""{"id":"/a","pk":"p","nested":{"n":1},"_rid":"rid","_etag":"e"}""")
     val changed = replacement(original)
@@ -252,13 +253,14 @@ object CosmosInvalidIdWorkaround {
       Option(base.getPath).forall(p => p.isEmpty || p == "/"), "Use a bare HTTPS Cosmos endpoint")
   }
   final class Demo(val spark: SparkSession, val endpoint: String, key: String) {
-    check(spark.version.startsWith("3.5."), "Requires Spark 3.5.x")
+    check(spark.version.startsWith("4.0.") && util.Properties.versionNumberString.startsWith("2.13."),
+      "Requires Spark 4.0.x / Scala 2.13")
     val redaction = spark.sparkContext.getConf.get("spark.redaction.regex", "")
     check(redaction.r.findFirstIn("spark.cosmos.accountKey").nonEmpty &&
       redaction.r.findFirstIn("COSMOS_KEY").nonEmpty,
       "Configure cluster spark.redaction.regex to include (?i)secret|password|token|key, then restart")
     spark.conf.set("spark.sql.redaction.options.regex", "(?i)url|secret|password|token|key")
-    val pomPath = "META-INF/maven/com.azure.cosmos.spark/azure-cosmos-spark_3-5_2-12/pom.properties"
+    val pomPath = "META-INF/maven/com.azure.cosmos.spark/azure-cosmos-spark_4-0_2-13/pom.properties"
     val pom = Option(Thread.currentThread().getContextClassLoader.getResourceAsStream(pomPath))
       .getOrElse(throw new DemoFailure("Install the pinned Cosmos Spark 4.47.0 connector"))
     val properties = new java.util.Properties()
