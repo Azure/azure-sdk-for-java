@@ -12,7 +12,6 @@ import com.azure.core.http.HttpPipeline;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedResponse;
 import com.azure.core.http.rest.PagedResponseBase;
-import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
@@ -32,7 +31,7 @@ import com.azure.storage.file.share.implementation.models.DeleteSnapshotsOptionT
 import com.azure.storage.file.share.implementation.models.KeyInfo;
 import com.azure.storage.file.share.implementation.models.ListSharesIncludeType;
 import com.azure.storage.file.share.implementation.util.ModelHelper;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.file.share.models.ListSharesOptions;
 import com.azure.storage.file.share.models.ShareCorsRule;
 import com.azure.storage.file.share.models.ShareItem;
@@ -266,7 +265,7 @@ public final class ShareServiceAsyncClient {
         BiFunction<String, Integer, Mono<PagedResponse<ShareItem>>> retriever = (nextMarker,
             pageSize) -> StorageImplUtils.applyOptionalTimeout(serviceClientInternal
                 .listSharesSegmentWithResponse(prefix, nextMarker, pageSize == null ? maxResultsPerPage : pageSize,
-                    null, include, new RequestOptions().setContext(context))
+                    null, include, ResourcePath.account().requestOptions(context))
                 .map(response -> {
                     List<ShareItem> value = response.getValue() == null || response.getValue().getShareItems() == null
                         ? Collections.emptyList()
@@ -348,7 +347,7 @@ public final class ShareServiceAsyncClient {
 
     Mono<Response<ShareServiceProperties>> getPropertiesWithResponse(Context context) {
         context = context == null ? Context.NONE : context;
-        return serviceClientInternal.getPropertiesWithResponse(null, new RequestOptions().setContext(context))
+        return serviceClientInternal.getPropertiesWithResponse(null, ResourcePath.account().requestOptions(context))
             .map(response -> new SimpleResponse<>(response, response.getValue()));
     }
 
@@ -470,7 +469,7 @@ public final class ShareServiceAsyncClient {
     Mono<Response<Void>> setPropertiesWithResponse(ShareServiceProperties properties, Context context) {
         context = context == null ? Context.NONE : context;
         return serviceClientInternal
-            .setPropertiesWithResponse(properties, null, new RequestOptions().setContext(context))
+            .setPropertiesWithResponse(properties, null, ResourcePath.account().requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -673,7 +672,7 @@ public final class ShareServiceAsyncClient {
         context = context == null ? Context.NONE : context;
         return shareClientInternal
             .deleteWithResponse(snapshot, null, deleteSnapshots, null,
-                RequestOptionsHelper.shareRequestOptions(context, azureFileStorageClient.getUrl(), shareName))
+                ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName).requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -871,7 +870,8 @@ public final class ShareServiceAsyncClient {
         Context context) {
         return shareClientInternal
             .restoreWithResponse(null, deletedShareName, deletedShareVersion,
-                RequestOptionsHelper.shareRequestOptions(context, azureFileStorageClient.getUrl(), deletedShareName))
+                ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), deletedShareName)
+                    .requestOptions(context))
             .map(response -> new SimpleResponse<>(response, getShareAsyncClient(deletedShareName)));
     }
 
@@ -948,9 +948,11 @@ public final class ShareServiceAsyncClient {
         }
 
         return serviceClientInternal
-            .getUserDelegationKeyWithResponse(new KeyInfo(Constants.ISO_8601_UTC_DATE_FORMATTER.format(expiry))
-                .setStart(start == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(start))
-                .setDelegatedUserTenantId(delegatedUserTenantId), null, new RequestOptions().setContext(context))
+            .getUserDelegationKeyWithResponse(
+                new KeyInfo(Constants.ISO_8601_UTC_DATE_FORMATTER.format(expiry))
+                    .setStart(start == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(start))
+                    .setDelegatedUserTenantId(delegatedUserTenantId),
+                null, ResourcePath.account().requestOptions(context))
             .map(rb -> new SimpleResponse<>(rb, rb.getValue()));
     }
 }

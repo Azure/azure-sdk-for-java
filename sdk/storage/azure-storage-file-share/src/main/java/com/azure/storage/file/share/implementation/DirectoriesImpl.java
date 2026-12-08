@@ -224,6 +224,8 @@ public final class DirectoriesImpl {
             Context context);
     }
 
+    private static final String APPLICATION_XML = "application/xml";
+
     /**
      * Creates a new directory under the specified share or parent directory.
      * <p><strong>Query Parameters</strong></p>
@@ -1019,11 +1021,10 @@ public final class DirectoriesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>>
         listFilesAndDirectoriesSegmentWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listFilesAndDirectoriesSegment(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1174,10 +1175,9 @@ public final class DirectoriesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listFilesAndDirectoriesSegmentWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listFilesAndDirectoriesSegmentSync(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, Context.NONE);
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);
         }
@@ -1254,11 +1254,10 @@ public final class DirectoriesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> listHandlesWithResponseInternalAsync(RequestOptions requestOptions) {
-        final String accept = "application/xml";
         return FluxUtil
             .withContext(context -> service.listHandles(this.client.getUrl(),
                 this.client.getServiceVersion().getVersion(), this.client.isAllowTrailingDot(),
-                this.client.getFileRequestIntent(), accept, requestOptions, context))
+                this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions, context))
             .onErrorMap(ShareStorageErrorException.class, ModelHelper::mapToShareStorageException);
     }
 
@@ -1334,9 +1333,8 @@ public final class DirectoriesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> listHandlesWithResponseInternal(RequestOptions requestOptions) {
         try {
-            final String accept = "application/xml";
             return service.listHandlesSync(this.client.getUrl(), this.client.getServiceVersion().getVersion(),
-                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), accept, requestOptions,
+                this.client.isAllowTrailingDot(), this.client.getFileRequestIntent(), APPLICATION_XML, requestOptions,
                 Context.NONE);
         } catch (ShareStorageErrorException internalException) {
             throw ModelHelper.mapToShareStorageException(internalException);

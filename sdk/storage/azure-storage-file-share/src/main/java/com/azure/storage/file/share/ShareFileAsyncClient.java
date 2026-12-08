@@ -31,6 +31,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.storage.common.ParallelTransferOptions;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.BufferAggregator;
 import com.azure.storage.common.implementation.BufferStagingArea;
 import com.azure.storage.common.implementation.SasImplUtils;
@@ -40,7 +41,6 @@ import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareErrors;
 import com.azure.storage.file.share.implementation.ShareFileAsyncClientInternal;
 import com.azure.storage.file.share.implementation.models.FilesDownloadHeaders;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.models.FilesListAllRangesHeaders;
 import com.azure.storage.file.share.implementation.models.FilesStartCopyHeaders;
 import com.azure.storage.file.share.implementation.models.ShareFileRangeListSegment;
@@ -164,6 +164,7 @@ public class ShareFileAsyncClient {
     private final ShareServiceVersion serviceVersion;
     private final AzureSasCredential sasToken;
     private final ShareFileAsyncClientInternal fileClientInternal;
+    private final ResourcePath resourcePath;
 
     /**
      * Creates a ShareFileAsyncClient that sends requests to the storage file at {@link AzureFileStorageImpl#getUrl()
@@ -192,6 +193,8 @@ public class ShareFileAsyncClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.fileClientInternal = new ShareFileAsyncClientInternal(azureFileStorageClient.getFiles());
+        this.resourcePath
+            = ModelHelper.fileOrDirectoryResourcePath(azureFileStorageClient.getUrl(), shareName, filePath, fileId);
     }
 
     /**
@@ -199,8 +202,7 @@ public class ShareFileAsyncClient {
      * to the share plus the {@code fileid} query parameter when this client is addressed by file ID.
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return RequestOptionsHelper.fileRequestOptions(context, azureFileStorageClient.getUrl(), shareName, filePath,
-            fileId);
+        return resourcePath.requestOptions(context);
     }
 
     ShareFileAsyncClient(ShareFileAsyncClient fileAsyncClient) {

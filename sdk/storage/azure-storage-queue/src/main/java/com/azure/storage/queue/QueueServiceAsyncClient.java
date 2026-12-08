@@ -25,7 +25,7 @@ import com.azure.storage.queue.implementation.QueueServiceAsyncClientInternal;
 import com.azure.storage.queue.implementation.models.ListQueuesIncludeType;
 import com.azure.storage.queue.implementation.models.KeyInfo;
 import com.azure.storage.queue.implementation.util.ModelHelper;
-import com.azure.storage.queue.implementation.util.RequestOptionsHelper;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.queue.models.QueueCorsRule;
 import com.azure.storage.queue.models.QueueGetUserDelegationKeyOptions;
 import com.azure.storage.queue.models.QueueItem;
@@ -356,7 +356,7 @@ public final class QueueServiceAsyncClient {
         BiFunction<String, Integer, Mono<PagedResponse<QueueItem>>> retriever = (nextMarker,
             pageSize) -> StorageImplUtils.applyOptionalTimeout(this.serviceClientInternal
                 .getQueuesWithResponse(prefix, nextMarker, pageSize == null ? maxResultsPerPage : pageSize, null,
-                    include, RequestOptionsHelper.requestOptions(context))
+                    include, ResourcePath.account().requestOptions(context))
                 .map(ModelHelper::toQueueItemPage), timeout);
 
         return new PagedFlux<>(pageSize -> retriever.apply(marker, pageSize), retriever);
@@ -426,7 +426,7 @@ public final class QueueServiceAsyncClient {
     }
 
     Mono<Response<QueueServiceProperties>> getPropertiesWithResponse(Context context) {
-        return serviceClientInternal.getPropertiesWithResponse(null, RequestOptionsHelper.requestOptions(context))
+        return serviceClientInternal.getPropertiesWithResponse(null, ResourcePath.account().requestOptions(context))
             .map(response -> (Response<QueueServiceProperties>) response);
     }
 
@@ -550,7 +550,7 @@ public final class QueueServiceAsyncClient {
 
     Mono<Response<Void>> setPropertiesWithResponse(QueueServiceProperties properties, Context context) {
         return serviceClientInternal
-            .setPropertiesWithResponse(properties, null, RequestOptionsHelper.requestOptions(context))
+            .setPropertiesWithResponse(properties, null, ResourcePath.account().requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -614,7 +614,7 @@ public final class QueueServiceAsyncClient {
     }
 
     Mono<Response<QueueServiceStatistics>> getStatisticsWithResponse(Context context) {
-        return serviceClientInternal.getStatisticsWithResponse(null, RequestOptionsHelper.requestOptions(context))
+        return serviceClientInternal.getStatisticsWithResponse(null, ResourcePath.account().requestOptions(context))
             .map(response -> (Response<QueueServiceStatistics>) response);
     }
 
@@ -795,7 +795,7 @@ public final class QueueServiceAsyncClient {
             .setStart(start == null ? "" : Constants.ISO_8601_UTC_DATE_FORMATTER.format(start))
             .setDelegatedUserTenantId(delegatedUserTenantId);
         return serviceClientInternal
-            .getUserDelegationKeyWithResponse(keyInfo, null, RequestOptionsHelper.requestOptions(context))
+            .getUserDelegationKeyWithResponse(keyInfo, null, ResourcePath.account().requestOptions(context))
             .map(response -> (Response<UserDelegationKey>) response);
     }
 }

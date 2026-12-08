@@ -19,12 +19,12 @@ import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareAsyncClientInternal;
 import com.azure.storage.file.share.implementation.ShareErrors;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.models.SharePermission;
 import com.azure.storage.file.share.implementation.models.ShareSignedIdentifierWrapper;
 import com.azure.storage.file.share.implementation.util.ModelHelper;
@@ -97,6 +97,7 @@ public class ShareAsyncClient {
     private final ShareServiceVersion serviceVersion;
     private final AzureSasCredential sasToken;
     private final ShareAsyncClientInternal shareClientInternal;
+    private final ResourcePath resourcePath;
 
     /**
      * Creates a ShareAsyncClient that sends requests to the storage share at {@link AzureFileStorageImpl#getUrl()
@@ -117,13 +118,14 @@ public class ShareAsyncClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.shareClientInternal = new ShareAsyncClientInternal(azureFileStorageClient.getShares());
+        this.resourcePath = ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName);
     }
 
     /**
      * Builds a {@link RequestOptions} that scopes an account-targeted protocol call to this share's resource path.
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return RequestOptionsHelper.shareRequestOptions(context, azureFileStorageClient.getUrl(), shareName);
+        return resourcePath.requestOptions(context);
     }
 
     /**

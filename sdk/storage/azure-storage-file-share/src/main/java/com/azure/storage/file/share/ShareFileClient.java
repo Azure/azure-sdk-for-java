@@ -28,6 +28,7 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.storage.common.ParallelTransferOptions;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.Constants;
 import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
@@ -36,7 +37,6 @@ import com.azure.storage.common.implementation.UploadUtils;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareErrors;
 import com.azure.storage.file.share.implementation.ShareFileClientInternal;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.models.FilesCreateHardLinkHeaders;
 import com.azure.storage.file.share.implementation.models.FilesCreateHeaders;
 import com.azure.storage.file.share.implementation.models.FilesCreateSymbolicLinkHeaders;
@@ -158,6 +158,7 @@ public class ShareFileClient {
     private final AzureSasCredential sasToken;
     private final String fileUrlString;
     private final ShareFileClientInternal fileClientInternal;
+    private final ResourcePath resourcePath;
 
     /**
      * Creates a ShareFileClient.
@@ -203,6 +204,8 @@ public class ShareFileClient {
         }
         this.fileUrlString = fileUrlstring;
         this.fileClientInternal = new ShareFileClientInternal(azureFileStorageClient.getFiles());
+        this.resourcePath
+            = ModelHelper.fileOrDirectoryResourcePath(azureFileStorageClient.getUrl(), shareName, filePath, fileId);
     }
 
     /**
@@ -210,8 +213,7 @@ public class ShareFileClient {
      * to the share plus the {@code fileid} query parameter when this client is addressed by file ID.
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return RequestOptionsHelper.fileRequestOptions(context, azureFileStorageClient.getUrl(), shareName, filePath,
-            fileId);
+        return resourcePath.requestOptions(context);
     }
 
     /**

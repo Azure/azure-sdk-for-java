@@ -21,12 +21,12 @@ import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.azure.storage.common.Utility;
+import com.azure.storage.common.implementation.ResourcePath;
 import com.azure.storage.common.implementation.SasImplUtils;
 import com.azure.storage.common.implementation.StorageImplUtils;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareDirectoryAsyncClientInternal;
 import com.azure.storage.file.share.implementation.ShareErrors;
-import com.azure.storage.file.share.implementation.util.RequestOptionsHelper;
 import com.azure.storage.file.share.implementation.models.ListFilesIncludeType;
 import com.azure.storage.file.share.implementation.util.ModelHelper;
 import com.azure.storage.file.share.implementation.util.ShareSasImplUtil;
@@ -104,6 +104,7 @@ public class ShareDirectoryAsyncClient {
     private final ShareServiceVersion serviceVersion;
     private final AzureSasCredential sasToken;
     private final ShareDirectoryAsyncClientInternal directoryClientInternal;
+    private final ResourcePath resourcePath;
 
     /**
      * Creates a ShareDirectoryAsyncClient that sends requests to the storage directory at {@link
@@ -134,6 +135,8 @@ public class ShareDirectoryAsyncClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.directoryClientInternal = new ShareDirectoryAsyncClientInternal(azureFileStorageClient.getDirectories());
+        this.resourcePath = ModelHelper.fileOrDirectoryResourcePath(azureFileStorageClient.getUrl(), shareName,
+            directoryPath, fileId);
     }
 
     /**
@@ -141,8 +144,7 @@ public class ShareDirectoryAsyncClient {
      * or to the share plus the {@code fileid} query parameter when this client is addressed by file ID.
      */
     private RequestOptions scopedRequestOptions(Context context) {
-        return RequestOptionsHelper.directoryRequestOptions(context, azureFileStorageClient.getUrl(), shareName,
-            directoryPath, fileId);
+        return resourcePath.requestOptions(context);
     }
 
     ShareDirectoryAsyncClient(ShareDirectoryAsyncClient directoryAsyncClient) {

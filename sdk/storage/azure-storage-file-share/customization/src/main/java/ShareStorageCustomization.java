@@ -8,6 +8,7 @@ import com.azure.autorest.customization.PackageCustomization;
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Modifier;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -16,11 +17,12 @@ import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.expr.AssignExpr;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.Name;
 import com.github.javaparser.ast.expr.NameExpr;
+import com.github.javaparser.ast.expr.SimpleName;
 import com.github.javaparser.ast.expr.SingleMemberAnnotationExpr;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.modules.ModuleDirective;
@@ -43,7 +45,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -107,10 +108,6 @@ public class ShareStorageCustomization extends Customization {
     private static final List<Class<?>> DIRECTIVE_ORDER
         = Arrays.asList(ModuleRequiresDirective.class, ModuleExportsDirective.class, ModuleOpensDirective.class);
 
-    // An instance field (class-body indentation) declared non-final with a list initializer.
-    private static final Pattern INITIALIZED_LIST_FIELD
-        = Pattern.compile("(?m)^    private (?!final |static )[^=;(]+ = new ArrayList<>\\(\\);");
-
     // A request that sends the standard Range header rather than x-ms-range.
     private static final Pattern RANGE_REQUEST_HEADER = Pattern
         .compile("@HeaderParam\\(\\s*\"Range\"\\s*\\)|HttpHeaderName\\s*\\.\\s*RANGE\\b|fromString\\(\\s*\"Range\"\\s*\\)");
@@ -131,8 +128,6 @@ public class ShareStorageCustomization extends Customization {
         retypeServiceVersionToShareServiceVersion(customization, logger);
 
         restoreFluentModels(customization, logger);
-
-        finalizeReadOnlyModelListFields(customization, logger);
 
         restoreShareFileRangeListNextMarker(customization, logger);
 
@@ -199,6 +194,12 @@ public class ShareStorageCustomization extends Customization {
      * </ul>
      * Each moved class also gets a public constructor, because the hand-written clients now call it from another
      * package, and loses its {@code @ServiceClient} annotation, because the builder it refers to is deleted.
+     * <p>
+     * Only the typed {@code WithResponse} methods (and the package-private protocol methods they call) are kept. The
+     * emitter also generates two overloads per operation that return just the response body. The hand-written clients
+     * can't use them: they build their own {@code RequestOptions}, so a request can't be scoped to its resource path or
+     * given a {@code Context}, and they drop the response headers and status the public {@code WithResponse} APIs
+     * return.
      *
      * @param customization The library customization.
      * @param logger The logger.
@@ -208,22 +209,59 @@ public class ShareStorageCustomization extends Customization {
         for (String className : CONVENIENCE_CLIENTS_TO_RELOCATE) {
             String newName = internalClientName(className);
             String oldPath = PKG_ROOT + className + ".java";
-            String content = editor.getFileContent(oldPath);
-            // Move to the implementation package.
-            content = content.replace("package com.azure.storage.file.share;",
-                "package com.azure.storage.file.share.implementation;");
-            // Drop the @ServiceClient marker annotation (its builder AzureFileStorageBuilder is deleted). The
-            // class literally named ServiceClient carries the annotation fully-qualified to avoid the name clash,
-            // so match both @ServiceClient(...) and @com.azure.core.annotation.ServiceClient(...).
-            content = content.replaceAll("(?m)^@(com\\.azure\\.core\\.annotation\\.)?ServiceClient\\([^)]*\\)\\r?\\n", "");
-            // Make the package-private constructor public; callers now live in a different package.
-            content = content.replaceFirst("(?m)^(\\s*)" + className + "\\(", "$1public " + className + "(");
-            // Rename the class (declaration, constructor, self-references) to the Share*-Internal name.
-            content = content.replaceAll("\\b" + className + "\\b", newName);
+            CompilationUnit ast = StaticJavaParser.parse(editor.getFileContent(oldPath));
+            ClassOrInterfaceDeclaration clazz = ast.getClassByName(className)
+                .orElseThrow(() -> new IllegalStateException("Generated client " + className + " not found."));
+
+            // Rename the existing declaration rather than replacing it, which would detach the license header.
+            ast.getPackageDeclaration().ifPresent(declaration -> declaration.setName(IMPL_PACKAGE));
+            // The builder @ServiceClient refers to is deleted. The class named ServiceClient refers to the annotation
+            // by its fully qualified name to avoid the name clash, so match on the simple name.
+            clazz.getAnnotations().removeIf(annotation -> "ServiceClient".equals(annotation.getName().getIdentifier()));
+            ast.getImports().removeIf(i -> "com.azure.core.annotation.ServiceClient".equals(i.getNameAsString()));
+            clazz.getConstructors().forEach(constructor -> constructor.setModifiers(Modifier.Keyword.PUBLIC));
+            List<MethodDeclaration> bodyOnlyOverloads = clazz.getMethods()
+                .stream()
+                .filter(method -> method.isPublic() && !method.getNameAsString().endsWith("WithResponse"))
+                .collect(Collectors.toList());
+            bodyOnlyOverloads.forEach(MethodDeclaration::remove);
+            renameType(ast, className, newName);
+            removeUnusedImports(ast);
+
             editor.removeFile(oldPath);
-            editor.addFile(PKG_ROOT + "implementation/" + newName + ".java", content);
-            logger.info("Relocated convenience client {} -> implementation/{}", className, newName);
+            editor.addFile(PKG_ROOT + "implementation/" + newName + ".java", ast.toString());
+            logger.info("Relocated convenience client {} -> implementation/{}, removing {} body-only overloads",
+                className, newName, bodyOnlyOverloads.size());
         }
+    }
+
+    /**
+     * Renames a type: its declaration and every reference to it, imports, and mentions of it in comments.
+     *
+     * @param ast The compilation unit to update.
+     * @param oldName The simple name of the type to rename.
+     * @param newName The new simple name.
+     */
+    private static void renameType(CompilationUnit ast, String oldName, String newName) {
+        ast.findAll(SimpleName.class, name -> oldName.equals(name.getIdentifier()))
+            .forEach(name -> name.setIdentifier(newName));
+        ast.findAll(Name.class, name -> oldName.equals(name.getIdentifier()))
+            .forEach(name -> name.setIdentifier(newName));
+        Pattern mention = Pattern.compile("\\b" + Pattern.quote(oldName) + "\\b");
+        ast.getAllComments()
+            .forEach(comment -> comment.setContent(mention.matcher(comment.getContent()).replaceAll(newName)));
+    }
+
+    /**
+     * Removes the single-type imports a compilation unit no longer mentions, for example after removing methods.
+     *
+     * @param ast The compilation unit to update.
+     */
+    private static void removeUnusedImports(CompilationUnit ast) {
+        String types = ast.getTypes().stream().map(Node::toString).collect(Collectors.joining(System.lineSeparator()));
+        ast.getImports()
+            .removeIf(i -> !i.isAsterisk()
+                && !Pattern.compile("\\b" + Pattern.quote(i.getName().getIdentifier()) + "\\b").matcher(types).find());
     }
 
     /**
@@ -307,13 +345,13 @@ public class ShareStorageCustomization extends Customization {
      * @param logger The logger.
      */
     private static void retypeServiceVersionToShareServiceVersion(LibraryCustomization customization, Logger logger) {
+        PackageCustomization implPackage = customization.getPackage(IMPL_PACKAGE);
         Editor editor = customization.getRawEditor();
         for (String implName : IMPL_CLASSES_USING_SERVICE_VERSION) {
-            String path = PKG_ROOT + "implementation/" + implName + ".java";
-            String content = editor.getFileContent(path);
-            if (content.contains("FileServiceVersion")) {
-                editor.replaceFile(path, content.replace("FileServiceVersion", "ShareServiceVersion"));
-                logger.info("Retyped FileServiceVersion -> ShareServiceVersion in {}", path);
+            if (editor.getFileContent(PKG_ROOT + "implementation/" + implName + ".java").contains("FileServiceVersion")) {
+                implPackage.getClass(implName)
+                    .customizeAst(ast -> renameType(ast, "FileServiceVersion", "ShareServiceVersion"));
+                logger.info("Retyped FileServiceVersion -> ShareServiceVersion in {}", implName);
             }
         }
     }
@@ -504,61 +542,6 @@ public class ShareStorageCustomization extends Customization {
             });
             logger.info("Restored fluent shape for model: {}", modelName);
         });
-    }
-
-    /**
-     * Fixes the initialized, non-final list fields the emitter generates for optional unwrapped XML arrays on read-only
-     * ({@code @Immutable}) models, so checkstyle's {@code EnforceFinalFieldsCheck} can check them instead of being
-     * suppressed for the whole class. A field that {@code fromXml} only adds to is made {@code final}. A field that
-     * {@code fromXml} replaces has a dead initializer, which is removed. Runs after {@link #restoreFluentModels}, so
-     * models restored to {@code @Fluent} (whose setters replace the list and rely on its default) are left alone.
-     *
-     * @param customization The library customization.
-     * @param logger The logger.
-     */
-    private static void finalizeReadOnlyModelListFields(LibraryCustomization customization, Logger logger) {
-        Editor editor = customization.getRawEditor();
-        for (String modelsPackage : Arrays.asList(MODELS_PACKAGE, IMPL_PACKAGE + ".models")) {
-            String directory = "src/main/java/" + modelsPackage.replace('.', '/') + "/";
-            List<String> classNames = editor.getContents()
-                .keySet()
-                .stream()
-                .filter(path -> path.startsWith(directory) && path.indexOf('/', directory.length()) < 0
-                    && path.endsWith(".java"))
-                // Only reprint the classes that need the fix, so the others keep the generator's formatting.
-                .filter(path -> {
-                    String content = editor.getFileContent(path);
-                    return content.contains("@Immutable") && INITIALIZED_LIST_FIELD.matcher(content).find();
-                })
-                .map(path -> path.substring(directory.length(), path.length() - ".java".length()))
-                .sorted()
-                .collect(Collectors.toList());
-
-            for (String className : classNames) {
-                customization.getClass(modelsPackage, className)
-                    .customizeAst(ast -> ast.getClassByName(className)
-                        .filter(clazz -> clazz.isAnnotationPresent("Immutable"))
-                        .ifPresent(clazz -> clazz.getFields()
-                            .stream()
-                            .filter(field -> !field.isStatic() && !field.isFinal()
-                                && field.getVariable(0).getInitializer().isPresent())
-                            .forEach(field -> {
-                                VariableDeclarator variable = field.getVariable(0);
-                                String name = variable.getNameAsString();
-                                boolean replaced = clazz.findAll(AssignExpr.class)
-                                    .stream()
-                                    .anyMatch(assign -> assign.getTarget().isFieldAccessExpr()
-                                        && name.equals(assign.getTarget().asFieldAccessExpr().getNameAsString()));
-                                if (replaced) {
-                                    variable.removeInitializer();
-                                } else {
-                                    field.addModifier(Modifier.Keyword.FINAL);
-                                }
-                                logger.info("{} {}.{}", replaced ? "Removed the dead initializer of" : "Made final",
-                                    className, name);
-                            })));
-            }
-        }
     }
 
     private static int indexOfFirstConstructor(NodeList<BodyDeclaration<?>> members) {
