@@ -368,6 +368,33 @@ public class AuthorizationChallengeHandlerTests {
     }
 
     /**
+     * Tests that a decoded {@code nextnonce} containing quotes and backslashes is escaped when serialized back into the
+     * Digest authorization header, so the header round-trips through the parser.
+     */
+    @Test
+    public void escapedNextNonceRoundTripsIntoAuthorizationHeader() {
+        AuthorizationChallengeHandler challengeHandler
+            = prepareChallengeHandler(DEFAULT_USERNAME, DEFAULT_PASSWORD, null);
+
+        String method = HttpMethod.GET.name();
+        String uri = "/dir/index.html";
+        Map<String, String> challenge
+            = createChallenge("realm", "auth", "MD5", "dcd98b7102dd2f0e8b11d0f600bfb0c093", "opaque", null);
+
+        assertNotNull(
+            challengeHandler.handleDigest(method, uri, Collections.singletonList(challenge), () -> new byte[0]));
+
+        challengeHandler.consumeAuthenticationInfoHeader(
+            AuthorizationChallengeHandler.parseAuthenticationOrAuthorizationHeader("nextnonce=\"abc\\\"def,ghi\\\\\""));
+
+        String authorizationHeader = challengeHandler.attemptToPipelineAuthorization(method, uri, () -> new byte[0]);
+
+        assertNotNull(authorizationHeader);
+        assertEquals("abc\"def,ghi\\",
+            AuthorizationChallengeHandler.parseAuthenticationOrAuthorizationHeader(authorizationHeader).get(NONCE));
+    }
+
+    /**
      * Tests that {@link AuthorizationChallengeHandler} correctly ignored the {@code Authentication-Info} response when
      * it is {@code null} or doesn't have a value.
      */
@@ -453,7 +480,11 @@ public class AuthorizationChallengeHandlerTests {
             Arguments.of("Basic NC=00000001", 1, Collections.singletonMap("nc", "00000001")),
             Arguments.of("uri=/dir/index.html", 1, Collections.singletonMap("uri", "/dir/index.html")),
             Arguments.of("nextnonce=\"\"", 1, Collections.singletonMap(NEXT_NONCE, "")),
-            Arguments.of("nextnonce=", 1, Collections.singletonMap(NEXT_NONCE, "")));
+            Arguments.of("nextnonce=", 1, Collections.singletonMap(NEXT_NONCE, "")),
+
+            // Tests that empty list elements, such as repeated trailing commas, are ignored.
+            Arguments.of("nextnonce=\"abc\",,", 1, Collections.singletonMap(NEXT_NONCE, "abc")),
+            Arguments.of("nextnonce=\"abc\", , ", 1, Collections.singletonMap(NEXT_NONCE, "abc")));
     }
 
     @ParameterizedTest

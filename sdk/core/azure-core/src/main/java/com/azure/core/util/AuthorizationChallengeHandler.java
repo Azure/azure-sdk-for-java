@@ -225,7 +225,8 @@ public class AuthorizationChallengeHandler {
      * Parses the {@code Authorization} or {@code Authentication} header into its key-value pairs.
      * <p>
      * Commas inside quoted string values are preserved. Surrounding quotes are removed and backslash-escaped
-     * characters in quoted strings are decoded.
+     * characters in quoted strings are decoded. Empty list elements, such as those produced by trailing commas, are
+     * ignored.
      *
      * @param header Authorization or Authentication header.
      * @return The Authorization or Authentication header split into its key-value pairs.
@@ -263,7 +264,7 @@ public class AuthorizationChallengeHandler {
             parameters.add(header.substring(parameterStart));
         }
 
-        return parameters.stream().map(String::trim).map(kvp -> {
+        return parameters.stream().map(String::trim).filter(kvp -> !kvp.isEmpty()).map(kvp -> {
             String[] pieces = kvp.split("=", 2);
             if (pieces.length != 2) {
                 throw LOGGER
@@ -539,7 +540,7 @@ public class AuthorizationChallengeHandler {
             .append(realm)
             .append("\", ")
             .append("nonce=\"")
-            .append(nonce)
+            .append(escapeQuotedStringValue(nonce))
             .append("\", ")
             .append("uri=\"")
             .append(uri)
@@ -570,5 +571,24 @@ public class AuthorizationChallengeHandler {
         }
 
         return authorizationBuilder.toString();
+    }
+
+    /*
+     * Escapes quotes and backslashes so the value can be serialized as an HTTP quoted-string.
+     */
+    private static String escapeQuotedStringValue(String value) {
+        if (value == null || (value.indexOf('"') < 0 && value.indexOf('\\') < 0)) {
+            return value;
+        }
+
+        StringBuilder escaped = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') {
+                escaped.append('\\');
+            }
+            escaped.append(c);
+        }
+        return escaped.toString();
     }
 }

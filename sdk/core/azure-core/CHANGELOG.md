@@ -9,7 +9,8 @@
 ### Bugs Fixed
 
 - Fixed authentication and authorization header parsing to preserve commas in quoted parameter values, decode escaped
-  characters, and handle whitespace around equals signs.
+  characters, handle whitespace around equals signs, and ignore empty list elements. Digest authorization headers now
+  escape quotes and backslashes in nonce values received through `nextnonce`.
 
 ### Other Changes
 
