@@ -26,6 +26,7 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
     private final com.azure.storage.blob.changefeed.models.BlobChangefeedEventData data;
     private final Long dataVersion;
     private final String metadataVersion;
+    private final Long schemaVersion;
 
     /**
      * Constructs a {@link InternalBlobChangefeedEvent}.
@@ -41,6 +42,25 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
      */
     public InternalBlobChangefeedEvent(String topic, String subject, BlobChangefeedEventType eventType,
         OffsetDateTime eventTime, String id, BlobChangefeedEventData data, Long dataVersion, String metadataVersion) {
+        this(topic, subject, eventType, eventTime, id, data, dataVersion, metadataVersion, null);
+    }
+
+    /**
+     * Constructs a {@link InternalBlobChangefeedEvent}.
+     *
+     * @param topic The topic.
+     * @param subject The subject.
+     * @param eventType {@link BlobChangefeedEventType}
+     * @param eventTime The {@link OffsetDateTime event time}.
+     * @param id The identifier.
+     * @param data {@link InternalBlobChangefeedEventData}
+     * @param dataVersion The data version.
+     * @param metadataVersion The metadata version.
+     * @param schemaVersion The schema version.
+     */
+    public InternalBlobChangefeedEvent(String topic, String subject, BlobChangefeedEventType eventType,
+        OffsetDateTime eventTime, String id, BlobChangefeedEventData data, Long dataVersion, String metadataVersion,
+        Long schemaVersion) {
         this.topic = topic;
         this.subject = subject;
         this.eventType = eventType;
@@ -49,6 +69,7 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
         this.data = data;
         this.dataVersion = dataVersion;
         this.metadataVersion = metadataVersion;
+        this.schemaVersion = schemaVersion;
     }
 
     /**
@@ -74,6 +95,7 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
         Object data = r.get("data");
         Object dataVersion = r.get("dataVersion");
         Object metadataVersion = r.get("metadataVersion");
+        Object schemaVersion = r.get("schemaVersion");
 
         return new InternalBlobChangefeedEvent(ChangefeedTypeValidator.nullOr("topic", topic, String.class),
             ChangefeedTypeValidator.nullOr("subject", subject, String.class),
@@ -88,7 +110,8 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
             ChangefeedTypeValidator.nullOr("id", id, String.class),
             ChangefeedTypeValidator.isNull(data) ? null : InternalBlobChangefeedEventData.fromRecord(data),
             ChangefeedTypeValidator.nullOr("dataVersion", dataVersion, Long.class),
-            ChangefeedTypeValidator.nullOr("metadataVersion", metadataVersion, String.class));
+            ChangefeedTypeValidator.nullOr("metadataVersion", metadataVersion, String.class),
+            ChangefeedTypeValidator.nullOr("schemaVersion", schemaVersion, Long.class));
     }
 
     @Override
@@ -131,6 +154,11 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
     }
 
     @Override
+    public Long getSchemaVersion() {
+        return schemaVersion;
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
@@ -146,19 +174,20 @@ public class InternalBlobChangefeedEvent implements BlobChangefeedEvent {
             && Objects.equals(getId(), event.getId())
             && Objects.equals(getData(), event.getData())
             && Objects.equals(getDataVersion(), event.getDataVersion())
-            && Objects.equals(getMetadataVersion(), event.getMetadataVersion());
+            && Objects.equals(getMetadataVersion(), event.getMetadataVersion())
+            && Objects.equals(getSchemaVersion(), event.getSchemaVersion());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getTopic(), getSubject(), getEventType(), getEventTime(), getId(), getData(),
-            getDataVersion(), getMetadataVersion());
+            getDataVersion(), getMetadataVersion(), getSchemaVersion());
     }
 
     @Override
     public String toString() {
         return "BlobChangefeedEvent{" + "topic='" + topic + '\'' + ", subject='" + subject + '\'' + ", eventType="
             + eventType + ", eventTime=" + eventTime + ", id='" + id + '\'' + ", data=" + data + ", dataVersion="
-            + dataVersion + ", metadataVersion='" + metadataVersion + '\'' + '}';
+            + dataVersion + ", metadataVersion='" + metadataVersion + '\'' + ", schemaVersion=" + schemaVersion + '}';
     }
 }
