@@ -58,16 +58,19 @@ public final class ResourcePath {
      * <p>
      * The account URL's own path is kept as a prefix. It is present for path-style endpoints (such as the Azurite
      * emulator's {@code http://127.0.0.1:10000/devstoreaccount1}) and empty for {@code account.<service>.core.*}
-     * endpoints, where the account is the host. Each segment is percent-encoded as a single unit, so a {@code '/'}
-     * inside a segment (such as a directory or file path) is encoded as {@code %2F}, matching the {@code @PathParam}
-     * URL shape the clients shipped with. A {@code null} segment is skipped, one leading {@code '/'} is removed from a
-     * segment, and an empty segment adds a trailing {@code '/'} (as for a share's root directory, {@code share/}).
+     * endpoints, where the account is the host. Each segment is percent-encoded exactly as given, as a single unit, so a
+     * {@code '/'} anywhere in a segment (such as a directory or file path) is encoded as {@code %2F}, matching the
+     * {@code @PathParam} URL shape the clients shipped with. An empty segment adds a trailing {@code '/'} (as for a
+     * share's root directory, {@code share/}). Callers that need to normalize their segments, such as File Share's
+     * removal of a leading {@code '/'}, must do so before calling this method.
      *
      * @param accountUrl The client's account URL.
      * @param segments The unencoded segments of the resource path, such as the share name then the file path.
      * @return The {@link ResourcePath} of the resource.
+     * @throws NullPointerException If a segment is {@code null}.
      */
     public static ResourcePath of(String accountUrl, String... segments) {
+        requireNoNullSegments(segments);
         String accountPath = UrlBuilder.parse(accountUrl).getPath();
         StringBuilder path = new StringBuilder();
         if (accountPath != null) {
@@ -84,23 +87,27 @@ public final class ResourcePath {
     /**
      * Creates the {@link ResourcePath} of a child resource, such as a queue's messages or a single message.
      * <p>
-     * Unlike {@link #of(String, String...)}, a {@code null} segment is rejected rather than skipped, so a missing child
-     * name can't turn a request for the child into a request for its parent (for example, deleting all of a queue's
-     * messages instead of one).
+     * Segments are encoded as in {@link #of(String, String...)}, exactly as given. An empty, {@code "."} or
+     * {@code ".."} segment is rejected: a server resolves those against the parent path (percent-encoding the dots
+     * doesn't prevent it), which would turn a request for the child into a request for its parent or grandparent, for
+     * example deleting a whole queue, or all of its messages, instead of one message.
      *
-     * @param segments The unencoded segments to append, encoded as in {@link #of(String, String...)}.
+     * @param segments The unencoded segments to append.
      * @return The {@link ResourcePath} of the child resource.
      * @throws IllegalStateException If this is the {@link #account()} path, whose URL path isn't known.
      * @throws NullPointerException If a segment is {@code null}.
+     * @throws IllegalArgumentException If a segment is empty, {@code "."} or {@code ".."}.
      */
     public ResourcePath append(String... segments) {
         if (path == null) {
             throw LOGGER.logExceptionAsError(new IllegalStateException(
                 "Segments can't be appended to the account path. Use ResourcePath.of(accountUrl, segments)."));
         }
+        requireNoNullSegments(segments);
         for (String segment : segments) {
-            if (segment == null) {
-                throw LOGGER.logExceptionAsError(new NullPointerException("'segments' can't contain null."));
+            if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+                throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                    "A child path segment can't be empty, '.' or '..', as it would address the parent resource."));
             }
         }
         StringBuilder childPath = new StringBuilder(path);
@@ -159,13 +166,17 @@ public final class ResourcePath {
         }
     }
 
-    private static void appendSegments(StringBuilder path, String... segments) {
+    private static void requireNoNullSegments(String... segments) {
         for (String segment : segments) {
             if (segment == null) {
-                continue;
+                throw LOGGER.logExceptionAsError(new NullPointerException("'segments' can't contain null."));
             }
-            String normalized = segment.startsWith("/") ? segment.substring(1) : segment;
-            path.append('/').append(encodePathSegment(normalized));
+        }
+    }
+
+    private static void appendSegments(StringBuilder path, String... segments) {
+        for (String segment : segments) {
+            path.append('/').append(encodePathSegment(segment));
         }
     }
 

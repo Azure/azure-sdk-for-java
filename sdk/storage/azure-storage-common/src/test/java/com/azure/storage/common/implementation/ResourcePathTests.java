@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Mono;
 
 import java.net.URL;
@@ -61,13 +62,17 @@ public class ResourcePathTests {
             Arguments.of(ACCOUNT_URL, new String[] { "share", "dir/file name" }, "/share/dir%2Ffile%20name"),
             // An empty segment addresses the share root directory with a trailing slash.
             Arguments.of(ACCOUNT_URL, new String[] { "share", "" }, "/share/"),
-            // A null segment is skipped.
-            Arguments.of(ACCOUNT_URL, new String[] { "share", null }, "/share"),
-            // One leading slash is removed from a segment.
-            Arguments.of(ACCOUNT_URL, new String[] { "share", "/dir" }, "/share/dir"),
+            // Segments are encoded exactly as given: a leading slash is encoded, not removed.
+            Arguments.of(ACCOUNT_URL, new String[] { "share", "/dir" }, "/share/%2Fdir"),
+            Arguments.of(ACCOUNT_URL, new String[] { "/.." }, "/%2F.."),
             // The account path of a path-style endpoint is kept as a prefix, without trailing slashes.
             Arguments.of(PATH_STYLE_ACCOUNT_URL, new String[] { "queue" }, "/devstoreaccount1/queue"),
             Arguments.of(PATH_STYLE_ACCOUNT_URL + "//", new String[] { "queue" }, "/devstoreaccount1/queue"));
+    }
+
+    @Test
+    public void ofRejectsNullSegment() {
+        assertThrows(NullPointerException.class, () -> ResourcePath.of(ACCOUNT_URL, "share", null));
     }
 
     @Test
@@ -80,10 +85,32 @@ public class ResourcePathTests {
         assertEquals("/devstoreaccount1/queue", queue.getPath());
     }
 
+    // A message ID with a leading slash stays a single segment, so it can't resolve to the queue or its messages.
+    @ParameterizedTest
+    @MethodSource("appendKeepsLeadingSlashSupplier")
+    public void appendKeepsLeadingSlash(String segment, String expected) {
+        assertEquals(expected, ResourcePath.of(ACCOUNT_URL, "queue", "messages").append(segment).getPath());
+    }
+
+    private static Stream<Arguments> appendKeepsLeadingSlashSupplier() {
+        return Stream.of(Arguments.of("/..", "/queue/messages/%2F.."), Arguments.of("/.", "/queue/messages/%2F."),
+            Arguments.of("/", "/queue/messages/%2F"), Arguments.of("/id", "/queue/messages/%2Fid"));
+    }
+
     @Test
     public void appendRejectsNullSegment() {
         // A null message ID must not turn a request for one message into one for all of them.
         assertThrows(NullPointerException.class, () -> ResourcePath.of(ACCOUNT_URL, "queue").append("messages", null));
+    }
+
+    // These segments would resolve to the parent (or grandparent) path, e.g. deleting the queue instead of a message.
+    @ParameterizedTest
+    @ValueSource(strings = { "", ".", ".." })
+    public void appendRejectsSegmentAddressingParent(String segment) {
+        ResourcePath messages = ResourcePath.of(ACCOUNT_URL, "queue", "messages");
+
+        assertThrows(IllegalArgumentException.class, () -> messages.append(segment));
+        assertThrows(IllegalArgumentException.class, () -> messages.append("id", segment));
     }
 
     @Test

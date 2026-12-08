@@ -19,6 +19,7 @@ import com.azure.storage.file.share.ShareServiceVersion;
 import com.azure.storage.file.share.implementation.AzureFileStorageImpl;
 import com.azure.storage.file.share.implementation.ShareAsyncClientInternal;
 import com.azure.storage.file.share.implementation.ShareFileAsyncClientInternal;
+import com.azure.storage.file.share.implementation.util.ModelHelper;
 import com.azure.storage.file.share.models.ShareTokenIntent;
 import com.azure.storage.file.share.options.ShareAcquireLeaseOptions;
 import com.azure.storage.file.share.options.ShareBreakLeaseOptions;
@@ -81,11 +82,11 @@ public final class ShareLeaseAsyncClient {
         if (isShareFile) {
             this.fileLeaseInternal = new ShareFileAsyncClientInternal(this.client.getFiles());
             this.shareLeaseInternal = null;
-            this.leasedResourcePath = ResourcePath.of(url, shareName, resourcePath);
+            this.leasedResourcePath = ModelHelper.shareResourcePath(url, shareName, resourcePath);
         } else {
             this.fileLeaseInternal = null;
             this.shareLeaseInternal = new ShareAsyncClientInternal(this.client.getShares());
-            this.leasedResourcePath = ResourcePath.of(url, shareName);
+            this.leasedResourcePath = ModelHelper.shareResourcePath(url, shareName);
         }
     }
 

@@ -131,7 +131,7 @@ public class ShareClient {
         }
         this.shareUrlString = shareUrlString.toString();
         this.shareClientInternal = new ShareClientInternal(azureFileStorageClient.getShares());
-        this.resourcePath = ResourcePath.of(azureFileStorageClient.getUrl(), shareName);
+        this.resourcePath = ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName);
     }
 
     /**

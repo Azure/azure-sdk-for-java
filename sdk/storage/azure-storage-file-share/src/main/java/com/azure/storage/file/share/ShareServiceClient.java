@@ -616,7 +616,7 @@ public final class ShareServiceClient {
             = CoreUtils.isNullOrEmpty(snapshot) ? DeleteSnapshotsOptionType.INCLUDE : null;
         Callable<Response<Void>> operation
             = () -> shareClientInternal.deleteWithResponse(snapshot, null, deleteSnapshots, null,
-                ResourcePath.of(azureFileStorageClient.getUrl(), shareName).requestOptions(finalContext));
+                ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName).requestOptions(finalContext));
 
         return sendRequest(operation, timeout, ShareStorageException.class);
     }
@@ -807,9 +807,9 @@ public final class ShareServiceClient {
     public Response<ShareClient> undeleteShareWithResponse(String deletedShareName, String deletedShareVersion,
         Duration timeout, Context context) {
         Context finalContext = context == null ? Context.NONE : context;
-        Callable<Response<Void>> operation
-            = () -> shareClientInternal.restoreWithResponse(null, deletedShareName, deletedShareVersion,
-                ResourcePath.of(azureFileStorageClient.getUrl(), deletedShareName).requestOptions(finalContext));
+        Callable<Response<Void>> operation = () -> shareClientInternal.restoreWithResponse(null, deletedShareName,
+            deletedShareVersion, ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), deletedShareName)
+                .requestOptions(finalContext));
 
         return new SimpleResponse<>(sendRequest(operation, timeout, ShareStorageException.class),
             getShareClient(deletedShareName));

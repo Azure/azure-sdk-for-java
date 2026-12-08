@@ -672,7 +672,7 @@ public final class ShareServiceAsyncClient {
         context = context == null ? Context.NONE : context;
         return shareClientInternal
             .deleteWithResponse(snapshot, null, deleteSnapshots, null,
-                ResourcePath.of(azureFileStorageClient.getUrl(), shareName).requestOptions(context))
+                ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName).requestOptions(context))
             .map(response -> (Response<Void>) response);
     }
 
@@ -870,7 +870,8 @@ public final class ShareServiceAsyncClient {
         Context context) {
         return shareClientInternal
             .restoreWithResponse(null, deletedShareName, deletedShareVersion,
-                ResourcePath.of(azureFileStorageClient.getUrl(), deletedShareName).requestOptions(context))
+                ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), deletedShareName)
+                    .requestOptions(context))
             .map(response -> new SimpleResponse<>(response, getShareAsyncClient(deletedShareName)));
     }
 

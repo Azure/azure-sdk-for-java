@@ -118,7 +118,7 @@ public class ShareAsyncClient {
         this.serviceVersion = serviceVersion;
         this.sasToken = sasToken;
         this.shareClientInternal = new ShareAsyncClientInternal(azureFileStorageClient.getShares());
-        this.resourcePath = ResourcePath.of(azureFileStorageClient.getUrl(), shareName);
+        this.resourcePath = ModelHelper.shareResourcePath(azureFileStorageClient.getUrl(), shareName);
     }
 
     /**

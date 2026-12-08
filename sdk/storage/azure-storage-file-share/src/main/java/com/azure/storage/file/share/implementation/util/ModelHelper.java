@@ -811,6 +811,25 @@ public class ModelHelper {
     }
 
     /**
+     * Creates the {@link ResourcePath} of a File Share resource, preserving the File Share clients' segment handling:
+     * a {@code null} segment is skipped and one leading {@code '/'} is removed from each segment, so
+     * {@code getFileClient("/dir/file")} addresses {@code share/dir%2Ffile}.
+     *
+     * @param accountUrl The client's account URL.
+     * @param segments The unencoded segments, such as the share name then the file or directory path.
+     * @return The {@link ResourcePath} of the resource.
+     */
+    public static ResourcePath shareResourcePath(String accountUrl, String... segments) {
+        List<String> normalized = new ArrayList<>(segments.length);
+        for (String segment : segments) {
+            if (segment != null) {
+                normalized.add(segment.startsWith("/") ? segment.substring(1) : segment);
+            }
+        }
+        return ResourcePath.of(accountUrl, normalized.toArray(new String[0]));
+    }
+
+    /**
      * Gets the {@link ResourcePath} a file or directory client sends its requests to: the share plus the
      * {@code fileid} query parameter when the client is addressed by file ID, otherwise {@code {share}/{path}}.
      *
@@ -823,8 +842,8 @@ public class ModelHelper {
     public static ResourcePath fileOrDirectoryResourcePath(String accountUrl, String shareName, String path,
         String fileId) {
         return CoreUtils.isNullOrEmpty(fileId)
-            ? ResourcePath.of(accountUrl, shareName, path)
-            : ResourcePath.of(accountUrl, shareName).withQueryParameter("fileid", fileId);
+            ? shareResourcePath(accountUrl, shareName, path)
+            : shareResourcePath(accountUrl, shareName).withQueryParameter("fileid", fileId);
     }
 
     /**
