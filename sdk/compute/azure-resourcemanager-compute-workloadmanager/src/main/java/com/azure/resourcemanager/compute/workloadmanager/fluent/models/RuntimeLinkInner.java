@@ -5,20 +5,19 @@
 package com.azure.resourcemanager.compute.workloadmanager.fluent.models;
 
 import com.azure.core.annotation.Fluent;
-import com.azure.core.management.Resource;
+import com.azure.core.management.ProxyResource;
 import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeLinkProperties;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * A relationship between an orchestrator runtime and an optional execution runtime.
  */
 @Fluent
-public final class RuntimeLinkInner extends Resource {
+public final class RuntimeLinkInner extends ProxyResource {
     /*
      * The resource-specific properties for this resource.
      */
@@ -113,28 +112,8 @@ public final class RuntimeLinkInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public RuntimeLinkInner withLocation(String location) {
-        super.withLocation(location);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RuntimeLinkInner withTags(Map<String, String> tags) {
-        super.withTags(tags);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("location", location());
-        jsonWriter.writeMapField("tags", tags(), (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
@@ -161,11 +140,6 @@ public final class RuntimeLinkInner extends Resource {
                     deserializedRuntimeLinkInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
                     deserializedRuntimeLinkInner.type = reader.getString();
-                } else if ("location".equals(fieldName)) {
-                    deserializedRuntimeLinkInner.withLocation(reader.getString());
-                } else if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedRuntimeLinkInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
                     deserializedRuntimeLinkInner.properties = RuntimeLinkProperties.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {

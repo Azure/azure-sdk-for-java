@@ -14,19 +14,19 @@ public final class ConnectivityProfileUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectivityProfileUpdate model
-            = BinaryData.fromString("{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"network\":\"xuigdtopbobj\"}")
+            = BinaryData.fromString("{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"network\":\"big\"}")
                 .toObject(ConnectivityProfileUpdate.class);
         Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL, model.eastWestGateway().visibility());
-        Assertions.assertEquals("xuigdtopbobj", model.network());
+        Assertions.assertEquals("big", model.network());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ConnectivityProfileUpdate model = new ConnectivityProfileUpdate()
             .withEastWestGateway(new EastWestGatewayProfileUpdate().withVisibility(EastWestGatewayVisibility.INTERNAL))
-            .withNetwork("xuigdtopbobj");
+            .withNetwork("big");
         model = BinaryData.fromObject(model).toObject(ConnectivityProfileUpdate.class);
         Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL, model.eastWestGateway().visibility());
-        Assertions.assertEquals("xuigdtopbobj", model.network());
+        Assertions.assertEquals("big", model.network());
     }
 }

@@ -1,4 +1,10 @@
 spring:
+  autoconfigure:
+    exclude:
+      # exclude these two configurations to avoid activating the Spring Cloud Stream Binder, which will be
+      # activated unintentionally by error handler (which is a Consumer<> bean)
+      - org.springframework.cloud.stream.config.BindingServiceConfiguration
+      - org.springframework.cloud.stream.function.FunctionConfiguration
   cloud:
     azure:
       credential:
@@ -8,4 +14,6 @@ spring:
         entity-name: ${AZURE_SERVICE_BUS_ENTITY_NAME}
         entity-type: ${AZURE_SERVICE_BUS_ENTITY_TYPE}
         processor:
+          entity-name: ${AZURE_SERVICE_BUS_PROCESSOR_QUEUE_NAME}
           auto-startup: false
+          auto-complete: false

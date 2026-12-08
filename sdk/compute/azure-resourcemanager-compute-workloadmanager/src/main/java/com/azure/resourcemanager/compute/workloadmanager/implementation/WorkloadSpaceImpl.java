@@ -8,6 +8,7 @@ import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.WorkloadSpaceInner;
+import com.azure.resourcemanager.compute.workloadmanager.models.SystemAssignedServiceIdentity;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpace;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpaceUpdate;
@@ -46,6 +47,10 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
 
     public WorkloadSpaceProperties properties() {
         return this.innerModel().properties();
+    }
+
+    public SystemAssignedServiceIdentity identity() {
+        return this.innerModel().identity();
     }
 
     public SystemData systemData() {
@@ -164,6 +169,16 @@ public final class WorkloadSpaceImpl implements WorkloadSpace, WorkloadSpace.Def
     public WorkloadSpaceImpl withProperties(WorkloadSpaceProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
+    }
+
+    public WorkloadSpaceImpl withIdentity(SystemAssignedServiceIdentity identity) {
+        if (isInCreateMode()) {
+            this.innerModel().withIdentity(identity);
+            return this;
+        } else {
+            this.updateProperties.withIdentity(identity);
+            return this;
+        }
     }
 
     private boolean isInCreateMode() {

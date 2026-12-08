@@ -45,7 +45,7 @@ public class TestDataCreationHelper {
             return Flux.just(Boolean.TRUE)
                 .repeat(quotient - 1)
                 .map(i -> allocateByteBuffer(array, array.length))
-                .concatWithValues(allocateByteBuffer(array, remainder));
+                .concatWith(Mono.fromSupplier(() -> allocateByteBuffer(array, remainder)));
         }
     }
 

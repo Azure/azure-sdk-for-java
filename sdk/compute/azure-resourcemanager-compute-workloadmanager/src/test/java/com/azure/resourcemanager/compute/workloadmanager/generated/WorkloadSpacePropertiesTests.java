@@ -10,8 +10,9 @@ import com.azure.resourcemanager.compute.workloadmanager.models.WorkloadSpacePro
 public final class WorkloadSpacePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        WorkloadSpaceProperties model
-            = BinaryData.fromString("{\"provisioningState\":\"Failed\"}").toObject(WorkloadSpaceProperties.class);
+        WorkloadSpaceProperties model = BinaryData.fromString(
+            "{\"provisioningState\":\"Provisioning\",\"state\":\"Deleting\",\"operationStatus\":{\"kubernetesBinding\":{\"state\":\"Pending\",\"providerResourceId\":\"wreitj\",\"message\":\"flusarhmof\"},\"serverlessBinding\":{\"state\":\"Succeeded\",\"providerResourceId\":\"my\",\"message\":\"kdtmlxhekuk\"},\"runtimeLink\":{\"state\":\"NotRequested\",\"providerResourceId\":\"ukcdmparcryuanzw\",\"message\":\"zdxtayrlhmwhf\"},\"capabilities\":[{\"name\":\"qobmtukk\",\"state\":\"NotRequested\",\"message\":\"rtihfxtijbpz\"},{\"name\":\"gnwzsymglzufc\",\"state\":\"Failed\",\"message\":\"ohdbihanufh\"}]}}")
+            .toObject(WorkloadSpaceProperties.class);
     }
 
     @org.junit.jupiter.api.Test
