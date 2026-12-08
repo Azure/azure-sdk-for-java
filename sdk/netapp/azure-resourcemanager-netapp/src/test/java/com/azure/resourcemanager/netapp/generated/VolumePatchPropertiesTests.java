@@ -6,21 +6,17 @@ package com.azure.resourcemanager.netapp.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.netapp.fluent.models.VolumePatchProperties;
-import com.azure.resourcemanager.netapp.models.AsyncDirectoryDelete;
-import com.azure.resourcemanager.netapp.models.AsyncDirectoryDeleteStatus;
 import com.azure.resourcemanager.netapp.models.ChownMode;
 import com.azure.resourcemanager.netapp.models.CoolAccessRetrievalPolicy;
 import com.azure.resourcemanager.netapp.models.CoolAccessTieringPolicy;
 import com.azure.resourcemanager.netapp.models.DesiredRansomwareProtectionState;
 import com.azure.resourcemanager.netapp.models.ExportPolicyRule;
-import com.azure.resourcemanager.netapp.models.OriginVolume;
 import com.azure.resourcemanager.netapp.models.RansomwareProtectionPatchSettings;
 import com.azure.resourcemanager.netapp.models.ServiceLevel;
 import com.azure.resourcemanager.netapp.models.SmbAccessBasedEnumeration;
 import com.azure.resourcemanager.netapp.models.SmbNonBrowsable;
 import com.azure.resourcemanager.netapp.models.SmbOplocks;
 import com.azure.resourcemanager.netapp.models.VolumeBackupProperties;
-import com.azure.resourcemanager.netapp.models.VolumePatchNamespaceProperties;
 import com.azure.resourcemanager.netapp.models.VolumePatchPropertiesDataProtection;
 import com.azure.resourcemanager.netapp.models.VolumePatchPropertiesExportPolicy;
 import com.azure.resourcemanager.netapp.models.VolumeSnapshotProperties;
@@ -31,7 +27,7 @@ public final class VolumePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumePatchProperties model = BinaryData.fromString(
-            "{\"serviceLevel\":\"Standard\",\"usageThreshold\":1561938981364881138,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1248501015,\"unixReadOnly\":true,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"tfz\",\"hasRootAccess\":false,\"chownMode\":\"Restricted\"},{\"ruleIndex\":1300207263,\"unixReadOnly\":false,\"unixReadWrite\":false,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"kbogqxndlkzgx\",\"hasRootAccess\":false,\"chownMode\":\"Unrestricted\"},{\"ruleIndex\":1090180987,\"unixReadOnly\":false,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"tkoievseotgq\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"}]},\"protocolTypes\":[\"lauwzizxbmpgcjef\",\"zmuvpbttdumorppx\",\"bmnzbtbhjpgl\",\"fgohdneuelfphs\"],\"throughputMibps\":57.315857,\"dataProtection\":{\"backup\":{\"backupPolicyId\":\"fikdowwqu\",\"policyEnforced\":false,\"backupVaultId\":\"xclvit\"},\"snapshot\":{\"snapshotPolicyId\":\"zonosgg\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}},\"isDefaultQuotaEnabled\":false,\"asyncDirectoryDelete\":{\"status\":\"Enabled\",\"trashBinName\":\"n\"},\"defaultUserQuotaInKiBs\":4626193574706169830,\"defaultGroupQuotaInKiBs\":1682623003142529215,\"unixPermissions\":\"swacffgdkzz\",\"coolAccess\":true,\"coolnessPeriod\":2137392775,\"coolAccessRetrievalPolicy\":\"OnRead\",\"coolAccessTieringPolicy\":\"SnapshotOnly\",\"snapshotDirectoryVisible\":true,\"smbAccessBasedEnumeration\":\"Disabled\",\"smbNonBrowsable\":\"Disabled\",\"smbOplocks\":\"Disabled\",\"geoNamespaceProperties\":{\"originVolume\":\"Disabled\"}}")
+            "{\"serviceLevel\":\"Standard\",\"usageThreshold\":1561938981364881138,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1248501015,\"unixReadOnly\":true,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"tfz\",\"hasRootAccess\":false,\"chownMode\":\"Restricted\"},{\"ruleIndex\":1300207263,\"unixReadOnly\":false,\"unixReadWrite\":false,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"kbogqxndlkzgx\",\"hasRootAccess\":false,\"chownMode\":\"Unrestricted\"},{\"ruleIndex\":1090180987,\"unixReadOnly\":false,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"tkoievseotgq\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"}]},\"protocolTypes\":[\"lauwzizxbmpgcjef\",\"zmuvpbttdumorppx\",\"bmnzbtbhjpgl\",\"fgohdneuelfphs\"],\"throughputMibps\":57.315857,\"dataProtection\":{\"backup\":{\"backupPolicyId\":\"fikdowwqu\",\"policyEnforced\":false,\"backupVaultId\":\"xclvit\"},\"snapshot\":{\"snapshotPolicyId\":\"zonosgg\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}},\"isDefaultQuotaEnabled\":false,\"defaultUserQuotaInKiBs\":6411320489884269010,\"defaultGroupQuotaInKiBs\":865048723597164706,\"unixPermissions\":\"ljuti\",\"coolAccess\":false,\"coolnessPeriod\":559440936,\"coolAccessRetrievalPolicy\":\"Default\",\"coolAccessTieringPolicy\":\"SnapshotOnly\",\"snapshotDirectoryVisible\":true,\"smbAccessBasedEnumeration\":\"Enabled\",\"smbNonBrowsable\":\"Enabled\",\"smbOplocks\":\"Disabled\"}")
             .toObject(VolumePatchProperties.class);
         Assertions.assertEquals(ServiceLevel.STANDARD, model.serviceLevel());
         Assertions.assertEquals(1561938981364881138L, model.usageThreshold());
@@ -59,20 +55,17 @@ public final class VolumePatchPropertiesTests {
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.dataProtection().ransomwareProtection().desiredRansomwareProtectionState());
         Assertions.assertFalse(model.isDefaultQuotaEnabled());
-        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.asyncDirectoryDelete().status());
-        Assertions.assertEquals("n", model.asyncDirectoryDelete().trashBinName());
-        Assertions.assertEquals(4626193574706169830L, model.defaultUserQuotaInKiBs());
-        Assertions.assertEquals(1682623003142529215L, model.defaultGroupQuotaInKiBs());
-        Assertions.assertEquals("swacffgdkzz", model.unixPermissions());
-        Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(2137392775, model.coolnessPeriod());
-        Assertions.assertEquals(CoolAccessRetrievalPolicy.ON_READ, model.coolAccessRetrievalPolicy());
+        Assertions.assertEquals(6411320489884269010L, model.defaultUserQuotaInKiBs());
+        Assertions.assertEquals(865048723597164706L, model.defaultGroupQuotaInKiBs());
+        Assertions.assertEquals("ljuti", model.unixPermissions());
+        Assertions.assertFalse(model.coolAccess());
+        Assertions.assertEquals(559440936, model.coolnessPeriod());
+        Assertions.assertEquals(CoolAccessRetrievalPolicy.DEFAULT, model.coolAccessRetrievalPolicy());
         Assertions.assertEquals(CoolAccessTieringPolicy.SNAPSHOT_ONLY, model.coolAccessTieringPolicy());
         Assertions.assertTrue(model.snapshotDirectoryVisible());
-        Assertions.assertEquals(SmbAccessBasedEnumeration.DISABLED, model.smbAccessBasedEnumeration());
-        Assertions.assertEquals(SmbNonBrowsable.DISABLED, model.smbNonBrowsable());
+        Assertions.assertEquals(SmbAccessBasedEnumeration.ENABLED, model.smbAccessBasedEnumeration());
+        Assertions.assertEquals(SmbNonBrowsable.ENABLED, model.smbNonBrowsable());
         Assertions.assertEquals(SmbOplocks.DISABLED, model.smbOplocks());
-        Assertions.assertEquals(OriginVolume.DISABLED, model.geoNamespaceProperties().originVolume());
     }
 
     @org.junit.jupiter.api.Test
@@ -135,20 +128,17 @@ public final class VolumePatchPropertiesTests {
                 .withRansomwareProtection(new RansomwareProtectionPatchSettings()
                     .withDesiredRansomwareProtectionState(DesiredRansomwareProtectionState.DISABLED)))
             .withIsDefaultQuotaEnabled(false)
-            .withAsyncDirectoryDelete(
-                new AsyncDirectoryDelete().withStatus(AsyncDirectoryDeleteStatus.ENABLED).withTrashBinName("n"))
-            .withDefaultUserQuotaInKiBs(4626193574706169830L)
-            .withDefaultGroupQuotaInKiBs(1682623003142529215L)
-            .withUnixPermissions("swacffgdkzz")
-            .withCoolAccess(true)
-            .withCoolnessPeriod(2137392775)
-            .withCoolAccessRetrievalPolicy(CoolAccessRetrievalPolicy.ON_READ)
+            .withDefaultUserQuotaInKiBs(6411320489884269010L)
+            .withDefaultGroupQuotaInKiBs(865048723597164706L)
+            .withUnixPermissions("ljuti")
+            .withCoolAccess(false)
+            .withCoolnessPeriod(559440936)
+            .withCoolAccessRetrievalPolicy(CoolAccessRetrievalPolicy.DEFAULT)
             .withCoolAccessTieringPolicy(CoolAccessTieringPolicy.SNAPSHOT_ONLY)
             .withSnapshotDirectoryVisible(true)
-            .withSmbAccessBasedEnumeration(SmbAccessBasedEnumeration.DISABLED)
-            .withSmbNonBrowsable(SmbNonBrowsable.DISABLED)
-            .withSmbOplocks(SmbOplocks.DISABLED)
-            .withGeoNamespaceProperties(new VolumePatchNamespaceProperties().withOriginVolume(OriginVolume.DISABLED));
+            .withSmbAccessBasedEnumeration(SmbAccessBasedEnumeration.ENABLED)
+            .withSmbNonBrowsable(SmbNonBrowsable.ENABLED)
+            .withSmbOplocks(SmbOplocks.DISABLED);
         model = BinaryData.fromObject(model).toObject(VolumePatchProperties.class);
         Assertions.assertEquals(ServiceLevel.STANDARD, model.serviceLevel());
         Assertions.assertEquals(1561938981364881138L, model.usageThreshold());
@@ -176,19 +166,16 @@ public final class VolumePatchPropertiesTests {
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.dataProtection().ransomwareProtection().desiredRansomwareProtectionState());
         Assertions.assertFalse(model.isDefaultQuotaEnabled());
-        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.asyncDirectoryDelete().status());
-        Assertions.assertEquals("n", model.asyncDirectoryDelete().trashBinName());
-        Assertions.assertEquals(4626193574706169830L, model.defaultUserQuotaInKiBs());
-        Assertions.assertEquals(1682623003142529215L, model.defaultGroupQuotaInKiBs());
-        Assertions.assertEquals("swacffgdkzz", model.unixPermissions());
-        Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(2137392775, model.coolnessPeriod());
-        Assertions.assertEquals(CoolAccessRetrievalPolicy.ON_READ, model.coolAccessRetrievalPolicy());
+        Assertions.assertEquals(6411320489884269010L, model.defaultUserQuotaInKiBs());
+        Assertions.assertEquals(865048723597164706L, model.defaultGroupQuotaInKiBs());
+        Assertions.assertEquals("ljuti", model.unixPermissions());
+        Assertions.assertFalse(model.coolAccess());
+        Assertions.assertEquals(559440936, model.coolnessPeriod());
+        Assertions.assertEquals(CoolAccessRetrievalPolicy.DEFAULT, model.coolAccessRetrievalPolicy());
         Assertions.assertEquals(CoolAccessTieringPolicy.SNAPSHOT_ONLY, model.coolAccessTieringPolicy());
         Assertions.assertTrue(model.snapshotDirectoryVisible());
-        Assertions.assertEquals(SmbAccessBasedEnumeration.DISABLED, model.smbAccessBasedEnumeration());
-        Assertions.assertEquals(SmbNonBrowsable.DISABLED, model.smbNonBrowsable());
+        Assertions.assertEquals(SmbAccessBasedEnumeration.ENABLED, model.smbAccessBasedEnumeration());
+        Assertions.assertEquals(SmbNonBrowsable.ENABLED, model.smbNonBrowsable());
         Assertions.assertEquals(SmbOplocks.DISABLED, model.smbOplocks());
-        Assertions.assertEquals(OriginVolume.DISABLED, model.geoNamespaceProperties().originVolume());
     }
 }

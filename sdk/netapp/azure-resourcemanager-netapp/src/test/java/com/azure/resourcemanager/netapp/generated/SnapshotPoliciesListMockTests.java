@@ -22,7 +22,7 @@ public final class SnapshotPoliciesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":881793085,\"minute\":1433005765,\"usedBytes\":1074419336674812075},\"dailySchedule\":{\"snapshotsToKeep\":1527759822,\"hour\":172231093,\"minute\":1684515027,\"usedBytes\":2323719592756558885},\"weeklySchedule\":{\"snapshotsToKeep\":1105000832,\"day\":\"yutrymd\",\"hour\":310796484,\"minute\":1313176014,\"usedBytes\":812180799525425545},\"monthlySchedule\":{\"snapshotsToKeep\":240236691,\"daysOfMonth\":\"vdwkqpldr\",\"hour\":1402026480,\"minute\":581935601,\"usedBytes\":1934010406290878081},\"enabled\":false,\"provisioningState\":\"n\"},\"etag\":\"taoutnpdct\",\"location\":\"spfefyihduyeuyld\",\"tags\":{\"thhllnmwyne\":\"tybkcgs\",\"x\":\"x\",\"kmdskjhhxd\":\"fciatxtjrr\"},\"id\":\"ajfoxc\",\"name\":\"scv\",\"type\":\"lxlhuavkrm\"}]}";
+            = "{\"value\":[{\"properties\":{\"hourlySchedule\":{\"snapshotsToKeep\":1171634090,\"minute\":727229637,\"usedBytes\":2737983638616360115},\"dailySchedule\":{\"snapshotsToKeep\":482080314,\"hour\":1209936502,\"minute\":860870754,\"usedBytes\":3422229776328088199},\"weeklySchedule\":{\"snapshotsToKeep\":1140037970,\"day\":\"lubhvjg\",\"hour\":688527355,\"minute\":1255688673,\"usedBytes\":6423285310105847926},\"monthlySchedule\":{\"snapshotsToKeep\":939893099,\"daysOfMonth\":\"emhooclutnpq\",\"hour\":1579133253,\"minute\":978013329,\"usedBytes\":5706699330518310584},\"enabled\":false,\"provisioningState\":\"yujxsglhsrrry\"},\"etag\":\"ylmbkzudni\",\"location\":\"fihotj\",\"tags\":{\"refqy\":\"pxuzzjg\",\"kwpzdqtvh\":\"qotoihiqakydiwfb\",\"ipietgbe\":\"spodaqax\",\"dlpnfpubn\":\"jfulbmoic\"},\"id\":\"nbatzvi\",\"name\":\"sowsaael\",\"type\":\"attcju\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,27 +32,27 @@ public final class SnapshotPoliciesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SnapshotPolicy> response
-            = manager.snapshotPolicies().list("x", "mbpjptnvwjh", com.azure.core.util.Context.NONE);
+            = manager.snapshotPolicies().list("lhikcyychunsj", "pjrtws", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("spfefyihduyeuyld", response.iterator().next().location());
-        Assertions.assertEquals("tybkcgs", response.iterator().next().tags().get("thhllnmwyne"));
-        Assertions.assertEquals(881793085, response.iterator().next().hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1433005765, response.iterator().next().hourlySchedule().minute());
-        Assertions.assertEquals(1074419336674812075L, response.iterator().next().hourlySchedule().usedBytes());
-        Assertions.assertEquals(1527759822, response.iterator().next().dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(172231093, response.iterator().next().dailySchedule().hour());
-        Assertions.assertEquals(1684515027, response.iterator().next().dailySchedule().minute());
-        Assertions.assertEquals(2323719592756558885L, response.iterator().next().dailySchedule().usedBytes());
-        Assertions.assertEquals(1105000832, response.iterator().next().weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals("yutrymd", response.iterator().next().weeklySchedule().day());
-        Assertions.assertEquals(310796484, response.iterator().next().weeklySchedule().hour());
-        Assertions.assertEquals(1313176014, response.iterator().next().weeklySchedule().minute());
-        Assertions.assertEquals(812180799525425545L, response.iterator().next().weeklySchedule().usedBytes());
-        Assertions.assertEquals(240236691, response.iterator().next().monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals("vdwkqpldr", response.iterator().next().monthlySchedule().daysOfMonth());
-        Assertions.assertEquals(1402026480, response.iterator().next().monthlySchedule().hour());
-        Assertions.assertEquals(581935601, response.iterator().next().monthlySchedule().minute());
-        Assertions.assertEquals(1934010406290878081L, response.iterator().next().monthlySchedule().usedBytes());
+        Assertions.assertEquals("fihotj", response.iterator().next().location());
+        Assertions.assertEquals("pxuzzjg", response.iterator().next().tags().get("refqy"));
+        Assertions.assertEquals(1171634090, response.iterator().next().hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(727229637, response.iterator().next().hourlySchedule().minute());
+        Assertions.assertEquals(2737983638616360115L, response.iterator().next().hourlySchedule().usedBytes());
+        Assertions.assertEquals(482080314, response.iterator().next().dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1209936502, response.iterator().next().dailySchedule().hour());
+        Assertions.assertEquals(860870754, response.iterator().next().dailySchedule().minute());
+        Assertions.assertEquals(3422229776328088199L, response.iterator().next().dailySchedule().usedBytes());
+        Assertions.assertEquals(1140037970, response.iterator().next().weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals("lubhvjg", response.iterator().next().weeklySchedule().day());
+        Assertions.assertEquals(688527355, response.iterator().next().weeklySchedule().hour());
+        Assertions.assertEquals(1255688673, response.iterator().next().weeklySchedule().minute());
+        Assertions.assertEquals(6423285310105847926L, response.iterator().next().weeklySchedule().usedBytes());
+        Assertions.assertEquals(939893099, response.iterator().next().monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals("emhooclutnpq", response.iterator().next().monthlySchedule().daysOfMonth());
+        Assertions.assertEquals(1579133253, response.iterator().next().monthlySchedule().hour());
+        Assertions.assertEquals(978013329, response.iterator().next().monthlySchedule().minute());
+        Assertions.assertEquals(5706699330518310584L, response.iterator().next().monthlySchedule().usedBytes());
         Assertions.assertFalse(response.iterator().next().enabled());
     }
 }

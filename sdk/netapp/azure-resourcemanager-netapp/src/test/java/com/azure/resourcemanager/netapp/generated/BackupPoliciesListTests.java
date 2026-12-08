@@ -12,14 +12,14 @@ public final class BackupPoliciesListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPoliciesList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"backupPolicyId\":\"ukndxdigrjgu\",\"provisioningState\":\"zdmsyqtfi\",\"dailyBackupsToKeep\":1852140441,\"weeklyBackupsToKeep\":970693674,\"monthlyBackupsToKeep\":110136090,\"volumesAssigned\":562718876,\"enabled\":true,\"volumeBackups\":[{\"volumeName\":\"phoszqz\",\"volumeResourceId\":\"phqamvdkfwynwcvt\",\"backupsCount\":840054115,\"policyEnabled\":true},{\"volumeName\":\"mtnvyq\",\"volumeResourceId\":\"tkzwpcnpwzc\",\"backupsCount\":647378344,\"policyEnabled\":false}]},\"etag\":\"v\",\"location\":\"cyajguqf\",\"tags\":{\"emdwzrmuhapfc\":\"gzlvdnkfxu\"},\"id\":\"dpsqx\",\"name\":\"vpsvuoymgcce\",\"type\":\"vezrypqlmfeo\"}],\"nextLink\":\"rqwky\"}")
+            "{\"value\":[{\"properties\":{\"backupPolicyId\":\"vfelfktgplcrpwj\",\"provisioningState\":\"znoigbrn\",\"dailyBackupsToKeep\":509080980,\"weeklyBackupsToKeep\":820542416,\"monthlyBackupsToKeep\":1312335759,\"volumesAssigned\":650056423,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"oqkag\",\"volumeResourceId\":\"sxtta\",\"backupsCount\":1689987065,\"policyEnabled\":true},{\"volumeName\":\"aa\",\"volumeResourceId\":\"xdtnkdmkqjjlw\",\"backupsCount\":953269937,\"policyEnabled\":true}]},\"etag\":\"pyouaibrebqaays\",\"location\":\"ixqtn\",\"tags\":{\"fffiak\":\"ezl\",\"tmmjihyeozph\":\"jpqqmted\"},\"id\":\"wau\",\"name\":\"qncygupkvi\",\"type\":\"mdscwxqupev\"}],\"nextLink\":\"f\"}")
             .toObject(BackupPoliciesList.class);
-        Assertions.assertEquals("cyajguqf", model.value().get(0).location());
-        Assertions.assertEquals("gzlvdnkfxu", model.value().get(0).tags().get("emdwzrmuhapfc"));
-        Assertions.assertEquals(1852140441, model.value().get(0).dailyBackupsToKeep());
-        Assertions.assertEquals(970693674, model.value().get(0).weeklyBackupsToKeep());
-        Assertions.assertEquals(110136090, model.value().get(0).monthlyBackupsToKeep());
-        Assertions.assertTrue(model.value().get(0).enabled());
-        Assertions.assertEquals("rqwky", model.nextLink());
+        Assertions.assertEquals("ixqtn", model.value().get(0).location());
+        Assertions.assertEquals("ezl", model.value().get(0).tags().get("fffiak"));
+        Assertions.assertEquals(509080980, model.value().get(0).dailyBackupsToKeep());
+        Assertions.assertEquals(820542416, model.value().get(0).weeklyBackupsToKeep());
+        Assertions.assertEquals(1312335759, model.value().get(0).monthlyBackupsToKeep());
+        Assertions.assertFalse(model.value().get(0).enabled());
+        Assertions.assertEquals("f", model.nextLink());
     }
 }

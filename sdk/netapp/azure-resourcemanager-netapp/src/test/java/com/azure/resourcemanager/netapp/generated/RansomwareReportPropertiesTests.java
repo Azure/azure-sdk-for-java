@@ -11,7 +11,7 @@ public final class RansomwareReportPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RansomwareReportProperties model = BinaryData.fromString(
-            "{\"eventTime\":\"2021-03-19T01:34:54Z\",\"state\":\"Resolved\",\"severity\":\"None\",\"clearedCount\":1468754006,\"reportedCount\":1037847235,\"suspects\":[{\"extension\":\"wnopqgikyzirtx\",\"resolution\":\"FalsePositive\",\"fileCount\":1631335830,\"suspectFiles\":[{\"suspectFileName\":\"tpsew\",\"fileTimestamp\":\"2021-09-17T14:36Z\"},{\"suspectFileName\":\"l\",\"fileTimestamp\":\"2021-02-16T22:23:56Z\"},{\"suspectFileName\":\"ydxtqm\",\"fileTimestamp\":\"2021-03-22T23:05:26Z\"},{\"suspectFileName\":\"orgguf\",\"fileTimestamp\":\"2021-04-20T02:01Z\"}]}],\"provisioningState\":\"mtbghh\"}")
+            "{\"eventTime\":\"2021-06-06T00:52:09Z\",\"state\":\"Active\",\"severity\":\"Moderate\",\"clearedCount\":1665134354,\"reportedCount\":223221369,\"suspects\":[{\"extension\":\"psxjvf\",\"resolution\":\"PotentialThreat\",\"fileCount\":1654623017,\"suspectFiles\":[{\"suspectFileName\":\"rcizjxvyd\",\"fileTimestamp\":\"2021-10-27T18:21:12Z\"}]},{\"extension\":\"cvlhv\",\"resolution\":\"FalsePositive\",\"fileCount\":1972483473,\"suspectFiles\":[{\"suspectFileName\":\"rtwnawjslbi\",\"fileTimestamp\":\"2021-06-28T20:11:56Z\"},{\"suspectFileName\":\"gcyztsfmznbae\",\"fileTimestamp\":\"2021-03-23T01:57:59Z\"},{\"suspectFileName\":\"hqnrn\",\"fileTimestamp\":\"2021-07-24T02:25:51Z\"}]}],\"provisioningState\":\"huwrykqgaifm\"}")
             .toObject(RansomwareReportProperties.class);
     }
 }

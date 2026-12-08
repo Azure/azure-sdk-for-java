@@ -25,7 +25,7 @@ public final class PoolsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"poolId\":\"qcmhnxlzbu\",\"size\":360224989767160968,\"serviceLevel\":\"Premium\",\"provisioningState\":\"c\",\"totalThroughputMibps\":89.815895,\"utilizedThroughputMibps\":21.019638,\"customThroughputMibps\":1471706402,\"qosType\":\"Auto\",\"coolAccess\":true,\"encryptionType\":\"Single\"},\"etag\":\"qplehmumkzdllczd\",\"location\":\"wnhkgq\",\"tags\":{\"tc\":\"xs\",\"rrynjcwmhly\":\"vrak\"},\"id\":\"gnukxrkemjpe\",\"name\":\"ulrlzaudgjtfbcl\",\"type\":\"kkucddwnh\"}]}";
+            = "{\"value\":[{\"properties\":{\"poolId\":\"toi\",\"size\":2767202017060275975,\"serviceLevel\":\"Ultra\",\"provisioningState\":\"vfltgvdi\",\"totalThroughputMibps\":51.0311,\"utilizedThroughputMibps\":35.988003,\"customThroughputMibps\":1763471695,\"qosType\":\"Manual\",\"coolAccess\":false,\"encryptionType\":\"Double\"},\"etag\":\"cy\",\"location\":\"cpcunnuzdqum\",\"tags\":{\"lqkaadlknwf\":\"odnaienhqhskndn\"},\"id\":\"anniyopetxivcnr\",\"name\":\"yxnu\",\"type\":\"aephblkw\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,16 +34,15 @@ public final class PoolsListMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<CapacityPool> response
-            = manager.pools().list("ibfiplhxfnsm", "cjowlyeyzmu", com.azure.core.util.Context.NONE);
+        PagedIterable<CapacityPool> response = manager.pools().list("ds", "l", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("wnhkgq", response.iterator().next().location());
-        Assertions.assertEquals("xs", response.iterator().next().tags().get("tc"));
-        Assertions.assertEquals(360224989767160968L, response.iterator().next().size());
-        Assertions.assertEquals(ServiceLevel.PREMIUM, response.iterator().next().serviceLevel());
-        Assertions.assertEquals(1471706402, response.iterator().next().customThroughputMibps());
-        Assertions.assertEquals(QosType.AUTO, response.iterator().next().qosType());
-        Assertions.assertTrue(response.iterator().next().coolAccess());
-        Assertions.assertEquals(EncryptionType.SINGLE, response.iterator().next().encryptionType());
+        Assertions.assertEquals("cpcunnuzdqum", response.iterator().next().location());
+        Assertions.assertEquals("odnaienhqhskndn", response.iterator().next().tags().get("lqkaadlknwf"));
+        Assertions.assertEquals(2767202017060275975L, response.iterator().next().size());
+        Assertions.assertEquals(ServiceLevel.ULTRA, response.iterator().next().serviceLevel());
+        Assertions.assertEquals(1763471695, response.iterator().next().customThroughputMibps());
+        Assertions.assertEquals(QosType.MANUAL, response.iterator().next().qosType());
+        Assertions.assertFalse(response.iterator().next().coolAccess());
+        Assertions.assertEquals(EncryptionType.DOUBLE, response.iterator().next().encryptionType());
     }
 }
