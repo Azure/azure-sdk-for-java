@@ -7,7 +7,6 @@ package com.azure.resourcemanager.aiinfraoptimization.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -240,12 +239,8 @@ public final class RecommendVmSkuModel implements JsonSerializable<RecommendVmSk
      * @throws IOException If an error occurs while reading the RecommendVmSkuModel.
      */
     public static RecommendVmSkuModel fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RecommendVmSkuModel deserializedRecommendVmSkuModel = new RecommendVmSkuModel();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.aiinfraoptimization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RecommendVmSkuModel::new, (deserializedRecommendVmSkuModel, fieldName, reader) -> {
                 if ("huggingFaceModelId".equals(fieldName)) {
                     deserializedRecommendVmSkuModel.huggingFaceModelId = reader.getString();
                 } else if ("parameterCount".equals(fieldName)) {
@@ -263,9 +258,6 @@ public final class RecommendVmSkuModel implements JsonSerializable<RecommendVmSk
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRecommendVmSkuModel;
-        });
+            });
     }
 }

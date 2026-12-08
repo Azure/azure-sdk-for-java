@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.SkuMappings;
 import java.io.IOException;
@@ -131,12 +130,8 @@ public final class SkuProperties implements JsonSerializable<SkuProperties> {
      * @throws IOException If an error occurs while reading the SkuProperties.
      */
     public static SkuProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SkuProperties deserializedSkuProperties = new SkuProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SkuProperties::new, (deserializedSkuProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedSkuProperties.provisioningState = reader.getString();
                 } else if ("publisherId".equals(fieldName)) {
@@ -153,9 +148,6 @@ public final class SkuProperties implements JsonSerializable<SkuProperties> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSkuProperties;
-        });
+            });
     }
 }

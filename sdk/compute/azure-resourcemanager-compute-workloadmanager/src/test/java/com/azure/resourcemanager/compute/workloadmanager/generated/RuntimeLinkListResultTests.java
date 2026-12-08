@@ -12,16 +12,15 @@ public final class RuntimeLinkListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeLinkListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"orchestratorBindingResourceId\":\"hbcsgl\",\"executionBindingResourceId\":\"majtjaod\",\"integrationProfile\":{\"managedIdentityResourceId\":\"nbdxk\"},\"capacityProfile\":{\"minimumNodes\":397818750,\"maximumNodes\":948601207},\"provisioningState\":\"Canceled\",\"providerResourceId\":\"ionpimexg\"},\"location\":\"xgcp\",\"tags\":{\"mcl\":\"maajrmvdjwzrlo\",\"jctbza\":\"hijco\"},\"id\":\"s\",\"name\":\"sycbkbfk\",\"type\":\"ukdkexxppofmxa\"},{\"properties\":{\"orchestratorBindingResourceId\":\"fjpgddtocjjxhvp\",\"executionBindingResourceId\":\"uexhdzx\",\"integrationProfile\":{\"managedIdentityResourceId\":\"eojnxqbzvddn\"},\"capacityProfile\":{\"minimumNodes\":830064552,\"maximumNodes\":952465490},\"provisioningState\":\"Updating\",\"providerResourceId\":\"btwnpzaoqvuhrhcf\"},\"location\":\"yd\",\"tags\":{\"eicxmqciwqvhkhi\":\"mjthjqkwp\",\"m\":\"uigdtopbobjog\"},\"id\":\"w\",\"name\":\"a\",\"type\":\"a\"}],\"nextLink\":\"rzayv\"}")
+            "{\"value\":[{\"properties\":{\"orchestratorBindingResourceId\":\"gf\",\"executionBindingResourceId\":\"xbezyiuokktwh\",\"subnetResourceId\":\"xw\",\"integrationProfile\":{\"managedIdentityResourceId\":\"q\"},\"capacityProfile\":{\"minimumNodes\":157080092,\"maximumNodes\":1170430043},\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"xim\",\"state\":\"Pending\",\"message\":\"cfsf\"},\"id\":\"ymddys\",\"name\":\"kiiuxhqyudxor\",\"type\":\"qn\"},{\"properties\":{\"orchestratorBindingResourceId\":\"poczvyifqrvkdvjs\",\"executionBindingResourceId\":\"rm\",\"subnetResourceId\":\"d\",\"integrationProfile\":{\"managedIdentityResourceId\":\"t\"},\"capacityProfile\":{\"minimumNodes\":207833423,\"maximumNodes\":500448783},\"provisioningState\":\"Failed\",\"providerResourceId\":\"xxbczwtr\",\"state\":\"Provisioning\",\"message\":\"zb\"},\"id\":\"vsovmyokac\",\"name\":\"pkwlhz\",\"type\":\"obpxjmflbvvn\"},{\"properties\":{\"orchestratorBindingResourceId\":\"hrk\",\"executionBindingResourceId\":\"iwwzjuqk\",\"subnetResourceId\":\"sa\",\"integrationProfile\":{\"managedIdentityResourceId\":\"ku\"},\"capacityProfile\":{\"minimumNodes\":972559338,\"maximumNodes\":627324313},\"provisioningState\":\"Provisioning\",\"providerResourceId\":\"sauuimj\",\"state\":\"Failed\",\"message\":\"eduugi\"},\"id\":\"jrrfbyaosve\",\"name\":\"csonpclhoco\",\"type\":\"slkevle\"}],\"nextLink\":\"zfbuhf\"}")
             .toObject(RuntimeLinkListResult.class);
-        Assertions.assertEquals("xgcp", model.value().get(0).location());
-        Assertions.assertEquals("maajrmvdjwzrlo", model.value().get(0).tags().get("mcl"));
-        Assertions.assertEquals("hbcsgl", model.value().get(0).properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("majtjaod", model.value().get(0).properties().executionBindingResourceId());
-        Assertions.assertEquals("nbdxk",
+        Assertions.assertEquals("gf", model.value().get(0).properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("xbezyiuokktwh", model.value().get(0).properties().executionBindingResourceId());
+        Assertions.assertEquals("xw", model.value().get(0).properties().subnetResourceId());
+        Assertions.assertEquals("q",
             model.value().get(0).properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(397818750, model.value().get(0).properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(948601207, model.value().get(0).properties().capacityProfile().maximumNodes());
-        Assertions.assertEquals("rzayv", model.nextLink());
+        Assertions.assertEquals(157080092, model.value().get(0).properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1170430043, model.value().get(0).properties().capacityProfile().maximumNodes());
+        Assertions.assertEquals("zfbuhf", model.nextLink());
     }
 }

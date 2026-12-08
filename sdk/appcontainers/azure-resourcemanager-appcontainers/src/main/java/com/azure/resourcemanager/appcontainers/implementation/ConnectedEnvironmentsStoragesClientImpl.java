@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -25,7 +27,6 @@ import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.ConnectedEnvironmentsStoragesClient;
@@ -151,6 +152,8 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get storage for a connectedEnvironment.
      * 
@@ -165,10 +168,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentStorageInner>> getWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -193,9 +195,8 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentStorageInner> getWithResponse(String resourceGroupName,
         String connectedEnvironmentName, String storageName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, storageName, accept, context);
+            resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON, context);
     }
 
     @Override
@@ -221,13 +222,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName, ConnectedEnvironmentStorageInner storageEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, contentType,
-                accept, storageEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -265,11 +262,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectedEnvironmentName,
         String storageName, ConnectedEnvironmentStorageInner storageEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, contentType,
-            accept, storageEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, APPLICATION_JSON,
+            APPLICATION_JSON, storageEnvelope, context);
     }
 
     /**
@@ -364,10 +359,10 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName, String storageName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, storageName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -486,11 +481,9 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ConnectedEnvironmentStoragesCollectionInner>> listWithResponseAsync(String resourceGroupName,
         String connectedEnvironmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -514,9 +507,8 @@ public final class ConnectedEnvironmentsStoragesClientImpl implements ConnectedE
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ConnectedEnvironmentStoragesCollectionInner> listWithResponse(String resourceGroupName,
         String connectedEnvironmentName, Context context) {
-        final String accept = "application/json";
         return service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, connectedEnvironmentName, accept, context);
+            resourceGroupName, connectedEnvironmentName, APPLICATION_JSON, context);
     }
 
     @Override

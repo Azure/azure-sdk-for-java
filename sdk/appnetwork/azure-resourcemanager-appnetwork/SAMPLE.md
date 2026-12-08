@@ -51,7 +51,7 @@ import java.util.Map;
  */
 public final class AppLinkMembersCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_CreateOrUpdate.json
      */
     /**
      * Sample code: AppLinkMembers_CreateOrUpdate.
@@ -101,7 +101,7 @@ public final class AppLinkMembersCreateOrUpdateSamples {
  */
 public final class AppLinkMembersDeleteSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Delete.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_Delete.json
      */
     /**
      * Sample code: AppLinkMembers_Delete.
@@ -122,7 +122,7 @@ public final class AppLinkMembersDeleteSamples {
  */
 public final class AppLinkMembersGetSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Get.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_Get.json
      */
     /**
      * Sample code: AppLinkMembers_Get.
@@ -144,7 +144,7 @@ public final class AppLinkMembersGetSamples {
  */
 public final class AppLinkMembersListByAppLinkSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_ListByAppLink.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_ListByAppLink.json
      */
     /**
      * Sample code: AppLinkMembers_ListByAppLink.
@@ -176,7 +176,7 @@ import java.util.Map;
  */
 public final class AppLinkMembersUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinkMembers_Update.json
+     * x-ms-original-file: 2026-11-01/AppLinkMembers_Update.json
      */
     /**
      * Sample code: AppLinkMembers_Update.
@@ -227,7 +227,7 @@ import java.util.Map;
  */
 public final class AppLinksCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01/AppLinks_CreateOrUpdate.json
      */
     /**
      * Sample code: AppLinks_CreateOrUpdate.
@@ -267,7 +267,7 @@ public final class AppLinksCreateOrUpdateSamples {
  */
 public final class AppLinksDeleteSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_Delete.json
+     * x-ms-original-file: 2026-11-01/AppLinks_Delete.json
      */
     /**
      * Sample code: AppLinks_Delete.
@@ -288,7 +288,7 @@ public final class AppLinksDeleteSamples {
  */
 public final class AppLinksGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_Get.json
+     * x-ms-original-file: 2026-11-01/AppLinks_Get.json
      */
     /**
      * Sample code: AppLinks_Get.
@@ -310,7 +310,7 @@ public final class AppLinksGetByResourceGroupSamples {
  */
 public final class AppLinksListSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01/AppLinks_ListBySubscription.json
      */
     /**
      * Sample code: AppLinks_ListBySubscription.
@@ -331,7 +331,7 @@ public final class AppLinksListSamples {
  */
 public final class AppLinksListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_ListByResourceGroup.json
+     * x-ms-original-file: 2026-11-01/AppLinks_ListByResourceGroup.json
      */
     /**
      * Sample code: AppLinks_ListByResourceGroup.
@@ -359,7 +359,7 @@ import java.util.Map;
  */
 public final class AppLinksUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AppLinks_Update.json
+     * x-ms-original-file: 2026-11-01/AppLinks_Update.json
      */
     /**
      * Sample code: AppLinks_Update.
@@ -401,7 +401,7 @@ public final class AppLinksUpdateSamples {
  */
 public final class AvailableVersionsListByLocationSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/AvailableVersions_ListByLocationWithFilter.json
+     * x-ms-original-file: 2026-11-01/AvailableVersions_ListByLocationWithFilter.json
      */
     /**
      * Sample code: AvailableVersions_ListByLocationWithFilter.
@@ -414,7 +414,7 @@ public final class AvailableVersionsListByLocationSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-08-01-preview/AvailableVersions_ListByLocation.json
+     * x-ms-original-file: 2026-11-01/AvailableVersions_ListByLocation.json
      */
     /**
      * Sample code: AvailableVersions_ListByLocation.
@@ -435,7 +435,7 @@ public final class AvailableVersionsListByLocationSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/Operations_List.json
+     * x-ms-original-file: 2026-11-01/Operations_List.json
      */
     /**
      * Sample code: Operations_List.
@@ -456,7 +456,7 @@ public final class OperationsListSamples {
  */
 public final class UpgradeHistoriesListByAppLinkMemberSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/UpgradeHistories_ListByAppLinkMember.json
+     * x-ms-original-file: 2026-11-01/UpgradeHistories_ListByAppLinkMember.json
      */
     /**
      * Sample code: UpgradeHistories_ListByAppLinkMember.

@@ -1,5 +1,20 @@
 # Release History
 
+## 7.6.0-beta.1 (Unreleased)
+Upgrade Spring Boot dependencies version to 4.2.0 and Spring Cloud dependencies version to 2026.0.0
+
+### Spring Cloud Azure Autoconfigure
+
+#### Bugs Fixed
+
+- Recognized Spring Boot 4.2.x in the compatibility verifier, even without manifest metadata. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Fixed passwordless Kafka configuration on Spring Boot 4.2 and Spring Cloud Stream 5.1 while keeping earlier versions compatible. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Defaulted `metadata.cluster.check.enable` to `false` for Spring Boot and Spring Cloud Stream Kafka producers and consumers connecting to Azure Event Hubs, preserving explicit settings and older Kafka client behavior. ([#51502](https://github.com/Azure/azure-sdk-for-java/pull/51502))
+- Switched default Microsoft Entra ID and Azure AD B2C authentication requests to `RestClient`, preserving OAuth2 errors and honoring explicit legacy transport customizations, including interceptors and SSL bundles. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Rejected HTTP error responses during OIDC discovery and signing key retrieval, even when a custom handler suppresses the error. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Preserved encoded pagination links when using `RestClient` for Microsoft Graph membership requests. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+- Scoped JWT timeouts to the default JWKS and discovery request factory. Factories installed by application customizers or configurers take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
+
 ## 6.6.0 (2026-11-24)
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.0.0-2025.0.2. (Note: 2025.0.x (x>2) should be supported, but they aren't tested with this release.)

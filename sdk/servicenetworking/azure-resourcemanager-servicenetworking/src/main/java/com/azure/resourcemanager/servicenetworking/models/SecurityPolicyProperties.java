@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class SecurityPolicyProperties implements JsonSerializable<Security
      * @throws IOException If an error occurs while reading the SecurityPolicyProperties.
      */
     public static SecurityPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityPolicyProperties deserializedSecurityPolicyProperties = new SecurityPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecurityPolicyProperties::new, (deserializedSecurityPolicyProperties, fieldName, reader) -> {
                 if ("policyType".equals(fieldName)) {
                     deserializedSecurityPolicyProperties.policyType = PolicyType.fromString(reader.getString());
                 } else if ("wafPolicy".equals(fieldName)) {
@@ -144,9 +139,6 @@ public final class SecurityPolicyProperties implements JsonSerializable<Security
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityPolicyProperties;
-        });
+            });
     }
 }

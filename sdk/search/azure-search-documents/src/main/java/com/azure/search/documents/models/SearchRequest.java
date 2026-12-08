@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Arrays;
@@ -627,11 +626,8 @@ public final class SearchRequest implements JsonSerializable<SearchRequest> {
      */
     @Generated
     public static SearchRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SearchRequest deserializedSearchRequest = new SearchRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader, SearchRequest::new,
+            (deserializedSearchRequest, fieldName, reader) -> {
                 if ("count".equals(fieldName)) {
                     deserializedSearchRequest.includeTotalCount = reader.getNullable(JsonReader::getBoolean);
                 } else if ("facets".equals(fieldName)) {
@@ -738,9 +734,7 @@ public final class SearchRequest implements JsonSerializable<SearchRequest> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedSearchRequest;
-        });
+            });
     }
 
     /**

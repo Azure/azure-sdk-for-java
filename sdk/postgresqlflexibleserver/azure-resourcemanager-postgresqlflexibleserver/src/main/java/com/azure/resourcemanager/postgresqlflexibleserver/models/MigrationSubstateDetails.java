@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -85,12 +84,8 @@ public final class MigrationSubstateDetails implements JsonSerializable<Migratio
      * @throws IOException If an error occurs while reading the MigrationSubstateDetails.
      */
     public static MigrationSubstateDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MigrationSubstateDetails deserializedMigrationSubstateDetails = new MigrationSubstateDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, MigrationSubstateDetails::new, (deserializedMigrationSubstateDetails, fieldName, reader) -> {
                 if ("currentSubState".equals(fieldName)) {
                     deserializedMigrationSubstateDetails.currentSubState
                         = MigrationSubstate.fromString(reader.getString());
@@ -103,9 +98,6 @@ public final class MigrationSubstateDetails implements JsonSerializable<Migratio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMigrationSubstateDetails;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.relay.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,13 @@ public final class AvailableRelayClusterRegion implements JsonSerializable<Avail
      * @throws IOException If an error occurs while reading the AvailableRelayClusterRegion.
      */
     public static AvailableRelayClusterRegion fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AvailableRelayClusterRegion deserializedAvailableRelayClusterRegion = new AvailableRelayClusterRegion();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.relay.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AvailableRelayClusterRegion::new, (deserializedAvailableRelayClusterRegion, fieldName, reader) -> {
                 if ("location".equals(fieldName)) {
                     deserializedAvailableRelayClusterRegion.location = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAvailableRelayClusterRegion;
-        });
+            });
     }
 }

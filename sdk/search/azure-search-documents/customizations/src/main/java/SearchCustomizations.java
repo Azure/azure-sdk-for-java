@@ -12,6 +12,7 @@ import com.github.javaparser.ast.body.EnumConstantDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
+import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.github.javaparser.ast.stmt.BlockStmt;
 import com.github.javaparser.ast.stmt.Statement;
@@ -186,11 +187,21 @@ public class SearchCustomizations extends Customization {
                             method.addParameter("Class<T>", "itemType");
                             method.setType(suffix.isEmpty() ? "IndexListingPagedResponse<T>"
                                 : "Mono<IndexListingPagedResponse<T>>");
-                            method.findAll(com.github.javaparser.ast.expr.ObjectCreationExpr.class).stream()
-                                .filter(expression -> expression.getType().getNameAsString()
+                            List<Expression> pageResponses = method.findAll(Expression.class, expression -> (expression
+                                .isObjectCreationExpr()
+                                && expression.asObjectCreationExpr()
+                                    .getType()
+                                    .getNameAsString()
                                     .equals("PagedResponseBase"))
-                                .forEach(expression -> expression.replace(StaticJavaParser.parseExpression(
-                                    "new IndexListingPagedResponse<>(res, itemType)")));
+                                || (expression.isMethodCallExpr()
+                                    && expression.asMethodCallExpr().getNameAsString().equals("createPagedResponse")));
+                            if (pageResponses.size() != 1) {
+                                throw new IllegalStateException(
+                                    "Expected one page response construction in " + original);
+                            }
+                            pageResponses.get(0)
+                                .replace(
+                                    StaticJavaParser.parseExpression("new IndexListingPagedResponse<>(res, itemType)"));
                             method.setJavadocComment("Retrieves a listing page without discarding its metadata.\n"
                                 + "@param <T> the item type.\n"
                                 + (page.isEmpty() ? "" : "@param nextLink the continuation link.\n")

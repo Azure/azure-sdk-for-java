@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -220,13 +219,9 @@ public final class InMageRcmFailbackDiscoveredProtectedVmDetails
      * @throws IOException If an error occurs while reading the InMageRcmFailbackDiscoveredProtectedVmDetails.
      */
     public static InMageRcmFailbackDiscoveredProtectedVmDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InMageRcmFailbackDiscoveredProtectedVmDetails deserializedInMageRcmFailbackDiscoveredProtectedVmDetails
-                = new InMageRcmFailbackDiscoveredProtectedVmDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicessiterecovery.implementation.ResourceManagerUtils.readObject(
+            jsonReader, InMageRcmFailbackDiscoveredProtectedVmDetails::new,
+            (deserializedInMageRcmFailbackDiscoveredProtectedVmDetails, fieldName, reader) -> {
                 if ("vCenterId".equals(fieldName)) {
                     deserializedInMageRcmFailbackDiscoveredProtectedVmDetails.vCenterId = reader.getString();
                 } else if ("vCenterFqdn".equals(fieldName)) {
@@ -260,9 +255,6 @@ public final class InMageRcmFailbackDiscoveredProtectedVmDetails
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInMageRcmFailbackDiscoveredProtectedVmDetails;
-        });
+            });
     }
 }

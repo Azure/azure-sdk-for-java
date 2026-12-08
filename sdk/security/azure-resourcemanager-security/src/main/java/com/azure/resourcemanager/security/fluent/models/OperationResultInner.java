@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.OperationResultStatus;
 import java.io.IOException;
@@ -63,20 +62,13 @@ public final class OperationResultInner implements JsonSerializable<OperationRes
      * @throws IOException If an error occurs while reading the OperationResultInner.
      */
     public static OperationResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperationResultInner deserializedOperationResultInner = new OperationResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OperationResultInner::new, (deserializedOperationResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedOperationResultInner.status = OperationResultStatus.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperationResultInner;
-        });
+            });
     }
 }

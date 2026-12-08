@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -275,12 +274,8 @@ public final class NicDetail implements JsonSerializable<NicDetail> {
      * @throws IOException If an error occurs while reading the NicDetail.
      */
     public static NicDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NicDetail deserializedNicDetail = new NicDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NicDetail::new, (deserializedNicDetail, fieldName, reader) -> {
                 if ("adapterName".equals(fieldName)) {
                     deserializedNicDetail.adapterName = reader.getString();
                 } else if ("interfaceDescription".equals(fieldName)) {
@@ -303,9 +298,6 @@ public final class NicDetail implements JsonSerializable<NicDetail> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNicDetail;
-        });
+            });
     }
 }
