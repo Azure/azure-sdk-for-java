@@ -9,7 +9,7 @@
 
 #### Breaking Changes
 
-* Requires Java 17 or newer and Kafka Connect 4.2.2 or newer. Integration tests target Confluent Platform 8.2.5. See the 2.x to 3.x migration guide (`docs/migration-2-to-3.md`).
+* Requires Java 17 or newer and Kafka Connect 4.2.2 or newer. Integration tests target Confluent Platform 8.2.5. See the 2.x to 3.x migration guide (`docs/migration-2-to-3.md`). - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
 
 #### Bugs Fixed
 
@@ -19,9 +19,9 @@
 
 #### Other Changes
 
-* Updated Kafka Connect API/runtime to 4.2.2 and test Log4j dependencies to 2.25.5.
-* Use the shared SDK Jackson 2.18.12 security patch, including matching modules in the test JVM, without connector-specific Jackson version exceptions.
-* Updated integration-test containers and the contributor Docker sample to Confluent Platform 8.2.5 with KRaft.
+* Updated Kafka Connect API/runtime to 4.2.2 and test Log4j dependencies to 2.25.5. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
+* Use the shared SDK Jackson 2.18.12 security patch, including matching modules in the test JVM, without connector-specific Jackson version exceptions. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
+* Updated integration-test containers and the contributor Docker sample to Confluent Platform 8.2.5 with KRaft. - See [PR 51430](https://github.com/Azure/azure-sdk-for-java/pull/51430)
 
 ### 2.12.0 (2026-09-22)
 
