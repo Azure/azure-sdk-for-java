@@ -4,11 +4,9 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.models;
 
-import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.RuntimeLinkInner;
-import java.util.Map;
 
 /**
  * An immutable client-side representation of RuntimeLink.
@@ -36,20 +34,6 @@ public interface RuntimeLink {
     String type();
 
     /**
-     * Gets the location property: The geo-location where the resource lives.
-     * 
-     * @return the location value.
-     */
-    String location();
-
-    /**
-     * Gets the tags property: Resource tags.
-     * 
-     * @return the tags value.
-     */
-    Map<String, String> tags();
-
-    /**
      * Gets the properties property: The resource-specific properties for this resource.
      * 
      * @return the properties value.
@@ -62,20 +46,6 @@ public interface RuntimeLink {
      * @return the systemData value.
      */
     SystemData systemData();
-
-    /**
-     * Gets the region of the resource.
-     * 
-     * @return the region of the resource.
-     */
-    Region region();
-
-    /**
-     * Gets the name of the resource region.
-     * 
-     * @return the name of the resource region.
-     */
-    String regionName();
 
     /**
      * Gets the name of the resource group.
@@ -94,8 +64,8 @@ public interface RuntimeLink {
     /**
      * The entirety of the RuntimeLink definition.
      */
-    interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
-        DefinitionStages.WithParentResource, DefinitionStages.WithCreate {
+    interface Definition extends DefinitionStages.Blank, DefinitionStages.WithParentResource,
+        DefinitionStages.WithProperties, DefinitionStages.WithCreate {
     }
 
     /**
@@ -105,28 +75,7 @@ public interface RuntimeLink {
         /**
          * The first stage of the RuntimeLink definition.
          */
-        interface Blank extends WithLocation {
-        }
-
-        /**
-         * The stage of the RuntimeLink definition allowing to specify location.
-         */
-        interface WithLocation {
-            /**
-             * Specifies the region for the resource.
-             * 
-             * @param location The geo-location where the resource lives.
-             * @return the next definition stage.
-             */
-            WithParentResource withRegion(Region location);
-
-            /**
-             * Specifies the region for the resource.
-             * 
-             * @param location The geo-location where the resource lives.
-             * @return the next definition stage.
-             */
-            WithParentResource withRegion(String location);
+        interface Blank extends WithParentResource {
         }
 
         /**
@@ -140,14 +89,27 @@ public interface RuntimeLink {
              * @param spaceName The name of the WorkloadSpace.
              * @return the next definition stage.
              */
-            WithCreate withExistingWorkloadSpace(String resourceGroupName, String spaceName);
+            WithProperties withExistingWorkloadSpace(String resourceGroupName, String spaceName);
+        }
+
+        /**
+         * The stage of the RuntimeLink definition allowing to specify properties.
+         */
+        interface WithProperties {
+            /**
+             * Specifies the properties property: The resource-specific properties for this resource..
+             * 
+             * @param properties The resource-specific properties for this resource.
+             * @return the next definition stage.
+             */
+            WithCreate withProperties(RuntimeLinkProperties properties);
         }
 
         /**
          * The stage of the RuntimeLink definition which contains all the minimum required properties for the resource
          * to be created, but also allows for any other optional properties to be specified.
          */
-        interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithProperties {
+        interface WithCreate {
             /**
              * Executes the create request.
              * 
@@ -163,32 +125,6 @@ public interface RuntimeLink {
              */
             RuntimeLink create(Context context);
         }
-
-        /**
-         * The stage of the RuntimeLink definition allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            WithCreate withTags(Map<String, String> tags);
-        }
-
-        /**
-         * The stage of the RuntimeLink definition allowing to specify properties.
-         */
-        interface WithProperties {
-            /**
-             * Specifies the properties property: The resource-specific properties for this resource..
-             * 
-             * @param properties The resource-specific properties for this resource.
-             * @return the next definition stage.
-             */
-            WithCreate withProperties(RuntimeLinkProperties properties);
-        }
     }
 
     /**
@@ -201,7 +137,7 @@ public interface RuntimeLink {
     /**
      * The template for RuntimeLink update.
      */
-    interface Update extends UpdateStages.WithTags, UpdateStages.WithProperties {
+    interface Update extends UpdateStages.WithProperties {
         /**
          * Executes the update request.
          * 
@@ -222,19 +158,6 @@ public interface RuntimeLink {
      * The RuntimeLink update stages.
      */
     interface UpdateStages {
-        /**
-         * The stage of the RuntimeLink update allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            Update withTags(Map<String, String> tags);
-        }
-
         /**
          * The stage of the RuntimeLink update allowing to specify properties.
          */

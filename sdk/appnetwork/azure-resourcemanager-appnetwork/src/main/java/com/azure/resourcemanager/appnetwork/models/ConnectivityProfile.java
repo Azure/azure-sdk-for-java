@@ -30,6 +30,12 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
      */
     private String network;
 
+    /*
+     * Fully qualified hostname of the member's managed control plane. Available after its DNS record is assigned;
+     * doesn't include a scheme, port, or path.
+     */
+    private String controlPlaneFqdn;
+
     /**
      * Creates an instance of ConnectivityProfile class.
      */
@@ -97,6 +103,16 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
     }
 
     /**
+     * Get the controlPlaneFqdn property: Fully qualified hostname of the member's managed control plane. Available
+     * after its DNS record is assigned; doesn't include a scheme, port, or path.
+     * 
+     * @return the controlPlaneFqdn value.
+     */
+    public String controlPlaneFqdn() {
+        return this.controlPlaneFqdn;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -125,6 +141,8 @@ public final class ConnectivityProfile implements JsonSerializable<ConnectivityP
                     deserializedConnectivityProfile.privateConnect = PrivateConnectProfile.fromJson(reader);
                 } else if ("network".equals(fieldName)) {
                     deserializedConnectivityProfile.network = reader.getString();
+                } else if ("controlPlaneFqdn".equals(fieldName)) {
+                    deserializedConnectivityProfile.controlPlaneFqdn = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

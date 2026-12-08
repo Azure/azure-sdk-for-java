@@ -37,7 +37,7 @@ public final class AppLinkMembersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"rfbjf\"},\"upgradeProfile\":{\"mode\":\"FullyManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"t\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"jzbexilzznfq\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"mqtaruoujmkcjh\"},\"network\":\"ytjrybnwjewgdr\"},\"provisioningState\":\"Succeeded\"},\"location\":\"naenqpehindo\",\"tags\":{\"ndslgnayqigynduh\":\"ifthnz\",\"bgycduiertgccym\":\"vhqlkthumaqo\",\"lqlfm\":\"aolps\"},\"id\":\"dnbbglzps\",\"name\":\"iydmcwyhzdxs\",\"type\":\"adbzmnvdfznud\"}";
+            = "{\"properties\":{\"clusterType\":\"AKS\",\"metadata\":{\"resourceId\":\"bglzpswi\"},\"upgradeProfile\":{\"mode\":\"SelfManaged\",\"fullyManagedUpgradeProfile\":{\"releaseChannel\":\"Rapid\"},\"selfManagedUpgradeProfile\":{\"version\":\"hzdxssadbzm\"}},\"observabilityProfile\":{\"metrics\":{\"metricsEndpoint\":\"znud\"}},\"connectivityProfile\":{\"eastWestGateway\":{\"visibility\":\"Internal\"},\"privateConnect\":{\"subnetResourceId\":\"zbn\"},\"network\":\"lylpstdb\",\"controlPlaneFqdn\":\"xsrz\"},\"provisioningState\":\"Succeeded\"},\"location\":\"erscdntne\",\"tags\":{\"tdss\":\"wjmy\",\"tmweriofzpyq\":\"s\",\"hhszh\":\"emwabnet\"},\"id\":\"d\",\"name\":\"lvwiwubmwmbesl\",\"type\":\"nkww\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -47,37 +47,37 @@ public final class AppLinkMembersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AppLinkMember response = manager.appLinkMembers()
-            .define("grcfb")
-            .withRegion("yslqbhsfx")
-            .withExistingAppLink("lzdahzxctobgbkdm", "izpost")
-            .withTags(mapOf("wfbkrvrns", "ytkblmpew"))
+            .define("wfbkrvrns")
+            .withRegion("qytjrybnwjewgd")
+            .withExistingAppLink("bhsfxob", "ytkblmpew")
+            .withTags(mapOf("ndoygmifthnzdnd", "rvnaenqpeh", "nayqi", "l", "hqlkthumaqo", "ynduha"))
             .withProperties(new AppLinkMemberProperties().withClusterType(ClusterType.AKS)
-                .withMetadata(new Metadata().withResourceId("fqjhhkxbpvjymj"))
+                .withMetadata(new Metadata().withResourceId("johxcrsb"))
                 .withUpgradeProfile(new UpgradeProfile().withMode(UpgradeMode.SELF_MANAGED)
                     .withFullyManagedUpgradeProfile(
-                        new FullyManagedUpgradeProfile().withReleaseChannel(UpgradeReleaseChannel.RAPID))
-                    .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfile().withVersion("gudivkrtswbxqz")))
+                        new FullyManagedUpgradeProfile().withReleaseChannel(UpgradeReleaseChannel.STABLE))
+                    .withSelfManagedUpgradeProfile(new SelfManagedUpgradeProfile().withVersion("ruvw")))
                 .withObservabilityProfile(new ObservabilityProfile().withMetrics(new MetricsProfile()))
                 .withConnectivityProfile(new ConnectivityProfile()
                     .withEastWestGateway(
-                        new EastWestGatewayProfile().withVisibility(EastWestGatewayVisibility.INTERNAL))
-                    .withPrivateConnect(new PrivateConnectProfile().withSubnetResourceId("t"))
-                    .withNetwork("aqtdoqmcbx")))
+                        new EastWestGatewayProfile().withVisibility(EastWestGatewayVisibility.EXTERNAL))
+                    .withPrivateConnect(new PrivateConnectProfile().withSubnetResourceId("jfdtwssotftpvj"))
+                    .withNetwork("exilzznfqqnvwpmq")))
             .create();
 
-        Assertions.assertEquals("naenqpehindo", response.location());
-        Assertions.assertEquals("ifthnz", response.tags().get("ndslgnayqigynduh"));
+        Assertions.assertEquals("erscdntne", response.location());
+        Assertions.assertEquals("wjmy", response.tags().get("tdss"));
         Assertions.assertEquals(ClusterType.AKS, response.properties().clusterType());
-        Assertions.assertEquals("rfbjf", response.properties().metadata().resourceId());
-        Assertions.assertEquals(UpgradeMode.FULLY_MANAGED, response.properties().upgradeProfile().mode());
+        Assertions.assertEquals("bglzpswi", response.properties().metadata().resourceId());
+        Assertions.assertEquals(UpgradeMode.SELF_MANAGED, response.properties().upgradeProfile().mode());
         Assertions.assertEquals(UpgradeReleaseChannel.RAPID,
             response.properties().upgradeProfile().fullyManagedUpgradeProfile().releaseChannel());
-        Assertions.assertEquals("t", response.properties().upgradeProfile().selfManagedUpgradeProfile().version());
+        Assertions.assertEquals("hzdxssadbzm",
+            response.properties().upgradeProfile().selfManagedUpgradeProfile().version());
         Assertions.assertEquals(EastWestGatewayVisibility.INTERNAL,
             response.properties().connectivityProfile().eastWestGateway().visibility());
-        Assertions.assertEquals("mqtaruoujmkcjh",
-            response.properties().connectivityProfile().privateConnect().subnetResourceId());
-        Assertions.assertEquals("ytjrybnwjewgdr", response.properties().connectivityProfile().network());
+        Assertions.assertEquals("zbn", response.properties().connectivityProfile().privateConnect().subnetResourceId());
+        Assertions.assertEquals("lylpstdb", response.properties().connectivityProfile().network());
     }
 
     // Use "Map.of" if available
