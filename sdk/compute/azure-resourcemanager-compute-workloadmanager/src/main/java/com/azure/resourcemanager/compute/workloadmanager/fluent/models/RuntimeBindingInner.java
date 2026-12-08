@@ -5,7 +5,7 @@
 package com.azure.resourcemanager.compute.workloadmanager.fluent.models;
 
 import com.azure.core.annotation.Fluent;
-import com.azure.core.management.Resource;
+import com.azure.core.management.ProxyResource;
 import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
@@ -13,22 +13,19 @@ import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingKind;
 import com.azure.resourcemanager.compute.workloadmanager.models.RuntimeBindingProperties;
 import java.io.IOException;
-import java.util.Map;
 
 /**
  * A runtime participant in a workload space.
  */
 @Fluent
-public final class RuntimeBindingInner extends Resource {
+public final class RuntimeBindingInner extends ProxyResource {
     /*
      * The resource-specific properties for this resource.
      */
     private RuntimeBindingProperties properties;
 
     /*
-     * Metadata used by portal/tooling/etc to render different UX experiences for resources of the same type; e.g.
-     * ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must validate and persist
-     * this value.
+     * The runtime technology, fixed when the binding is created.
      */
     private RuntimeBindingKind kind;
 
@@ -79,9 +76,7 @@ public final class RuntimeBindingInner extends Resource {
     }
 
     /**
-     * Get the kind property: Metadata used by portal/tooling/etc to render different UX experiences for resources of
-     * the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-     * validate and persist this value.
+     * Get the kind property: The runtime technology, fixed when the binding is created.
      * 
      * @return the kind value.
      */
@@ -90,9 +85,7 @@ public final class RuntimeBindingInner extends Resource {
     }
 
     /**
-     * Set the kind property: Metadata used by portal/tooling/etc to render different UX experiences for resources of
-     * the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-     * validate and persist this value.
+     * Set the kind property: The runtime technology, fixed when the binding is created.
      * 
      * @param kind the kind value to set.
      * @return the RuntimeBindingInner object itself.
@@ -145,28 +138,8 @@ public final class RuntimeBindingInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public RuntimeBindingInner withLocation(String location) {
-        super.withLocation(location);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RuntimeBindingInner withTags(Map<String, String> tags) {
-        super.withTags(tags);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("location", location());
-        jsonWriter.writeMapField("tags", tags(), (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("properties", this.properties);
         jsonWriter.writeStringField("kind", this.kind == null ? null : this.kind.toString());
         return jsonWriter.writeEndObject();
@@ -194,11 +167,6 @@ public final class RuntimeBindingInner extends Resource {
                     deserializedRuntimeBindingInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
                     deserializedRuntimeBindingInner.type = reader.getString();
-                } else if ("location".equals(fieldName)) {
-                    deserializedRuntimeBindingInner.withLocation(reader.getString());
-                } else if ("tags".equals(fieldName)) {
-                    Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedRuntimeBindingInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
                     deserializedRuntimeBindingInner.properties = RuntimeBindingProperties.fromJson(reader);
                 } else if ("kind".equals(fieldName)) {

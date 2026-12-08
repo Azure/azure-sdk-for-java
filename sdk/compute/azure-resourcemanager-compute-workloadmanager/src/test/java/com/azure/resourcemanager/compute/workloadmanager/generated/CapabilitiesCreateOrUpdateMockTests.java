@@ -13,11 +13,11 @@ import com.azure.resourcemanager.compute.workloadmanager.ComputeWorkloadManagerM
 import com.azure.resourcemanager.compute.workloadmanager.models.Capability;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityKind;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityProperties;
+import com.azure.resourcemanager.compute.workloadmanager.models.CapabilitySetting;
 import com.azure.resourcemanager.compute.workloadmanager.models.VersionPolicy;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -26,7 +26,7 @@ public final class CapabilitiesCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"effectiveVersion\":\"sxyawjoyaqcs\",\"provisioningState\":\"Succeeded\"},\"kind\":\"AgentSandbox\",\"location\":\"idzyexznelixhnr\",\"tags\":{\"hb\":\"o\",\"dtpnapnyiropuhp\":\"xknalaulppg\",\"gqgitxmedjvcsl\":\"gvpgy\"},\"id\":\"n\",\"name\":\"wwncwzzhxgk\",\"type\":\"rmgucnap\"}";
+            = "{\"properties\":{\"versionPolicy\":\"ServiceManaged\",\"settings\":[{\"name\":\"op\",\"value\":\"odlqiyntor\"},{\"name\":\"ihleos\",\"value\":\"swsrms\"},{\"name\":\"yzrpzbchckqqzq\",\"value\":\"ox\"},{\"name\":\"ysuiizynkedya\",\"value\":\"rwyhqmibzyhwitsm\"}],\"provisioningState\":\"Succeeded\",\"state\":\"Failed\",\"message\":\"cdpu\"},\"kind\":\"PodSnapshotRestore\",\"id\":\"g\",\"name\":\"wznm\",\"type\":\"biknsorgjhxbld\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,29 +36,18 @@ public final class CapabilitiesCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Capability response = manager.capabilities()
-            .define("zlmwlxkvugfhz")
-            .withRegion("ilpjzuaejxdult")
-            .withExistingWorkloadSpace("nmefqsgzvahapj", "zhpvgqzcjrvxd")
-            .withTags(mapOf("gpw", "bbtdzumvee", "xl", "zuhkfpbsjyof", "ttouwaboekqvkel", "us"))
-            .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED))
-            .withKind(CapabilityKind.AGENT_SANDBOX)
+            .define("h")
+            .withExistingWorkloadSpace("hykojoxafnndlpic", "koymkcd")
+            .withProperties(new CapabilityProperties().withVersionPolicy(VersionPolicy.SERVICE_MANAGED)
+                .withSettings(Arrays.asList(new CapabilitySetting().withName("wdreqnovvqfovl").withValue("xywsuws"),
+                    new CapabilitySetting().withName("rsndsytgadgvra").withValue("aeneqnzarrwl"),
+                    new CapabilitySetting().withName("uu").withValue("jfqka"))))
+            .withKind(CapabilityKind.POD_SNAPSHOT_RESTORE)
             .create();
 
-        Assertions.assertEquals("idzyexznelixhnr", response.location());
-        Assertions.assertEquals("o", response.tags().get("hb"));
         Assertions.assertEquals(VersionPolicy.SERVICE_MANAGED, response.properties().versionPolicy());
-        Assertions.assertEquals(CapabilityKind.AGENT_SANDBOX, response.kind());
-    }
-
-    // Use "Map.of" if available
-    @SuppressWarnings("unchecked")
-    private static <T> Map<String, T> mapOf(Object... inputs) {
-        Map<String, T> map = new HashMap<>();
-        for (int i = 0; i < inputs.length; i += 2) {
-            String key = (String) inputs[i];
-            T value = (T) inputs[i + 1];
-            map.put(key, value);
-        }
-        return map;
+        Assertions.assertEquals("op", response.properties().settings().get(0).name());
+        Assertions.assertEquals("odlqiyntor", response.properties().settings().get(0).value());
+        Assertions.assertEquals(CapabilityKind.POD_SNAPSHOT_RESTORE, response.kind());
     }
 }

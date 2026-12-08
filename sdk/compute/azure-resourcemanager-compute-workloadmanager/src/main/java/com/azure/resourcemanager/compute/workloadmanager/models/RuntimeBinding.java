@@ -4,11 +4,9 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.models;
 
-import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.RuntimeBindingInner;
-import java.util.Map;
 
 /**
  * An immutable client-side representation of RuntimeBinding.
@@ -36,20 +34,6 @@ public interface RuntimeBinding {
     String type();
 
     /**
-     * Gets the location property: The geo-location where the resource lives.
-     * 
-     * @return the location value.
-     */
-    String location();
-
-    /**
-     * Gets the tags property: Resource tags.
-     * 
-     * @return the tags value.
-     */
-    Map<String, String> tags();
-
-    /**
      * Gets the properties property: The resource-specific properties for this resource.
      * 
      * @return the properties value.
@@ -57,9 +41,7 @@ public interface RuntimeBinding {
     RuntimeBindingProperties properties();
 
     /**
-     * Gets the kind property: Metadata used by portal/tooling/etc to render different UX experiences for resources of
-     * the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-     * validate and persist this value.
+     * Gets the kind property: The runtime technology, fixed when the binding is created.
      * 
      * @return the kind value.
      */
@@ -71,20 +53,6 @@ public interface RuntimeBinding {
      * @return the systemData value.
      */
     SystemData systemData();
-
-    /**
-     * Gets the region of the resource.
-     * 
-     * @return the region of the resource.
-     */
-    Region region();
-
-    /**
-     * Gets the name of the resource region.
-     * 
-     * @return the name of the resource region.
-     */
-    String regionName();
 
     /**
      * Gets the name of the resource group.
@@ -103,8 +71,8 @@ public interface RuntimeBinding {
     /**
      * The entirety of the RuntimeBinding definition.
      */
-    interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
-        DefinitionStages.WithParentResource, DefinitionStages.WithCreate {
+    interface Definition extends DefinitionStages.Blank, DefinitionStages.WithParentResource,
+        DefinitionStages.WithProperties, DefinitionStages.WithKind, DefinitionStages.WithCreate {
     }
 
     /**
@@ -114,28 +82,7 @@ public interface RuntimeBinding {
         /**
          * The first stage of the RuntimeBinding definition.
          */
-        interface Blank extends WithLocation {
-        }
-
-        /**
-         * The stage of the RuntimeBinding definition allowing to specify location.
-         */
-        interface WithLocation {
-            /**
-             * Specifies the region for the resource.
-             * 
-             * @param location The geo-location where the resource lives.
-             * @return the next definition stage.
-             */
-            WithParentResource withRegion(Region location);
-
-            /**
-             * Specifies the region for the resource.
-             * 
-             * @param location The geo-location where the resource lives.
-             * @return the next definition stage.
-             */
-            WithParentResource withRegion(String location);
+        interface Blank extends WithParentResource {
         }
 
         /**
@@ -149,15 +96,40 @@ public interface RuntimeBinding {
              * @param spaceName The name of the WorkloadSpace.
              * @return the next definition stage.
              */
-            WithCreate withExistingWorkloadSpace(String resourceGroupName, String spaceName);
+            WithProperties withExistingWorkloadSpace(String resourceGroupName, String spaceName);
+        }
+
+        /**
+         * The stage of the RuntimeBinding definition allowing to specify properties.
+         */
+        interface WithProperties {
+            /**
+             * Specifies the properties property: The resource-specific properties for this resource..
+             * 
+             * @param properties The resource-specific properties for this resource.
+             * @return the next definition stage.
+             */
+            WithKind withProperties(RuntimeBindingProperties properties);
+        }
+
+        /**
+         * The stage of the RuntimeBinding definition allowing to specify kind.
+         */
+        interface WithKind {
+            /**
+             * Specifies the kind property: The runtime technology, fixed when the binding is created..
+             * 
+             * @param kind The runtime technology, fixed when the binding is created.
+             * @return the next definition stage.
+             */
+            WithCreate withKind(RuntimeBindingKind kind);
         }
 
         /**
          * The stage of the RuntimeBinding definition which contains all the minimum required properties for the
          * resource to be created, but also allows for any other optional properties to be specified.
          */
-        interface WithCreate
-            extends DefinitionStages.WithTags, DefinitionStages.WithProperties, DefinitionStages.WithKind {
+        interface WithCreate {
             /**
              * Executes the create request.
              * 
@@ -173,49 +145,6 @@ public interface RuntimeBinding {
              */
             RuntimeBinding create(Context context);
         }
-
-        /**
-         * The stage of the RuntimeBinding definition allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            WithCreate withTags(Map<String, String> tags);
-        }
-
-        /**
-         * The stage of the RuntimeBinding definition allowing to specify properties.
-         */
-        interface WithProperties {
-            /**
-             * Specifies the properties property: The resource-specific properties for this resource..
-             * 
-             * @param properties The resource-specific properties for this resource.
-             * @return the next definition stage.
-             */
-            WithCreate withProperties(RuntimeBindingProperties properties);
-        }
-
-        /**
-         * The stage of the RuntimeBinding definition allowing to specify kind.
-         */
-        interface WithKind {
-            /**
-             * Specifies the kind property: Metadata used by portal/tooling/etc to render different UX experiences for
-             * resources of the same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the
-             * resource provider must validate and persist this value..
-             * 
-             * @param kind Metadata used by portal/tooling/etc to render different UX experiences for resources of the
-             * same type; e.g. ApiApps are a kind of Microsoft.Web/sites type. If supported, the resource provider must
-             * validate and persist this value.
-             * @return the next definition stage.
-             */
-            WithCreate withKind(RuntimeBindingKind kind);
-        }
     }
 
     /**
@@ -228,7 +157,7 @@ public interface RuntimeBinding {
     /**
      * The template for RuntimeBinding update.
      */
-    interface Update extends UpdateStages.WithTags, UpdateStages.WithProperties {
+    interface Update extends UpdateStages.WithProperties {
         /**
          * Executes the update request.
          * 
@@ -249,19 +178,6 @@ public interface RuntimeBinding {
      * The RuntimeBinding update stages.
      */
     interface UpdateStages {
-        /**
-         * The stage of the RuntimeBinding update allowing to specify tags.
-         */
-        interface WithTags {
-            /**
-             * Specifies the tags property: Resource tags..
-             * 
-             * @param tags Resource tags.
-             * @return the next definition stage.
-             */
-            Update withTags(Map<String, String> tags);
-        }
-
         /**
          * The stage of the RuntimeBinding update allowing to specify properties.
          */

@@ -13,18 +13,18 @@ public final class RuntimeLinkUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuntimeLinkUpdateProperties model
-            = BinaryData.fromString("{\"capacityProfile\":{\"minimumNodes\":1054800376,\"maximumNodes\":149734817}}")
+            = BinaryData.fromString("{\"capacityProfile\":{\"minimumNodes\":711581953,\"maximumNodes\":1447641859}}")
                 .toObject(RuntimeLinkUpdateProperties.class);
-        Assertions.assertEquals(1054800376, model.capacityProfile().minimumNodes());
-        Assertions.assertEquals(149734817, model.capacityProfile().maximumNodes());
+        Assertions.assertEquals(711581953, model.capacityProfile().minimumNodes());
+        Assertions.assertEquals(1447641859, model.capacityProfile().maximumNodes());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RuntimeLinkUpdateProperties model = new RuntimeLinkUpdateProperties()
-            .withCapacityProfile(new CapacityProfileUpdate().withMinimumNodes(1054800376).withMaximumNodes(149734817));
+            .withCapacityProfile(new CapacityProfileUpdate().withMinimumNodes(711581953).withMaximumNodes(1447641859));
         model = BinaryData.fromObject(model).toObject(RuntimeLinkUpdateProperties.class);
-        Assertions.assertEquals(1054800376, model.capacityProfile().minimumNodes());
-        Assertions.assertEquals(149734817, model.capacityProfile().maximumNodes());
+        Assertions.assertEquals(711581953, model.capacityProfile().minimumNodes());
+        Assertions.assertEquals(1447641859, model.capacityProfile().maximumNodes());
     }
 }
