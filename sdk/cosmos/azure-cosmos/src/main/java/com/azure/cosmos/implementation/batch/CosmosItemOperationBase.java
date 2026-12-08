@@ -33,8 +33,7 @@ public abstract class CosmosItemOperationBase implements CosmosItemOperation {
             JsonSerializable operation = this.getSerializedOperationInternal(effectiveItemSerializer);
             if (Configs.isIdValueValidationEnabled()
                 && (this.getOperationType() == CosmosItemOperationType.CREATE
-                    || this.getOperationType() == CosmosItemOperationType.UPSERT
-                    || this.getOperationType() == CosmosItemOperationType.REPLACE)) {
+                    || this.getOperationType() == CosmosItemOperationType.UPSERT)) {
 
                 JsonNode id = operation.getPropertyBag()
                     .path(BatchRequestResponseConstants.FIELD_RESOURCE_BODY)

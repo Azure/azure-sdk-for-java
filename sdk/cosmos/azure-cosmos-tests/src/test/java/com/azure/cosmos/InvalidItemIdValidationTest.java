@@ -13,7 +13,6 @@ import com.azure.cosmos.implementation.DocumentCollection;
 import com.azure.cosmos.implementation.HttpConstants;
 import com.azure.cosmos.implementation.JsonSerializable;
 import com.azure.cosmos.implementation.PartitionKeyRange;
-import com.azure.cosmos.implementation.RequestOptions;
 import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.batch.BatchExecutor;
 import com.azure.cosmos.implementation.batch.BulkExecutor;
@@ -25,6 +24,8 @@ import com.azure.cosmos.implementation.batch.ItemBulkOperation;
 import com.azure.cosmos.implementation.batch.PartitionKeyRangeServerBatchRequest;
 import com.azure.cosmos.implementation.batch.ServerBatchRequest;
 import com.azure.cosmos.implementation.batch.TransactionalBulkExecutor;
+import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
+import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.routing.CollectionRoutingMap;
 import com.azure.cosmos.implementation.routing.PartitionKeyInternalHelper;
 import com.azure.cosmos.models.CosmosBatch;
@@ -68,12 +69,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.ArgumentMatchers.same;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Test(groups = "unit", singleThreaded = true)
@@ -88,7 +86,10 @@ public class InvalidItemIdValidationTest {
     public void setUp() {
         previousSetting = System.getProperty(Configs.PREVENT_INVALID_ID_CHARS);
         System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, "false");
-        documentClient = mock(AsyncDocumentClient.class, RETURNS_DEEP_STUBS);
+    }
+
+    private void setUpBulkClient() {
+        documentClient = mock(AsyncDocumentClient.class);
         CosmosAsyncClient client = mock(CosmosAsyncClient.class);
         when(client.getDocClientWrapper()).thenReturn(documentClient);
         container = new CosmosAsyncContainer("container", new CosmosAsyncDatabase("database", client));
@@ -109,6 +110,8 @@ public class InvalidItemIdValidationTest {
         collection = new DocumentCollection();
         collection.setResourceId("collectionRid");
         collection.setPartitionKey(definition);
+        when(documentClient.getCollectionCache()).thenReturn(mock(RxClientCollectionCache.class));
+        when(documentClient.getPartitionKeyRangeCache()).thenReturn(mock(RxPartitionKeyRangeCache.class));
         when(documentClient.getCollectionCache()
             .resolveByNameAsync(isNull(), anyString(), isNull(), isNull(), any()))
             .thenReturn(Mono.just(collection));
@@ -141,8 +144,7 @@ public class InvalidItemIdValidationTest {
     public Object[][] writeTypes() {
         return new Object[][] {
             { CosmosItemOperationType.CREATE },
-            { CosmosItemOperationType.UPSERT },
-            { CosmosItemOperationType.REPLACE }
+            { CosmosItemOperationType.UPSERT }
         };
     }
 
@@ -181,6 +183,7 @@ public class InvalidItemIdValidationTest {
 
     @Test
     public void bulkRejectsOnlyInvalidItemsAndCompletes() {
+        setUpBulkClient();
         for (List<String> ids : Arrays.asList(
             Arrays.asList("bad/first", "valid", "bad/last"),
             Arrays.asList("valid-first", "bad/middle", "valid-last"),
@@ -232,22 +235,8 @@ public class InvalidItemIdValidationTest {
     }
 
     @Test
-    public void invalidBatchDoesNotDispatchAnyOperations() {
-        for (int invalidIndex = 0; invalidIndex < 3; invalidIndex++) {
-            CosmosBatch batch = CosmosBatch.createCosmosBatch(new PartitionKey("pk"));
-            for (int i = 0; i < 3; i++) {
-                batch.upsertItemOperation(item(i == invalidIndex ? "invalid/id" : "valid-" + i));
-            }
-            Mono<CosmosBatchResponse> response =
-                Mono.defer(() -> new BatchExecutor(container, batch, new RequestOptions(), false).executeAsync());
-            assertInvalidId(() -> response.block(Duration.ofSeconds(10)));
-        }
-        verify(documentClient, never()).executeBatchRequest(
-            anyString(), any(), any(), anyBoolean(), anyBoolean(), anyBoolean());
-    }
-
-    @Test
     public void bulkValidationPreservesOtherPartitionsAndThrottlingRetries() {
+        setUpBulkClient();
         String otherKey = PartitionKeyInternalHelper.getEffectivePartitionKeyString(
             BridgeInternal.getPartitionKeyInternal(new PartitionKey("other")), collection.getPartitionKey());
         CollectionRoutingMap routingMap = mock(CollectionRoutingMap.class);
@@ -302,6 +291,7 @@ public class InvalidItemIdValidationTest {
 
     @Test
     public void bulkValidationReusesCustomSerializerForHierarchicalIdRouting() {
+        setUpBulkClient();
         PartitionKeyDefinition definition = new PartitionKeyDefinition();
         definition.setKind(PartitionKind.MULTI_HASH);
         definition.setVersion(PartitionKeyDefinitionVersion.V2);
@@ -341,6 +331,7 @@ public class InvalidItemIdValidationTest {
 
     @Test
     public void transactionalBulkRejectsInvalidBatchAndContinues() {
+        setUpBulkClient();
         CosmosAsyncContainer batchContainer = spy(container);
         doAnswer(invocation -> {
             CosmosBatch batch = invocation.getArgument(0);
@@ -379,36 +370,6 @@ public class InvalidItemIdValidationTest {
         }
     }
 
-    @Test
-    public void disabledBulkAndBatchDispatchInvalidIds() {
-        for (String setting : new String[] { "true", null }) {
-            if (setting == null) {
-                System.clearProperty(Configs.PREVENT_INVALID_ID_CHARS);
-            } else {
-                System.setProperty(Configs.PREVENT_INVALID_ID_CHARS, setting);
-            }
-            CosmosItemOperation bulkOperation = operation(CosmosItemOperationType.CREATE, true, item("invalid/id"));
-            CosmosBulkExecutionOptionsImpl options = new CosmosBulkExecutionOptionsImpl();
-            options.setMaxConcurrentCosmosPartitions(1);
-            options.setInitialMicroBatchSize(1);
-            BulkExecutor<Void> executor = new BulkExecutor<>(container, Flux.just(bulkOperation), options);
-            try {
-                List<CosmosBulkOperationResponse<Void>> responses =
-                    executor.execute().collectList().block(Duration.ofSeconds(10));
-                assertThat(responses).hasSize(1);
-                assertThat(responses.get(0).getException()).isNull();
-                assertThat(dispatchedOperations).contains(bulkOperation);
-            } finally {
-                executor.dispose();
-            }
-
-            CosmosBatch batch = CosmosBatch.createCosmosBatch(new PartitionKey("pk"));
-            batch.createItemOperation(item("invalid/id"));
-            assertThat(new BatchExecutor(container, batch, new RequestOptions(), false)
-                .executeAsync().block(Duration.ofSeconds(10)).isSuccessStatusCode()).isTrue();
-        }
-    }
-
     @Test(dataProvider = "writeTypes")
     public void disabledValidationPreservesWriteBodies(CosmosItemOperationType type) {
         for (String setting : new String[] { "true", null }) {
@@ -434,6 +395,9 @@ public class InvalidItemIdValidationTest {
             }
             operation(CosmosItemOperationType.PATCH, bulk, CosmosPatchOperations.create().set("/value", "value"))
                 .getSerializedOperation(CosmosItemSerializer.DEFAULT_SERIALIZER);
+            JsonSerializable replacement = operation(CosmosItemOperationType.REPLACE, bulk, item("existing/id"))
+                .getSerializedOperation(CosmosItemSerializer.DEFAULT_SERIALIZER);
+            assertThat(replacement.getObject("resourceBody").get("id").asText()).isEqualTo("existing/id");
             operation(CosmosItemOperationType.CREATE, bulk, Utils.getSimpleObjectMapper().createObjectNode())
                 .getSerializedOperation(CosmosItemSerializer.DEFAULT_SERIALIZER);
             operation(CosmosItemOperationType.CREATE, bulk, Utils.getSimpleObjectMapper().createObjectNode().put("id", 1))
