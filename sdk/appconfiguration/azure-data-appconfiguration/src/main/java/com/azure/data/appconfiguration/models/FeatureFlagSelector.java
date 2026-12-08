@@ -115,7 +115,7 @@ public final class FeatureFlagSelector {
      * @param acceptDateTime the point in time, or null for current resources.
      * @return this selector.
      */
-    public FeatureFlagSelector setAcceptDatetime(OffsetDateTime acceptDateTime) {
+    public FeatureFlagSelector setAcceptDateTime(OffsetDateTime acceptDateTime) {
         this.acceptDateTime = acceptDateTime;
         return this;
     }

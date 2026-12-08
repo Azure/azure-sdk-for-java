@@ -6,6 +6,8 @@
 
 ### Breaking Changes
 
+- Renamed `FeatureFlagSelector.setAcceptDatetime` to `setAcceptDateTime` to match the property and getter casing.
+
 ### Bugs Fixed
 
 ### Other Changes
