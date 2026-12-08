@@ -1,4 +1,4 @@
 directory: specification/webpubsub/data-plane/WebPubSubChat
 commit: c73a3487b29991de359feb5eadd02f6037773548
-repo: Y-Sindo/azure-rest-api-specs
+repo: Azure/azure-rest-api-specs
 additionalDirectories:
