@@ -104,6 +104,21 @@ public class KeyVaultPaginationTest {
     }
 
     @SyncAsyncTest
+    public void emulatorHostWorksOnFirstRequestAndSameOriginContinuation() {
+        String endpoint = "https://keyvault_emulator:8443";
+        SecretClientBuilder builder = builder(endpoint, false, true);
+        SecretClient client = builder.buildClient();
+        SecretAsyncClient asyncClient = builder.buildAsyncClient();
+        responseNextLink.set("https://KEYVAULT_EMULATOR:8443/secrets?skip=1");
+        assertEquals(2, readPages(client.listPropertiesOfSecrets(), asyncClient.listPropertiesOfSecrets(), null));
+        assertEquals(2, authorizedSends.get());
+        int previousSends = sends.get();
+        assertThrows(IllegalArgumentException.class, () -> readPages(client.listPropertiesOfSecrets(),
+            asyncClient.listPropertiesOfSecrets(), "https://keyvault-emulator:8443/secrets"));
+        assertEquals(previousSends, sends.get());
+    }
+
+    @SyncAsyncTest
     public void serviceProvidedContinuationIsValidated() {
         SecretClientBuilder builder = builder(ENDPOINT, false, false);
         SecretClient client = builder.buildClient();
@@ -138,6 +153,7 @@ public class KeyVaultPaginationTest {
             { "https://paging.vault.usgovcloudapi.net", "https://vault.usgovcloudapi.net" },
             { "https://paging.vault.azure.cn", "https://vault.azure.cn" },
             { "https://paging.vault.microsoftazure.de", "https://vault.microsoftazure.de" },
+            { "https://vault_dev.example:8443", "https://example" },
             { "https://vault.arbitrary.example:8443", "https://arbitrary.example" } };
         for (boolean disableVerification : new boolean[] { false, true }) {
             for (String[] endpoint : endpoints) {
