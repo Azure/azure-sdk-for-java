@@ -13,6 +13,7 @@ import com.azure.json.JsonWriter;
 import com.openai.models.responses.Tool.ImageGeneration.Complexity;
 import com.openai.models.responses.Tool.ImageGeneration.Svg;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 
 /**
@@ -523,7 +524,7 @@ public final class ImageGenTool extends Tool {
         jsonWriter.writeStringField("size", this.size == null ? null : this.size.toString());
         jsonWriter.writeStringField("output_format", this.outputFormat == null ? null : this.outputFormat.toString());
         jsonWriter.writeNumberField("frame_count", this.frameCount);
-        jsonWriter.writeNumberField("frame_duration_ms", this.frameDurationMs);
+        jsonWriter.writeNumberField("frame_duration_ms", this.frameDuration);
         if (this.svg != null) {
             jsonWriter.writeFieldName("svg");
             OpenAIJsonHelper.toBinaryData(this.svg).writeTo(jsonWriter);
@@ -575,7 +576,7 @@ public final class ImageGenTool extends Tool {
                 } else if ("frame_count".equals(fieldName)) {
                     deserializedImageGenTool.frameCount = reader.getNullable(JsonReader::getLong);
                 } else if ("frame_duration_ms".equals(fieldName)) {
-                    deserializedImageGenTool.frameDurationMs = reader.getNullable(JsonReader::getLong);
+                    deserializedImageGenTool.frameDuration = reader.getNullable(JsonReader::getLong);
                 } else if ("svg".equals(fieldName)) {
                     BinaryData svgData
                         = reader.getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped()));
@@ -627,13 +628,6 @@ public final class ImageGenTool extends Tool {
     private Long frameCount;
 
     /*
-     * Duration of each GIF frame in milliseconds, rounded to 10 ms.
-     * Requires `output_format` to be `gif`. Default: 200.
-     */
-    @Generated
-    private Long frameDurationMs;
-
-    /*
      * SVG author model settings. Requires `output_format` to be `svg`.
      * When SVG model selection is enabled, omitting this object uses the
      * outer response model. Otherwise, the default SVG author is used and
@@ -680,30 +674,6 @@ public final class ImageGenTool extends Tool {
     }
 
     /**
-     * Get the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
-     * Requires `output_format` to be `gif`. Default: 200.
-     *
-     * @return the frameDurationMs value.
-     */
-    @Generated
-    public Long getFrameDurationMs() {
-        return this.frameDurationMs;
-    }
-
-    /**
-     * Set the frameDurationMs property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
-     * Requires `output_format` to be `gif`. Default: 200.
-     *
-     * @param frameDurationMs the frameDurationMs value to set.
-     * @return the ImageGenTool object itself.
-     */
-    @Generated
-    public ImageGenTool setFrameDurationMs(Long frameDurationMs) {
-        this.frameDurationMs = frameDurationMs;
-        return this;
-    }
-
-    /**
      * Get the svg property: SVG author model settings. Requires `output_format` to be `svg`.
      * When SVG model selection is enabled, omitting this object uses the
      * outer response model. Otherwise, the default SVG author is used and
@@ -715,6 +685,13 @@ public final class ImageGenTool extends Tool {
     public Svg getSvg() {
         return this.svg;
     }
+
+    /*
+     * Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     */
+    @Generated
+    private Long frameDuration;
 
     /**
      * Set the complexity property: Computation spent planning the image, independently of rendering quality.
@@ -730,6 +707,37 @@ public final class ImageGenTool extends Tool {
     @Generated
     public ImageGenTool setComplexity(Complexity complexity) {
         this.complexity = complexity;
+        return this;
+    }
+
+    /**
+     * Get the frameDuration property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @return the frameDuration value.
+     */
+    @Generated
+    public Duration getFrameDuration() {
+        if (this.frameDuration == null) {
+            return null;
+        }
+        return Duration.ofMillis(this.frameDuration);
+    }
+
+    /**
+     * Set the frameDuration property: Duration of each GIF frame in milliseconds, rounded to 10 ms.
+     * Requires `output_format` to be `gif`. Default: 200.
+     *
+     * @param frameDuration the frameDuration value to set.
+     * @return the ImageGenTool object itself.
+     */
+    @Generated
+    public ImageGenTool setFrameDuration(Duration frameDuration) {
+        if (frameDuration == null) {
+            this.frameDuration = null;
+        } else {
+            this.frameDuration = frameDuration.toMillis();
+        }
         return this;
     }
 
