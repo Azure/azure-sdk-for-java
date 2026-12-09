@@ -1,16 +1,16 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-storage-blob:12.38.0-beta.1
+    properties : com.azure:azure-storage-blob:12.38.0-beta.2
     name : Microsoft Azure client library for Blob Storage
     description : This module contains client library for Microsoft Azure Blob Storage.
     dependencies {
         // compile scope
         com.azure:azure-xml 1.2.1
-        com.azure:azure-core 1.61.0
-        com.azure:azure-core-http-netty 1.17.0
-        com.azure:azure-storage-common 12.37.0-beta.1
-        com.azure:azure-storage-internal-avro 12.23.0-beta.1
+        com.azure:azure-core 1.62.0
+        com.azure:azure-core-http-netty 1.18.0
+        com.azure:azure-storage-common 12.37.0-beta.2
+        com.azure:azure-storage-internal-avro 12.23.0-beta.2
         // provided scope
         com.google.code.findbugs:jsr305 3.0.2
     }
@@ -86,6 +86,7 @@ package com.azure.storage.blob {
         @Override public BlobClient getEncryptionScopeClient(String encryptionScope)
         public PageBlobClient getPageBlobClient()
         @Override public BlobClient getSnapshotClient(String snapshot)
+        public void updateMetadataEntry(String key, String value)
         @Override public BlobClient getVersionClient(String versionId)
     }
     @ServiceClientBuilder(serviceClients = { BlobClient, BlobAsyncClient })
@@ -400,6 +401,7 @@ package com.azure.storage.blob {
         V2026_04_06("2026-04-06"),
         V2026_06_06("2026-06-06"),
         V2026_10_06("2026-10-06"),
+        V2026_12_06("2026-12-06"),
         V2027_03_07("2027-03-07");
         public static BlobServiceVersion getLatest() // returns V2027_03_07
         @Override public String getVersion()
@@ -714,6 +716,12 @@ package com.azure.storage.blob.models {
         public BlobDownloadHeaders()
         public String getAcceptRanges()
         public BlobDownloadHeaders setAcceptRanges(String acceptRanges)
+        public AccessTier getAccessTier()
+        public BlobDownloadHeaders setAccessTier(AccessTier accessTier)
+        public OffsetDateTime getAccessTierChangeTime()
+        public BlobDownloadHeaders setAccessTierChangeTime(OffsetDateTime accessTierChangeTime)
+        public Boolean isAccessTierInferred()
+        public BlobDownloadHeaders setAccessTierInferred(Boolean accessTierInferred)
         public Integer getBlobCommittedBlockCount()
         public BlobDownloadHeaders setBlobCommittedBlockCount(Integer blobCommittedBlockCount)
         public byte[] getBlobContentMD5()
@@ -796,6 +804,8 @@ package com.azure.storage.blob.models {
         public Boolean isSealed()
         public BlobDownloadHeaders setSealed(Boolean sealed)
         public Boolean isServerEncrypted()
+        public AccessTier getSmartAccessTier()
+        public BlobDownloadHeaders setSmartAccessTier(AccessTier smartAccessTier)
         public Long getTagCount()
         public BlobDownloadHeaders setTagCount(Long tagCount)
         public String getVersion()
@@ -2156,6 +2166,8 @@ package com.azure.storage.blob.options {
         public BlobUploadFromUrlOptions setDestinationRequestConditions(BlobRequestConditions destinationRequestConditions)
         public BlobHttpHeaders getHeaders()
         public BlobUploadFromUrlOptions setHeaders(BlobHttpHeaders headers)
+        public Map<String, String> getMetadata()
+        public BlobUploadFromUrlOptions setMetadata(Map<String, String> metadata)
         public HttpAuthorization getSourceAuthorization()
         public BlobUploadFromUrlOptions setSourceAuthorization(HttpAuthorization sourceAuthorization)
         public CustomerProvidedKey getSourceCustomerProvidedKey()
