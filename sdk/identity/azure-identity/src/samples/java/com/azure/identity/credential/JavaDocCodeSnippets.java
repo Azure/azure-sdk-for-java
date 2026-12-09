@@ -6,13 +6,8 @@ package com.azure.identity.credential;
 import com.azure.core.credential.AccessToken;
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.credential.TokenRequestContext;
-import com.azure.core.http.HttpClient;
-import com.azure.core.http.HttpHeaderName;
-import com.azure.core.http.HttpMethod;
-import com.azure.core.http.HttpRequest;
 import com.azure.core.http.ProxyOptions;
 import com.azure.core.http.ProxyOptions.Type;
-import com.azure.core.util.Context;
 import com.azure.identity.AuthenticationRecord;
 import com.azure.identity.AuthenticationUtil;
 import com.azure.identity.AuthorizationCodeCredential;
@@ -378,12 +373,8 @@ public final class JavaDocCodeSnippets {
         String scope = "https://cognitiveservices.azure.com/.default";
         Supplier<String> supplier = AuthenticationUtil.getBearerTokenSupplier(credential, scope);
 
-        // This example simply uses the Azure SDK HTTP library to demonstrate setting the header.
-        // Use the token as is appropriate for your circumstances.
-        HttpRequest request = new HttpRequest(HttpMethod.GET, "https://www.example.com");
-        request.setHeader(HttpHeaderName.AUTHORIZATION, "Bearer " + supplier.get());
-        HttpClient client = HttpClient.createDefault();
-        client.sendSync(request, Context.NONE);
+        // Use this Authorization header value only for requests to the Azure service identified by the scope.
+        String authorization = "Bearer " + supplier.get();
         // END: com.azure.identity.util.getBearerTokenSupplier
     }
 
