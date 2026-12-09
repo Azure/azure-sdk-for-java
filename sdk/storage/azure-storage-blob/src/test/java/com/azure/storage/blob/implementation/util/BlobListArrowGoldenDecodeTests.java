@@ -12,13 +12,17 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,19 +31,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Golden-payload decode tests for the vendored {@link BlobListArrowStreamReader} / {@link ArrowBlobListDeserializer}.
  * <p>
- * The fixture ({@code arrow/representative.arrow.base64}) is a real Arrow IPC stream that was produced once by the
- * official {@code arrow-vector} writer (see {@code ArrowFixtureGenerator}) and committed as a frozen resource. This test
- * decodes those exact bytes with the vendored reader and pins every field the ListBlobs path relies on, so any
+ * The fixture ({@code arrow/allcolumns.arrow.base64}) is a real Arrow IPC stream produced by the official
+ * {@code arrow-vector} writer ({@code src/test/arrow-fixture-generator/ArrowFixtureGenerator.java}) and committed as a
+ * frozen resource. It is a two-row page: a blob with every column the deserializer knows populated, and a virtual
+ * directory whose other columns are null. These tests decode those exact bytes with the vendored reader, so any
  * regression in the vendored FlatBuffer accessors surfaces here without requiring the Arrow library on the test
- * classpath. It replaces the former differential parity test that re-decoded a freshly written payload with Apache
- * Arrow's own accessors; the frozen fixture is the same shape but removes the runtime dependency.
+ * classpath.
  */
 public class BlobListArrowGoldenDecodeTests {
 
     @Test
-    public void decodesRepresentativePayload() throws IOException {
+    public void decodesPageWithBlobAndPrefix() throws IOException {
         ArrowBlobListDeserializer.ArrowListBlobsResult result
-            = ArrowBlobListDeserializer.deserialize(openFixture("representative.arrow.base64"));
+            = ArrowBlobListDeserializer.deserialize(openFixture("allcolumns.arrow.base64"));
 
         // Schema metadata.
         assertEquals("nextPage", result.getNextMarker());
@@ -53,15 +57,10 @@ public class BlobListArrowGoldenDecodeTests {
         assertNotNull(blob.getName());
         assertEquals("blob1", blob.getName().getContent());
         assertNull(blob.isPrefix());
-        assertEquals(Boolean.FALSE, blob.isDeleted());
-        assertNotNull(blob.getProperties());
-        assertEquals(7L, (long) blob.getProperties().getContentLength());
-        assertEquals("application/octet-stream", blob.getProperties().getContentType());
-        assertNotNull(blob.getProperties().getCreationTime());
-        assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
 
         Map<String, String> metadata = blob.getMetadata();
         assertNotNull(metadata);
+        assertEquals(2, metadata.size());
         assertEquals("v1", metadata.get("k1"));
         assertEquals("v2", metadata.get("k2"));
 
@@ -71,26 +70,21 @@ public class BlobListArrowGoldenDecodeTests {
         assertTrue(prefix.isPrefix());
         // The prefix row had no metadata entries; the reader must not surface an (empty) map for it.
         assertNull(prefix.getMetadata());
-        assertFalse(items.isEmpty());
+        assertNull(prefix.getProperties());
     }
 
     @Test
     public void allColumnsFixtureDecodesWithoutRejection() throws IOException {
         // Every column the SDK claims to handle is present in this full-schema fixture and must decode without the
         // unknown-column guard firing (no false positives) and without a type-mismatch error.
-        ArrowBlobListDeserializer.ArrowListBlobsResult result
-            = ArrowBlobListDeserializer.deserialize(openFixture("allcolumns.arrow.base64"));
-
-        List<BlobItemInternal> items = result.getBlobItems();
-        assertEquals(1, items.size());
-        BlobItemInternal blob = items.get(0);
+        BlobItemInternal blob
+            = ArrowBlobListDeserializer.deserialize(openFixture("allcolumns.arrow.base64")).getBlobItems().get(0);
 
         // Spot-check one field from each Arrow type category to prove full-schema decode.
-        assertEquals("blob1", blob.getName().getContent());
         assertEquals(Boolean.FALSE, blob.isDeleted());
+        assertEquals("application/octet-stream", blob.getProperties().getContentType());
         assertEquals(7L, (long) blob.getProperties().getContentLength());
         assertEquals(1000L, blob.getProperties().getCreationTime().toEpochSecond());
-        assertEquals("mv", blob.getMetadata().get("mk"));
         assertEquals(TurboStatus.PENDING, blob.getProperties().getTurboStatus());
         assertEquals(TierManagedBy.USER, blob.getProperties().getTierManagedBy());
     }
@@ -105,6 +99,59 @@ public class BlobListArrowGoldenDecodeTests {
             fixtureColumns = decodedArrowStream.getBatches().get(0).getColumnNames();
         }
         assertEquals(ArrowBlobListDeserializer.knownColumns(), fixtureColumns);
+    }
+
+    @Test
+    public void allColumnsFixturePopulatesEveryModelProperty() throws IOException {
+        // Completeness guard: every property of the list-blobs model must be populated when decoding the full-schema
+        // fixture. This fails if a column is in KNOWN_COLUMNS but never read by readRow, or if code generation adds a
+        // property to BlobItemInternal/BlobItemPropertiesInternal without wiring it into the Arrow deserializer. A
+        // property that legitimately has no Arrow column must be listed in NOT_IN_ARROW with the reason.
+        BlobItemInternal blob
+            = ArrowBlobListDeserializer.deserialize(openFixture("allcolumns.arrow.base64")).getBlobItems().get(0);
+
+        List<String> missing = new ArrayList<>();
+        missing.addAll(nullGetters(blob));
+        missing.addAll(nullGetters(blob.getProperties()));
+
+        assertTrue(missing.isEmpty(), "Properties not populated from the Arrow fixture: " + missing
+            + ". Add the column to ArrowBlobListDeserializer (KNOWN_COLUMNS and readRow) and allcolumns.arrow.base64,"
+            + " or add the getter to NOT_IN_ARROW if the service never sends it in Arrow.");
+    }
+
+    // Getters with no corresponding Arrow column, keyed as "SimpleClassName.getter".
+    private static final Set<String> NOT_IN_ARROW = new HashSet<>(Arrays.asList(
+        // Only set on BlobPrefix rows, never on blob rows.
+        "BlobItemInternal.isPrefix",
+        // Blob expiry is only supported on hierarchical namespace (HNS) accounts, and Arrow ListBlobs on an HNS account
+        // currently fails with 409 FeatureNotYetSupportedForHierarchicalNamespaceAccounts, so Expiry-Time never appears
+        // in an Arrow response. Revisit if the service adds Arrow support for HNS accounts.
+        "BlobItemPropertiesInternal.getExpiresOn"));
+
+    private static List<String> nullGetters(Object model) {
+        List<String> missing = new ArrayList<>();
+        for (Method method : model.getClass().getMethods()) {
+            String name = method.getName();
+            boolean isGetter = name.startsWith("get") || name.startsWith("is");
+            if (!isGetter
+                || method.getParameterCount() != 0
+                || Modifier.isStatic(method.getModifiers())
+                || method.getDeclaringClass() == Object.class) {
+                continue;
+            }
+            String key = model.getClass().getSimpleName() + "." + name;
+            if (NOT_IN_ARROW.contains(key)) {
+                continue;
+            }
+            try {
+                if (method.invoke(model) == null) {
+                    missing.add(key);
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("Failed to invoke " + key, e);
+            }
+        }
+        return missing;
     }
 
     @Test
