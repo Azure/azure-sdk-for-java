@@ -234,7 +234,7 @@ $publishBatch = {
   foreach ($request in $_.Group) {
     $mavenArguments = $request.Arguments
     Write-Host "Signing and deploying $($request.PackageDetail.FullyQualifiedName)"
-    mvn @mavenArguments | Out-Host
+    mvn @mavenArguments 2>&1 | ForEach-Object { Write-Host "$_" }
     [PSCustomObject]@{
       PackageDetail = $request.PackageDetail
       ShouldPublish = $request.ShouldPublish
@@ -273,11 +273,14 @@ if ($ThrottleLimit -eq 1) {
   }
 } else {
   # Different versions of a coordinate share remote Maven metadata and must deploy serially.
-  $publishRequests | Group-Object { "$($_.PackageDetail.GroupID):$($_.PackageDetail.ArtifactID)" } |
-    ForEach-Object -Parallel $publishBatch -ThrottleLimit $ThrottleLimit | ForEach-Object {
-      Confirm-PublishedPackage $_
-      $completedCount++
-    }
+  $publishResults = @(
+    $publishRequests | Group-Object { "$($_.PackageDetail.GroupID):$($_.PackageDetail.ArtifactID)" } |
+      ForEach-Object -Parallel $publishBatch -ThrottleLimit $ThrottleLimit
+  )
+  foreach ($result in $publishResults) {
+    Confirm-PublishedPackage $result
+    $completedCount++
+  }
 }
 if ($completedCount -ne $publishRequests.Count) {
   throw "One or more Maven publishing workers failed to return a result."
