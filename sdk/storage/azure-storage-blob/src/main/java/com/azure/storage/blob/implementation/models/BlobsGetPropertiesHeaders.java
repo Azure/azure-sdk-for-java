@@ -267,6 +267,18 @@ public final class BlobsGetPropertiesHeaders {
     private String xMsSmartAccessTier;
 
     /*
+     * The x-ms-turbo-status property.
+     */
+    @Generated
+    private TurboStatus xMsTurboStatus;
+
+    /*
+     * The x-ms-tier-managed-by property.
+     */
+    @Generated
+    private TierManagedBy xMsTierManagedBy;
+
+    /*
      * The x-ms-version-id property.
      */
     @Generated
@@ -383,6 +395,10 @@ public final class BlobsGetPropertiesHeaders {
         = HttpHeaderName.fromString("x-ms-access-tier-change-time");
 
     private static final HttpHeaderName X_MS_SMART_ACCESS_TIER = HttpHeaderName.fromString("x-ms-smart-access-tier");
+
+    private static final HttpHeaderName X_MS_TURBO_STATUS = HttpHeaderName.fromString("x-ms-turbo-status");
+
+    private static final HttpHeaderName X_MS_TIER_MANAGED_BY = HttpHeaderName.fromString("x-ms-tier-managed-by");
 
     private static final HttpHeaderName X_MS_VERSION_ID = HttpHeaderName.fromString("x-ms-version-id");
 
@@ -536,6 +552,18 @@ public final class BlobsGetPropertiesHeaders {
             this.xMsAccessTierChangeTime = null;
         }
         this.xMsSmartAccessTier = rawHeaders.getValue(X_MS_SMART_ACCESS_TIER);
+        String xMsTurboStatus = rawHeaders.getValue(X_MS_TURBO_STATUS);
+        if (xMsTurboStatus != null) {
+            this.xMsTurboStatus = TurboStatus.fromString(xMsTurboStatus);
+        } else {
+            this.xMsTurboStatus = null;
+        }
+        String xMsTierManagedBy = rawHeaders.getValue(X_MS_TIER_MANAGED_BY);
+        if (xMsTierManagedBy != null) {
+            this.xMsTierManagedBy = TierManagedBy.fromString(xMsTierManagedBy);
+        } else {
+            this.xMsTierManagedBy = null;
+        }
         this.xMsVersionId = rawHeaders.getValue(X_MS_VERSION_ID);
         String xMsIsCurrentVersion = rawHeaders.getValue(X_MS_IS_CURRENT_VERSION);
         if (xMsIsCurrentVersion != null) {
@@ -1515,6 +1543,50 @@ public final class BlobsGetPropertiesHeaders {
     @Generated
     public BlobsGetPropertiesHeaders setXMsSmartAccessTier(String xMsSmartAccessTier) {
         this.xMsSmartAccessTier = xMsSmartAccessTier;
+        return this;
+    }
+
+    /**
+     * Get the xMsTurboStatus property: The x-ms-turbo-status property.
+     * 
+     * @return the xMsTurboStatus value.
+     */
+    @Generated
+    public TurboStatus getXMsTurboStatus() {
+        return this.xMsTurboStatus;
+    }
+
+    /**
+     * Set the xMsTurboStatus property: The x-ms-turbo-status property.
+     * 
+     * @param xMsTurboStatus the xMsTurboStatus value to set.
+     * @return the BlobsGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public BlobsGetPropertiesHeaders setXMsTurboStatus(TurboStatus xMsTurboStatus) {
+        this.xMsTurboStatus = xMsTurboStatus;
+        return this;
+    }
+
+    /**
+     * Get the xMsTierManagedBy property: The x-ms-tier-managed-by property.
+     * 
+     * @return the xMsTierManagedBy value.
+     */
+    @Generated
+    public TierManagedBy getXMsTierManagedBy() {
+        return this.xMsTierManagedBy;
+    }
+
+    /**
+     * Set the xMsTierManagedBy property: The x-ms-tier-managed-by property.
+     * 
+     * @param xMsTierManagedBy the xMsTierManagedBy value to set.
+     * @return the BlobsGetPropertiesHeaders object itself.
+     */
+    @Generated
+    public BlobsGetPropertiesHeaders setXMsTierManagedBy(TierManagedBy xMsTierManagedBy) {
+        this.xMsTierManagedBy = xMsTierManagedBy;
         return this;
     }
 
