@@ -31,6 +31,7 @@ $sdkRoot = Join-Path $root 'sdk'
 $nameParts = $PackageName.Split(':')
 $artifactId = $nameParts[-1]
 $packages = @(Get-ChildItem -Path (Join-Path $sdkRoot '*' $artifactId 'pom.xml') -File)
+$pom = $null
 if ($nameParts.Count -eq 2) {
     $groupId = $nameParts[0]
     $packages = @(
@@ -44,6 +45,7 @@ if ($nameParts.Count -eq 2) {
             $candidateArtifact = $project.SelectSingleNode("*[local-name()='artifactId']")
             if ($group -and $candidateArtifact -and $group.InnerText.Trim() -ceq $groupId -and
                 $candidateArtifact.InnerText.Trim() -ceq $artifactId) {
+                $pom = $candidatePom
                 $candidate
             }
         }
@@ -53,10 +55,12 @@ if ($packages.Count -ne 1) {
     throw "Expected one package directory for $PackageName; found $($packages.Count)."
 }
 $package = $packages[0].Directory.FullName
-$pom = [xml](Get-Content -LiteralPath $packages[0].FullName -Raw)
+if (-not $pom) {
+    $pom = [xml](Get-Content -LiteralPath $packages[0].FullName -Raw)
+}
 $artifact = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='artifactId']")
 $version = $pom.SelectSingleNode("/*[local-name()='project']/*[local-name()='version']")
-if (-not $artifact -or $artifact.InnerText -ne $artifactId -or -not $version -or
+if (-not $artifact -or $artifact.InnerText.Trim() -cne $artifactId -or -not $version -or
     [string]::IsNullOrWhiteSpace($version.InnerText) -or $version.InnerText.Contains('${')) {
     throw 'The package POM must declare the expected artifact ID and a literal project version.'
 }
