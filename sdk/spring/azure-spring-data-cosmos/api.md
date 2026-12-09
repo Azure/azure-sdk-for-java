@@ -1,7 +1,7 @@
 ```java
 maven {
     parent : com.azure:azure-client-sdk-parent:1.7.0
-    properties : com.azure:azure-spring-data-cosmos:7.5.0
+    properties : com.azure:azure-spring-data-cosmos:7.6.0
     configuration {
         jacoco {
             min-line-coverage : 0.18
@@ -12,22 +12,22 @@ maven {
     description : Spring Data for Azure Cosmos DB SQL API
     dependencies {
         // compile scope
-        org.springframework:spring-core 7.0.10
-        org.springframework:spring-web 7.0.10
-        org.springframework:spring-beans 7.0.10
-        org.springframework:spring-context 7.0.10
-        org.springframework:spring-tx 7.0.10
-        org.springframework.data:spring-data-commons 4.1.2
-        org.springframework:spring-expression 7.0.10
-        org.springframework.boot:spring-boot-persistence 4.1.2
-        org.springframework.boot:spring-boot-data-commons 4.1.2
+        org.springframework:spring-core 7.1.0
+        org.springframework:spring-web 7.1.0
+        org.springframework:spring-beans 7.1.0
+        org.springframework:spring-context 7.1.0
+        org.springframework:spring-tx 7.1.0
+        org.springframework.data:spring-data-commons 4.2.0
+        org.springframework:spring-expression 7.1.0
+        org.springframework.boot:spring-boot-persistence 4.2.0
+        org.springframework.boot:spring-boot-data-commons 4.2.0
         com.azure:azure-cosmos 4.83.0
-        com.fasterxml.jackson.module:jackson-module-parameter-names 2.21.7
-        com.fasterxml.jackson.datatype:jackson-datatype-jdk8 2.21.7
+        com.fasterxml.jackson.module:jackson-module-parameter-names 2.21.8
+        com.fasterxml.jackson.datatype:jackson-datatype-jdk8 2.21.8
         com.fasterxml.jackson.core:jackson-annotations 2.21
         org.javatuples:javatuples 1.2
         javax.annotation:javax.annotation-api 1.3.2
-        org.apache.commons:commons-lang3 3.20.0
+        org.apache.commons:commons-lang3 3.21.0
         org.slf4j:slf4j-api 2.0.20
         // provided scope
         com.google.code.findbugs:jsr305 3.0.2
@@ -215,6 +215,7 @@ package com.azure.spring.data.cosmos.core {
         public CosmosTemplate(CosmosFactory cosmosFactory, CosmosConfig cosmosConfig, MappingCosmosConverter mappingCosmosConverter, IsNewAwareAuditingHandler cosmosAuditingHandler)
         public CosmosTemplate(CosmosAsyncClient client, String databaseName, CosmosConfig cosmosConfig, MappingCosmosConverter mappingCosmosConverter, IsNewAwareAuditingHandler cosmosAuditingHandler)
         public void setApplicationContext(ApplicationContext applicationContext) throws BeansException
+        public boolean containerExists(String containerName)
         @Override public String getContainerName(Class<?> domainType)
         public String getContainerNameOverride(String containerName)
         @Override public CosmosContainerProperties getContainerProperties(String containerName)
