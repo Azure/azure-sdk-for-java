@@ -823,9 +823,6 @@ public final class SkillsImpl {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }
@@ -881,9 +878,6 @@ public final class SkillsImpl {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }

@@ -230,9 +230,6 @@ public final class SkillsAsyncClient {
      *         metadata (Optional): {
      *             String: String (Required)
      *         }
-     *         allowed_tools (Optional): [
-     *             String (Optional)
-     *         ]
      *     }
      *     default: Boolean (Optional)
      * }

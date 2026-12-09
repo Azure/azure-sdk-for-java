@@ -19,7 +19,7 @@ The client library uses a single service version `v1` of the AI Foundry [data pl
 > [!IMPORTANT]
 > **Preview and beta features**
 > - Build `Beta*Client` and `Beta*AsyncClient` instances through `AIProjectClientBuilder.beta()`. These clients automatically opt in to their preview service area; you do not need `allowPreview(true)` for them.
-> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint-based evaluator definitions on `EvaluatorsClient` / `EvaluatorsAsyncClient`, preview skill operations on `SkillsClient` / `SkillsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
+> - Use `AIProjectClientBuilder.allowPreview(true)` only when calling preview APIs on non-Beta clients, such as preview response types on `EvaluationRulesClient` / `EvaluationRulesAsyncClient`, endpoint-based evaluator definitions on `EvaluatorsClient` / `EvaluatorsAsyncClient`, or preview data generation scenarios on `DatasetsClient` / `DatasetsAsyncClient`.
 > - Classes and methods annotated with `@Beta` are preview API surface and may change in future releases. See [Preview operation groups and beta clients](#preview-operation-groups-and-beta-clients) for details.
 
 ## Documentation
@@ -704,9 +704,6 @@ return indexesAsyncClient.deleteIndexVersion(indexName, indexVersion)
 ```
 
 ### Skills operations
-
-Build `SkillsClient` or `SkillsAsyncClient` with `allowPreview(true)` when using preview skill operations; this sets
-the `Skills=V1Preview` opt-in flag on requests.
 
 #### Create a skill
 

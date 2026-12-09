@@ -1,5 +1,5 @@
 directory: specification/ai-foundry/data-plane/Foundry/src/sdk-java-azure-ai-agents
-commit: 18b5ff76cca016e0367e2a2969bd1eeb8fa4a020
+commit: bc110eee9935ac668503bcddbfd03f233bb7b2aa
 repo: Azure/azure-rest-api-specs
 additionalDirectories:
 - specification/ai-foundry/data-plane/Foundry/src/agents

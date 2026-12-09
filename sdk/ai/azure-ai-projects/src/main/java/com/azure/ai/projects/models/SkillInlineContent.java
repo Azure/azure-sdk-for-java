@@ -10,7 +10,6 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -49,12 +48,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
      */
     @Generated
     private Map<String, String> metadata;
-
-    /*
-     * List of pre-approved tools the skill may use. Experimental.
-     */
-    @Generated
-    private List<String> allowedTools;
 
     /**
      * Creates an instance of SkillInlineContent class.
@@ -156,28 +149,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
     }
 
     /**
-     * Get the allowedTools property: List of pre-approved tools the skill may use. Experimental.
-     *
-     * @return the allowedTools value.
-     */
-    @Generated
-    public List<String> getAllowedTools() {
-        return this.allowedTools;
-    }
-
-    /**
-     * Set the allowedTools property: List of pre-approved tools the skill may use. Experimental.
-     *
-     * @param allowedTools the allowedTools value to set.
-     * @return the SkillInlineContent object itself.
-     */
-    @Generated
-    public SkillInlineContent setAllowedTools(List<String> allowedTools) {
-        this.allowedTools = allowedTools;
-        return this;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -189,8 +160,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
         jsonWriter.writeStringField("license", this.license);
         jsonWriter.writeStringField("compatibility", this.compatibility);
         jsonWriter.writeMapField("metadata", this.metadata, (writer, element) -> writer.writeString(element));
-        jsonWriter.writeArrayField("allowed_tools", this.allowedTools,
-            (writer, element) -> writer.writeString(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -211,7 +180,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
             String license = null;
             String compatibility = null;
             Map<String, String> metadata = null;
-            List<String> allowedTools = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -225,8 +193,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
                     compatibility = reader.getString();
                 } else if ("metadata".equals(fieldName)) {
                     metadata = reader.readMap(reader1 -> reader1.getString());
-                } else if ("allowed_tools".equals(fieldName)) {
-                    allowedTools = reader.readArray(reader1 -> reader1.getString());
                 } else {
                     reader.skipChildren();
                 }
@@ -235,7 +201,6 @@ public final class SkillInlineContent implements JsonSerializable<SkillInlineCon
             deserializedSkillInlineContent.license = license;
             deserializedSkillInlineContent.compatibility = compatibility;
             deserializedSkillInlineContent.metadata = metadata;
-            deserializedSkillInlineContent.allowedTools = allowedTools;
             return deserializedSkillInlineContent;
         });
     }

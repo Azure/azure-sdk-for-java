@@ -112,8 +112,6 @@ public final class AIProjectClientBuilder
 
     private static final String ROUTINES_PREVIEW_FEATURES = FoundryFeaturesOptInKeys.ROUTINES_V2_PREVIEW.toString();
 
-    private static final String SKILLS_PREVIEW_FEATURES = FoundryFeaturesOptInKeys.SKILLS_V1_PREVIEW.toString();
-
     private static final String DATA_GENERATION_JOBS_PREVIEW_FEATURES
         = FoundryFeaturesOptInKeys.DATA_GENERATION_JOBS_V1_PREVIEW.toString();
 
@@ -1040,8 +1038,9 @@ public final class AIProjectClientBuilder
      *
      * @return an instance of SkillsAsyncClient.
      */
+    @Generated
     public SkillsAsyncClient buildSkillsAsyncClient() {
-        return new SkillsAsyncClient(buildInnerClient(allowPreview ? SKILLS_PREVIEW_FEATURES : null).getSkills());
+        return new SkillsAsyncClient(buildInnerClient().getSkills());
     }
 
     /**
@@ -1049,7 +1048,8 @@ public final class AIProjectClientBuilder
      *
      * @return an instance of SkillsClient.
      */
+    @Generated
     public SkillsClient buildSkillsClient() {
-        return new SkillsClient(buildInnerClient(allowPreview ? SKILLS_PREVIEW_FEATURES : null).getSkills());
+        return new SkillsClient(buildInnerClient().getSkills());
     }
 }
