@@ -17,6 +17,8 @@ import com.azure.storage.blob.models.LeaseDurationType;
 import com.azure.storage.blob.models.LeaseStateType;
 import com.azure.storage.blob.models.LeaseStatusType;
 import com.azure.storage.blob.models.RehydratePriority;
+import com.azure.storage.blob.models.TierManagedBy;
+import com.azure.storage.blob.models.TurboStatus;
 import com.azure.xml.XmlReader;
 import com.azure.xml.XmlSerializable;
 import com.azure.xml.XmlToken;
