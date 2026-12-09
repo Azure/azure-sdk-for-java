@@ -1,8 +1,10 @@
 # Release History
 
-## 1.0.0-beta.3 (Unreleased)
+## 1.0.0 (Unreleased)
 
 ### Features Added
+
+- Add a mock `TimeZoneClient.getTimezoneById(String)` overload for API review workflow testing only.
 
 ### Breaking Changes
 

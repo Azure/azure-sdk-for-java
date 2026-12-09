@@ -38,6 +38,17 @@ import java.util.List;
  */
 @ServiceClient(builder = TimeZoneClientBuilder.class)
 public final class TimeZoneClient {
+    /**
+     * Gets timezone information for an IANA timezone ID.
+     *
+     * @param timezoneId The IANA timezone ID.
+     * @return The timezone information.
+     * @throws UnsupportedOperationException Always, because this is a workflow test stub.
+     */
+    public TimeZoneResult getTimezoneById(String timezoneId) {
+        throw new UnsupportedOperationException("API Review Hub workflow test only.");
+    }
+
     private final TimeZoneAsyncClient asyncClient;
 
     /**
