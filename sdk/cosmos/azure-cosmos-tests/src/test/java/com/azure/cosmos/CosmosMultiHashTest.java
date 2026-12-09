@@ -147,7 +147,7 @@ public class CosmosMultiHashTest extends TestSuiteBase {
         cleanupResources();
     }
 
-    @AfterClass(groups = {"thinclient"}, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
+    @AfterClass(groups = {"thinclient"}, timeOut = CONTROL_PLANE_TIMEOUT, alwaysRun = true)
     public void afterClass_thinClient() {
         logger.info("starting cleanup (thin client)....");
         cleanupResources();
