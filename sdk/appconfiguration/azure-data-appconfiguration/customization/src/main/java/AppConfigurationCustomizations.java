@@ -12,7 +12,7 @@ import com.azure.autorest.customization.LibraryCustomization;
 
 /**
  * Removes generated public client surface so the hand-written ConfigurationClient,
- * ConfigurationAsyncClient, ConfigurationClientBuilder, and ConfigurationServiceVersion
+ * ConfigurationAsyncClient, ConfigurationClientBuilder, ConfigurationServiceVersion, and feature flag clients
  * in com.azure.data.appconfiguration are not overwritten by tsp-client update.
  * The generated implementation client under com.azure.data.appconfiguration.implementation
  * is preserved and used by the hand-written public classes.
@@ -28,19 +28,20 @@ public class AppConfigurationCustomizations extends Customization {
 
     // typespec-java emits the impl as AzureAppConfigurationImpl. The hand-written public client code
     // references ConfigurationClientImpl, so we rename the generated class+file in customization.
-    private static final String GENERATED_IMPL_PATH
-        = ROOT_FILE_PATH + "implementation/AzureAppConfigurationImpl.java";
-    private static final String IMPL_CLIENT_PATH
-        = ROOT_FILE_PATH + "implementation/ConfigurationClientImpl.java";
+    private static final String GENERATED_IMPL_PATH = ROOT_FILE_PATH + "implementation/AzureAppConfigurationImpl.java";
+    private static final String IMPL_CLIENT_PATH = ROOT_FILE_PATH + "implementation/ConfigurationClientImpl.java";
 
     private static final String[] FILES_TO_REMOVE = new String[] {
-        // The public client surface (ConfigurationClient/AsyncClient/Builder/ServiceVersion) is hand-written.
-        // Drop the codegen-emitted Azure*-prefixed copies so the hand-written versions survive regeneration.
+        // Drop generated clients so the hand-written public surface survives regeneration.
         "AzureAppConfigurationServiceVersion.java",
         "AzureAppConfigurationClient.java",
         "AzureAppConfigurationAsyncClient.java",
-        "AzureAppConfigurationBuilder.java"
-    };
+        "AzureAppConfigurationBuilder.java",
+        "FeatureFlagClient.java",
+        "FeatureFlagAsyncClient.java" };
+
+    private static final String[] FILES_WITH_GENERATED_CLIENT_REFERENCES
+        = new String[] { "implementation/FeatureFlagClientsImpl.java" };
 
     // Matches: "    private Mono<PagedResponse<BinaryData>> fooSinglePageAsync("
     //          "    private PagedResponse<BinaryData> fooSinglePage("
@@ -67,6 +68,7 @@ public class AppConfigurationCustomizations extends Customization {
             }
         }
         renameGeneratedImpl(editor, logger);
+        patchGeneratedClientReferences(editor, logger);
         promoteSinglePageMethodsToPublic(editor, logger);
         patchModuleInfo(editor, logger);
         addKeyValueSetKey(editor, logger);
@@ -84,14 +86,31 @@ public class AppConfigurationCustomizations extends Customization {
         }
         // Order matters: rewrite the longer ServiceVersion token first so the bare
         // "AzureAppConfigurationService" rename below doesn't partially clobber it.
-        String renamed = content
-            .replace("AzureAppConfigurationServiceVersion", "ConfigurationServiceVersion")
+        String renamed = content.replace("AzureAppConfigurationServiceVersion", "ConfigurationServiceVersion")
             .replace("AzureAppConfigurationImpl", "ConfigurationClientImpl")
             .replace("AzureAppConfigurationService", "ConfigurationClientService");
         editor.addFile(IMPL_CLIENT_PATH, renamed);
         editor.removeFile(GENERATED_IMPL_PATH);
         logger.info("Renamed generated impl {} -> {} (class AzureAppConfigurationImpl -> ConfigurationClientImpl).",
             GENERATED_IMPL_PATH, IMPL_CLIENT_PATH);
+    }
+
+    private static void patchGeneratedClientReferences(Editor editor, Logger logger) {
+        for (String fileName : FILES_WITH_GENERATED_CLIENT_REFERENCES) {
+            String path = ROOT_FILE_PATH + fileName;
+            String content = editor.getContents().get(path);
+            if (content == null) {
+                logger.info("{} not present; skipping generated client reference patch.", path);
+                continue;
+            }
+            String updated = content.replace("AzureAppConfigurationServiceVersion", "ConfigurationServiceVersion")
+                .replace("AzureAppConfigurationImpl", "ConfigurationClientImpl")
+                .replace("AzureAppConfigurationBuilder", "ConfigurationClientBuilder");
+            if (!updated.equals(content)) {
+                editor.replaceFile(path, updated);
+                logger.info("Updated generated client references in {}.", path);
+            }
+        }
     }
 
     // The TypeSpec @key decorator drops the setter for KeyValue.key. We still need to populate it on
@@ -113,15 +132,9 @@ public class AppConfigurationCustomizations extends Customization {
             logger.warn("Could not find getKey() in KeyValue; skipping setKey injection.");
             return;
         }
-        String setter = "    /**\n"
-            + "     * Set the key property: The key of the key-value.\n"
-            + "     *\n"
-            + "     * @param key the key value to set.\n"
-            + "     * @return the KeyValue object itself.\n"
-            + "     */\n"
-            + "    public KeyValue setKey(String key) {\n"
-            + "        this.key = key;\n"
-            + "        return this;\n"
+        String setter = "    /**\n" + "     * Set the key property: The key of the key-value.\n" + "     *\n"
+            + "     * @param key the key value to set.\n" + "     * @return the KeyValue object itself.\n" + "     */\n"
+            + "    public KeyValue setKey(String key) {\n" + "        this.key = key;\n" + "        return this;\n"
             + "    }\n\n";
         String updated = content.substring(0, idx) + setter + content.substring(idx);
         editor.replaceFile(path, updated);
@@ -137,13 +150,11 @@ public class AppConfigurationCustomizations extends Customization {
         }
         String updated = content;
         if (!updated.contains("exports com.azure.data.appconfiguration.models;")) {
-            updated = updated.replace(
-                "exports com.azure.data.appconfiguration;",
+            updated = updated.replace("exports com.azure.data.appconfiguration;",
                 "exports com.azure.data.appconfiguration;\n    exports com.azure.data.appconfiguration.models;");
         }
         if (!updated.contains("opens com.azure.data.appconfiguration.models to com.azure.core;")) {
-            updated = updated.replace(
-                "opens com.azure.data.appconfiguration.implementation.models to com.azure.core;",
+            updated = updated.replace("opens com.azure.data.appconfiguration.implementation.models to com.azure.core;",
                 "opens com.azure.data.appconfiguration.implementation.models to com.azure.core;\n"
                     + "    opens com.azure.data.appconfiguration.models to com.azure.core;");
         }
@@ -180,8 +191,7 @@ public class AppConfigurationCustomizations extends Customization {
         }
         matcher.appendTail(sb);
         if (count > 0) {
-            logger.info("Promoted {} {} method(s) on ConfigurationClientImpl from private to public.",
-                count, label);
+            logger.info("Promoted {} {} method(s) on ConfigurationClientImpl from private to public.", count, label);
         } else {
             logger.info("No private {} methods found on ConfigurationClientImpl to promote.", label);
         }

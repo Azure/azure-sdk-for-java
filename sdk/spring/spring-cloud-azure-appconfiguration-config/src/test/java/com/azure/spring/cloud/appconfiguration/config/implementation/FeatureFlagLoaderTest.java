@@ -29,6 +29,9 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -47,8 +50,12 @@ import com.azure.data.appconfiguration.models.FeatureFlagFilter;
 import com.azure.data.appconfiguration.models.FeatureFlagSelector;
 import com.azure.data.appconfiguration.models.FeatureFlagTelemetryConfiguration;
 import com.azure.data.appconfiguration.models.FeatureFlagVariantDefinition;
+import com.azure.data.appconfiguration.models.GroupAllocation;
+import com.azure.data.appconfiguration.models.PercentileAllocation;
 import com.azure.data.appconfiguration.models.RequirementType;
 import com.azure.data.appconfiguration.models.SettingSelector;
+import com.azure.data.appconfiguration.models.StatusOverride;
+import com.azure.data.appconfiguration.models.UserAllocation;
 import com.azure.spring.cloud.appconfiguration.config.implementation.configuration.WatchedConfigurationSettings;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Allocation;
 import com.azure.spring.cloud.appconfiguration.config.implementation.feature.entity.Feature;
@@ -219,9 +226,18 @@ public class FeatureFlagLoaderTest {
             .setConditions(new FeatureFlagConditions().setRequirementType(RequirementType.ALL)
                 .setFilters(List.of(new FeatureFilter("Microsoft.Targeting")
                     .setParameters(java.util.Map.of("Audience", "sample")))))
-            .setVariants(List.of(new FeatureFlagVariantDefinition("treatment")
-                .setValue("{\"color\":\"blue\"}").setContentType("application/json")))
-            .setAllocation(new FeatureFlagAllocation().setDefaultWhenEnabled("treatment").setSeed("seed"))
+            .setVariants(List.of(
+                new FeatureFlagVariantDefinition("treatment").setValue("{\"color\":\"blue\"}")
+                    .setContentType("application/json").setStatusOverride(StatusOverride.ENABLED),
+                new FeatureFlagVariantDefinition("control").setValue("off")
+                    .setContentType("text/plain").setStatusOverride(StatusOverride.DISABLED)))
+            .setAllocation(new FeatureFlagAllocation()
+                .setDefaultWhenEnabled("treatment").setDefaultWhenDisabled("control").setSeed("seed")
+                .setUser(List.of(new UserAllocation("treatment", List.of("Alice", "Bob"))))
+                .setGroup(List.of(new GroupAllocation("control", List.of("preview", "staff"))))
+                .setPercentile(List.of(
+                    new PercentileAllocation("control", 0, 25),
+                    new PercentileAllocation("treatment", 25, 100))))
             .setTelemetry(new FeatureFlagTelemetryConfiguration(true)
                 .setMetadata(new LinkedHashMap<>()));
         when(clientMock.getOriginClient()).thenReturn(TEST_ENDPOINT);
@@ -241,16 +257,96 @@ public class FeatureFlagLoaderTest {
         assertEquals("sample",
             feature.getConditions().getClientFilters().get(0).getParameters().get("Audience"));
         assertEquals(java.util.Map.of("color", "blue"), feature.getVariants().get(0).getConfigurationValue());
-        assertNotNull(feature.getAllocation());
+        assertEquals("Enabled", feature.getVariants().get(0).getStatusOverride());
+        assertEquals("off", feature.getVariants().get(1).getConfigurationValue());
+        assertEquals("Disabled", feature.getVariants().get(1).getStatusOverride());
+        Allocation allocation = feature.getAllocation();
+        assertEquals("treatment", allocation.getDefaultWhenEnabled());
+        assertEquals("control", allocation.getDefaultWhenDisabled());
+        assertEquals("seed", allocation.getSeed());
+        assertEquals(1, allocation.getUser().size());
+        assertEquals("treatment", allocation.getUser().get(0).getVariant());
+        assertEquals(List.of("Alice", "Bob"), allocation.getUser().get(0).getUsers());
+        assertEquals(1, allocation.getGroup().size());
+        assertEquals("control", allocation.getGroup().get(0).getVariant());
+        assertEquals(List.of("preview", "staff"), allocation.getGroup().get(0).getGroups());
+        assertEquals(2, allocation.getPercentile().size());
+        assertEquals("control", allocation.getPercentile().get(0).getVariant());
+        assertEquals(0.0, allocation.getPercentile().get(0).getFrom());
+        assertEquals(25.0, allocation.getPercentile().get(0).getTo());
+        assertEquals("treatment", allocation.getPercentile().get(1).getVariant());
+        assertEquals(25.0, allocation.getPercentile().get(1).getFrom());
+        assertEquals(100.0, allocation.getPercentile().get(1).getTo());
         assertEquals(TEST_E_TAG, feature.getTelemetry().getMetadata().get(E_TAG));
         assertTrue(feature.getTelemetry().getMetadata().get(FEATURE_FLAG_REFERENCE)
             .endsWith("/ff/Beta"));
-        assertNotNull(feature.getTelemetry().getMetadata().get("AllocationId"));
+        assertEquals("PQ9R_7Ur5huUJ9f35Fem", feature.getTelemetry().getMetadata().get("AllocationId"));
 
         assertEquals(1, watchSelectors.size());
         assertEquals("Beta*", watchSelectors.get(0).getNameFilter());
         assertEquals("\0", watchSelectors.get(0).getLabelFilter());
         assertEquals(List.of("tier=preview"), watchSelectors.get(0).getTagsFilter());
+
+        resourceFlag.setVariants(List.of(resourceFlag.getVariants().get(1), resourceFlag.getVariants().get(0)));
+        resourceFlag.getAllocation().setPercentile(List.of(
+            resourceFlag.getAllocation().getPercentile().get(1),
+            resourceFlag.getAllocation().getPercentile().get(0)));
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
+            emptyLabelList, selector.getTagsFilter(), context);
+
+        assertEquals("PQ9R_7Ur5huUJ9f35Fem",
+            featureFlagLoader.getFeatureFlags().get(0).getTelemetry().getMetadata().get("AllocationId"));
+    }
+
+    @Test
+    public void enhancedFeatureFlagVariantPreservesMalformedJson() {
+        FeatureFlag resourceFlag = new FeatureFlag("Beta", true)
+            .setVariants(List.of(new FeatureFlagVariantDefinition("treatment")
+                .setValue("{not json}").setContentType("application/json")));
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenReturn(List.of(resourceFlag));
+
+        featureFlagLoader.loadEnhancedFeatureFlags(clientMock, new FeatureFlagKeyValueSelector(),
+            emptyLabelList, null, context);
+
+        assertEquals("{not json}",
+            featureFlagLoader.getFeatureFlags().get(0).getVariants().get(0).getConfigurationValue());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "dev,prod", "dev," })
+    public void featureFlagLabelsPreserveSpringPriorityAndLastLabelWins(String configuredLabels) {
+        List<String> profiles = List.of("dev", "prod");
+        FeatureFlagKeyValueSelector selector = new FeatureFlagKeyValueSelector().setLabelFilter(configuredLabels);
+        List<String> expectedLabels = "dev,".equals(configuredLabels) ? List.of("dev", "\0") : profiles;
+        String[] labelsInSpringPriority = selector.getLabelFilter(profiles);
+        assertEquals(List.of(expectedLabels.get(1), expectedLabels.get(0)), Arrays.asList(labelsInSpringPriority));
+        when(clientMock.listSettingsByPage(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
+            SettingSelector settingSelector = invocation.getArgument(0);
+            FeatureFlagConfigurationSetting flag = new FeatureFlagConfigurationSetting("Beta", true);
+            flag.setDescription(settingSelector.getLabelFilter());
+            return new WatchedConfigurationSettings(settingSelector, List.of(flag));
+        });
+
+        featureFlagLoader.loadFeatureFlags(clientMock, selector.getKeyFilter(),
+            labelsInSpringPriority, null, context);
+
+        ArgumentCaptor<SettingSelector> keyValueSelectors = ArgumentCaptor.forClass(SettingSelector.class);
+        Mockito.verify(clientMock, Mockito.times(2)).listSettingsByPage(keyValueSelectors.capture(), Mockito.any());
+        assertEquals(expectedLabels,
+            keyValueSelectors.getAllValues().stream().map(SettingSelector::getLabelFilter).toList());
+        assertEquals(expectedLabels.get(1), featureFlagLoader.getFeatureFlags().get(0).getDescription());
+
+        when(clientMock.listFeatureFlagsByPage(Mockito.any(), Mockito.any())).thenAnswer(invocation -> {
+            FeatureFlagSelector resourceSelector = invocation.getArgument(0);
+            return List.of(new FeatureFlag("Beta", true).setDescription(resourceSelector.getLabelFilter()));
+        });
+
+        List<FeatureFlagSelector> watchedSelectors = featureFlagLoader.loadEnhancedFeatureFlags(clientMock, selector,
+            labelsInSpringPriority, null, context);
+
+        assertEquals(expectedLabels, watchedSelectors.stream().map(FeatureFlagSelector::getLabelFilter).toList());
+        assertEquals(expectedLabels.get(1), featureFlagLoader.getFeatureFlags().get(0).getDescription());
     }
 
     @Test

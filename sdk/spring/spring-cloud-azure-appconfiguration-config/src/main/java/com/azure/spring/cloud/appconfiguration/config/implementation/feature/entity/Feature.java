@@ -5,6 +5,7 @@ package com.azure.spring.cloud.appconfiguration.config.implementation.feature.en
 import java.util.List;
 
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
+import com.azure.data.appconfiguration.models.FeatureFlagFilter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -69,7 +70,7 @@ public final class Feature {
      * @param telemetry the telemetry configuration
      */
     public Feature(String id, String description, boolean enabled,
-        List<com.azure.data.appconfiguration.models.FeatureFlagFilter> filters, String requirementType,
+        List<FeatureFlagFilter> filters, String requirementType,
         FeatureTelemetry telemetry) {
         this.id = id;
         this.description = description;
